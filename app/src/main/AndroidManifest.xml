@@ -54,6 +54,11 @@
             android:exported="false"
             android:label="@string/settings" />
 
+        <activity
+            android:name=".WhereActivity"
+            android:exported="false"
+            android:label="@string/where" />
+
         <!-- The panel's size and density change when 4K goes on and off: handled in the player, it must not restart -->
         <activity
             android:name=".PlayerActivity"

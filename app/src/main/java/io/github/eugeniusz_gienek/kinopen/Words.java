@@ -22,8 +22,13 @@ import android.text.format.Formatter;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.StyleSpan;
 
+import androidx.annotation.Nullable;
+
+import java.io.File;
 import java.text.DateFormat;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 
 /** Times and values as they're shown */
@@ -44,6 +49,48 @@ final class Words {
     /** How far a search for all videos has got */
     static String search(Context context, Library l) {
         return l.total() == 0 ? context.getString(R.string.search_looking, l.done()) : context.getString(R.string.search_running, l.done(), l.total());
+    }
+
+    /** How the list of all videos is doing, and what a tap does about it. Null: not known yet */
+    @Nullable
+    static String library(Context context, Library l) {
+        if (l.searching()) return search(context, l);
+        if (!l.loaded()) return null;
+        String count = context.getResources().getQuantityString(R.plurals.count, l.videos().size(), l.videos().size());
+        if (l.searchedAt() == 0) return l.known() == 0 ? context.getString(R.string.search_never) : context.getString(R.string.search_not_finished, count);
+        return l.wider() ? context.getString(R.string.search_wider, count) : context.getString(R.string.search_last, count, when(l.searchedAt()));
+    }
+
+    /** "The whole phone except DCIM", "Only Music videos" */
+    static String where(Context context, Library l) {
+        Where w = l.where();
+        List<String> only = w.marked(true), except = w.marked(false);
+        boolean everywhere = true;
+        for (File root : Folders.roots(context)) {
+            boolean has = w.has(root.getPath());
+            everywhere &= has;
+            // Said by naming the others
+            except.remove(root.getPath());
+            if (has && !only.contains(root.getPath())) only.add(0, root.getPath());
+        }
+        if (!everywhere && only.isEmpty()) return context.getString(R.string.where_nothing);
+        String s = everywhere ? context.getString(R.string.where_everything) : context.getString(R.string.where_only, names(context, only));
+        return except.isEmpty() ? s : context.getString(R.string.where_except, s, names(context, except));
+    }
+
+    private static String names(Context context, List<String> paths) {
+        List<String> some = new ArrayList<>();
+        for (String p : paths) if (some.size() < 3) some.add(Folders.name(context, new File(p)));
+        String s = String.join(", ", some);
+        return paths.size() > 3 ? context.getString(R.string.where_more, s, paths.size() - 3) : s;
+    }
+
+    /** "3 videos, 1 folder" */
+    static String inside(Context context, Folders.Inside in) {
+        String videos = context.getResources().getQuantityString(R.plurals.count, in.videos, in.videos);
+        String folders = context.getResources().getQuantityString(R.plurals.folders, in.folders, in.folders);
+        return in.videos > 0 && in.folders > 0 ? videos + ", " + folders : in.videos > 0 ? videos : in.folders > 0 ? folders
+                : context.getString(R.string.folder_none);
     }
 
     static String when(long time) {

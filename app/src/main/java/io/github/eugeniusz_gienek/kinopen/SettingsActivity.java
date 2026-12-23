@@ -66,12 +66,15 @@ public class SettingsActivity extends Page {
 
         boolean on = Choices.on(this, Choices.LIBRARY);
         setting(getString(R.string.library), getString(R.string.library_about), on, () -> library(!on));
-        if (!on) return;
-        Library l = Library.of(this);
-        String count = getResources().getQuantityString(R.plurals.count, l.videos().size(), l.videos().size());
-        if (l.searching()) setting(getString(R.string.search_again), Words.search(this, l), null, l::stop);
-        else setting(getString(R.string.search_again), l.searchedAt() > 0 ? getString(R.string.search_last, count, Words.when(l.searchedAt()))
-                                                                          : getString(R.string.search_not_finished, count), null, () -> askToSearch(null));
+        if (on) {
+            Library l = Library.of(this);
+            setting(getString(R.string.where), Words.where(this, l), null, () -> startActivity(WhereActivity.at(this, null)));
+            setting(getString(l.searchedAt() > 0 ? R.string.search_again : R.string.search), Words.library(this, l), null, () -> {
+                if (l.searching()) l.stop();
+                else askToSearch(null);
+            });
+        }
+        version();
     }
 
     private void library(boolean on) {
@@ -114,6 +117,16 @@ public class SettingsActivity extends Page {
         list.addView(t, p);
     }
 
+    private void version() {
+        TextView t = new TextView(this);
+        t.setText(getString(R.string.version, BuildConfig.VERSION_NAME));
+        t.setTextColor(getColor(R.color.text_dim));
+        t.setTextSize(13);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        p.topMargin = Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 24, getResources().getDisplayMetrics()));
+        list.addView(t, p);
+    }
+
     private void onOff(int name, int about, String what) {
         boolean on = Choices.on(this, what);
         setting(getString(name), getString(about), on, () -> {
@@ -122,7 +135,7 @@ public class SettingsActivity extends Page {
         });
     }
 
-    private void setting(String name, String about, @Nullable Boolean on, Runnable does) {
+    private void setting(String name, @Nullable String about, @Nullable Boolean on, Runnable does) {
         View row = getLayoutInflater().inflate(R.layout.setting, list, false);
         ((TextView) row.findViewById(R.id.setting_name)).setText(name);
         ((TextView) row.findViewById(R.id.setting_about)).setText(about);

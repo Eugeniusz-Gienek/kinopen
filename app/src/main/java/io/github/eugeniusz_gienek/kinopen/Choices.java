@@ -26,7 +26,7 @@ import java.io.File;
 final class Choices {
     private static final String FILE = "player";
     static final String SOUND_WHEN_LOCKED = "sound_when_locked", TURNS = "turns_with_phone", PHONES_PICKER = "phones_picker", LIBRARY = "library";
-    private static final String SORT = "sort", FOLDER = "folder";
+    private static final String SORT = "sort", FOLDER = "folder", WHERE = "where";
 
     private Choices() { }
 
@@ -56,6 +56,15 @@ final class Choices {
 
     static void folder(Context context, @Nullable File folder) {
         prefs(context).edit().putString(FOLDER, folder == null ? null : folder.getPath()).apply();
+    }
+
+    /** The folders for the list of all videos */
+    static Where where(Context context) {
+        return Where.load(prefs(context).getString(WHERE, null));
+    }
+
+    static void where(Context context, Where where) {
+        prefs(context).edit().putString(WHERE, where.save()).apply();
     }
 
     private static SharedPreferences prefs(Context context) {

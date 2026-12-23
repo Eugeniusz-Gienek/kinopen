@@ -30,11 +30,13 @@ import java.util.List;
 
 /** Open a video, or go on with one of the last ones */
 public class StartActivity extends Page {
-    private static final int SHOWN = 12;
+    private static final int SHOWN = 5;
 
     /** Where the video just closed was left gets written down a moment after this page is back */
     private final SharedPreferences.OnSharedPreferenceChangeListener changed = (prefs, key) -> showRecent();
     private final Runnable listed = this::showLibrary;
+    /** All of the last ones, not just the first few */
+    private boolean more;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -49,7 +51,10 @@ public class StartActivity extends Page {
         findViewById(R.id.all_videos).setOnClickListener(v -> startActivity(VideosActivity.all(this)));
         findViewById(R.id.settings).setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
         findViewById(R.id.decoders).setOnClickListener(v -> startActivity(new Intent(this, DecodersActivity.class)));
-        ((TextView) findViewById(R.id.version)).setText(getString(R.string.version, BuildConfig.VERSION_NAME));
+        findViewById(R.id.recent_more).setOnClickListener(v -> {
+            more = !more;
+            showRecent();
+        });
     }
 
     @Override
@@ -82,11 +87,13 @@ public class StartActivity extends Page {
         ViewGroup list = findViewById(R.id.recent);
         list.removeAllViews();
         List<Recent.Video> all = Recent.all(this);
-        int shown = 0;
-        for (Recent.Video v : all) {
-            // Handed over by another app for that one time: there's no way back to it
-            if (shown == SHOWN || !mayRead(v.uri)) continue;
-            shown++;
+        // Handed over by another app for that one time: there's no way back to it
+        all.removeIf(v -> !mayRead(v.uri));
+        int shown = more ? all.size() : Math.min(SHOWN, all.size());
+        TextView rest = findViewById(R.id.recent_more);
+        rest.setVisibility(all.size() > SHOWN ? View.VISIBLE : View.GONE);
+        rest.setText(more ? getString(R.string.show_fewer) : getString(R.string.show_more, all.size() - SHOWN));
+        for (Recent.Video v : all.subList(0, shown)) {
             View row = getLayoutInflater().inflate(R.layout.recent_video, list, false);
             ((TextView) row.findViewById(R.id.video_name)).setText(v.name);
             ((TextView) row.findViewById(R.id.video_time)).setText(

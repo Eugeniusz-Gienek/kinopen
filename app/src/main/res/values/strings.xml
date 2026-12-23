@@ -6,6 +6,8 @@
     <string name="open_video">Open a video</string>
     <string name="continue_watching">Watched last</string>
     <string name="nothing_yet">Videos you open with this button appear here, so you can go on where you stopped. “Open with” in a file manager works, too.</string>
+    <string name="show_more">Show %d more</string>
+    <string name="show_fewer">Show fewer</string>
     <string name="watched_of">%1$s of %2$s</string>
     <string name="remove_from_list">Remove from this list</string>
     <string name="panel_4k">This phone has a 4K screen mode. Kinopen uses it for videos with more detail than the normal mode can show.</string>
@@ -50,10 +52,13 @@
     <string name="search_running">Reading the videos: %1$d of %2$d. Tap to stop</string>
     <string name="search_last">%1$s, searched %2$s. Tap to search again</string>
     <string name="search_not_finished">%s, the search wasn\'t finished. Tap to go on</string>
-    <string name="search_title">Search the whole phone?</string>
-    <string name="search_about">Kinopen goes through all folders and looks into every video. With many of them the first time takes several minutes. You can go on using it meanwhile, but it has to stay open.</string>
+    <string name="search_wider">%s. There are new folders to search, tap to do it</string>
+    <string name="search_never">Not searched yet. Tap to start</string>
+    <string name="search_title">Search for all videos?</string>
+    <string name="search_about">Kinopen goes through the folders and looks into every video. With many of them the first time takes several minutes. You can go on using it meanwhile, but it has to stay open.</string>
     <string name="search_again_title">Search again?</string>
-    <string name="search_again_about">Kinopen goes through all folders again and looks into the new and changed videos. That can take several minutes if there are many.</string>
+    <string name="search_again_about">Kinopen goes through the folders again and looks into the new and changed videos. That can take several minutes if there are many.</string>
+    <string name="search_where">Where: %s</string>
     <string name="search">Search</string>
     <string name="cancel">Cancel</string>
     <string name="gone">This video isn\'t there anymore</string>
@@ -67,8 +72,26 @@
     <string name="phones_picker">Use the phone\'s file picker</string>
     <string name="phones_picker_about">Instead of Kinopen\'s own. It can\'t show what kind of video a file is</string>
     <string name="library">List of all videos</string>
-    <string name="library_about">Searches the whole phone once, which takes a while. New videos only get into the list when you search again</string>
+    <string name="library_about">Searches the phone once, or just the folders you choose, which takes a while. New videos only get into the list when you search again</string>
     <string name="search_again">Search again</string>
+
+    <!-- Which folders are searched for the list of all videos -->
+    <string name="where">Folders to search</string>
+    <string name="where_choose">Choose folders…</string>
+    <string name="where_about">A tick counts for the folder and everything in it. Tap a name to look inside.</string>
+    <string name="where_whole">Everything in “%s”</string>
+    <string name="where_search">Search these folders</string>
+    <string name="where_some">%1$d of %2$s</string>
+    <string name="where_out">Left out</string>
+    <string name="where_out_known">%s, left out</string>
+    <string name="where_ticked">searched</string>
+    <string name="where_ticked_partly">partly searched</string>
+    <string name="where_unticked">left out</string>
+    <string name="where_everything">The whole phone</string>
+    <string name="where_only">Only %s</string>
+    <string name="where_except">%1$s except %2$s</string>
+    <string name="where_more">%1$s and %2$d more</string>
+    <string name="where_nothing">No folder at all</string>
 
     <!-- Decoders -->
     <string name="decoders_title">What this phone can decode</string>

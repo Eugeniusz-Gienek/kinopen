@@ -26,6 +26,8 @@ import android.database.sqlite.SQLiteOpenHelper;
 import android.os.Handler;
 import android.os.Looper;
 
+import androidx.annotation.Nullable;
+
 import java.io.File;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -38,7 +40,7 @@ import java.util.Set;
 
 /**
  * All videos on the phone, with their details. Only for those who switch it on: it takes a while, and it's only as new as
- * the last search. What's been read once is kept, so searching again only reads what's new or different. A search that was
+ * the last search. Which folders it looks into can be chosen (see Where). What's been read once is kept, so searching again only reads what's new or different. A search that was
  * cut off goes on when the app is there again.
  */
 final class Library {
@@ -50,7 +52,7 @@ final class Library {
         return one;
     }
 
-    private static final String PREFS = "library", SEARCHED = "searched", UNFINISHED = "unfinished";
+    private static final String PREFS = "library", SEARCHED = "searched", UNFINISHED = "unfinished", SEARCHED_WHERE = "searched_where";
     private static final int TELL_EVERY_MS = 300;
 
     private final Context app;
@@ -59,7 +61,14 @@ final class Library {
     private final Set<Runnable> listeners = new HashSet<>();
 
     // For the main thread
+    /** All that are known, also those in folders that aren't wanted now: they're there right away when that changes */
+    private List<Folders.Item> found = Collections.emptyList();
     private List<Folders.Item> videos = Collections.emptyList();
+    /** How many there are in a folder and all that's in it: of the known ones, and of those that are shown */
+    private final Map<String, Integer> known = new HashMap<>(), chosen = new HashMap<>();
+    private volatile Where where;
+    /** Where the last whole search has been */
+    private Where searched;
     private boolean loaded, loading;
 
     private volatile boolean searching, stop;
@@ -69,6 +78,8 @@ final class Library {
     private Library(Context app) {
         this.app = app;
         store = new Store(app);
+        where = Choices.where(app);
+        searched = Where.load(prefs().getString(SEARCHED_WHERE, null));
     }
 
     private SharedPreferences prefs() {
@@ -83,6 +94,72 @@ final class Library {
 
     boolean searching() {
         return searching;
+    }
+
+    Where where() {
+        return where;
+    }
+
+    /** The list follows right away. New folders have to be searched first, though */
+    void where(Where now) {
+        where = now;
+        Choices.where(app, now);
+        take(found);
+        if (searching) {
+            stop();
+            search();
+        }
+        tell();
+    }
+
+    /** Is there any folder left to search? */
+    boolean somewhere() {
+        for (File root : Folders.roots(app)) if (where.enters(root.getPath())) return true;
+        return false;
+    }
+
+    /** Were folders added since the last search? */
+    boolean wider() {
+        List<String> roots = new ArrayList<>();
+        for (File root : Folders.roots(app)) roots.add(root.getPath());
+        return where.wider(searched, roots);
+    }
+
+    /** Has the last whole search been everywhere in there? Then there's no more than what's known */
+    boolean searched(File folder) {
+        return searchedAt() > 0 && searched.of(folder.getPath()) == Where.ALL;
+    }
+
+    int known() {
+        return found.size();
+    }
+
+    int known(File folder) {
+        Integer n = known.get(folder.getPath());
+        return n == null ? 0 : n;
+    }
+
+    int chosen(File folder) {
+        Integer n = chosen.get(folder.getPath());
+        return n == null ? 0 : n;
+    }
+
+    private void take(List<Folders.Item> all) {
+        found = all;
+        known.clear();
+        chosen.clear();
+        Map<String, Boolean> wanted = new HashMap<>();
+        List<Folders.Item> now = new ArrayList<>();
+        for (Folders.Item i : all) {
+            String folder = i.file.getParent();
+            boolean yes = wanted.computeIfAbsent(folder, where::has);
+            if (yes) now.add(i);
+            for (String p = folder; p != null; p = Where.parent(p)) {
+                known.merge(p, 1, Integer::sum);
+                if (yes) chosen.merge(p, 1, Integer::sum);
+            }
+        }
+        videos = now;
     }
 
     /** Has it got as far as having something to show? */
@@ -120,7 +197,7 @@ final class Library {
         new Thread(() -> {
             List<Folders.Item> all = store.all();
             main.post(() -> {
-                videos = all;
+                take(all);
                 loaded = true;
                 loading = false;
                 tell();
@@ -153,16 +230,17 @@ final class Library {
     void remove() {
         stop();
         prefs().edit().clear().apply();
-        videos = Collections.emptyList();
-        new Thread(() -> store.keepOnly(Collections.emptySet()), "library").start();
+        searched = new Where();
+        take(Collections.emptyList());
+        new Thread(() -> store.keepOnly(Collections.emptySet(), null), "library").start();
         tell();
     }
 
     /** It's gone */
     void forget(Folders.Item video) {
-        List<Folders.Item> left = new ArrayList<>(videos);
+        List<Folders.Item> left = new ArrayList<>(found);
         left.remove(video);
-        videos = left;
+        take(left);
         new Thread(() -> store.remove(video.file.getPath()), "library").start();
         tell();
     }
@@ -171,11 +249,11 @@ final class Library {
 
     private void searchNow() {
         try {
-            List<Folders.Item> there = there();
+            Where in = where;
+            List<Folders.Item> there = there(in);
             Map<String, Folders.Item> before = new HashMap<>();
             for (Folders.Item i : store.all()) before.put(i.key(), i);
             Set<String> paths = new HashSet<>();
-            List<Folders.Item> found = new ArrayList<>();
             done = 0;
             total = there.size();
             long told = 0;
@@ -190,15 +268,14 @@ final class Library {
                     Facts.remember(i.key(), f);
                     store.put(i, f);
                 }
-                found.add(i);
                 done++;
                 if (System.currentTimeMillis() - told < TELL_EVERY_MS) continue;
                 told = System.currentTimeMillis();
                 main.post(this::tell);
             }
             boolean all = !stop;
-            if (all) store.keepOnly(paths);
-            List<Folders.Item> now = all ? found : store.all();
+            if (all) store.keepOnly(paths, in);
+            List<Folders.Item> now = store.all();
             main.post(() -> {
                 searching = false;
                 // Switched off in the middle of it
@@ -206,10 +283,11 @@ final class Library {
                     remove();
                     return;
                 }
-                videos = now;
+                take(now);
                 loaded = true;
                 SharedPreferences.Editor e = prefs().edit().putBoolean(UNFINISHED, false);
-                if (all) e.putLong(SEARCHED, System.currentTimeMillis());
+                if (all) searched = in;
+                if (all) e.putLong(SEARCHED, System.currentTimeMillis()).putString(SEARCHED_WHERE, in.save());
                 e.apply();
                 tell();
                 if (again) search();
@@ -223,18 +301,20 @@ final class Library {
     }
 
     /** Folder by folder: Android's own index may not have all of them */
-    private List<Folders.Item> there() {
+    private List<Folders.Item> there(Where in) {
         List<Folders.Item> all = new ArrayList<>();
         ArrayDeque<File> folders = new ArrayDeque<>();
         List<File> roots = Folders.roots(app);
-        folders.addAll(roots);
+        for (File root : roots) if (in.enters(root.getPath())) folders.add(root);
         long told = 0;
         while (!folders.isEmpty() && !stop) {
             File folder = folders.poll();
             List<Folders.Item> videos = new ArrayList<>();
+            boolean wanted = in.has(folder.getPath());
             for (Folders.Item i : Folders.within(folder, roots.contains(folder))) {
-                if (i.folder) folders.add(i.file);
-                else if (i.size > 0) videos.add(i);
+                if (!i.folder) {
+                    if (wanted && i.size > 0) videos.add(i);
+                } else if (in.enters(i.file.getPath())) folders.add(i.file);
             }
             Folders.announce(app, videos);
             all.addAll(videos);
@@ -295,11 +375,15 @@ final class Library {
             getWritableDatabase().delete("videos", "path=?", new String[]{path});
         }
 
-        synchronized void keepOnly(Set<String> paths) {
+        /** And those in folders that weren't searched, if there's a choice of folders */
+        synchronized void keepOnly(Set<String> paths, @Nullable Where searched) {
             SQLiteDatabase db = getWritableDatabase();
             List<String> gone = new ArrayList<>();
             try (Cursor c = db.query("videos", new String[]{"path"}, null, null, null, null, null)) {
-                while (c.moveToNext()) if (!paths.contains(c.getString(0))) gone.add(c.getString(0));
+                while (c.moveToNext()) {
+                    String path = c.getString(0);
+                    if (!paths.contains(path) && (searched == null || searched.has(Where.parent(path)))) gone.add(path);
+                }
             }
             db.beginTransaction();
             try {

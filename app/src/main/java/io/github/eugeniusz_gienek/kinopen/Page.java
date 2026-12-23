@@ -79,15 +79,18 @@ abstract class Page extends Activity {
 
     /** It takes long, so nobody should start it by accident. Not: it was the first time, and the answer was no */
     void askToSearch(@Nullable Runnable not) {
-        boolean again = Library.of(this).searchedAt() > 0;
-        new AlertDialog.Builder(this)
+        Library l = Library.of(this);
+        boolean again = l.searchedAt() > 0;
+        AlertDialog.Builder question = new AlertDialog.Builder(this)
                 .setTitle(again ? R.string.search_again_title : R.string.search_title)
-                .setMessage(again ? R.string.search_again_about : R.string.search_about)
-                .setPositiveButton(R.string.search, (d, which) -> Library.of(this).search())
+                .setMessage(getString(again ? R.string.search_again_about : R.string.search_about) + "\n\n" + getString(R.string.search_where, Words.where(this, l)))
+                .setPositiveButton(R.string.search, (d, which) -> l.search())
                 .setNegativeButton(R.string.cancel, (d, which) -> d.cancel())
                 .setOnCancelListener(d -> {
                     if (not != null) not.run();
-                })
-                .show();
+                });
+        if (!(this instanceof WhereActivity))
+            question.setNeutralButton(R.string.where_choose, (d, which) -> startActivity(WhereActivity.at(this, null)));
+        question.show();
     }
 }

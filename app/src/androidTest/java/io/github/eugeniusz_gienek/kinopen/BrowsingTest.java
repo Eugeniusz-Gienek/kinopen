@@ -52,11 +52,14 @@ public class BrowsingTest {
     private final Instrumentation on = InstrumentationRegistry.getInstrumentation();
     private final Context app = on.getTargetContext();
     private Activity activity;
+    /** Those it leads back to */
+    private final java.util.ArrayList<Activity> before = new java.util.ArrayList<>();
 
     @Before
     public void everythingAsAtFirst() throws Exception {
         for (String c : new String[]{Choices.TURNS, Choices.LIBRARY, Choices.PHONES_PICKER}) Choices.set(app, c, false);
         Choices.sort(app, Folders.BY_NAME);
+        on.runOnMainSync(() -> Library.of(app).where(new Where()));
         if (Access.now(app) == Access.NONE) {
             // Before it's allowed: it says what for
             start(VideosActivity.at(app, null));
@@ -71,7 +74,10 @@ public class BrowsingTest {
 
     @After
     public void finish() {
-        if (activity != null) on.runOnMainSync(activity::finish);
+        if (activity != null) before.add(activity);
+        // The one in front last, so that none of the others comes back
+        on.runOnMainSync(() -> before.forEach(Activity::finish));
+        before.clear();
         activity = null;
         on.waitForIdleSync();
     }
@@ -143,7 +149,10 @@ public class BrowsingTest {
         }));
         Activity a = on.waitForMonitorWithTimeout(next, 10_000);
         on.removeMonitor(next);
-        if (a != null) activity = a;
+        if (a != null) {
+            before.add(activity);
+            activity = a;
+        }
         on.waitForIdleSync();
     }
 
@@ -237,6 +246,89 @@ public class BrowsingTest {
         on.runOnMainSync(() -> Library.of(app).remove());
         assertEquals(0, (int) main(() -> Library.of(app).videos().size()));
         assertEquals(0, Library.of(app).searchedAt());
+    }
+
+    private void search() throws Exception {
+        on.runOnMainSync(() -> Library.of(app).search());
+        until("the end of the search", () -> Library.of(app).searchedAt() > 0 && !Library.of(app).searching() && !Library.of(app).wider());
+    }
+
+    private void tick(String name) throws Exception {
+        assertTrue(main(() -> {
+            ListView list = activity.findViewById(R.id.videos);
+            for (int n = 0; n < list.getChildCount(); n++)
+                if (texts(list.getChildAt(n)).contains(name + "\n")) return list.getChildAt(n).findViewById(R.id.item_check).performClick();
+            return false;
+        }));
+    }
+
+    private int found() throws Exception {
+        return main(() -> Library.of(app).videos().size());
+    }
+
+    @Test
+    public void searchesOnlyTheChosenFolders() throws Exception {
+        Choices.set(app, Choices.LIBRARY, true);
+        start(new Intent(app, SettingsActivity.class));
+        on.runOnMainSync(() -> Library.of(app).open());
+        search();
+        assertEquals(6, found());
+        finish();
+
+        // Everything but one: the list follows at once
+        start(WhereActivity.at(app, null));
+        until("the folders", () -> row("Movies").contains("6 videos") && row("Alarms").contains("No videos"));
+        picture("18-where");
+        tap("Movies");
+        tap("Clips");
+        until("the folder there", () -> row("Odd ones").contains("3 videos"));
+        tick("Odd ones");
+        until("three of them", () -> Library.of(app).videos().size() == 3 && row("Odd ones").contains("3 videos, left out"));
+        assertTrue(main(() -> row("Everything in “Clips”")), main(() -> row("Everything in “Clips”")).contains("3 of 6 videos"));
+        picture("19-one-left-out");
+        assertFalse(main(() -> Library.of(app).wider()));
+        search();
+        assertEquals(3, found());
+        assertEquals(6, (int) main(() -> Library.of(app).known(CLIPS)));
+
+        // Only that one: what isn't known has to be searched
+        String phone = "/storage/emulated/0", odd = new File(CLIPS, "Odd ones").getPath();
+        on.runOnMainSync(() -> Library.of(app).where(new Where().with(phone, false).with(odd, true)));
+        assertEquals(3, found());
+        assertTrue(main(() -> Library.of(app).wider()));
+        search();
+        assertEquals(3, found());
+        finish();
+
+        start(new Intent(app, SettingsActivity.class));
+        until("it said in the settings", () -> texts(activity.findViewById(R.id.list)).contains("Only Odd ones"));
+        assertTrue(main(() -> texts(activity.findViewById(R.id.list))).contains(BuildConfig.VERSION_NAME));
+        picture("20-settings");
+        on.runOnMainSync(() -> ((SettingsActivity) activity).askToSearch(null));
+        picture("21-question");
+        on.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK);
+
+        // Nothing: there's nothing to start, either
+        finish();
+        on.runOnMainSync(() -> Library.of(app).where(new Where().with(phone, false)));
+        start(WhereActivity.at(app, null));
+        assertEquals(0, found());
+        assertFalse(main(() -> activity.findViewById(R.id.search).isEnabled()));
+        Choices.set(app, Choices.LIBRARY, false);
+        on.runOnMainSync(() -> Library.of(app).remove());
+    }
+
+    @Test
+    public void startPageStaysShort() throws Exception {
+        String[] clips = {"broken.mp4", "dts.mkv", "wide.mp4", "Odd ones/444.mp4", "Odd ones/pcm.mp4", "Odd ones/422-10.mkv"};
+        for (String c : clips) Recent.note(app, android.net.Uri.fromFile(new File(CLIPS, c)), c, 0, 6000);
+        start(new Intent(app, StartActivity.class));
+        ViewGroup last = activity.findViewById(R.id.recent);
+        until("the last ones", () -> last.getChildCount() == 5);
+        picture("22-start");
+        on.runOnMainSync(() -> activity.findViewById(R.id.recent_more).performClick());
+        assertTrue(main(() -> last.getChildCount() > 5));
+        for (String c : clips) Recent.remove(app, android.net.Uri.fromFile(new File(CLIPS, c)));
     }
 
     @Test

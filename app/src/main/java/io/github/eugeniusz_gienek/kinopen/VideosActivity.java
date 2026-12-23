@@ -48,7 +48,7 @@ import java.util.Locale;
 public class VideosActivity extends Page {
     private static final String FOLDER = "folder", ALL = "all", FROM_PARENT = "from_parent";
     private static final int ASK = 2;
-    private static final int ORDER = 1, PICKER = 2;
+    private static final int ORDER = 1, PICKER = 2, WHERE = 3;
 
     static Intent at(Context from, @Nullable File folder) {
         return new Intent(from, VideosActivity.class).putExtra(FOLDER, folder == null ? null : folder.getPath());
@@ -214,13 +214,7 @@ public class VideosActivity extends Page {
 
     private void showStatus() {
         Library l = Library.of(this);
-        String says = null;
-        if (all) {
-            String count = getResources().getQuantityString(R.plurals.count, l.videos().size(), l.videos().size());
-            says = l.searching() ? Words.search(this, l)
-                    : l.searchedAt() > 0 ? getString(R.string.search_last, count, Words.when(l.searchedAt()))
-                    : l.loaded() ? getString(R.string.search_not_finished, count) : null;
-        } else if (Access.now(this) == Access.SOME) says = getString(R.string.access_some);
+        String says = all ? Words.library(this, l) : Access.now(this) == Access.SOME ? getString(R.string.access_some) : null;
         status.setText(says);
         status.setVisibility(says == null ? View.GONE : View.VISIBLE);
         status.setOnClickListener(v -> {
@@ -239,9 +233,11 @@ public class VideosActivity extends Page {
         for (int n = 0; n < orders; n++) m.add(ORDER, n, n, names[n]);
         m.setGroupCheckable(ORDER, true, true);
         m.findItem(now < orders ? now : Folders.BY_NAME).setChecked(true);
-        m.add(PICKER, names.length, names.length, R.string.phones_picker_once);
+        if (all) m.add(WHERE, names.length, names.length, R.string.where_choose);
+        m.add(PICKER, names.length + 1, names.length + 1, R.string.phones_picker_once);
         menu.setOnMenuItemClickListener((MenuItem i) -> {
             if (i.getGroupId() == PICKER) pick();
+            else if (i.getGroupId() == WHERE) startActivity(WhereActivity.at(this, null));
             else {
                 Choices.sort(this, i.getItemId());
                 show();
@@ -341,10 +337,7 @@ public class VideosActivity extends Page {
             if (i != null) Folders.inside(VideosActivity.this, i.file, in -> {
                 // It may show another one by now
                 if (row.getTag() != i) return;
-                String videos = getResources().getQuantityString(R.plurals.count, in.videos, in.videos);
-                String folders = getResources().getQuantityString(R.plurals.folders, in.folders, in.folders);
-                count.setText(in.videos > 0 && in.folders > 0 ? videos + ", " + folders : in.videos > 0 ? videos : in.folders > 0 ? folders
-                                      : getString(R.string.folder_none));
+                count.setText(Words.inside(VideosActivity.this, in));
                 // Nothing to watch in there
                 if (in.videos + in.folders == 0) row.setAlpha(0.55f);
             });
