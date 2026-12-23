@@ -136,6 +136,8 @@
     <string name="delay_about">If you hear things too late, go up: the picture waits for the sound. If you hear them too early, go down. It works right away, so try it while someone\'s talking.</string>
     <string name="delay_for_this">Only for %s</string>
     <string name="delay_for_all">Off: the value is used for all Bluetooth devices without their own</string>
+    <string name="delay_full_size">Extra in 4K mode: %s</string>
+    <string name="delay_full_size_none">Extra in 4K mode: none</string>
     <string name="delay_reset">Reset</string>
     <string name="output_now">Sound goes to: %s</string>
     <string name="output_phone">this phone</string>
@@ -162,6 +164,10 @@
     <string name="info_panel_full">Screen: %s, its full size</string>
     <string name="info_panel_enough">Screen: %s, enough for this video</string>
     <string name="info_dropped">Pictures skipped: %d</string>
+    <string name="info_timing">Picture timing: %+d ms</string>
+    <string name="info_timing_corrected">Picture timing: %1$+d ms, sent %2$d ms earlier for it</string>
+    <string name="info_timing_silent">Picture timing: this phone doesn\'t say</string>
+    <string name="info_timing_not_yet">Picture timing: not measured yet</string>
     <string name="info_sound">Sound: %s</string>
     <string name="info_output">Sound goes to: %1$s, %2$s</string>
     <string name="unknown">not known</string>

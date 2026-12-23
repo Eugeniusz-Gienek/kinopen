@@ -783,6 +783,7 @@ public class PlayerActivity extends Activity implements Touches.Does {
     private final Runnable tick = new Runnable() {
         @Override
         public void run() {
+            SoundDelay.screen(PlayerActivity.this, panel.isHigh());
             if (controlsShown && controller != null && controller.isPlaying() && !dragging && sheetNow == null
                 && SystemClock.uptimeMillis() > hideAt) showControls(false);
             else update();
@@ -1013,10 +1014,25 @@ public class PlayerActivity extends Activity implements Touches.Does {
             delaySheet();
         });
         v.findViewById(R.id.delay_for_all).setVisibility(to.bluetooth && !own ? View.VISIBLE : View.GONE);
+        // The screen's own delay, whatever the sound goes to
+        v.findViewById(R.id.delay_full_size).setVisibility(panel.isHigh() ? View.VISIBLE : View.GONE);
+        int extra = SoundDelay.inFullSize(this);
+        ((TextView) v.findViewById(R.id.delay_full_size_value)).setText(
+                extra == 0 ? getString(R.string.delay_full_size_none) : getString(R.string.delay_full_size, Words.delay(this, extra)));
+        fullSizeButton(v.findViewById(R.id.delay_full_size_less), extra, -SoundDelay.SMALL_STEP);
+        fullSizeButton(v.findViewById(R.id.delay_full_size_more), extra, SoundDelay.SMALL_STEP);
         View reset = v.findViewById(R.id.delay_reset);
         reset.setVisibility(now == 0 ? View.GONE : View.VISIBLE);
         reset.setOnClickListener(x -> {
             SoundDelay.set(this, to, 0, own);
+            delaySheet();
+        });
+    }
+
+    private void fullSizeButton(Button b, int now, int by) {
+        b.setText(String.format(Locale.getDefault(), "%+d", by));
+        b.setOnClickListener(x -> {
+            SoundDelay.setInFullSize(this, now + by);
             delaySheet();
         });
     }
@@ -1073,6 +1089,10 @@ public class PlayerActivity extends Activity implements Touches.Does {
                             : videoWidth > 0 && panel.hasHigh() && !panel.worthIt(videoWidth, videoHeight) ? R.string.info_panel_enough
                             : R.string.info_panel, panel.now()));
         lines.add(getString(R.string.info_dropped, now.dropped));
+        OnTime.Said said = OnTime.said;
+        lines.add(said == null ? getString(OnTime.silent ? R.string.info_timing_silent : R.string.info_timing_not_yet)
+                  : said.soonerMs == 0 ? getString(R.string.info_timing, Math.round(said.lateMs))
+                  : getString(R.string.info_timing_corrected, Math.round(said.lateMs), Math.round(said.soonerMs)));
         lines.add(getString(R.string.info_sound, now.audioFormat == null ? getString(R.string.unknown) : Tech.audio(now.audioFormat)));
         SoundDelay.Output to = SoundDelay.output(this);
         lines.add(getString(R.string.info_output, outputName(to), Words.delay(this, SoundDelay.now()).toLowerCase(Locale.getDefault())));
@@ -1090,9 +1110,12 @@ public class PlayerActivity extends Activity implements Touches.Does {
         Now now = Now.INSTANCE;
         String player = "Video decoder: " + now.videoDecoder + "\nSound decoder: " + now.audioDecoder + "\nDropped: " + now.dropped
                         + (controller == null ? "" : "\nAt " + controller.getCurrentPosition() + " of " + controller.getDuration() + " ms");
+        OnTime.Said said = OnTime.said;
         String screen = "Video " + videoWidth + "x" + videoHeight + ", shown at " + shownWidth() + "x" + shownHeight()
                         + (zoom.step() == Zoom.Step.WHOLE ? "" : zoom.step() == Zoom.Step.FILLS ? " (filling the screen)" : " (zoomed)") + ", panel " + panel.now() + (panel.isHigh() ? " (full size)" : "")
-                        + "\nSound delay " + SoundDelay.now() + " ms";
+                        + "\nSound delay " + SoundDelay.now() + " ms\nPicture timing: "
+                        + (said == null ? OnTime.silent ? "the phone doesn't say" : "not measured yet"
+                           : String.format(Locale.ROOT, "%+.1f ms, sent %.1f ms earlier", said.lateMs, said.soonerMs));
         List<String> events = now.events();
         say(getString(R.string.report_writing), TOP);
         new Thread(() -> {

@@ -152,7 +152,14 @@ final class Soft {
     /** To be used on one thread only, as everything with a screen */
     static native long screen();
 
-    static native int show(long screen, Surface surface, long picture, int turned, long timeNs);
+    /** At the time in the first one, or right away with 0. The second one is when it's due, for late */
+    static native int show(long screen, Surface surface, long picture, int turned, long timeNs, long dueNs);
+
+    /** That's all for now, and: the phone never says it. The same numbers are in screen.c */
+    static final long NOT_YET = Long.MIN_VALUE, NEVER = Long.MIN_VALUE + 1;
+
+    /** How late the next one of them was on the screen, in nanoseconds */
+    static native long late(long screen);
 
     static native void leave(long screen);
 

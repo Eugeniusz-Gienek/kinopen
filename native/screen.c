@@ -25,6 +25,7 @@
 #include <jni.h>
 #include <math.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include <libavutil/frame.h>
 #include <libavutil/pixdesc.h>
@@ -33,6 +34,12 @@
 
 /* What went wrong, the same numbers are in Soft.java */
 enum { SHOWN = 0, NO_GRAPHICS = -1, NO_SURFACE = -2, UNKNOWN_PIXELS = -3, NOT_SHOWN = -4 };
+
+/* As in Soft.java */
+#define NOT_YET INT64_MIN
+#define NEVER (INT64_MIN + 1)
+/* Android remembers the times of the last 8 */
+enum { WAITING = 8 };
 
 typedef struct {
     EGLDisplay display;
@@ -44,6 +51,12 @@ typedef struct {
     GLuint program, planes[3];
     int w[3], h[3], bytes;
     PFNEGLPRESENTATIONTIMEANDROIDPROC when;
+    PFNEGLGETNEXTFRAMEIDANDROIDPROC number;
+    PFNEGLGETFRAMETIMESTAMPSUPPORTEDANDROIDPROC tells;
+    PFNEGLGETFRAMETIMESTAMPSANDROIDPROC times;
+    /* Those that were sent to the screen: which one, and when it's due. Oldest first */
+    struct { EGLuint64KHR number; int64_t due; } sent[WAITING];
+    int count, telling, told;
 } Screen;
 
 static const char *CORNERS =
@@ -101,6 +114,7 @@ static void leave(Screen *s) {
         ANativeWindow_release(s->window);
     }
     s->window = NULL;
+    s->count = s->telling = 0;
 }
 
 static void drop(Screen *s) {
@@ -127,6 +141,12 @@ JAVA(jlong, screen)(JNIEnv *env, jclass c) {
         return 0;
     }
     s->when = (PFNEGLPRESENTATIONTIMEANDROIDPROC) eglGetProcAddress("eglPresentationTimeANDROID");
+    const char *has = eglQueryString(s->display, EGL_EXTENSIONS);
+    if (has && strstr(has, "EGL_ANDROID_get_frame_timestamps")) {
+        s->number = (PFNEGLGETNEXTFRAMEIDANDROIDPROC) eglGetProcAddress("eglGetNextFrameIdANDROID");
+        s->tells = (PFNEGLGETFRAMETIMESTAMPSUPPORTEDANDROIDPROC) eglGetProcAddress("eglGetFrameTimestampSupportedANDROID");
+        s->times = (PFNEGLGETFRAMETIMESTAMPSANDROIDPROC) eglGetProcAddress("eglGetFrameTimestampsANDROID");
+    }
     return (jlong) (intptr_t) s;
 }
 
@@ -158,6 +178,9 @@ static int enter(Screen *s, JNIEnv *env, jobject surface, int width, int height)
         leave(s);
         return NO_SURFACE;
     }
+    s->telling = s->number && s->tells && s->times && eglSurfaceAttrib(s->display, s->surface, EGL_TIMESTAMPS_ANDROID, EGL_TRUE)
+                 && s->tells(s->display, s->surface, EGL_DISPLAY_PRESENT_TIME_ANDROID);
+    s->told = 0;
     if (!s->program && !prepare(s)) return NO_GRAPHICS;
     return SHOWN;
 }
@@ -218,8 +241,29 @@ static void colours(Screen *s, const AVFrame *f, int bits, int rgb, int grey) {
     glUniform2f(glGetUniformLocation(s->program, "bytes"), bits > 8 ? 255 / most : 1, bits > 8 ? 255 * 256 / most : 0);
 }
 
-/** Turned clockwise by that many degrees, at that time (of System.nanoTime, 0: now) */
-JAVA(jint, show)(JNIEnv *env, jclass c, jlong screen, jobject surface, jlong picture, jint turned, jlong time) {
+/** How late the next one was on the screen, in nanoseconds, or that it isn't known yet */
+JAVA(jlong, late)(JNIEnv *env, jclass c, jlong screen) {
+    Screen *s = (Screen *) (intptr_t) screen;
+    if (s->surface == EGL_NO_SURFACE) return NOT_YET;
+    if (!s->telling) return s->told++ ? NOT_YET : NEVER;
+    while (s->count) {
+        const EGLint what = EGL_DISPLAY_PRESENT_TIME_ANDROID;
+        EGLnsecsANDROID shown = EGL_TIMESTAMP_INVALID_ANDROID;
+        EGLBoolean known = s->times(s->display, s->surface, s->sent[0].number, 1, &what, &shown);
+        if (known && shown == EGL_TIMESTAMP_PENDING_ANDROID) {
+            /* It may have been left out for the next one, and then it stays that way */
+            if (s->count < WAITING) return NOT_YET;
+            shown = EGL_TIMESTAMP_INVALID_ANDROID;
+        }
+        int64_t due = s->sent[0].due;
+        memmove(s->sent, s->sent + 1, --s->count * sizeof *s->sent);
+        if (known && shown > 0) return shown - due;
+    }
+    return NOT_YET;
+}
+
+/** Turned clockwise by that many degrees, at that time (of System.nanoTime, 0: now). Due: for late, or 0 */
+JAVA(jint, show)(JNIEnv *env, jclass c, jlong screen, jobject surface, jlong picture, jint turned, jlong time, jlong due) {
     Screen *s = (Screen *) (intptr_t) screen;
     const AVFrame *f = (const AVFrame *) (intptr_t) picture;
     const AVPixFmtDescriptor *d = av_pix_fmt_desc_get(f->format);
@@ -250,5 +294,13 @@ JAVA(jint, show)(JNIEnv *env, jclass c, jlong screen, jobject surface, jlong pic
     glUniformMatrix2fv(glGetUniformLocation(s->program, "turn"), 1, GL_FALSE, turn);
     glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
     if (time && s->when) s->when(s->display, s->surface, time);
-    return eglSwapBuffers(s->display, s->surface) ? SHOWN : NOT_SHOWN;
+    EGLuint64KHR number = 0;
+    int follow = due && s->telling && s->number(s->display, s->surface, &number);
+    if (!eglSwapBuffers(s->display, s->surface)) return NOT_SHOWN;
+    if (follow) {
+        if (s->count == WAITING) memmove(s->sent, s->sent + 1, --s->count * sizeof *s->sent);
+        s->sent[s->count].number = number;
+        s->sent[s->count++].due = due;
+    }
+    return SHOWN;
 }

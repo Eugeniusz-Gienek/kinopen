@@ -12,7 +12,8 @@ Some phones have a 4K screen but run it in a lower mode to save power, and most 
 - **Tells you what's going on**: hardware or software decoder, the real screen mode, the picture's size, skipped frames. Plus a list of what your phone can decode
 - **Shows what a video is before you play it**: resolution, frame rate, codec, sound, and if your phone's hardware takes it. The file browser reads a folder only when you open it, there's no library that's always out of date. If you do want a list of all videos, you can switch it on
 - **Hardware decoders first**, software only when there's no other way. Kinopen brings some of its own (FFmpeg) for what the phone doesn't take: DTS, AC-3 and TrueHD sound, H.264 in 4:4:4 or 10 bits, old formats
-- **Sound delay per Bluetooth device** (or one for all of them), never per video
+- **Sound delay per Bluetooth device** (or one for all of them), never per video. Plus one for the 4K mode, where some screens take longer
+- **Pictures on time**: where the phone tells when a picture really was on the screen, late ones are sent earlier
 - Double tap to jump, hold for double speed, drag down for a small window
 - Turns with the phone if you want it to
 - Says it when a part of a video can't be played, with a report you can copy

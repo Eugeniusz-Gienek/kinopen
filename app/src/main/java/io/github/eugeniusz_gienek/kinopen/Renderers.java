@@ -32,6 +32,7 @@ import androidx.media3.exoplayer.audio.ForwardingAudioSink;
 import androidx.media3.exoplayer.mediacodec.MediaCodecInfo;
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector;
 import androidx.media3.exoplayer.mediacodec.MediaCodecUtil;
+import androidx.media3.exoplayer.video.MediaCodecVideoRenderer;
 import androidx.media3.exoplayer.video.VideoRendererEventListener;
 
 import java.util.ArrayList;
@@ -100,9 +101,17 @@ final class Renderers extends DefaultRenderersFactory {
     protected void buildVideoRenderers(@NonNull Context context, int mode, @NonNull MediaCodecSelector selector, boolean fallback,
                                        @NonNull Handler handler, @NonNull VideoRendererEventListener listener, long joiningMs,
                                        @NonNull ArrayList<Renderer> out) {
-        super.buildVideoRenderers(context, mode, selector, fallback, handler, listener, joiningMs, out);
+        // As the original one makes it, but this one watches the time
+        out.add(new PhoneVideo(context, new MediaCodecVideoRenderer.Builder(context)
+                .setCodecAdapterFactory(getCodecAdapterFactory())
+                .setMediaCodecSelector(selector)
+                .setAllowedJoiningTimeMs(joiningMs)
+                .setEnableDecoderFallback(fallback)
+                .setEventHandler(handler)
+                .setEventListener(listener)
+                .setMaxDroppedFramesToNotify(MAX_DROPPED_VIDEO_FRAME_COUNT_TO_NOTIFY)));
         // The first one that can do it gets it
-        if (Soft.THERE) out.add(new SoftVideo(joiningMs, handler, listener, MAX_DROPPED_VIDEO_FRAME_COUNT_TO_NOTIFY));
+        if (Soft.THERE) out.add(new SoftVideo(context, joiningMs, handler, listener, MAX_DROPPED_VIDEO_FRAME_COUNT_TO_NOTIFY));
     }
 
     @Override

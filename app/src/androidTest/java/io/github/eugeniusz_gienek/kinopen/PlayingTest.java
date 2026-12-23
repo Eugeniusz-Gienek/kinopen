@@ -372,6 +372,14 @@ public class PlayingTest {
         on.runOnMainSync(() -> SoundDelay.set(app, to, -300, true));
         Thread.sleep(1500);
         assertEquals(-300, (int) main(() -> SoundDelay.now()));
+        // This screen has just one size. A tick puts that right again
+        assertEquals(-320, (int) main(() -> {
+            SoundDelay.setInFullSize(app, -20);
+            SoundDelay.screen(app, true);
+            return SoundDelay.now();
+        }));
+        until("its normal size", () -> SoundDelay.now() == -300);
+        on.runOnMainSync(() -> SoundDelay.setInFullSize(app, 0));
         assertTrue(main(() -> !happened("ERROR")));
     }
 

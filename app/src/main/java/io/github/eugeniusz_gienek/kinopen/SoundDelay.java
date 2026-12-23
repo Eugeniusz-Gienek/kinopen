@@ -30,11 +30,12 @@ import java.util.List;
 /**
  * Sound that comes out later (or earlier) than the phone believes, mostly over Bluetooth: how long the picture has to
  * wait for it. A matter of the headphones or the speaker, so it's kept for them and never for a video: one value for
- * everything on Bluetooth, and one for a single device where that has its own.
+ * everything on Bluetooth, and one for a single device where that has its own. A screen can need longer in its full size,
+ * whatever the sound goes to: that comes on top.
  */
 final class SoundDelay {
-    static final int MAX = 1000, STEP = 10;
-    private static final String FILE = "sound_delay", BLUETOOTH = "bluetooth", DEVICE = "device:";
+    static final int MAX = 1000, STEP = 10, SMALL_STEP = 5;
+    private static final String FILE = "sound_delay", BLUETOOTH = "bluetooth", DEVICE = "device:", FULL_SIZE = "full_size";
 
     private SoundDelay() { }
 
@@ -59,6 +60,8 @@ final class SoundDelay {
 
     /** In milliseconds: read by the player's own thread while it plays */
     private static volatile int now;
+    /** The screen runs in its full size. For the main thread */
+    private static boolean fullSize;
 
     static int now() {
         return now;
@@ -152,9 +155,26 @@ final class SoundDelay {
         refresh(context);
     }
 
+    /** What's added while the screen runs in its full size */
+    static int inFullSize(Context context) {
+        return values(context).getInt(FULL_SIZE, 0);
+    }
+
+    static void setInFullSize(Context context, int ms) {
+        values(context).edit().putInt(FULL_SIZE, clamp(ms)).apply();
+        refresh(context);
+    }
+
+    /** Which size the screen runs in now */
+    static void screen(Context context, boolean full) {
+        if (full == fullSize) return;
+        fullSize = full;
+        refresh(context);
+    }
+
     /** Headphones came or went, or a value changed */
     static void refresh(Context context) {
-        now = of(context, output(context));
+        now = of(context, output(context)) + (fullSize ? inFullSize(context) : 0);
     }
 
     /**
