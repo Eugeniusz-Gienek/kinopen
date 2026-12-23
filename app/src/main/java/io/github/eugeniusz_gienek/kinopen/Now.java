@@ -45,6 +45,8 @@ final class Now implements AnalyticsListener {
 
     @Nullable String videoDecoder, audioDecoder;
     @Nullable Format videoFormat, audioFormat;
+    /** Those that exist now. One can stay for the next video, and nobody says so then */
+    @Nullable private String videoHeld, audioHeld;
     int dropped;
     private final List<String> events = new ArrayList<>();
     private long since;
@@ -74,27 +76,45 @@ final class Now implements AnalyticsListener {
 
     @Override
     public void onVideoDecoderInitialized(@NonNull EventTime t, @NonNull String name, long at, long took) {
-        videoDecoder = name;
+        videoDecoder = videoHeld = name;
         note("video decoder " + name + " (" + (Boolean.TRUE.equals(Decoders.hardware(name)) ? "hardware" : "software")
              + "), ready in " + took + " ms");
     }
 
     @Override
     public void onAudioDecoderInitialized(@NonNull EventTime t, @NonNull String name, long at, long took) {
-        audioDecoder = name;
+        audioDecoder = audioHeld = name;
         note("sound decoder " + name + ", ready in " + took + " ms");
     }
 
     @Override
     public void onVideoInputFormatChanged(@NonNull EventTime t, @NonNull Format format, @Nullable DecoderReuseEvaluation reuse) {
         videoFormat = format;
+        if (videoDecoder == null && videoHeld != null) {
+            videoDecoder = videoHeld;
+            note("video decoder " + videoHeld + ", still there from the video before");
+        }
         note("video format " + Format.toLogString(format));
     }
 
     @Override
     public void onAudioInputFormatChanged(@NonNull EventTime t, @NonNull Format format, @Nullable DecoderReuseEvaluation reuse) {
         audioFormat = format;
+        if (audioDecoder == null && audioHeld != null) {
+            audioDecoder = audioHeld;
+            note("sound decoder " + audioHeld + ", still there from the video before");
+        }
         note("sound format " + Format.toLogString(format));
+    }
+
+    @Override
+    public void onVideoDecoderReleased(@NonNull EventTime t, @NonNull String name) {
+        if (name.equals(videoHeld)) videoHeld = null;
+    }
+
+    @Override
+    public void onAudioDecoderReleased(@NonNull EventTime t, @NonNull String name) {
+        if (name.equals(audioHeld)) audioHeld = null;
     }
 
     @Override

@@ -379,8 +379,25 @@ public class PlayingTest {
             return SoundDelay.now();
         }));
         until("its normal size", () -> SoundDelay.now() == -300);
-        on.runOnMainSync(() -> SoundDelay.setInFullSize(app, 0));
+        on.runOnMainSync(() -> SoundDelay.setInFullSize(app, SoundDelay.USUAL_IN_FULL_SIZE));
         assertTrue(main(() -> !happened("ERROR")));
+    }
+
+    /** The next video in the same player can keep the decoder, and it still has a name then */
+    @Test
+    public void keptDecoderHasAName() throws Exception {
+        play("wide.mp4");
+        until("a picture", () -> happened("first picture shown") && !happened("stopped"));
+        String first = main(() -> Now.INSTANCE.videoDecoder);
+        assertNotNull(first);
+        on.runOnMainSync(() -> Now.INSTANCE.note("the first one"));
+        app.startActivity(new Intent(app, PlayerActivity.class).setAction(Intent.ACTION_VIEW).setData(clip("wide.mp4"))
+                                  .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        until("the next one", () -> !happened("the first one") && happened("video format") && happened("ready"));
+        assertEquals(main(() -> String.join("\n", Now.INSTANCE.events())), first, main(() -> Now.INSTANCE.videoDecoder));
+        assertNotNull(main(() -> Now.INSTANCE.audioDecoder));
+        showControls();
+        assertTrue(main(() -> visible(R.id.pill_decoder)));
     }
 
     /** Nobody's decoder takes this one */

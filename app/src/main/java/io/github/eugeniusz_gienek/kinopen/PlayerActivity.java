@@ -906,7 +906,7 @@ public class PlayerActivity extends Activity implements Touches.Does {
         sheet(R.string.settings, true);
         row(getString(R.string.subtitles), selected(C.TRACK_TYPE_TEXT), false, () -> openSheet(() -> tracksSheet(C.TRACK_TYPE_TEXT)));
         row(getString(R.string.sound_track), selected(C.TRACK_TYPE_AUDIO), false, () -> openSheet(() -> tracksSheet(C.TRACK_TYPE_AUDIO)));
-        row(getString(R.string.sound_delay), Words.delay(this, SoundDelay.of(this, SoundDelay.output(this))), false,
+        row(getString(R.string.sound_delay), Words.delay(this, SoundDelay.now()), false,
             () -> openSheet(this::delaySheet));
         row(getString(R.string.speed), speed(controller.getPlaybackParameters().speed), false, () -> openSheet(this::speedSheet));
         toggle(R.string.turns, Choices.TURNS, this::turn);
@@ -993,7 +993,7 @@ public class PlayerActivity extends Activity implements Touches.Does {
         boolean own = !to.bluetooth || SoundDelay.hasOwn(this, to);
         int now = SoundDelay.of(this, to);
         ((TextView) v.findViewById(R.id.delay_output)).setText(getString(R.string.output_now, outputName(to)));
-        ((TextView) v.findViewById(R.id.delay_value)).setText(Words.delay(this, now));
+        ((TextView) v.findViewById(R.id.delay_value)).setText(Words.delay(this, SoundDelay.now()));
         LinearLayout buttons = v.findViewById(R.id.delay_buttons);
         for (int by : new int[]{-5 * SoundDelay.STEP, -SoundDelay.STEP, SoundDelay.STEP, 5 * SoundDelay.STEP}) {
             Button b = new Button(this, null, android.R.attr.borderlessButtonStyle);
@@ -1015,16 +1015,18 @@ public class PlayerActivity extends Activity implements Touches.Does {
         });
         v.findViewById(R.id.delay_for_all).setVisibility(to.bluetooth && !own ? View.VISIBLE : View.GONE);
         // The screen's own delay, whatever the sound goes to
-        v.findViewById(R.id.delay_full_size).setVisibility(panel.isHigh() ? View.VISIBLE : View.GONE);
+        boolean high = panel.isHigh();
+        v.findViewById(R.id.delay_full_size).setVisibility(high ? View.VISIBLE : View.GONE);
         int extra = SoundDelay.inFullSize(this);
         ((TextView) v.findViewById(R.id.delay_full_size_value)).setText(
                 extra == 0 ? getString(R.string.delay_full_size_none) : getString(R.string.delay_full_size, Words.delay(this, extra)));
         fullSizeButton(v.findViewById(R.id.delay_full_size_less), extra, -SoundDelay.SMALL_STEP);
         fullSizeButton(v.findViewById(R.id.delay_full_size_more), extra, SoundDelay.SMALL_STEP);
         View reset = v.findViewById(R.id.delay_reset);
-        reset.setVisibility(now == 0 ? View.GONE : View.VISIBLE);
+        reset.setVisibility(now == 0 && (!high || extra == SoundDelay.USUAL_IN_FULL_SIZE) ? View.GONE : View.VISIBLE);
         reset.setOnClickListener(x -> {
             SoundDelay.set(this, to, 0, own);
+            if (high) SoundDelay.setInFullSize(this, SoundDelay.USUAL_IN_FULL_SIZE);
             delaySheet();
         });
     }

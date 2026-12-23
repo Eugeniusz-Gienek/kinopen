@@ -35,6 +35,11 @@ import java.util.List;
  */
 final class SoundDelay {
     static final int MAX = 1000, STEP = 10, SMALL_STEP = 5;
+    /**
+     * What a screen in its full size needs to start with. It tells the system it's on time, and it is, but the panel takes
+     * a little longer after that. No program can see that part, so this comes from watching a Sony Xperia 1 V
+     */
+    static final int USUAL_IN_FULL_SIZE = -10;
     private static final String FILE = "sound_delay", BLUETOOTH = "bluetooth", DEVICE = "device:", FULL_SIZE = "full_size";
 
     private SoundDelay() { }
@@ -157,7 +162,7 @@ final class SoundDelay {
 
     /** What's added while the screen runs in its full size */
     static int inFullSize(Context context) {
-        return values(context).getInt(FULL_SIZE, 0);
+        return values(context).getInt(FULL_SIZE, USUAL_IN_FULL_SIZE);
     }
 
     static void setInFullSize(Context context, int ms) {
