@@ -130,7 +130,7 @@ public class PlayingTest {
     @Test
     public void playsAndReachesTheEdges() throws Exception {
         play("wide.mp4");
-        until("a picture", () -> happened("first picture shown"));
+        until("a picture", () -> happened("first picture shown") && !happened("stopped"));
         until("the picture's place", () -> {
             View stage = activity.findViewById(R.id.stage), root = activity.findViewById(R.id.root);
             return root.getWidth() > root.getHeight()
@@ -182,7 +182,7 @@ public class PlayingTest {
     @Test
     public void goesOnWhenTheScreenGetsMorePixels() throws Exception {
         play("wide.mp4");
-        until("a picture", () -> happened("first picture shown"));
+        until("a picture", () -> happened("first picture shown") && !happened("stopped"));
         until("landscape", () -> activity.findViewById(R.id.root).getWidth() > activity.findViewById(R.id.root).getHeight());
         PlayerActivity before = (PlayerActivity) activity;
         int width = main(() -> activity.findViewById(R.id.root).getWidth());
@@ -217,7 +217,7 @@ public class PlayingTest {
     @Test
     public void jumpsAndRemembers() throws Exception {
         play("wide.mp4");
-        until("a picture", () -> happened("first picture shown"));
+        until("a picture", () -> happened("first picture shown") && !happened("stopped"));
         on.runOnMainSync(() -> ((PlayerActivity) activity).jump(true, 1));
         until("the jump", () -> ((TextView) activity.findViewById(R.id.time)).getText().toString().startsWith("0:1"));
         close();
@@ -228,15 +228,16 @@ public class PlayingTest {
     /** The closed screen may still be tidying up when the next video is there: it has to leave that one alone */
     @Test
     public void oneVideoRightAfterAnother() throws Exception {
-        for (int n = 0; n < 4; n++) {
+        for (int n = 0; n < 8; n++) {
             play("wide.mp4");
-            until("a picture", () -> happened("first picture shown"));
+            until("a picture", () -> happened("first picture shown") && !happened("stopped"));
             android.app.Activity old = activity;
             on.runOnMainSync(old::finish);
             play("wide.mp4");
             until("the closed one gone", old::isDestroyed);
-            Thread.sleep(1500);
-            until("a picture of the next one", () -> happened("first picture shown"));
+            // The list starts over with each video, so there's no "stopped" in it unless this one was
+            until("a picture of the next one", () -> happened("first picture shown") && !happened("stopped"));
+            Thread.sleep(1000);
             assertTrue(main(() -> String.join("\n", Now.INSTANCE.events())), main(() -> !happened("stopped")));
             close();
         }
@@ -245,7 +246,7 @@ public class PlayingTest {
     @Test
     public void soundDelayKeepsPlaying() throws Exception {
         play("wide.mp4");
-        until("a picture", () -> happened("first picture shown"));
+        until("a picture", () -> happened("first picture shown") && !happened("stopped"));
         SoundDelay.Output to = main(() -> SoundDelay.output(app));
         on.runOnMainSync(() -> SoundDelay.set(app, to, 300, true));
         Thread.sleep(1500);
@@ -258,7 +259,7 @@ public class PlayingTest {
     @Test
     public void saysWhatHasNoSound() throws Exception {
         play("dts.mkv");
-        until("a picture", () -> happened("first picture shown"));
+        until("a picture", () -> happened("first picture shown") && !happened("stopped"));
         // Some phones can play DTS
         if (main(() -> Now.INSTANCE.audioDecoder != null)) return;
         until("the note about the sound", () -> visible(R.id.banner));
