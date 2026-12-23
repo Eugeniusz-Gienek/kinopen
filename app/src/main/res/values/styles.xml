@@ -8,6 +8,17 @@
         <item name="android:textColorSecondary">@color/text_dim</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:alertDialogTheme">@style/Kinopen.Question</item>
+        <item name="android:popupMenuStyle">@style/Kinopen.Menu</item>
+    </style>
+
+    <style name="Kinopen.Question" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:windowBackground">@drawable/question</item>
+    </style>
+
+    <style name="Kinopen.Menu" parent="@android:style/Widget.Material.PopupMenu">
+        <item name="android:popupBackground">@drawable/menu</item>
     </style>
 
     <style name="Kinopen.Player">

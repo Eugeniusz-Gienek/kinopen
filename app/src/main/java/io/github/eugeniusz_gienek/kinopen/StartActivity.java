@@ -15,7 +15,7 @@
  */
 package io.github.eugeniusz_gienek.kinopen;
 
-import android.content.ActivityNotFoundException;
+import android.content.ContentResolver;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
@@ -25,14 +25,16 @@ import android.view.ViewGroup;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
+import java.io.File;
 import java.util.List;
 
 /** Open a video, or go on with one of the last ones */
 public class StartActivity extends Page {
-    private static final int PICK = 1, SHOWN = 12;
+    private static final int SHOWN = 12;
 
     /** Where the video just closed was left gets written down a moment after this page is back */
     private final SharedPreferences.OnSharedPreferenceChangeListener changed = (prefs, key) -> showRecent();
+    private final Runnable listed = this::showLibrary;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -40,7 +42,12 @@ public class StartActivity extends Page {
         setContentView(R.layout.activity_start);
         keepClear(findViewById(R.id.page));
         findViewById(R.id.panel).setVisibility(new Panel(this).hasHigh() ? View.VISIBLE : View.GONE);
-        findViewById(R.id.open).setOnClickListener(v -> pick());
+        findViewById(R.id.open).setOnClickListener(v -> {
+            if (Choices.on(this, Choices.PHONES_PICKER)) pick();
+            else startActivity(VideosActivity.at(this, Choices.folder(this)));
+        });
+        findViewById(R.id.all_videos).setOnClickListener(v -> startActivity(VideosActivity.all(this)));
+        findViewById(R.id.settings).setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
         findViewById(R.id.decoders).setOnClickListener(v -> startActivity(new Intent(this, DecodersActivity.class)));
         ((TextView) findViewById(R.id.version)).setText(getString(R.string.version, BuildConfig.VERSION_NAME));
     }
@@ -50,12 +57,25 @@ public class StartActivity extends Page {
         super.onResume();
         Recent.listen(this, changed, true);
         showRecent();
+        boolean library = Choices.on(this, Choices.LIBRARY);
+        findViewById(R.id.all_videos).setVisibility(library ? View.VISIBLE : View.GONE);
+        if (!library) return;
+        Library.of(this).listen(listed, true);
+        Library.of(this).open();
+        showLibrary();
     }
 
     @Override
     protected void onPause() {
         super.onPause();
         Recent.listen(this, changed, false);
+        Library.of(this).listen(listed, false);
+    }
+
+    private void showLibrary() {
+        Library l = Library.of(this);
+        String count = l.searching() ? l.done() + (l.total() > 0 ? " / " + l.total() : "…") : l.loaded() ? String.valueOf(l.videos().size()) : null;
+        ((TextView) findViewById(R.id.all_videos)).setText(count == null ? getString(R.string.all_videos) : getString(R.string.all_videos_count, count));
     }
 
     private void showRecent() {
@@ -71,6 +91,12 @@ public class StartActivity extends Page {
             ((TextView) row.findViewById(R.id.video_name)).setText(v.name);
             ((TextView) row.findViewById(R.id.video_time)).setText(
                     v.position > 0 ? getString(R.string.watched_of, Words.time(v.position), Words.time(v.duration)) : Words.time(v.duration));
+            TextView facts = row.findViewById(R.id.video_facts);
+            facts.setVisibility(View.GONE);
+            Facts.ask(this, v.uri.toString(), v.uri, f -> {
+                facts.setText(Words.facts(this, f, 0));
+                facts.setVisibility(f.unreadable() ? View.GONE : View.VISIBLE);
+            });
             ProgressBar progress = row.findViewById(R.id.video_progress);
             progress.setVisibility(v.position > 0 ? View.VISIBLE : View.GONE);
             progress.setMax((int) Math.max(1, v.duration / 1000));
@@ -86,6 +112,7 @@ public class StartActivity extends Page {
     }
 
     private boolean mayRead(Uri uri) {
+        if (ContentResolver.SCHEME_FILE.equals(uri.getScheme())) return uri.getPath() != null && new File(uri.getPath()).canRead();
         for (android.content.UriPermission p : getContentResolver().getPersistedUriPermissions())
             if (p.isReadPermission() && p.getUri().equals(uri)) return true;
         return false;
@@ -97,30 +124,5 @@ public class StartActivity extends Page {
         } catch (SecurityException ignored) {
             // Wasn't held
         }
-    }
-
-    private void pick() {
-        try {
-            startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("video/*"), PICK);
-        } catch (ActivityNotFoundException e) {
-            findViewById(R.id.no_picker).setVisibility(View.VISIBLE);
-        }
-    }
-
-    @Override
-    protected void onActivityResult(int request, int result, Intent data) {
-        super.onActivityResult(request, result, data);
-        if (request != PICK || result != RESULT_OK || data == null || data.getData() == null) return;
-        try {
-            getContentResolver().takePersistableUriPermission(data.getData(), Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        } catch (SecurityException ignored) {
-            // Plays now all the same, it just can't be offered again
-        }
-        play(data.getData());
-    }
-
-    private void play(Uri uri) {
-        startActivity(new Intent(this, PlayerActivity.class).setAction(Intent.ACTION_VIEW).setData(uri)
-                              .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
     }
 }

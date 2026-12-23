@@ -71,11 +71,29 @@ final class Renderers extends DefaultRenderersFactory {
     }
 
     private List<MediaCodecInfo> hardwareFirst(String mimeType, boolean secure, boolean tunneling) throws MediaCodecUtil.DecoderQueryException {
-        if (failed.contains(mimeType)) return new ArrayList<>();
+        return failed.contains(mimeType) ? new ArrayList<>() : sorted(mimeType, secure, tunneling);
+    }
+
+    private static List<MediaCodecInfo> sorted(String mimeType, boolean secure, boolean tunneling) throws MediaCodecUtil.DecoderQueryException {
         List<MediaCodecInfo> all = new ArrayList<>(MediaCodecSelector.DEFAULT.getDecoderInfos(mimeType, secure, tunneling));
         // The phone's own order otherwise (sorting keeps it)
         if (MimeTypes.isVideo(mimeType)) all.sort((a, b) -> Boolean.compare(b.hardwareAccelerated, a.hardwareAccelerated));
         return all;
+    }
+
+    /** Who is going to decode such a picture, one of those in Facts. The player chooses the same way */
+    static int decodedBy(Context context, Format f) {
+        boolean own = Soft.decoder(f.sampleMimeType) != null;
+        try {
+            List<MediaCodecInfo> all = MediaCodecUtil.getDecoderInfosSortedByFormatSupport(
+                    context, MediaCodecUtil.getDecoderInfosSoftMatch(Renderers::sorted, f, false, false), f);
+            boolean fits = false;
+            for (MediaCodecInfo c : all) fits |= c.isFormatSupported(context, f);
+            if (all.isEmpty() || (!fits && own)) return own ? Facts.SOFTWARE : Facts.NOBODY;
+            return all.get(0).hardwareAccelerated ? Facts.HARDWARE : Facts.SOFTWARE;
+        } catch (MediaCodecUtil.DecoderQueryException e) {
+            return own ? Facts.SOFTWARE : Facts.NOBODY;
+        }
     }
 
     @Override

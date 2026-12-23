@@ -446,13 +446,27 @@ public class PlayingTest {
     /** Some headphones and parts of the system say "stop" when they mean something else: the video doesn't go away */
     @Test
     public void stopFromOutsideOnlyPauses() throws Exception {
+        Thread.sleep(PlayerService.LEFTOVERS_MS);
         play("wide.mp4");
         until("a picture", () -> happened("first picture shown") && !happened("stopped"));
         until("playing", () -> happened("ready"));
         shell("cmd media_session dispatch stop");
-        until("the pause", () -> happened("asked to stop"));
+        until("the pause", () -> happened(": paused"));
         Thread.sleep(500);
         assertTrue(main(() -> String.join("\n", Now.INSTANCE.events())), main(() -> !happened("stopped")));
+    }
+
+    /** The system's "stop" for a closed video can come when the next one is already playing */
+    @Test
+    public void lateStopLeavesTheNextVideoAlone() throws Exception {
+        play("wide.mp4");
+        until("a picture", () -> happened("first picture shown") && !happened("stopped"));
+        close();
+        play("wide.mp4");
+        until("playing", () -> happened("ready") && !happened("stopped"));
+        shell("cmd media_session dispatch stop");
+        until("the late stop", () -> happened(": ignored"));
+        assertTrue(main(() -> String.join("\n", Now.INSTANCE.events())), main(() -> !happened(": paused") && !happened("stopped")));
     }
 
     /** What the system sends for the notification of a video that's been closed, while the next one is already playing */

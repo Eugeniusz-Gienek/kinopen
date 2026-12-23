@@ -13,6 +13,63 @@
     <string name="no_picker">There\'s no app on this phone to pick files with. Use “Open with” in a file manager instead.</string>
     <string name="version">Version %s</string>
 
+    <!-- Videos on the phone -->
+    <string name="videos">Videos</string>
+    <string name="all_videos">All videos</string>
+    <string name="all_videos_count">All videos · %s</string>
+    <string name="storages">On this phone</string>
+    <string name="up_to">Up to “%s”</string>
+    <string name="more">Order and more</string>
+    <plurals name="count">
+        <item quantity="one">%d video</item>
+        <item quantity="other">%d videos</item>
+    </plurals>
+    <plurals name="folders">
+        <item quantity="one">%d folder</item>
+        <item quantity="other">%d folders</item>
+    </plurals>
+    <string name="folder_none">No videos</string>
+    <string name="by_name">By name</string>
+    <string name="newest_first">Newest first</string>
+    <string name="biggest_first">Biggest first</string>
+    <string name="most_detail_first">Highest resolution first</string>
+    <string name="phones_picker_once">Open the phone\'s file picker…</string>
+    <string name="facts_unreadable">Can\'t be read</string>
+    <string name="facts_no_sound">no sound</string>
+    <string name="facts_nobody">can\'t be decoded</string>
+    <string name="folder_empty">No videos and no folders here.\n\nShould there be some? Android keeps folders marked with .nomedia from Kinopen. The phone\'s file picker opens them, it\'s in the menu above.</string>
+    <string name="nothing_found">Nothing found</string>
+    <string name="access_title">Kinopen isn\'t allowed to see your videos yet</string>
+    <string name="access_about">It needs that to list them with their details. Kinopen has no internet permission, so nothing about them leaves the phone.</string>
+    <string name="access_allow">Allow it</string>
+    <string name="access_settings">Open Kinopen\'s settings in the phone</string>
+    <string name="access_picker">Use the phone\'s file picker instead</string>
+    <string name="access_some">Only the videos you\'ve picked for Kinopen are here. Tap to change that</string>
+    <string name="look_for">Name, folder, 4:4:4, SW…</string>
+    <string name="search_looking">Going through the folders, %d videos so far. Tap to stop</string>
+    <string name="search_running">Reading the videos: %1$d of %2$d. Tap to stop</string>
+    <string name="search_last">%1$s, searched %2$s. Tap to search again</string>
+    <string name="search_not_finished">%s, the search wasn\'t finished. Tap to go on</string>
+    <string name="search_title">Search the whole phone?</string>
+    <string name="search_about">Kinopen goes through all folders and looks into every video. With many of them the first time takes several minutes. You can go on using it meanwhile, but it has to stay open.</string>
+    <string name="search_again_title">Search again?</string>
+    <string name="search_again_about">Kinopen goes through all folders again and looks into the new and changed videos. That can take several minutes if there are many.</string>
+    <string name="search">Search</string>
+    <string name="cancel">Cancel</string>
+    <string name="gone">This video isn\'t there anymore</string>
+
+    <!-- Settings of the app -->
+    <string name="settings_player">Player</string>
+    <string name="settings_files">Finding videos</string>
+    <string name="turns">Turn the video with the phone</string>
+    <string name="turns_about">Off: wide videos always play in landscape, tall ones in portrait</string>
+    <string name="sound_when_locked_about">Off: locking the phone pauses the video</string>
+    <string name="phones_picker">Use the phone\'s file picker</string>
+    <string name="phones_picker_about">Instead of Kinopen\'s own. It can\'t show what kind of video a file is</string>
+    <string name="library">List of all videos</string>
+    <string name="library_about">Searches the whole phone once, which takes a while. New videos only get into the list when you search again</string>
+    <string name="search_again">Search again</string>
+
     <!-- Decoders -->
     <string name="decoders_title">What this phone can decode</string>
     <string name="decoders_about">As the phone itself says. Hardware is fast and saves the battery. Software works on the processor, which takes more power and may be too slow for 4K.</string>

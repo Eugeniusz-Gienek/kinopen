@@ -7,6 +7,7 @@ Kinopen plays videos that are on your phone. It doesn't collect anything about y
 - The videos you played last and where you stopped, so you can go on from there. You can remove them from the list.
 - Sound delays you set, with the names of the headphones or speakers they're for.
 - A few settings.
+- If you switch on the list of all videos: where they are on the phone and what kind of video each one is. Switching it off deletes that.
 
 None of it goes into Android's cloud backup.
 
@@ -18,7 +19,7 @@ If a video doesn't play right, you can make a report about it. It has the file's
 
 - Foreground service and wake lock: playing on in a small window, and with the screen locked if you switch that on.
 
-Kinopen sees only the videos you open with it.
+- Videos: only for Kinopen's own list of them. It's asked for when you open that list for the first time. From Android 14 on you can also pick some of them only. If you say no, you can still open videos with the phone's file picker or from a file manager, and Kinopen sees only those.
 
 ## Contact
 

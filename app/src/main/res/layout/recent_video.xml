@@ -32,6 +32,13 @@
             android:textColor="@color/text_dim"
             android:textSize="14sp" />
 
+        <TextView
+            android:id="@+id/video_facts"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/text_dim"
+            android:textSize="13sp" />
+
         <ProgressBar
             android:id="@+id/video_progress"
             style="?android:attr/progressBarStyleHorizontal"

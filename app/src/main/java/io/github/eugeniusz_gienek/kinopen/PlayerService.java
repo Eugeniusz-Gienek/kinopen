@@ -23,6 +23,7 @@ import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -69,11 +70,16 @@ public class PlayerService extends MediaSessionService {
     }
 
     /** Its screen is in front */
-    static boolean watched;
+    static volatile boolean watched;
+
+    /** For so long after a video was closed the system may still say "stop", and mean that one */
+    static final long LEFTOVERS_MS = 10_000;
+    private static long closed = -LEFTOVERS_MS;
 
     /** That's it with this video */
     static void close() {
         if (running == null) return;
+        closed = SystemClock.elapsedRealtime();
         running.player.stop();
         running.player.clearMediaItems();
     }
@@ -240,7 +246,13 @@ public class PlayerService extends MediaSessionService {
 
         @Override
         public void stop() {
-            Now.INSTANCE.note("asked to stop: paused");
+            MediaSession.ControllerInfo who = running == null ? null : running.session.getControllerForCurrentRequest();
+            String asked = "asked to stop" + (who == null ? "" : " by " + who.getPackageName());
+            if (watched && SystemClock.elapsedRealtime() - closed < LEFTOVERS_MS) {
+                Now.INSTANCE.note(asked + ": ignored, that's still for the video before");
+                return;
+            }
+            Now.INSTANCE.note(asked + ": paused");
             pause();
         }
     }

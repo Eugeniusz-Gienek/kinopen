@@ -1,0 +1,42 @@
+/*
+ * Copyright 2026 Eugeniusz-Gienek
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package io.github.eugeniusz_gienek.kinopen;
+
+import static org.junit.Assert.assertEquals;
+
+import org.junit.Test;
+
+public class TechTest {
+    @Test
+    public void ratesAsTheyAreMeant() {
+        assertEquals("50", Tech.rate(50.003f));
+        assertEquals("23.976", Tech.rate(23.976f));
+        assertEquals("24", Tech.rate(24.002f));
+        assertEquals("29.97", Tech.rate(29.9698f));
+        assertEquals("59.94", Tech.rate(59.94f));
+        assertEquals("17.5", Tech.rate(17.4988f));
+    }
+
+    @Test
+    public void whatHardwareOftenRefuses() {
+        assertEquals(" 4:4:4", Tech.special("video/avc", "avc1.F40034", 8));
+        assertEquals(" 4:2:2 10 bit", Tech.special("video/avc", "avc1.7A001F", 10));
+        assertEquals(" 10 bit", Tech.special("video/avc", "avc1.6E001F", 0));
+        assertEquals("", Tech.special("video/avc", "avc1.640033", 8));
+        assertEquals(" 10 bit", Tech.special("video/hevc", "hvc1.2.4.L153", 10));
+        assertEquals("", Tech.special("video/avc", null, 0));
+    }
+}

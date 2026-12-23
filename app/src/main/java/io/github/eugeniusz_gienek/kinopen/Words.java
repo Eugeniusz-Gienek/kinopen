@@ -16,7 +16,14 @@
 package io.github.eugeniusz_gienek.kinopen;
 
 import android.content.Context;
+import android.graphics.Typeface;
+import android.text.SpannableStringBuilder;
+import android.text.format.Formatter;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.StyleSpan;
 
+import java.text.DateFormat;
+import java.util.Date;
 import java.util.Locale;
 
 /** Times and values as they're shown */
@@ -32,5 +39,36 @@ final class Words {
 
     static String delay(Context context, int ms) {
         return ms == 0 ? context.getString(R.string.delay_none) : context.getString(R.string.delay_value, ms);
+    }
+
+    /** How far a search for all videos has got */
+    static String search(Context context, Library l) {
+        return l.total() == 0 ? context.getString(R.string.search_looking, l.done()) : context.getString(R.string.search_running, l.done(), l.total());
+    }
+
+    static String when(long time) {
+        return DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(new Date(time));
+    }
+
+    static String size(Context context, long bytes) {
+        return Formatter.formatShortFileSize(context, bytes);
+    }
+
+    /** Two lines: "3840×1632 · 50 fps · H.264 4:4:4" and "SW · FLAC 2.0 · 1.9 GB" (without a size if it's 0) */
+    static CharSequence facts(Context context, Facts f, long bytes) {
+        SpannableStringBuilder b = new SpannableStringBuilder();
+        String dot = " · ", size = bytes > 0 ? size(context, bytes) : null;
+        if (f.unreadable()) return b.append(context.getString(R.string.facts_unreadable)).append(size == null ? "" : dot + size);
+        if (f.picture != null) {
+            b.append(f.picture).append("\n");
+            boolean nobody = f.decodedBy == Facts.NOBODY, hardware = f.decodedBy == Facts.HARDWARE;
+            int from = b.length();
+            b.append(context.getString(nobody ? R.string.facts_nobody : hardware ? R.string.pill_hardware : R.string.pill_software));
+            b.setSpan(new ForegroundColorSpan(context.getColor(hardware ? R.color.hardware : R.color.software)), from, b.length(), 0);
+            b.setSpan(new StyleSpan(Typeface.BOLD), from, b.length(), 0);
+            b.append(dot);
+        }
+        b.append(f.sound == null ? context.getString(R.string.facts_no_sound) : f.sound);
+        return size == null ? b : b.append(dot).append(size);
     }
 }

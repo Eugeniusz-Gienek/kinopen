@@ -43,13 +43,18 @@
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/no_picker"
+            android:id="@+id/all_videos"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/no_picker"
-            android:textColor="@color/software"
-            android:textSize="15sp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/card"
+            android:gravity="center_vertical"
+            android:minHeight="56dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:text="@string/all_videos"
+            android:textColor="@color/text"
+            android:textSize="16sp"
             android:visibility="gone" />
 
         <TextView
@@ -77,10 +82,24 @@
             android:orientation="vertical" />
 
         <TextView
-            android:id="@+id/decoders"
+            android:id="@+id/settings"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="28dp"
+            android:background="@drawable/card"
+            android:gravity="center_vertical"
+            android:minHeight="56dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:text="@string/settings"
+            android:textColor="@color/text"
+            android:textSize="16sp" />
+
+        <TextView
+            android:id="@+id/decoders"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
             android:background="@drawable/card"
             android:gravity="center_vertical"
             android:minHeight="56dp"

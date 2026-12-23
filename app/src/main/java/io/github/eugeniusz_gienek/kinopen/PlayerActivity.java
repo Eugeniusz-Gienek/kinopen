@@ -23,7 +23,6 @@ import android.content.ClipboardManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
@@ -96,7 +95,6 @@ public class PlayerActivity extends Activity implements Touches.Does {
     private static final float FAST = 2;
     private static final int CONNECT_TRIES = 10;
     private static final int SAVE = 1;
-    private static final String PREFS = "player", PREF_LOCKED = "sound_when_locked";
     private static final int TOP = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
 
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -247,7 +245,7 @@ public class PlayerActivity extends Activity implements Touches.Does {
             if (mine == starts) {
                 // Closed: that's it. Left some other way, or the small window was closed: paused. Locked: as set
                 if (isFinishing()) PlayerService.close();
-                else if (!screenLocked() || !prefs().getBoolean(PREF_LOCKED, false)) controller.pause();
+                else if (!screenLocked() || !Choices.on(this, Choices.SOUND_WHEN_LOCKED)) controller.pause();
                 controller.clearVideoSurfaceView(stage);
             }
         }
@@ -273,10 +271,6 @@ public class PlayerActivity extends Activity implements Touches.Does {
     private boolean screenLocked() {
         PowerManager power = getSystemService(PowerManager.class);
         return power != null && !power.isInteractive();
-    }
-
-    private SharedPreferences prefs() {
-        return getSharedPreferences(PREFS, MODE_PRIVATE);
     }
 
     // ---- The video
@@ -364,11 +358,18 @@ public class PlayerActivity extends Activity implements Touches.Does {
         if (size.width <= 0 || size.height <= 0) return;
         videoWidth = Math.round(size.width * size.pixelWidthHeightRatio);
         videoHeight = size.height;
-        if (!inPip()) setRequestedOrientation(videoWidth >= videoHeight ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-                                                                        : ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT);
+        turn();
         decidePanel();
         place();
         updatePip();
+    }
+
+    /** Lying for a wide video and standing for a tall one, or however the phone is held */
+    private void turn() {
+        if (videoWidth <= 0 || inPip()) return;
+        setRequestedOrientation(Choices.on(this, Choices.TURNS) ? ActivityInfo.SCREEN_ORIENTATION_SENSOR
+                                : videoWidth >= videoHeight ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                                                            : ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT);
     }
 
     private void showAll() {
@@ -889,6 +890,16 @@ public class PlayerActivity extends Activity implements Touches.Does {
         sheetRows.addView(row);
     }
 
+    /** One of the settings for the whole app */
+    private void toggle(int text, String what, @Nullable Runnable then) {
+        boolean on = Choices.on(this, what);
+        row(getString(text), getString(on ? R.string.on : R.string.off), on, () -> {
+            Choices.set(this, what, !on);
+            if (then != null) then.run();
+            mainSheet();
+        });
+    }
+
     private void mainSheet() {
         if (controller == null) return;
         sheet(R.string.settings, true);
@@ -897,11 +908,8 @@ public class PlayerActivity extends Activity implements Touches.Does {
         row(getString(R.string.sound_delay), Words.delay(this, SoundDelay.of(this, SoundDelay.output(this))), false,
             () -> openSheet(this::delaySheet));
         row(getString(R.string.speed), speed(controller.getPlaybackParameters().speed), false, () -> openSheet(this::speedSheet));
-        boolean goesOn = prefs().getBoolean(PREF_LOCKED, false);
-        row(getString(R.string.sound_when_locked), getString(goesOn ? R.string.on : R.string.off), goesOn, () -> {
-            prefs().edit().putBoolean(PREF_LOCKED, !goesOn).apply();
-            mainSheet();
-        });
+        toggle(R.string.turns, Choices.TURNS, this::turn);
+        toggle(R.string.sound_when_locked, Choices.SOUND_WHEN_LOCKED, null);
         row(getString(R.string.details), null, false, () -> openSheet(this::detailsSheet));
     }
 

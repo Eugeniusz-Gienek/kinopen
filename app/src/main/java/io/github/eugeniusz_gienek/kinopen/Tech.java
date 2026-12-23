@@ -35,12 +35,57 @@ final class Tech {
 
     static String video(Format f) {
         List<String> parts = new ArrayList<>();
-        add(parts, codec(f.sampleMimeType));
+        add(parts, kind(f));
         if (f.width > 0 && f.height > 0) parts.add(f.width + "×" + f.height);
-        if (f.frameRate > 0) parts.add(number(f.frameRate) + " fps");
+        if (f.frameRate > 0) parts.add(rate(f.frameRate) + " fps");
         add(parts, hdr(f));
         add(parts, bitrate(f.bitrate));
         return String.join(DOT, parts);
+    }
+
+    /** For lists, as it's seen: "3840×1632 · 50 fps · H.264 4:4:4" */
+    static String picture(Format f) {
+        List<String> parts = new ArrayList<>();
+        boolean aside = f.rotationDegrees % 180 != 0;
+        if (f.width > 0 && f.height > 0) parts.add(aside ? f.height + "×" + f.width : f.width + "×" + f.height);
+        if (f.frameRate > 0) parts.add(rate(f.frameRate) + " fps");
+        add(parts, kind(f));
+        add(parts, hdr(f));
+        return String.join(DOT, parts);
+    }
+
+    /** "FLAC 2.0" */
+    static String sound(Format f) {
+        String codec = codec(f.sampleMimeType);
+        return (codec == null ? "?" : codec) + (f.channelCount > 0 ? " " + channels(f.channelCount) : "");
+    }
+
+    /** The codec, and what's special about it: that's often why the phone's decoders don't take one */
+    @Nullable
+    private static String kind(Format f) {
+        String codec = codec(f.sampleMimeType);
+        return codec == null ? null : codec + special(f.sampleMimeType, f.codecs, f.colorInfo == null ? 0 : f.colorInfo.lumaBitdepth);
+    }
+
+    /** From the profile in "avc1.F40034" and the like */
+    static String special(@Nullable String mime, @Nullable String codecs, int bits) {
+        String colours = "";
+        if (MimeTypes.VIDEO_H264.equals(mime) && codecs != null && codecs.matches("avc[1-4]\\.[0-9a-fA-F]{6}")) {
+            int profile = Integer.parseInt(codecs.substring(5, 7), 16);
+            if (profile == 244 || profile == 44) colours = " 4:4:4";
+            if (profile == 122) colours = " 4:2:2";
+            if (profile == 110 && bits <= 0) bits = 10;
+        }
+        return colours + (bits > 8 ? " " + bits + " bit" : "");
+    }
+
+    private static final double[] USUAL = {24000 / 1001.0, 24, 25, 30000 / 1001.0, 30, 48, 50, 60000 / 1001.0, 60, 100, 120000 / 1001.0, 120};
+
+    /** Counted from a file's length it's often off by a hair: 50.003 is 50 */
+    static String rate(float fps) {
+        double best = fps;
+        for (double u : USUAL) if (Math.abs(fps - u) < u * 0.0004 && (best == fps || Math.abs(fps - u) < Math.abs(fps - best))) best = u;
+        return number(best == fps ? Math.round(fps * 100) / 100f : (float) best);
     }
 
     /** The kind of HDR, or null for a normal picture */

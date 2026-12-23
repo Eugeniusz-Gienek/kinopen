@@ -16,16 +16,23 @@
 package io.github.eugeniusz_gienek.kinopen;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
 import android.graphics.Insets;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowInsets;
+import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 
-/** A page that scrolls behind the system's bars, with its content clear of them */
+/** A page that scrolls behind the system's bars, with its content clear of them. And what several of them do */
 abstract class Page extends Activity {
+    private static final int PICK = 1;
+
     @Override
     protected void onCreate(@Nullable Bundle state) {
         super.onCreate(state);
@@ -38,9 +45,49 @@ abstract class Page extends Activity {
             return;
         }
         page.setOnApplyWindowInsetsListener((v, all) -> {
-            Insets i = all.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+            Insets i = all.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
             v.setPadding(i.left, i.top, i.right, i.bottom);
             return all;
         });
+    }
+
+    void play(Uri uri) {
+        startActivity(new Intent(this, PlayerActivity.class).setAction(Intent.ACTION_VIEW).setData(uri)
+                              .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
+    }
+
+    /** With the phone's own picker, which also knows USB sticks and clouds. It needs no permission */
+    void pick() {
+        try {
+            startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("video/*"), PICK);
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, R.string.no_picker, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        if (request != PICK || result != RESULT_OK || data == null || data.getData() == null) return;
+        try {
+            getContentResolver().takePersistableUriPermission(data.getData(), Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        } catch (SecurityException ignored) {
+            // Plays now all the same, it just can't be offered again
+        }
+        play(data.getData());
+    }
+
+    /** It takes long, so nobody should start it by accident. Not: it was the first time, and the answer was no */
+    void askToSearch(@Nullable Runnable not) {
+        boolean again = Library.of(this).searchedAt() > 0;
+        new AlertDialog.Builder(this)
+                .setTitle(again ? R.string.search_again_title : R.string.search_title)
+                .setMessage(again ? R.string.search_again_about : R.string.search_about)
+                .setPositiveButton(R.string.search, (d, which) -> Library.of(this).search())
+                .setNegativeButton(R.string.cancel, (d, which) -> d.cancel())
+                .setOnCancelListener(d -> {
+                    if (not != null) not.run();
+                })
+                .show();
     }
 }

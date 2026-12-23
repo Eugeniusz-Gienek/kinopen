@@ -35,6 +35,7 @@ import androidx.media3.extractor.ForwardingTrackOutput;
 import androidx.media3.extractor.PositionHolder;
 import androidx.media3.extractor.SeekMap;
 import androidx.media3.extractor.TrackOutput;
+import androidx.media3.extractor.mp4.Mp4Extractor;
 
 import java.io.IOException;
 import java.util.List;
@@ -54,7 +55,16 @@ final class Files extends ForwardingExtractorsFactory {
     private static final long ENOUGH_US = 1_000_000;
 
     Files() {
-        super(new DefaultExtractorsFactory());
+        this(new DefaultExtractorsFactory());
+    }
+
+    private Files(DefaultExtractorsFactory reading) {
+        super(reading);
+    }
+
+    /** Only what kind of video it is. Where each picture is in the file doesn't matter, which saves a lot of time and memory */
+    static Files forFacts() {
+        return new Files(new DefaultExtractorsFactory().setMp4ExtractorFlags(Mp4Extractor.FLAG_OMIT_TRACK_SAMPLE_TABLE));
     }
 
     @NonNull

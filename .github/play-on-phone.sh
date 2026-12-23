@@ -8,6 +8,10 @@ for home in com.android.launcher3 com.google.android.apps.nexuslauncher; do
     adb shell pm disable-user --user 0 $home > /dev/null 2>&1
 done
 ./gradlew --no-daemon installDebug installDebugAndroidTest || exit 1
+# Some videos in the phone's own folders, put there by somebody else
+for in in "Movies/Clips" "Movies/Clips/Odd ones"; do adb shell mkdir -p "'/sdcard/$in'"; done
+for clip in wide.mp4 dts.mkv broken.mp4; do adb push app/src/androidTest/assets/$clip "/sdcard/Movies/Clips/$clip" > /dev/null; done
+for clip in 444.mp4 422-10.mkv pcm.mp4; do adb push app/src/androidTest/assets/$clip "/sdcard/Movies/Clips/Odd ones/$clip" > /dev/null; done
 # "... isn't responding" from the start of the phone: wait, please
 for try in 1 2 3 4 5 6; do
     sleep 5
