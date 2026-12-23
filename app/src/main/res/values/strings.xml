@@ -20,6 +20,12 @@
     <string name="decoder_software">Software</string>
     <string name="decoder_software_only">Software only</string>
     <string name="decoder_none">Not on this phone</string>
+    <string name="decoder_own">Software: Kinopen\'s own</string>
+    <string name="sound">Sound</string>
+    <string name="sound_phone">the phone</string>
+    <string name="sound_own">Kinopen\'s own decoder</string>
+    <string name="sound_none">not on this phone</string>
+    <string name="own_about">Kinopen has decoders of its own, too, for what the phone doesn\'t take. They\'re made of FFmpeg %s (ffmpeg.org), under the LGPL 2.1 or later.</string>
     <string name="decoder_size">up to %1$d×%2$d</string>
     <string name="decoder_size_unknown">size unknown</string>
     <string name="decoder_4k">4K at up to %d fps</string>
@@ -46,6 +52,8 @@
     <string name="bubble_fast">2×</string>
     <string name="bubble_fills">Fills the screen</string>
     <string name="bubble_fills_lost">Fills the screen, %d%% of the picture is cut off</string>
+    <!-- How many times bigger than the whole picture -->
+    <string name="bubble_zoom">%.1f×</string>
     <string name="bubble_whole">The whole picture</string>
 
     <!-- Player settings -->
@@ -55,7 +63,7 @@
     <string name="sound_delay">Sound delay</string>
     <string name="sound_when_locked">Keep the sound when the screen is locked</string>
     <string name="small_window">Small window</string>
-    <string name="small_window_about">Or drag the video down</string>
+    <string name="small_window_off">Small windows are switched off for Kinopen in the phone\'s settings</string>
     <string name="details">Technical details</string>
     <string name="off">Off</string>
     <string name="on">On</string>
@@ -100,6 +108,9 @@
     <string name="info_sound">Sound: %s</string>
     <string name="info_output">Sound goes to: %1$s, %2$s</string>
     <string name="unknown">not known</string>
+    <string name="unknown_kind">of an unknown kind</string>
+    <string name="decode_own">Decode it in software instead</string>
+    <string name="decode_own_about">Only this video, in case its picture looks wrong</string>
 
     <!-- Report -->
     <string name="report_copy">Copy report</string>

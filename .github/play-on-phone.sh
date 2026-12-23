@@ -18,7 +18,7 @@ for try in 1 2 3 4 5 6; do
     echo "Closing a dialog at $wait"
     adb shell input tap $(((left + right) / 2)) $(((top + bottom) / 2))
 done
-adb logcat -c
+adb logcat -G 16M; adb logcat -c
 adb shell am instrument -w -r io.github.eugeniusz_gienek.kinopen.test/androidx.test.runner.AndroidJUnitRunner | tee result.txt
 mkdir -p pictures
 adb pull /sdcard/Android/data/io.github.eugeniusz_gienek.kinopen/files/pictures/. pictures/ || true
@@ -33,15 +33,21 @@ fi
 app=io.github.eugeniusz_gienek.kinopen
 adb install -r app/build/outputs/apk/release/app-release.apk || exit 1
 adb logcat -c
-adb shell am start -W -n $app/.PlayerActivity -a android.intent.action.VIEW -t video/mp4 -d file:///data/user/0/$app/files/wide.mp4
-for try in $(seq 1 15); do
-    sleep 2
-    adb shell dumpsys media_session | grep -A12 "$app" | grep -q 'state=PLAYING' && playing=yes && break
+# With the phone's decoder, and with Kinopen's own
+for clip in wide 444; do
+    playing=
+    adb shell am start -W -n $app/.PlayerActivity -a android.intent.action.VIEW -t video/mp4 -d file:///data/user/0/$app/files/$clip.mp4
+    for try in $(seq 1 15); do
+        sleep 1
+        session=$(adb shell dumpsys media_session | grep -A20 "$app")
+        [[ $session == *state=PLAYING* && $session == *"$clip.mp4"* ]] && playing=yes && break
+    done
+    [ -n "$playing" ] || break
 done
 sleep 1
 adb exec-out screencap -p > pictures/9-release.png
 adb logcat -d -v time AndroidRuntime:E ExoPlayerImplInternal:E '*:S' | tee pictures/release-errors.txt
-[ "${playing:-}" = yes ] && echo "The release build plays" && exit 0
-echo "::error::The release build doesn't play"
+[ -n "$playing" ] && echo "The release build plays" && exit 0
+echo "::error::The release build doesn't play $clip.mp4"
 adb shell dumpsys media_session | head -60
 exit 1

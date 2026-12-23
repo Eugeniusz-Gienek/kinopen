@@ -80,6 +80,8 @@ final class Tech {
             case MimeTypes.VIDEO_VP8: return "VP8";
             case MimeTypes.VIDEO_MPEG2: return "MPEG-2";
             case MimeTypes.VIDEO_MP4V: return "MPEG-4";
+            case MimeTypes.VIDEO_MJPEG: return "Motion JPEG";
+            case MimeTypes.VIDEO_VC1: return "VC-1";
             case MimeTypes.VIDEO_DOLBY_VISION: return "Dolby Vision";
             case MimeTypes.AUDIO_AAC: return "AAC";
             case MimeTypes.AUDIO_AC3: return "AC-3";
@@ -96,6 +98,7 @@ final class Tech {
             case MimeTypes.AUDIO_RAW: return "PCM";
             default:
                 int slash = mime.indexOf('/');
+                if (mime.endsWith("/x-unknown")) return null;
                 String name = slash >= 0 ? mime.substring(slash + 1) : mime;
                 if (name.startsWith("x-")) name = name.substring(2);
                 return name.toUpperCase(Locale.ROOT);
@@ -105,7 +108,8 @@ final class Tech {
     /** The language's name in the phone's language ("pl" → "Polish"), or the code when there's no name for it */
     @Nullable
     static String language(@Nullable String code) {
-        if (code == null || code.isEmpty() || "und".equals(code)) return null;
+        // Some files have rubbish there
+        if (code == null || !code.matches("[a-zA-Z]{2,3}([-_].*)?") || "und".equals(code)) return null;
         String name = Locale.forLanguageTag(code).getDisplayLanguage();
         return name.isEmpty() ? code : name;
     }

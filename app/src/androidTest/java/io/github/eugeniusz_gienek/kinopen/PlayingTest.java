@@ -25,6 +25,9 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.net.Uri;
+import android.os.SystemClock;
+import android.view.InputDevice;
+import android.view.MotionEvent;
 import android.view.View;
 import android.widget.TextView;
 
@@ -149,13 +152,12 @@ public class PlayingTest {
         on.runOnMainSync(() -> ((PlayerActivity) activity).tap());
         assertTrue(main(() -> !visible(R.id.sheet)));
 
-        on.runOnMainSync(() -> ((PlayerActivity) activity).pinch(true));
-        until("the picture filling the screen", () -> {
-            View stage = activity.findViewById(R.id.stage), root = activity.findViewById(R.id.root);
-            return stage.getWidth() >= root.getWidth() && stage.getHeight() >= root.getHeight();
-        });
+        showControls();
+        click(R.id.fill);
+        until("the picture filling the screen", () -> covers() && !animating());
         picture("4-fills");
 
+        showControls();
         click(R.id.pill_decoder);
         picture("5-details");
         String details = main(() -> texts(activity.findViewById(R.id.sheet_rows)));
@@ -214,6 +216,123 @@ public class PlayingTest {
         assertTrue(main(() -> !happened("ERROR")));
     }
 
+    private boolean animating() {
+        return Math.abs(stage().getScaleX() - ((PlayerActivity) activity).size()) > 0.001f;
+    }
+
+    private View stage() {
+        return activity.findViewById(R.id.stage);
+    }
+
+    /** No black at any edge */
+    private boolean covers() {
+        View stage = stage(), root = activity.findViewById(R.id.root);
+        return stage.getWidth() * stage.getScaleX() >= root.getWidth() - 1 && stage.getHeight() * stage.getScaleY() >= root.getHeight() - 1;
+    }
+
+    private void send(long down, int action, float[]... fingers) {
+        MotionEvent.PointerProperties[] who = new MotionEvent.PointerProperties[fingers.length];
+        MotionEvent.PointerCoords[] where = new MotionEvent.PointerCoords[fingers.length];
+        for (int n = 0; n < fingers.length; n++) {
+            who[n] = new MotionEvent.PointerProperties();
+            who[n].id = n;
+            who[n].toolType = MotionEvent.TOOL_TYPE_FINGER;
+            where[n] = new MotionEvent.PointerCoords();
+            where[n].x = fingers[n][0];
+            where[n].y = fingers[n][1];
+            where[n].pressure = where[n].size = 1;
+        }
+        MotionEvent e = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, fingers.length, who, where, 0, 0, 1, 1, 0, 0,
+                                           InputDevice.SOURCE_TOUCHSCREEN, 0);
+        on.getUiAutomation().injectInputEvent(e, true);
+        e.recycle();
+    }
+
+    /** Two fingers side by side around the middle of the screen, from this far apart to that far (parts of its width) */
+    private void fingers(float from, float to) throws Exception {
+        View root = activity.findViewById(R.id.root);
+        float x = root.getWidth() / 2f, y = root.getHeight() / 2f, w = root.getWidth() / 2f;
+        long down = SystemClock.uptimeMillis();
+        int second = MotionEvent.ACTION_POINTER_DOWN | 1 << MotionEvent.ACTION_POINTER_INDEX_SHIFT;
+        float[] l = {x - w * from, y}, r = {x + w * from, y};
+        send(down, MotionEvent.ACTION_DOWN, l);
+        send(down, second, l, r);
+        for (int n = 1; n <= 12; n++) {
+            float apart = from + (to - from) * n / 12;
+            l = new float[]{x - w * apart, y};
+            r = new float[]{x + w * apart, y};
+            send(down, MotionEvent.ACTION_MOVE, l, r);
+        }
+        send(down, MotionEvent.ACTION_POINTER_UP | 1 << MotionEvent.ACTION_POINTER_INDEX_SHIFT, l, r);
+        send(down, MotionEvent.ACTION_UP, l);
+        until("the picture at rest", () -> !animating());
+    }
+
+    @Test
+    public void twoFingersFillThenZoomThenBack() throws Exception {
+        play("wide.mp4");
+        until("a picture", () -> happened("first picture shown") && !happened("stopped"));
+        until("landscape", () -> activity.findViewById(R.id.root).getWidth() > activity.findViewById(R.id.root).getHeight());
+        assertEquals(1, stage().getScaleX(), 0);
+        fingers(0.1f, 0.4f);
+        assertTrue(main(this::covers));
+        float fills = main(() -> stage().getScaleX());
+        assertTrue("" + fills, fills < 1.2f);
+        fingers(0.1f, 0.3f);
+        float big = main(() -> stage().getScaleX());
+        assertTrue("" + big, big > fills * 1.8f);
+
+        // One finger moves it now
+        View root = activity.findViewById(R.id.root);
+        float x = root.getWidth() / 2f, y = root.getHeight() / 2f, before = main(() -> stage().getTranslationX());
+        long down = SystemClock.uptimeMillis();
+        send(down, MotionEvent.ACTION_DOWN, new float[]{x, y});
+        for (int n = 1; n <= 10; n++) send(down, MotionEvent.ACTION_MOVE, new float[]{x + 30 * n, y + 10 * n});
+        send(down, MotionEvent.ACTION_UP, new float[]{x + 300, y + 100});
+        float after = main(() -> stage().getTranslationX());
+        assertTrue(before + " " + after, after > before + 150);
+        picture("4c-zoomed");
+        assertTrue(main(this::covers));
+
+        fingers(0.4f, 0.2f);
+        fingers(0.4f, 0.25f);
+        assertEquals(fills, main(() -> stage().getScaleX()), 0.01f);
+        fingers(0.4f, 0.3f);
+        assertEquals(1, main(() -> stage().getScaleX()), 0);
+        assertEquals(0, main(() -> stage().getTranslationX()), 0);
+    }
+
+    @Test
+    public void crossClosesAndArrowMakesItSmall() throws Exception {
+        play("wide.mp4");
+        until("a picture", () -> happened("first picture shown") && !happened("stopped"));
+        showControls();
+        if (main(() -> visible(R.id.small_window))) {
+            click(R.id.small_window);
+            until("the small window", () -> android.os.Build.VERSION.SDK_INT < 24 || activity.isInPictureInPictureMode());
+            Thread.sleep(1500);
+            picture("4d-small");
+            assertTrue(main(() -> !happened("stopped") && !activity.isFinishing()));
+            close();
+            play("wide.mp4");
+            until("a picture", () -> happened("first picture shown") && !happened("stopped"));
+            showControls();
+        }
+        click(R.id.close);
+        assertTrue(main(() -> activity.isFinishing()));
+    }
+
+    /** PCM sound in an MP4, which phones don't understand by themselves, and subtitles that claim to go on for much longer */
+    @Test
+    public void playsTheOddOnes() throws Exception {
+        play("pcm.mp4");
+        until("a picture", () -> happened("first picture shown") && !happened("stopped"));
+        assertTrue(main(() -> !visible(R.id.banner)));
+        assertTrue(main(() -> String.join("\n", Now.INSTANCE.events())), main(() -> happened("sound format") && happened("audio/raw")));
+        until("its real length", () -> ((TextView) activity.findViewById(R.id.time)).getText().toString().endsWith("0:04"));
+        until("the end", () -> happened("the end"));
+    }
+
     @Test
     public void jumpsAndRemembers() throws Exception {
         play("wide.mp4");
@@ -256,16 +375,111 @@ public class PlayingTest {
         assertTrue(main(() -> !happened("ERROR")));
     }
 
+    /** Nobody's decoder takes this one */
     @Test
     public void saysWhatHasNoSound() throws Exception {
+        play("wma.mkv");
+        until("a picture", () -> happened("first picture shown") && !happened("stopped"));
+        until("the note about the sound", () -> visible(R.id.banner));
+        picture("6-no-sound");
+    }
+
+    /** DTS: the phone's decoder if it has one, or Kinopen's */
+    @Test
+    public void playsSoundThePhoneDoesnt() throws Exception {
+        assertTrue(Soft.THERE);
         play("dts.mkv");
         until("a picture", () -> happened("first picture shown") && !happened("stopped"));
-        // Some phones can play DTS
-        if (main(() -> Now.INSTANCE.audioDecoder != null)) return;
-        until("the note about the sound", () -> visible(R.id.banner));
-        String text = main(() -> ((TextView) activity.findViewById(R.id.banner_text)).getText().toString());
-        assertTrue(text, text.contains("DTS"));
-        picture("6-no-sound");
+        until("a decoder for the sound", () -> Now.INSTANCE.audioDecoder != null);
+        if (!Decoders.sound("audio/vnd.dts")) assertEquals("FFmpeg dca", main(() -> Now.INSTANCE.audioDecoder));
+        until("the end", () -> happened("the end"));
+        assertTrue(main(() -> !visible(R.id.banner) && !happened("ERROR") && !happened("PROBLEM")));
+    }
+
+    /** The bars' colours on the screen, a little off is fine */
+    private void bars() throws Exception {
+        int[] want = {0xffffff, 0xc8c800, 0x00c8c8, 0x00c800, 0xc800c8, 0xc80000, 0x0000c8, 0x101010};
+        on.runOnMainSync(() -> {
+            if (visible(R.id.controls)) ((PlayerActivity) activity).tap();
+        });
+        String off = "";
+        for (int tries = 0; tries < 10; tries++) {
+            Thread.sleep(700);
+            Bitmap b = on.getUiAutomation().takeScreenshot();
+            if (b == null) continue;
+            b = b.copy(Bitmap.Config.ARGB_8888, false);
+            int w = b.getHeight() * 1280 / 720, left = (b.getWidth() - w) / 2;
+            off = "";
+            for (int n = 0; n < 8; n++) {
+                int is = b.getPixel(left + w * (2 * n + 1) / 16, b.getHeight() / 4);
+                for (int shift = 0; shift < 24; shift += 8)
+                    if (Math.abs((is >> shift & 255) - (want[n] >> shift & 255)) > 14)
+                        off += " bar " + n + " is " + Integer.toHexString(is) + " instead of " + Integer.toHexString(want[n]);
+            }
+            if (off.isEmpty()) return;
+        }
+        picture("failed");
+        throw new AssertionError("Wrong colours:" + off + "\n" + String.join("\n", main(Now.INSTANCE::events)));
+    }
+
+    /** What no phone decodes, in the right colours, and still there after a jump */
+    @Test
+    public void playsPicturesThePhoneDoesnt() throws Exception {
+        for (String clip : new String[]{"444.mp4", "422-10.mkv"}) {
+            play(clip);
+            until("a picture", () -> happened("first picture shown") && !happened("stopped"));
+            assertEquals("FFmpeg h264", main(() -> Now.INSTANCE.videoDecoder));
+            bars();
+            if (clip.startsWith("444")) {
+                showControls();
+                picture("6b-software");
+            }
+            on.runOnMainSync(() -> ((PlayerActivity) activity).jump(false, 1));
+            until("the start again", () -> ((TextView) activity.findViewById(R.id.time)).getText().toString().startsWith("0:0"));
+            bars();
+            until("the end", () -> happened("the end"));
+            assertTrue(main(() -> String.join("\n", Now.INSTANCE.events())), main(() -> !happened("ERROR") && !happened("PROBLEM")));
+            close();
+        }
+    }
+
+    /** Some headphones and parts of the system say "stop" when they mean something else: the video doesn't go away */
+    @Test
+    public void stopFromOutsideOnlyPauses() throws Exception {
+        play("wide.mp4");
+        until("a picture", () -> happened("first picture shown") && !happened("stopped"));
+        until("playing", () -> happened("ready"));
+        shell("cmd media_session dispatch stop");
+        until("the pause", () -> happened("asked to stop"));
+        Thread.sleep(500);
+        assertTrue(main(() -> String.join("\n", Now.INSTANCE.events())), main(() -> !happened("stopped")));
+    }
+
+    /** What the system sends for the notification of a video that's been closed, while the next one is already playing */
+    @Test
+    public void goneNotificationLeavesTheVideoAlone() throws Exception {
+        play("wide.mp4");
+        until("playing", () -> happened("ready") && !happened("stopped"));
+        app.startService(new Intent(Intent.ACTION_MEDIA_BUTTON).setClass(app, PlayerService.class)
+                .putExtra(Intent.EXTRA_KEY_EVENT, new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_MEDIA_STOP))
+                .putExtra("androidx.media3.session.NOTIFICATION_DISMISSED_EVENT_KEY", true));
+        Thread.sleep(2000);
+        assertTrue(main(() -> String.join("\n", Now.INSTANCE.events())), main(() -> !happened("stop")));
+    }
+
+    /** On the same surface, one after the other: the phone's decoder, Kinopen's, and the phone's again */
+    @Test
+    public void takesTurnsWithThePhonesDecoder() throws Exception {
+        play("wide.mp4");
+        until("a picture", () -> happened("first picture shown") && !happened("stopped"));
+        String phones = main(() -> Now.INSTANCE.videoDecoder);
+        for (boolean own : new boolean[]{true, false}) {
+            on.runOnMainSync(() -> PlayerService.decodeOwn("video/avc", own));
+            until("the other decoder", () -> (own ? "FFmpeg h264" : phones).equals(Now.INSTANCE.videoDecoder));
+            Thread.sleep(2500);
+            if (own) picture("6c-own");
+            assertTrue(main(() -> String.join("\n", Now.INSTANCE.events())), main(() -> !happened("ERROR") && !happened("PROBLEM")));
+        }
     }
 
     @Test

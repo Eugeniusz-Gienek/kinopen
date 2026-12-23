@@ -62,10 +62,20 @@ final class Decoders {
         return all;
     }
 
+    /** Whether the phone itself decodes that kind of sound */
+    static boolean sound(String mime) {
+        for (MediaCodecInfo c : new MediaCodecList(MediaCodecList.REGULAR_CODECS).getCodecInfos()) {
+            if (c.isEncoder()) continue;
+            for (String m : c.getSupportedTypes()) if (m.equalsIgnoreCase(mime)) return true;
+        }
+        return false;
+    }
+
     /** Null: no decoder of that name */
     @Nullable
     static Boolean hardware(@Nullable String name) {
         if (name == null) return null;
+        if (name.startsWith(Soft.NAME)) return false;
         for (MediaCodecInfo c : new MediaCodecList(MediaCodecList.ALL_CODECS).getCodecInfos())
             if (c.getName().equalsIgnoreCase(name)) return hardware(c);
         return null;

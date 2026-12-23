@@ -144,7 +144,12 @@ final class Container {
                     // MOV files have a second one inside minf that says nothing about the kind of track
                     if (handler.isEmpty()) handler = text(bytes(inside + 8, 4), 0, 4);
                     break;
-                case "stsz": samples = u32(bytes(inside + 8, 4), 0); break;
+                case "stsz": {
+                    byte[] b = bytes(inside + 4, 8);
+                    samples = u32(b, 4);
+                    if (codec.endsWith("pcm") && u32(b, 0) > 0) detail += ", " + u32(b, 0) + " bytes each";
+                    break;
+                }
                 case "stsd": sampleDescription(inside + 8, end); break;
                 default:
             }
@@ -176,6 +181,7 @@ final class Container {
             else if (type.equals("hvcC") && h.length >= 21) detail += ", profile " + (h[9] & 31) + " level " + (h[20] & 255) / 30f;
             else if (type.equals("colr") && h.length >= 18 && text(h, 8, 2).equals("nc"))
                 detail += ", colours " + u16(h, 12) + "/" + u16(h, 14) + "/" + u16(h, 16);
+            else if (type.equals("pcmC") && h.length >= 14) detail += ", pcmC says " + (h[13] & 255) + " bits";
             else if (type.equals("sinf")) detail += ", ENCRYPTED";
             else if (type.equals("dvcC") || type.equals("dvvC")) detail += ", Dolby Vision profile " + ((h[10] & 255) >> 1);
             else if (!type.equals("pasp") && !type.equals("fiel") && !type.equals("btrt") && !type.equals("esds"))

@@ -86,13 +86,15 @@ import java.util.Locale;
  * The video, as big as the screen lets it be, in the panel's full size where the video has the detail for it.
  *
  * One tap: the controls. Double tap on a half: 10 seconds back or ahead, each further tap 10 more. Holding: double
- * speed. Pinching: fill the screen, or the whole picture. Dragging down: a small window (picture in picture).
+ * speed. Two fingers: fill the screen first, then as big as they want it and wherever they move it, and back again.
+ * Dragging down: a small window (picture in picture).
  */
 @OptIn(markerClass = UnstableApi.class)
 public class PlayerActivity extends Activity implements Touches.Does {
     static final long JUMP_MS = 10_000;
     private static final long HIDE_MS = 3500, TICK_MS = 250;
     private static final float FAST = 2;
+    private static final int CONNECT_TRIES = 10;
     private static final int SAVE = 1;
     private static final String PREFS = "player", PREF_LOCKED = "sound_when_locked";
     private static final int TOP = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
@@ -116,7 +118,7 @@ public class PlayerActivity extends Activity implements Touches.Does {
     private static int starts;
     private int mine;
 
-    private ListenableFuture<MediaController> future;
+    private ListenableFuture<MediaController> future, lastAsked;
     private MediaController controller;
     /** The intent's video was handed to the player: from then on it goes on where it was instead of starting */
     private boolean opened;
@@ -124,7 +126,8 @@ public class PlayerActivity extends Activity implements Touches.Does {
     private String name = "";
 
     private int videoWidth, videoHeight;
-    private boolean inFront, fills, highAllowed = true, controlsShown = true, dragging;
+    private final Zoom zoom = new Zoom();
+    private boolean inFront, own, highAllowed = true, controlsShown = true, dragging;
     /** While holding: the speed to go back to (0: not holding) */
     private float speedBefore;
     private long hideAt;
@@ -146,7 +149,7 @@ public class PlayerActivity extends Activity implements Touches.Does {
         subtitles = findViewById(R.id.subtitles);
         subtitles.setUserDefaultStyle();
         subtitles.setUserDefaultTextSize();
-        touches = new Touches(this, this);
+        touches = new Touches(this);
         setTouches();
         root.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             if (r - l != or - ol || b - t != ob - ot) root.post(this::place);
@@ -182,14 +185,25 @@ public class PlayerActivity extends Activity implements Touches.Does {
     protected void onStart() {
         super.onStart();
         mine = ++starts;
+        connect(CONNECT_TRIES);
+    }
+
+    /** To the player, which lives in the service */
+    private void connect(int tries) {
         future = new MediaController.Builder(this, new SessionToken(this, new ComponentName(this, PlayerService.class))).buildAsync();
-        ListenableFuture<MediaController> asked = future;
+        ListenableFuture<MediaController> asked = lastAsked = future;
         future.addListener(() -> {
             if (asked != future || isFinishing() || isDestroyed()) return;
             try {
                 controller = future.get();
             } catch (Exception e) {
-                finish();
+                Now.INSTANCE.note("the player didn't answer: " + Now.causes(e));
+                future = null;
+                // Still busy closing the video before, most likely
+                if (tries > 1) main.postDelayed(() -> {
+                    if (asked == lastAsked && future == null && !isFinishing() && !isDestroyed()) connect(tries - 1);
+                }, 200);
+                else finish();
                 return;
             }
             controller.addListener(listener);
@@ -202,7 +216,7 @@ public class PlayerActivity extends Activity implements Touches.Does {
     @Override
     protected void onResume() {
         super.onResume();
-        inFront = true;
+        inFront = PlayerService.watched = true;
         fullScreen();
         decidePanel();
         main.removeCallbacks(tick);
@@ -213,6 +227,7 @@ public class PlayerActivity extends Activity implements Touches.Does {
     protected void onPause() {
         super.onPause();
         inFront = false;
+        if (mine == starts) PlayerService.watched = false;
         decidePanel();
         // Closed: right now, because onStop may come as late as when the next video is already playing
         if (isFinishing()) letGo();
@@ -231,16 +246,14 @@ public class PlayerActivity extends Activity implements Touches.Does {
             controller.removeListener(listener);
             if (mine == starts) {
                 // Closed: that's it. Left some other way, or the small window was closed: paused. Locked: as set
-                if (isFinishing()) {
-                    controller.stop();
-                    controller.clearMediaItems();
-                } else if (!screenLocked() || !prefs().getBoolean(PREF_LOCKED, false)) controller.pause();
+                if (isFinishing()) PlayerService.close();
+                else if (!screenLocked() || !prefs().getBoolean(PREF_LOCKED, false)) controller.pause();
                 controller.clearVideoSurfaceView(stage);
             }
         }
         if (future != null) MediaController.releaseFuture(future);
         controller = null;
-        future = null;
+        future = lastAsked = null;
     }
 
     @Override
@@ -278,8 +291,9 @@ public class PlayerActivity extends Activity implements Touches.Does {
         opened = true;
         uri = asked;
         bannerSays = null;
-        fills = false;
+        zoom.go(Zoom.Step.WHOLE);
         highAllowed = true;
+        own = false;
         videoWidth = videoHeight = 0;
         new Thread(() -> {
             String found = nameOf(asked);
@@ -384,7 +398,7 @@ public class PlayerActivity extends Activity implements Touches.Does {
                 if (g.getType() != type) continue;
                 String codec = Tech.codec(g.getTrackFormat(0).sampleMimeType);
                 bannerSays = getString(type == C.TRACK_TYPE_VIDEO ? R.string.no_picture : R.string.no_sound,
-                                       codec == null ? getString(R.string.unknown) : codec);
+                                       codec == null ? getString(R.string.unknown_kind) : codec);
                 Now.INSTANCE.note("NO DECODER for " + Format.toLogString(g.getTrackFormat(0)));
                 break;
             }
@@ -434,26 +448,59 @@ public class PlayerActivity extends Activity implements Touches.Does {
         panel.ask(inFront && !inPip() && highAllowed && videoWidth > 0 && panel.worthIt(videoWidth, videoHeight));
     }
 
-    /** As big as the screen lets it be: all of it, or filling the screen with its edges cut off */
+    /** As big as the screen lets it be, and from there as the fingers want it (see Zoom) */
     private void place() {
         int w = root.getWidth(), h = root.getHeight();
         if (w <= 0 || h <= 0 || videoWidth <= 0) return;
-        Fit f = fills && !inPip() ? Fit.covering(videoWidth, videoHeight, w, h) : Fit.inside(videoWidth, videoHeight, w, h);
+        if (!inPip()) zoom.sizes(videoWidth, videoHeight, w, h);
+        Fit f = Fit.inside(videoWidth, videoHeight, w, h);
         FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) stage.getLayoutParams();
-        if (p.width == f.width && p.height == f.height) return;
-        p.width = f.width;
-        p.height = f.height;
-        stage.setLayoutParams(p);
+        if (p.width != f.width || p.height != f.height) {
+            p.width = f.width;
+            p.height = f.height;
+            stage.setLayoutParams(p);
+        }
+        show(false);
         updatePip();
     }
 
-    private void setFills(boolean on) {
-        fills = on;
-        place();
-        int lost = Fit.lost(videoWidth, videoHeight, root.getWidth(), root.getHeight());
-        say(!on ? getString(R.string.bubble_whole) : lost > 0 ? getString(R.string.bubble_fills_lost, lost)
-                                                              : getString(R.string.bubble_fills), TOP);
+    private void show(boolean smoothly) {
+        boolean small = inPip();
+        float scale = small ? 1 : zoom.scale(), x = small ? 0 : zoom.offsetX(), y = small ? 0 : zoom.offsetY();
+        stage.animate().cancel();
+        if (smoothly) stage.animate().scaleX(scale).scaleY(scale).translationX(x).translationY(y).setDuration(180).start();
+        else {
+            stage.setScaleX(scale);
+            stage.setScaleY(scale);
+            stage.setTranslationX(x);
+            stage.setTranslationY(y);
+        }
+    }
+
+    /** Times the whole picture: where it's going, if it's still on its way */
+    float size() {
+        return zoom.scale();
+    }
+
+    private int shownWidth() {
+        return Math.round(stage.getWidth() * zoom.scale());
+    }
+
+    private int shownHeight() {
+        return Math.round(stage.getHeight() * zoom.scale());
+    }
+
+    private void step(Zoom.Step to) {
+        zoom.go(to);
+        show(true);
+        sayStep();
         update();
+    }
+
+    private void sayStep() {
+        int lost = Fit.lost(videoWidth, videoHeight, root.getWidth(), root.getHeight());
+        say(zoom.step() == Zoom.Step.WHOLE ? getString(R.string.bubble_whole)
+                : lost > 0 ? getString(R.string.bubble_fills_lost, lost) : getString(R.string.bubble_fills), TOP);
     }
 
     private void fullScreen() {
@@ -516,8 +563,8 @@ public class PlayerActivity extends Activity implements Touches.Does {
         }
     }
 
-    private boolean enterPip() {
-        if (!canPip() || !playingVideo() || Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false;
+    private boolean enterPip(boolean onlyPlaying) {
+        if (!canPip() || videoWidth <= 0 || (onlyPlaying && !playingVideo()) || Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false;
         try {
             return enterPictureInPictureMode(pipParams());
         } catch (RuntimeException e) {
@@ -529,7 +576,7 @@ public class PlayerActivity extends Activity implements Touches.Does {
     protected void onUserLeaveHint() {
         super.onUserLeaveHint();
         // Newer ones do it by themselves (see pipParams)
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) enterPip();
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) enterPip(true);
     }
 
     @Override
@@ -584,8 +631,35 @@ public class PlayerActivity extends Activity implements Touches.Does {
     }
 
     @Override
-    public void pinch(boolean out) {
-        if (out != fills) setFills(out);
+    public void pinchStarts() {
+        zoom.start();
+    }
+
+    @Override
+    public void pinch(float factor, float x, float y, float dx, float dy) {
+        if (videoWidth <= 0 || inPip()) return;
+        boolean stepped = zoom.pinch(factor, x, y, dx, dy);
+        if (stepped) sayStep();
+        else if (zoom.step() == Zoom.Step.FREE) say(getString(R.string.bubble_zoom, zoom.scale()), TOP);
+        else return;
+        show(stepped);
+    }
+
+    @Override
+    public void pinchEnds() {
+        zoom.end();
+        update();
+    }
+
+    @Override
+    public boolean movable() {
+        return zoom.step() == Zoom.Step.FREE && !inPip();
+    }
+
+    @Override
+    public void move(float dx, float dy) {
+        zoom.move(dx, dy);
+        show(false);
     }
 
     @Override
@@ -595,7 +669,7 @@ public class PlayerActivity extends Activity implements Touches.Does {
 
     @Override
     public void drop(boolean far) {
-        if (far && !enterPip()) finish();
+        if (far && !enterPip(false)) finish();
         picture.animate().translationY(0).setDuration(150).start();
     }
 
@@ -625,10 +699,15 @@ public class PlayerActivity extends Activity implements Touches.Does {
         bar = findViewById(R.id.bar);
         dragging = false;
 
+        View small = findViewById(R.id.small_window);
+        small.setVisibility(canPip() ? View.VISIBLE : View.GONE);
+        small.setOnClickListener(v -> {
+            if (!enterPip(false)) say(getString(R.string.small_window_off), TOP);
+        });
         findViewById(R.id.close).setOnClickListener(v -> finish());
         findViewById(R.id.settings).setOnClickListener(v -> openSheet(this::mainSheet));
         fill.setOnClickListener(v -> {
-            setFills(!fills);
+            step(zoom.step() == Zoom.Step.WHOLE ? Zoom.Step.FILLS : Zoom.Step.WHOLE);
             showControls(true);
         });
         play.setOnClickListener(v -> playOrPause());
@@ -719,8 +798,9 @@ public class PlayerActivity extends Activity implements Touches.Does {
         play.setImageResource(ended ? R.drawable.ic_replay : playing ? R.drawable.ic_pause : R.drawable.ic_play_arrow);
         play.setContentDescription(getString(ended ? R.string.play_again : playing ? R.string.pause : R.string.play));
         play.setVisibility(waiting && !dragging || problem.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE);
-        fill.setImageResource(fills ? R.drawable.ic_fit : R.drawable.ic_fill);
-        fill.setContentDescription(getString(fills ? R.string.whole_picture : R.string.fill_screen));
+        boolean whole = zoom.step() == Zoom.Step.WHOLE;
+        fill.setImageResource(whole ? R.drawable.ic_fill : R.drawable.ic_fit);
+        fill.setContentDescription(getString(whole ? R.string.fill_screen : R.string.whole_picture));
         if (!dragging && controller != null) {
             long length = Math.max(0, controller.getDuration());
             bar.setMax((int) Math.max(1, length));
@@ -822,7 +902,6 @@ public class PlayerActivity extends Activity implements Touches.Does {
             prefs().edit().putBoolean(PREF_LOCKED, !goesOn).apply();
             mainSheet();
         });
-        if (canPip() && playingVideo()) row(getString(R.string.small_window), getString(R.string.small_window_about), false, this::enterPip);
         row(getString(R.string.details), null, false, () -> openSheet(this::detailsSheet));
     }
 
@@ -953,6 +1032,14 @@ public class PlayerActivity extends Activity implements Touches.Does {
         text.setText(details());
         text.setTextIsSelectable(true);
         sheetRows.addView(text);
+        String mime = Now.INSTANCE.videoFormat == null ? null : Now.INSTANCE.videoFormat.sampleMimeType;
+        boolean phones = Now.INSTANCE.videoDecoder != null && !Now.INSTANCE.videoDecoder.startsWith(Soft.NAME);
+        if (Soft.decoder(mime) != null && (phones || own))
+            row(getString(R.string.decode_own), getString(R.string.decode_own_about), own, () -> {
+                own = !own;
+                PlayerService.decodeOwn(mime, own);
+                closeSheet();
+            });
         row(getString(R.string.report_copy), null, false, () -> report(this::copy));
         row(getString(R.string.report_save), null, false, () -> report(this::save));
         row(getString(R.string.report_share), null, false, () -> report(this::share));
@@ -966,14 +1053,14 @@ public class PlayerActivity extends Activity implements Touches.Does {
         if (hardware != null) {
             lines.add(getString(R.string.info_decoder, getString(hardware ? R.string.decoder_hardware : R.string.decoder_software),
                                 now.videoDecoder));
-            if (!hardware && now.videoFormat != null) {
+            if (!hardware && !own && now.videoFormat != null) {
                 boolean has = false;
                 for (Decoders.One d : Decoders.video())
                     has |= d.hardware && d.mime.equalsIgnoreCase(now.videoFormat.sampleMimeType);
                 lines.add(getString(has ? R.string.info_software_refused : R.string.info_software_no_hardware));
             }
         }
-        if (videoWidth > 0) lines.add(getString(R.string.info_shown, stage.getWidth(), stage.getHeight()));
+        if (videoWidth > 0) lines.add(getString(R.string.info_shown, shownWidth(), shownHeight()));
         lines.add(getString(panel.isHigh() ? R.string.info_panel_full
                             : videoWidth > 0 && panel.hasHigh() && !panel.worthIt(videoWidth, videoHeight) ? R.string.info_panel_enough
                             : R.string.info_panel, panel.now()));
@@ -995,8 +1082,8 @@ public class PlayerActivity extends Activity implements Touches.Does {
         Now now = Now.INSTANCE;
         String player = "Video decoder: " + now.videoDecoder + "\nSound decoder: " + now.audioDecoder + "\nDropped: " + now.dropped
                         + (controller == null ? "" : "\nAt " + controller.getCurrentPosition() + " of " + controller.getDuration() + " ms");
-        String screen = "Video " + videoWidth + "x" + videoHeight + ", shown at " + stage.getWidth() + "x" + stage.getHeight()
-                        + (fills ? " (filling the screen)" : "") + ", panel " + panel.now() + (panel.isHigh() ? " (full size)" : "")
+        String screen = "Video " + videoWidth + "x" + videoHeight + ", shown at " + shownWidth() + "x" + shownHeight()
+                        + (zoom.step() == Zoom.Step.WHOLE ? "" : zoom.step() == Zoom.Step.FILLS ? " (filling the screen)" : " (zoomed)") + ", panel " + panel.now() + (panel.isHigh() ? " (full size)" : "")
                         + "\nSound delay " + SoundDelay.now() + " ms";
         List<String> events = now.events();
         say(getString(R.string.report_writing), TOP);

@@ -29,11 +29,16 @@ import androidx.annotation.Nullable;
 import androidx.annotation.OptIn;
 import androidx.media3.common.AudioAttributes;
 import androidx.media3.common.C;
+import androidx.media3.common.ForwardingPlayer;
 import androidx.media3.common.MediaItem;
+import androidx.media3.common.PlaybackException;
 import androidx.media3.common.Player;
 import androidx.media3.common.util.UnstableApi;
+import androidx.media3.exoplayer.ExoPlaybackException;
 import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
 import androidx.media3.session.DefaultMediaNotificationProvider;
+import androidx.media3.session.MediaNotification;
 import androidx.media3.session.MediaSession;
 import androidx.media3.session.MediaSessionService;
 
@@ -52,6 +57,7 @@ public class PlayerService extends MediaSessionService {
     private static final long NOTE_EVERY_MS = 5000;
 
     private final Handler main = new Handler(Looper.getMainLooper());
+    private Renderers renderers;
     private ExoPlayer player;
     private MediaSession session;
     /** For what a controller can't ask for. The player's screen runs in the same process */
@@ -62,10 +68,30 @@ public class PlayerService extends MediaSessionService {
         if (running != null) running.player.setScrubbingModeEnabled(on);
     }
 
+    /** Its screen is in front */
+    static boolean watched;
+
+    /** That's it with this video */
+    static void close() {
+        if (running == null) return;
+        running.player.stop();
+        running.player.clearMediaItems();
+    }
+
+    /** Kinopen's own decoder for this kind of picture instead of the phone's, or the other way round */
+    static void decodeOwn(String mime, boolean on) {
+        if (running == null) return;
+        running.renderers.own(mime, on);
+        // The same place, but everything is chosen again
+        running.player.stop();
+        running.player.prepare();
+    }
+
     @Override
     public void onCreate() {
         super.onCreate();
-        player = new ExoPlayer.Builder(this, new Renderers(this))
+        player = new ExoPlayer.Builder(this, renderers = new Renderers(this))
+                .setMediaSourceFactory(new DefaultMediaSourceFactory(this, new Files()))
                 .setAudioAttributes(new AudioAttributes.Builder().setUsage(C.USAGE_MEDIA)
                                             .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
                 .setHandleAudioBecomingNoisy(true)
@@ -79,7 +105,7 @@ public class PlayerService extends MediaSessionService {
         DefaultMediaNotificationProvider notification = new DefaultMediaNotificationProvider(this);
         notification.setSmallIcon(R.drawable.ic_notification);
         setMediaNotificationProvider(notification);
-        session = new MediaSession.Builder(this, player)
+        session = new MediaSession.Builder(this, new Outside(player))
                 .setSessionActivity(PendingIntent.getActivity(
                         this, 0, new Intent(this, PlayerActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
                         PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT))
@@ -90,6 +116,14 @@ public class PlayerService extends MediaSessionService {
         SoundDelay.refresh(this);
         AudioManager am = getSystemService(AudioManager.class);
         if (am != null) am.registerAudioDeviceCallback(outputs, main);
+    }
+
+    @Override
+    public int onStartCommand(@Nullable Intent intent, int flags, int id) {
+        // The system says so when a notification is gone, also when it was the one of the video before, and a moment later.
+        // It would hit the one that's playing now
+        boolean gone = intent != null && intent.getBooleanExtra(MediaNotification.NOTIFICATION_DISMISSED_EVENT_KEY, false);
+        return super.onStartCommand(gone && watched ? null : intent, flags, id);
     }
 
     @Nullable
@@ -164,7 +198,26 @@ public class PlayerService extends MediaSessionService {
 
         @Override
         public void onMediaItemTransition(@Nullable MediaItem item, int reason) {
-            if (item != null) Now.INSTANCE.newVideo();
+            if (item == null) return;
+            renderers.newVideo();
+            Now.INSTANCE.newVideo();
+        }
+
+        /** The phone's decoder said it could, and then it couldn't: on from there with Kinopen's own */
+        @Override
+        public void onPlayerError(@NonNull PlaybackException e) {
+            switch (e.errorCode) {
+                case PlaybackException.ERROR_CODE_DECODER_INIT_FAILED:
+                case PlaybackException.ERROR_CODE_DECODING_FAILED:
+                case PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES:
+                case PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED:
+                    break;
+                default:
+                    return;
+            }
+            if (!(e instanceof ExoPlaybackException) || !renderers.failed(((ExoPlaybackException) e).rendererFormat)) return;
+            Now.INSTANCE.note("trying it with Kinopen's own decoder");
+            player.prepare();
         }
 
         @Override
@@ -178,6 +231,19 @@ public class PlayerService extends MediaSessionService {
             }
         }
     };
+
+    /** The player as the session sees it. Headphones may say "stop", but the video shouldn't be gone because of that */
+    private static final class Outside extends ForwardingPlayer {
+        Outside(Player player) {
+            super(player);
+        }
+
+        @Override
+        public void stop() {
+            Now.INSTANCE.note("asked to stop: paused");
+            pause();
+        }
+    }
 
     /** A session doesn't pass a video's address on by itself: it travels in the request and is put back here */
     private final class Callback implements MediaSession.Callback {

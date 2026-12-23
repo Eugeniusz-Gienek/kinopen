@@ -122,6 +122,8 @@ final class Report {
             }
         }
         if (!any) b.append("  NO DECODER on this phone\n");
+        String own = Soft.decoder(mime);
+        if (own != null) b.append("  SW Kinopen's own, ").append(Soft.NAME).append(own).append("\n");
     }
 
     /** The first pieces: a damaged track often shows here */

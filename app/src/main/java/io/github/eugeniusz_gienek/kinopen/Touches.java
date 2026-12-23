@@ -16,19 +16,16 @@
 package io.github.eugeniusz_gienek.kinopen;
 
 import android.annotation.SuppressLint;
-import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.view.MotionEvent;
-import android.view.ScaleGestureDetector;
 import android.view.View;
 import android.view.ViewConfiguration;
 
-import androidx.annotation.NonNull;
-
 /**
- * Fingers on the picture: one tap, a double tap on a half (and each further tap), holding, pinching, dragging down.
+ * Fingers on the picture: one tap, a double tap on a half (and each further tap), holding, dragging down, and two
+ * fingers that zoom and move. The system's own zoom detector isn't used, because it wants the fingers far apart.
  */
 final class Touches implements View.OnTouchListener {
     private static final long TAP_MS = 280, HOLD_MS = 450;
@@ -41,7 +38,17 @@ final class Touches implements View.OnTouchListener {
 
         void hold(boolean on);
 
-        void pinch(boolean out);
+        void pinchStarts();
+
+        /** That much further apart around this point, which moved, too */
+        void pinch(float factor, float x, float y, float dx, float dy);
+
+        void pinchEnds();
+
+        /** One finger moves the picture instead of dragging it down */
+        boolean movable();
+
+        void move(float dx, float dy);
 
         void drag(float down);
 
@@ -50,24 +57,17 @@ final class Touches implements View.OnTouchListener {
 
     private final Does does;
     private final Handler main = new Handler(Looper.getMainLooper());
-    private final ScaleGestureDetector pincher;
-    private final int slop;
+    private int slop;
     private int taps;
     private long lastTap;
-    private boolean lastAhead, held, moved, pinched, dragging;
-    private float downX, downY, pinch;
+    private boolean lastAhead, held, moved, dragging, moving;
+    private float downX, downY, lastX, lastY;
+    /** Two fingers have been there: no tap and no drag comes out of it anymore */
+    private boolean two, pinching;
+    private float span, middleX, middleY;
 
-    Touches(Context context, Does does) {
+    Touches(Does does) {
         this.does = does;
-        slop = ViewConfiguration.get(context).getScaledTouchSlop();
-        pincher = new ScaleGestureDetector(context, new ScaleGestureDetector.SimpleOnScaleGestureListener() {
-            @Override
-            public boolean onScale(@NonNull ScaleGestureDetector d) {
-                pinch *= d.getScaleFactor();
-                return true;
-            }
-        });
-        pincher.setQuickScaleEnabled(false);
     }
 
     private final Runnable single = () -> {
@@ -89,47 +89,104 @@ final class Touches implements View.OnTouchListener {
     @SuppressLint("ClickableViewAccessibility")
     @Override
     public boolean onTouch(View v, MotionEvent e) {
-        pincher.onTouchEvent(e);
         float dx = e.getX() - downX, dy = e.getY() - downY;
         switch (e.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
                 downX = e.getX();
                 downY = e.getY();
-                held = moved = pinched = dragging = false;
-                pinch = 1;
+                held = moved = dragging = moving = two = pinching = false;
+                // Asked each time: it's another number of pixels in 4K
+                slop = ViewConfiguration.get(v.getContext()).getScaledTouchSlop();
                 main.postDelayed(holding, HOLD_MS);
                 break;
             case MotionEvent.ACTION_POINTER_DOWN:
-                pinched = true;
+                if (held) break;
+                two = true;
                 main.removeCallbacks(holding);
                 if (dragging) end(false);
+                measure(e, -1);
+                break;
+            case MotionEvent.ACTION_POINTER_UP:
+                if (two) measure(e, e.getActionIndex());
                 break;
             case MotionEvent.ACTION_MOVE:
-                if (held || pinched) break;
+                if (held) break;
+                if (two) {
+                    if (e.getPointerCount() > 1) pinched(e);
+                    break;
+                }
                 if (!moved && Math.hypot(dx, dy) > slop * 1.5) {
                     moved = true;
                     main.removeCallbacks(holding);
+                    moving = does.movable();
                     // From the very top it's the system's own gesture
-                    dragging = dy > Math.abs(dx) && downY > v.getHeight() * 0.08f;
+                    dragging = !moving && dy > Math.abs(dx) && downY > v.getHeight() * 0.08f;
+                    lastX = e.getX();
+                    lastY = e.getY();
                 }
                 if (dragging) does.drag(Math.max(0, dy));
+                if (moving) does.move(e.getX() - lastX, e.getY() - lastY);
+                lastX = e.getX();
+                lastY = e.getY();
                 break;
             case MotionEvent.ACTION_UP:
                 main.removeCallbacks(holding);
                 if (held) does.hold(false);
-                else if (pinched) {
-                    if (pinch > 1.12f || pinch < 0.9f) does.pinch(pinch > 1);
-                } else if (dragging) end(dy > v.getHeight() * 0.25f);
+                else if (two) pinchDone();
+                else if (dragging) end(dy > v.getHeight() * 0.25f);
                 else if (!moved) tapped(e.getX() > v.getWidth() / 2f);
                 break;
             case MotionEvent.ACTION_CANCEL:
                 main.removeCallbacks(holding);
                 if (held) does.hold(false);
+                if (two) pinchDone();
                 if (dragging) end(false);
                 break;
             default:
         }
         return true;
+    }
+
+    /** Where the fingers are now (but the one that's leaving): what counts is how it changes from here */
+    private void measure(MotionEvent e, int without) {
+        int count = 0;
+        float x = 0, y = 0;
+        for (int n = 0; n < e.getPointerCount(); n++) {
+            if (n == without) continue;
+            x += e.getX(n);
+            y += e.getY(n);
+            count++;
+        }
+        middleX = x / count;
+        middleY = y / count;
+        float apart = 0;
+        for (int n = 0; n < e.getPointerCount(); n++)
+            if (n != without) apart += (float) Math.hypot(e.getX(n) - middleX, e.getY(n) - middleY);
+        // On average from their middle, times two: between two fingers it's the distance
+        span = Math.max(1, 2 * apart / count);
+    }
+
+    private void pinched(MotionEvent e) {
+        float wasSpan = span, wasX = middleX, wasY = middleY;
+        measure(e, -1);
+        if (!pinching) {
+            if (Math.abs(span - wasSpan) < slop && Math.hypot(middleX - wasX, middleY - wasY) < slop) {
+                // Not yet: still counted from where they came down
+                span = wasSpan;
+                middleX = wasX;
+                middleY = wasY;
+                return;
+            }
+            pinching = true;
+            does.pinchStarts();
+            return;
+        }
+        does.pinch(span / wasSpan, middleX, middleY, middleX - wasX, middleY - wasY);
+    }
+
+    private void pinchDone() {
+        if (pinching) does.pinchEnds();
+        pinching = false;
     }
 
     private void end(boolean far) {

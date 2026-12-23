@@ -16,36 +16,84 @@
 package io.github.eugeniusz_gienek.kinopen;
 
 import android.content.Context;
+import android.os.Handler;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.OptIn;
+import androidx.media3.common.Format;
 import androidx.media3.common.MimeTypes;
 import androidx.media3.common.util.UnstableApi;
 import androidx.media3.exoplayer.DefaultRenderersFactory;
+import androidx.media3.exoplayer.Renderer;
+import androidx.media3.exoplayer.audio.AudioRendererEventListener;
 import androidx.media3.exoplayer.audio.AudioSink;
 import androidx.media3.exoplayer.audio.ForwardingAudioSink;
 import androidx.media3.exoplayer.mediacodec.MediaCodecInfo;
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector;
+import androidx.media3.exoplayer.mediacodec.MediaCodecUtil;
+import androidx.media3.exoplayer.video.VideoRendererEventListener;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
-/** The player's decoders: hardware before software, and the picture in step with the sound that's really heard */
+/**
+ * The player's decoders: the phone's own ones first, hardware before software, and Kinopen's for the rest. And the picture
+ * in step with the sound that's really heard
+ */
 @OptIn(markerClass = UnstableApi.class)
 final class Renderers extends DefaultRenderersFactory {
     Renderers(Context context) {
         super(context);
-        setMediaCodecSelector(HARDWARE_FIRST);
+        setMediaCodecSelector(this::hardwareFirst);
         // A decoder that gives up at the start isn't the end: the next one gets its turn
         setEnableDecoderFallback(true);
     }
 
-    private static final MediaCodecSelector HARDWARE_FIRST = (mimeType, secure, tunneling) -> {
+    /** The phone's decoders for these said yes and failed */
+    private final Set<String> failed = ConcurrentHashMap.newKeySet();
+
+    void newVideo() {
+        failed.clear();
+    }
+
+    /** True: there's another decoder to try for it */
+    boolean failed(@Nullable Format f) {
+        return f != null && f.sampleMimeType != null && Soft.decoder(f.sampleMimeType) != null && failed.add(f.sampleMimeType);
+    }
+
+    /** Kinopen's own decoder for these from now on, or the phone's again */
+    void own(String mime, boolean on) {
+        if (on) failed.add(mime);
+        else failed.remove(mime);
+    }
+
+    private List<MediaCodecInfo> hardwareFirst(String mimeType, boolean secure, boolean tunneling) throws MediaCodecUtil.DecoderQueryException {
+        if (failed.contains(mimeType)) return new ArrayList<>();
         List<MediaCodecInfo> all = new ArrayList<>(MediaCodecSelector.DEFAULT.getDecoderInfos(mimeType, secure, tunneling));
         // The phone's own order otherwise (sorting keeps it)
         if (MimeTypes.isVideo(mimeType)) all.sort((a, b) -> Boolean.compare(b.hardwareAccelerated, a.hardwareAccelerated));
         return all;
-    };
+    }
+
+    @Override
+    protected void buildVideoRenderers(@NonNull Context context, int mode, @NonNull MediaCodecSelector selector, boolean fallback,
+                                       @NonNull Handler handler, @NonNull VideoRendererEventListener listener, long joiningMs,
+                                       @NonNull ArrayList<Renderer> out) {
+        super.buildVideoRenderers(context, mode, selector, fallback, handler, listener, joiningMs, out);
+        // The first one that can do it gets it
+        if (Soft.THERE) out.add(new SoftVideo(joiningMs, handler, listener, MAX_DROPPED_VIDEO_FRAME_COUNT_TO_NOTIFY));
+    }
+
+    @Override
+    protected void buildAudioRenderers(@NonNull Context context, int mode, @NonNull MediaCodecSelector selector, boolean fallback,
+                                       @NonNull AudioSink sink, @NonNull Handler handler, @NonNull AudioRendererEventListener listener,
+                                       @NonNull ArrayList<Renderer> out) {
+        super.buildAudioRenderers(context, mode, selector, fallback, sink, handler, listener, out);
+        if (Soft.THERE) out.add(new SoftSound(handler, listener, sink));
+    }
 
     @NonNull
     @Override

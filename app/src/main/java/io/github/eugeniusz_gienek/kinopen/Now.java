@@ -15,6 +15,8 @@
  */
 package io.github.eugeniusz_gienek.kinopen;
 
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
 
 import androidx.annotation.NonNull;
@@ -54,6 +56,11 @@ final class Now implements AnalyticsListener {
         events.clear();
         since = SystemClock.elapsedRealtime();
         note("opening");
+    }
+
+    /** From another thread */
+    void later(String what) {
+        new Handler(Looper.getMainLooper()).post(() -> note(what));
     }
 
     void note(String what) {

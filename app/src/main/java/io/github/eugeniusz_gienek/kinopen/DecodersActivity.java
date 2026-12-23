@@ -36,6 +36,12 @@ public class DecodersActivity extends Page {
     private static final String[] FIRST = {MimeTypes.VIDEO_H264, MimeTypes.VIDEO_H265, MimeTypes.VIDEO_AV1, MimeTypes.VIDEO_VP9,
                                            MimeTypes.VIDEO_DOLBY_VISION};
 
+    /** Only of interest because Kinopen brings its own */
+    private static final String[] OLD = {MimeTypes.VIDEO_MP4V, MimeTypes.VIDEO_MPEG2, MimeTypes.VIDEO_VC1, MimeTypes.VIDEO_MJPEG};
+    private static final String[] SOUND = {MimeTypes.AUDIO_AAC, MimeTypes.AUDIO_MPEG, MimeTypes.AUDIO_OPUS, MimeTypes.AUDIO_VORBIS,
+                                           MimeTypes.AUDIO_FLAC, MimeTypes.AUDIO_ALAC, MimeTypes.AUDIO_AC3, MimeTypes.AUDIO_E_AC3,
+                                           MimeTypes.AUDIO_TRUEHD, MimeTypes.AUDIO_DTS, MimeTypes.AUDIO_DTS_HD};
+
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -45,6 +51,8 @@ public class DecodersActivity extends Page {
         Map<String, List<Decoders.One>> kinds = new LinkedHashMap<>();
         for (String mime : FIRST) kinds.put(mime, new ArrayList<>());
         for (Decoders.One d : Decoders.video()) kinds.computeIfAbsent(d.mime, m -> new ArrayList<>()).add(d);
+
+        for (String mime : OLD) if (Soft.decoder(mime) != null) kinds.computeIfAbsent(mime, m -> new ArrayList<>());
 
         ViewGroup list = findViewById(R.id.list);
         for (Map.Entry<String, List<Decoders.One>> kind : kinds.entrySet()) {
@@ -60,7 +68,8 @@ public class DecodersActivity extends Page {
                           + "\n" + d.name);
             }
             TextView how = card.findViewById(R.id.decoder_how);
-            boolean none = kind.getValue().isEmpty();
+            if (Soft.decoder(kind.getKey()) != null) lines.add(getString(R.string.decoder_own));
+            boolean none = lines.isEmpty();
             how.setText(none ? R.string.decoder_none : hardware ? R.string.decoder_hardware : R.string.decoder_software_only);
             how.setTextColor(getColor(none ? R.color.text_dim : hardware ? R.color.hardware : R.color.software));
             TextView all = card.findViewById(R.id.decoder_list);
@@ -68,5 +77,18 @@ public class DecodersActivity extends Page {
             all.setVisibility(none ? View.GONE : View.VISIBLE);
             list.addView(card);
         }
+
+        List<String> lines = new ArrayList<>();
+        for (String mime : SOUND)
+            lines.add(Tech.codec(mime) + ": " + getString(Decoders.sound(mime) ? R.string.sound_phone
+                                                           : Soft.decoder(mime) != null ? R.string.sound_own : R.string.sound_none));
+        View card = getLayoutInflater().inflate(R.layout.decoder, list, false);
+        ((TextView) card.findViewById(R.id.decoder_kind)).setText(R.string.sound);
+        ((TextView) card.findViewById(R.id.decoder_list)).setText(String.join("\n", lines));
+        list.addView(card);
+
+        TextView about = findViewById(R.id.own_about);
+        about.setVisibility(Soft.THERE ? View.VISIBLE : View.GONE);
+        if (Soft.THERE) about.setText(getString(R.string.own_about, Soft.version()));
     }
 }
