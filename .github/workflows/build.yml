@@ -1,0 +1,141 @@
+# Every push: build, lint, unit tests, and real videos played on an emulated phone.
+#
+# On main, and with "Run workflow" in the Actions tab, also a signed APK as a download of that run.
+# Releases: push a tag like v1.0.0 (it has to match versionName in app/build.gradle). The signed APK goes to a
+# GitHub release, with the notes from fastlane/metadata/android/en-US/changelogs/<versionCode>.txt.
+#
+# Signing uses two repository secrets: KINOPEN_KEYSTORE_BASE64 (the PKCS12 keystore, base64, key alias "kinopen")
+# and KINOPEN_KEYSTORE_PASSWORD.
+name: Build
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build, lint and tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/wrapper-validation@v4
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build, lint, unit tests
+        run: ./gradlew --no-daemon assembleRelease lintRelease testDebugUnitTest
+      - name: Upload reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: app/build/reports
+          if-no-files-found: ignore
+
+  phone:
+    name: Playing on a phone
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Let the emulator use the processor directly
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Build
+        run: |
+          ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest
+          # The release build gets tried, too, signed with the debug key that has just been made
+          export KINOPEN_STORE_FILE="$(find ~ -name debug.keystore 2> /dev/null | head -n 1)" KINOPEN_STORE_PASSWORD=android
+          export KINOPEN_KEY_PASSWORD=android KINOPEN_KEY_ALIAS=androiddebugkey
+          ./gradlew --no-daemon assembleRelease
+      - name: Play
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: default
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          disable-animations: true
+          script: bash .github/play-on-phone.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pictures
+          path: pictures
+          if-no-files-found: ignore
+
+  signed:
+    name: Signed APK
+    needs: build
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      KEYSTORE: ${{ secrets.KINOPEN_KEYSTORE_BASE64 }}
+      PASSWORD: ${{ secrets.KINOPEN_KEYSTORE_PASSWORD }}
+    steps:
+      - name: Look for the key
+        id: key
+        run: |
+          if [ -n "$KEYSTORE" ] && [ -n "$PASSWORD" ]; then echo "there=yes" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "$GITHUB_REF_TYPE" = tag ]; then echo "::error::A release needs the signing secrets"; exit 1; fi
+          echo "::warning::No signing secrets (KINOPEN_KEYSTORE_BASE64, KINOPEN_KEYSTORE_PASSWORD), so no signed APK"
+      - uses: actions/checkout@v4
+        if: steps.key.outputs.there
+      - uses: actions/setup-java@v4
+        if: steps.key.outputs.there
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.key.outputs.there
+      - name: Build
+        if: steps.key.outputs.there
+        run: |
+          name=$(sed -n 's/^ *versionName "\(.*\)"$/\1/p' app/build.gradle)
+          code=$(sed -n 's/^ *versionCode \([0-9]*\)$/\1/p' app/build.gradle)
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$name" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME doesn't match versionName $name"; exit 1
+          fi
+          echo "VERSION_NAME=$name" >> "$GITHUB_ENV"
+          echo "VERSION_CODE=$code" >> "$GITHUB_ENV"
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/kinopen.p12"
+          export KINOPEN_STORE_FILE="$RUNNER_TEMP/kinopen.p12" KINOPEN_STORE_PASSWORD="$PASSWORD"
+          export KINOPEN_KEY_PASSWORD="$PASSWORD" KINOPEN_KEY_ALIAS=kinopen
+          ./gradlew --no-daemon assembleRelease
+          rm -f "$RUNNER_TEMP/kinopen.p12"
+          mkdir -p out
+          suffix=""
+          [ "$GITHUB_REF_TYPE" = tag ] || suffix="-${GITHUB_SHA::7}"
+          cp app/build/outputs/apk/release/app-release.apk "out/kinopen-${name}${suffix}.apk"
+          (cd out && sha256sum *.apk > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        if: steps.key.outputs.there
+        with:
+          name: kinopen-${{ env.VERSION_NAME }}
+          path: out/*
+      - name: Publish the release
+        if: steps.key.outputs.there && startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="fastlane/metadata/android/en-US/changelogs/${VERSION_CODE}.txt"
+          if [ -f "$notes" ]; then set -- --notes-file "$notes"; else set -- --generate-notes; fi
+          gh release create "$GITHUB_REF_NAME" out/* --title "Kinopen $VERSION_NAME" --verify-tag "$@"

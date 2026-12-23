@@ -1,0 +1,1049 @@
+/*
+ * Copyright 2026 Eugeniusz-Gienek
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package io.github.eugeniusz_gienek.kinopen;
+
+import android.annotation.SuppressLint;
+import android.app.Activity;
+import android.app.PictureInPictureParams;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.ActivityInfo;
+import android.content.pm.PackageManager;
+import android.content.res.Configuration;
+import android.database.Cursor;
+import android.media.AudioDeviceInfo;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.PowerManager;
+import android.os.SystemClock;
+import android.provider.OpenableColumns;
+import android.util.Rational;
+import android.view.Gravity;
+import android.view.SurfaceView;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.view.WindowManager;
+import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.ImageButton;
+import android.widget.LinearLayout;
+import android.widget.SeekBar;
+import android.widget.Switch;
+import android.widget.TextView;
+import android.window.OnBackInvokedCallback;
+import android.window.OnBackInvokedDispatcher;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.annotation.OptIn;
+import androidx.media3.common.C;
+import androidx.media3.common.Format;
+import androidx.media3.common.MediaItem;
+import androidx.media3.common.MediaMetadata;
+import androidx.media3.common.PlaybackException;
+import androidx.media3.common.Player;
+import androidx.media3.common.TrackSelectionOverride;
+import androidx.media3.common.Tracks;
+import androidx.media3.common.VideoSize;
+import androidx.media3.common.text.CueGroup;
+import androidx.media3.common.util.UnstableApi;
+import androidx.media3.session.MediaController;
+import androidx.media3.session.SessionToken;
+import androidx.media3.ui.SubtitleView;
+
+import com.google.common.util.concurrent.ListenableFuture;
+
+import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * The video, as big as the screen lets it be, in the panel's full size where the video has the detail for it.
+ *
+ * One tap: the controls. Double tap on a half: 10 seconds back or ahead, each further tap 10 more. Holding: double
+ * speed. Pinching: fill the screen, or the whole picture. Dragging down: a small window (picture in picture).
+ */
+@OptIn(markerClass = UnstableApi.class)
+public class PlayerActivity extends Activity implements Touches.Does {
+    static final long JUMP_MS = 10_000;
+    private static final long HIDE_MS = 3500, TICK_MS = 250;
+    private static final float FAST = 2;
+    private static final int SAVE = 1;
+    private static final String PREFS = "player", PREF_LOCKED = "sound_when_locked";
+    private static final int TOP = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private Panel panel;
+    private Touches touches;
+    private FrameLayout root, picture, holder;
+    private SurfaceView stage;
+    private SubtitleView subtitles;
+
+    // From player_over.xml, new ones each time it's made again
+    private View controls, busy, banner, problem, sheet, sheetBack;
+    private TextView title, time, pill4k, pillDecoder, bubble, bannerText, problemText, sheetTitle;
+    private ImageButton play, fill;
+    private SeekBar bar;
+    private LinearLayout sheetRows;
+    private int density;
+
+    /** Counts the times a player screen came up. The last one has the player, any other has to leave it alone */
+    private static int starts;
+    private int mine;
+
+    private ListenableFuture<MediaController> future;
+    private MediaController controller;
+    /** The intent's video was handed to the player: from then on it goes on where it was instead of starting */
+    private boolean opened;
+    private Uri uri;
+    private String name = "";
+
+    private int videoWidth, videoHeight;
+    private boolean inFront, fills, highAllowed = true, controlsShown = true, dragging;
+    /** While holding: the speed to go back to (0: not holding) */
+    private float speedBefore;
+    private long hideAt;
+    private String bannerSays;
+    private Runnable sheetNow;
+    private String toSave;
+    private Object backCallback;
+
+    @Override
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
+        panel = new Panel(this);
+        setContentView(R.layout.activity_player);
+        root = findViewById(R.id.root);
+        picture = findViewById(R.id.picture);
+        holder = findViewById(R.id.holder);
+        stage = findViewById(R.id.stage);
+        subtitles = findViewById(R.id.subtitles);
+        subtitles.setUserDefaultStyle();
+        subtitles.setUserDefaultTextSize();
+        touches = new Touches(this, this);
+        setTouches();
+        root.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            if (r - l != or - ol || b - t != ob - ot) root.post(this::place);
+        });
+        makeOver();
+        opened = state != null && state.getBoolean("opened");
+        if (state != null) name = state.getString("name", "");
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    private void setTouches() {
+        findViewById(R.id.touch).setOnTouchListener(touches);
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putBoolean("opened", opened);
+        out.putString("name", name);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        // The notification only brings the player back
+        if (intent.getData() == null) return;
+        setIntent(intent);
+        opened = false;
+        if (controller != null) open();
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        mine = ++starts;
+        future = new MediaController.Builder(this, new SessionToken(this, new ComponentName(this, PlayerService.class))).buildAsync();
+        ListenableFuture<MediaController> asked = future;
+        future.addListener(() -> {
+            if (asked != future || isFinishing() || isDestroyed()) return;
+            try {
+                controller = future.get();
+            } catch (Exception e) {
+                finish();
+                return;
+            }
+            controller.addListener(listener);
+            controller.setVideoSurfaceView(stage);
+            if (!opened || controller.getMediaItemCount() == 0) open();
+            else showAll();
+        }, main::post);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        inFront = true;
+        fullScreen();
+        decidePanel();
+        main.removeCallbacks(tick);
+        main.post(tick);
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        inFront = false;
+        decidePanel();
+        // Closed: right now, because onStop may come as late as when the next video is already playing
+        if (isFinishing()) letGo();
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        letGo();
+    }
+
+    private void letGo() {
+        main.removeCallbacks(tick);
+        touches.forget();
+        if (controller != null) {
+            controller.removeListener(listener);
+            if (mine == starts) {
+                // Closed: that's it. Left some other way, or the small window was closed: paused. Locked: as set
+                if (isFinishing()) {
+                    controller.stop();
+                    controller.clearMediaItems();
+                } else if (!screenLocked() || !prefs().getBoolean(PREF_LOCKED, false)) controller.pause();
+                controller.clearVideoSurfaceView(stage);
+            }
+        }
+        if (future != null) MediaController.releaseFuture(future);
+        controller = null;
+        future = null;
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused);
+        if (focused) fullScreen();
+    }
+
+    @Override
+    public void onConfigurationChanged(@NonNull Configuration changed) {
+        super.onConfigurationChanged(changed);
+        // In 4K everything is made of more pixels: the controls have to be, too
+        if (changed.densityDpi != density) makeOver();
+        place();
+    }
+
+    private boolean screenLocked() {
+        PowerManager power = getSystemService(PowerManager.class);
+        return power != null && !power.isInteractive();
+    }
+
+    private SharedPreferences prefs() {
+        return getSharedPreferences(PREFS, MODE_PRIVATE);
+    }
+
+    // ---- The video
+
+    private void open() {
+        Uri asked = getIntent().getData();
+        if (asked == null) {
+            finish();
+            return;
+        }
+        boolean starts = !opened;
+        opened = true;
+        uri = asked;
+        bannerSays = null;
+        fills = false;
+        highAllowed = true;
+        videoWidth = videoHeight = 0;
+        new Thread(() -> {
+            String found = nameOf(asked);
+            long at = Recent.position(this, asked);
+            main.post(() -> {
+                if (controller == null || !asked.equals(uri)) return;
+                name = found;
+                controller.setMediaItem(new MediaItem.Builder().setMediaId(asked.toString())
+                        .setMediaMetadata(new MediaMetadata.Builder().setTitle(name).build())
+                        .setRequestMetadata(new MediaItem.RequestMetadata.Builder().setMediaUri(asked).build()).build(), at);
+                controller.prepare();
+                if (starts) controller.play();
+                showAll();
+                showControls(true);
+            });
+        }, "open").start();
+    }
+
+    private String nameOf(Uri u) {
+        try (Cursor c = getContentResolver().query(u, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+            if (c != null && c.moveToFirst() && c.getString(0) != null) return c.getString(0);
+        } catch (RuntimeException ignored) {
+            // Its address has to do
+        }
+        return u.getLastPathSegment() == null ? "" : u.getLastPathSegment();
+    }
+
+    private final Player.Listener listener = new Player.Listener() {
+        @Override
+        public void onVideoSizeChanged(@NonNull VideoSize size) {
+            sized(size);
+        }
+
+        @Override
+        public void onCues(@NonNull CueGroup cues) {
+            subtitles.setCues(cues.cues);
+        }
+
+        @Override
+        public void onTracksChanged(@NonNull Tracks tracks) {
+            checkTracks(tracks);
+            if (sheetNow != null) sheetNow.run();
+        }
+
+        @Override
+        public void onIsPlayingChanged(boolean playing) {
+            if (playing) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            hideAt = SystemClock.uptimeMillis() + HIDE_MS;
+            updatePip();
+            update();
+        }
+
+        @Override
+        public void onPlaybackStateChanged(int state) {
+            if (state == Player.STATE_ENDED) showControls(true);
+            update();
+        }
+
+        @Override
+        public void onPlayerErrorChanged(@Nullable PlaybackException error) {
+            showProblem();
+            update();
+        }
+    };
+
+    private void sized(VideoSize size) {
+        if (size.width <= 0 || size.height <= 0) return;
+        videoWidth = Math.round(size.width * size.pixelWidthHeightRatio);
+        videoHeight = size.height;
+        if (!inPip()) setRequestedOrientation(videoWidth >= videoHeight ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                                                                        : ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT);
+        decidePanel();
+        place();
+        updatePip();
+    }
+
+    private void showAll() {
+        if (controller == null) return;
+        MediaItem item = controller.getCurrentMediaItem();
+        if (item != null) {
+            if (item.mediaMetadata.title != null) name = item.mediaMetadata.title.toString();
+            if (item.requestMetadata.mediaUri != null) uri = item.requestMetadata.mediaUri;
+        }
+        title.setText(name);
+        sized(controller.getVideoSize());
+        subtitles.setCues(controller.getCurrentCues().cues);
+        checkTracks(controller.getCurrentTracks());
+        showProblem();
+        // Was open when the screen was left: it may have been made again meanwhile, without a player to ask
+        if (sheetNow != null) openSheet(sheetNow);
+        updatePip();
+        update();
+    }
+
+    /** Something in it that this phone has no decoder for: said right there, not left to be wondered about */
+    private void checkTracks(Tracks tracks) {
+        bannerSays = null;
+        for (int type : new int[]{C.TRACK_TYPE_VIDEO, C.TRACK_TYPE_AUDIO}) {
+            if (!tracks.containsType(type) || tracks.isTypeSupported(type, true)) continue;
+            for (Tracks.Group g : tracks.getGroups()) {
+                if (g.getType() != type) continue;
+                String codec = Tech.codec(g.getTrackFormat(0).sampleMimeType);
+                bannerSays = getString(type == C.TRACK_TYPE_VIDEO ? R.string.no_picture : R.string.no_sound,
+                                       codec == null ? getString(R.string.unknown) : codec);
+                Now.INSTANCE.note("NO DECODER for " + Format.toLogString(g.getTrackFormat(0)));
+                break;
+            }
+            break;
+        }
+        showBanner();
+    }
+
+    private void showBanner() {
+        boolean on = bannerSays != null && !inPip();
+        if (on) bannerText.setText(bannerSays);
+        banner.setVisibility(on ? View.VISIBLE : View.GONE);
+    }
+
+    private void showProblem() {
+        PlaybackException e = controller == null ? null : controller.getPlayerError();
+        problem.setVisibility(e != null && !inPip() ? View.VISIBLE : View.GONE);
+        if (e == null) return;
+        showControls(true);
+        problemText.setText(why(e));
+    }
+
+    private String why(PlaybackException e) {
+        switch (e.errorCode) {
+            case PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND:
+            case PlaybackException.ERROR_CODE_IO_NO_PERMISSION:
+            case PlaybackException.ERROR_CODE_IO_UNSPECIFIED:
+                return getString(R.string.problem_gone);
+            case PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED:
+            case PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED:
+            case PlaybackException.ERROR_CODE_IO_READ_POSITION_OUT_OF_RANGE:
+                return getString(R.string.problem_damaged);
+            case PlaybackException.ERROR_CODE_DECODER_INIT_FAILED:
+            case PlaybackException.ERROR_CODE_DECODER_QUERY_FAILED:
+            case PlaybackException.ERROR_CODE_DECODING_FAILED:
+            case PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED:
+            case PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES:
+                return getString(R.string.problem_decoder);
+            default:
+                return getString(R.string.problem_other, e.getErrorCodeName());
+        }
+    }
+
+    // ---- The picture
+
+    private void decidePanel() {
+        panel.ask(inFront && !inPip() && highAllowed && videoWidth > 0 && panel.worthIt(videoWidth, videoHeight));
+    }
+
+    /** As big as the screen lets it be: all of it, or filling the screen with its edges cut off */
+    private void place() {
+        int w = root.getWidth(), h = root.getHeight();
+        if (w <= 0 || h <= 0 || videoWidth <= 0) return;
+        Fit f = fills && !inPip() ? Fit.covering(videoWidth, videoHeight, w, h) : Fit.inside(videoWidth, videoHeight, w, h);
+        FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) stage.getLayoutParams();
+        if (p.width == f.width && p.height == f.height) return;
+        p.width = f.width;
+        p.height = f.height;
+        stage.setLayoutParams(p);
+        updatePip();
+    }
+
+    private void setFills(boolean on) {
+        fills = on;
+        place();
+        int lost = Fit.lost(videoWidth, videoHeight, root.getWidth(), root.getHeight());
+        say(!on ? getString(R.string.bubble_whole) : lost > 0 ? getString(R.string.bubble_fills_lost, lost)
+                                                              : getString(R.string.bubble_fills), TOP);
+        update();
+    }
+
+    private void fullScreen() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            getWindow().setDecorFitsSystemWindows(false);
+            WindowInsetsController c = getWindow().getInsetsController();
+            if (c == null) return;
+            c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            c.hide(WindowInsets.Type.systemBars());
+        } else oldFullScreen();
+    }
+
+    @SuppressWarnings("deprecation")
+    private void oldFullScreen() {
+        getWindow().getDecorView().setSystemUiVisibility(
+                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN
+                | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+    }
+
+    // ---- Picture in picture
+
+    private boolean canPip() {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+               && getPackageManager().hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE);
+    }
+
+    private boolean inPip() {
+        return isInPictureInPictureMode();
+    }
+
+    private boolean playingVideo() {
+        return controller != null && controller.isPlaying() && videoWidth > 0;
+    }
+
+    @androidx.annotation.RequiresApi(Build.VERSION_CODES.O)
+    private PictureInPictureParams pipParams() {
+        PictureInPictureParams.Builder b = new PictureInPictureParams.Builder();
+        if (videoWidth > 0) {
+            // The system takes 1:2.39 to 2.39:1
+            float ratio = Math.max(1 / 2.39f, Math.min(2.39f, (float) videoWidth / videoHeight));
+            b.setAspectRatio(new Rational(Math.round(ratio * 1000), 1000));
+            android.graphics.Rect at = new android.graphics.Rect();
+            if (stage.getGlobalVisibleRect(at)) b.setSourceRectHint(at);
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            b.setAutoEnterEnabled(playingVideo());
+            b.setSeamlessResizeEnabled(true);
+        }
+        return b.build();
+    }
+
+    private void updatePip() {
+        if (canPip() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !isFinishing()) {
+            try {
+                setPictureInPictureParams(pipParams());
+            } catch (RuntimeException ignored) {
+                // Switched off for this app
+            }
+        }
+    }
+
+    private boolean enterPip() {
+        if (!canPip() || !playingVideo() || Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false;
+        try {
+            return enterPictureInPictureMode(pipParams());
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    @Override
+    protected void onUserLeaveHint() {
+        super.onUserLeaveHint();
+        // Newer ones do it by themselves (see pipParams)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) enterPip();
+    }
+
+    @Override
+    public void onPictureInPictureModeChanged(boolean on, @NonNull Configuration config) {
+        super.onPictureInPictureModeChanged(on, config);
+        holder.setVisibility(on ? View.GONE : View.VISIBLE);
+        if (on) closeSheet();
+        picture.setTranslationY(0);
+        decidePanel();
+        place();
+        showBanner();
+        showProblem();
+    }
+
+    // ---- Fingers (see Touches)
+
+    @Override
+    public void tap() {
+        if (sheet.getVisibility() == View.VISIBLE) closeSheet();
+        else showControls(!controlsShown);
+    }
+
+    @SuppressLint("RtlHardcoded") // The right half is ahead in every language
+    @Override
+    public void jump(boolean ahead, int times) {
+        if (controller == null) return;
+        long to = controller.getCurrentPosition() + (ahead ? JUMP_MS : -JUMP_MS);
+        long length = controller.getDuration();
+        controller.seekTo(Math.max(0, length == C.TIME_UNSET ? to : Math.min(to, length)));
+        long sum = times * JUMP_MS / 1000;
+        say(getString(ahead ? R.string.bubble_ahead : R.string.bubble_back, sum),
+            Gravity.CENTER_VERTICAL | (ahead ? Gravity.RIGHT : Gravity.LEFT));
+        update();
+    }
+
+    @Override
+    public void hold(boolean on) {
+        if (controller == null) return;
+        if (on) {
+            if (!controller.isPlaying()) return;
+            speedBefore = controller.getPlaybackParameters().speed;
+            controller.setPlaybackSpeed(FAST);
+            showControls(false);
+            say(getString(R.string.bubble_fast), TOP);
+            bubble.animate().cancel();
+            bubble.setAlpha(1);
+        } else if (speedBefore > 0) {
+            controller.setPlaybackSpeed(speedBefore);
+            bubble.animate().alpha(0).setStartDelay(0).setDuration(200).start();
+            speedBefore = 0;
+        }
+    }
+
+    @Override
+    public void pinch(boolean out) {
+        if (out != fills) setFills(out);
+    }
+
+    @Override
+    public void drag(float down) {
+        picture.setTranslationY(down * 0.6f);
+    }
+
+    @Override
+    public void drop(boolean far) {
+        if (far && !enterPip()) finish();
+        picture.animate().translationY(0).setDuration(150).start();
+    }
+
+    // ---- Controls
+
+    private void makeOver() {
+        density = getResources().getConfiguration().densityDpi;
+        holder.removeAllViews();
+        getLayoutInflater().inflate(R.layout.player_over, holder, true);
+        controls = findViewById(R.id.controls);
+        busy = findViewById(R.id.busy);
+        banner = findViewById(R.id.banner);
+        bannerText = findViewById(R.id.banner_text);
+        problem = findViewById(R.id.problem);
+        problemText = findViewById(R.id.problem_text);
+        sheet = findViewById(R.id.sheet);
+        sheetBack = findViewById(R.id.sheet_back);
+        sheetTitle = findViewById(R.id.sheet_title);
+        sheetRows = findViewById(R.id.sheet_rows);
+        title = findViewById(R.id.title);
+        time = findViewById(R.id.time);
+        pill4k = findViewById(R.id.pill_4k);
+        pillDecoder = findViewById(R.id.pill_decoder);
+        bubble = findViewById(R.id.bubble);
+        play = findViewById(R.id.play);
+        fill = findViewById(R.id.fill);
+        bar = findViewById(R.id.bar);
+        dragging = false;
+
+        findViewById(R.id.close).setOnClickListener(v -> finish());
+        findViewById(R.id.settings).setOnClickListener(v -> openSheet(this::mainSheet));
+        fill.setOnClickListener(v -> {
+            setFills(!fills);
+            showControls(true);
+        });
+        play.setOnClickListener(v -> playOrPause());
+        pill4k.setOnClickListener(v -> {
+            highAllowed = !highAllowed;
+            decidePanel();
+            showControls(true);
+        });
+        pillDecoder.setOnClickListener(v -> openSheet(this::detailsSheet));
+        findViewById(R.id.banner_details).setOnClickListener(v -> openSheet(this::detailsSheet));
+        findViewById(R.id.banner_close).setOnClickListener(v -> {
+            bannerSays = null;
+            showBanner();
+        });
+        findViewById(R.id.problem_again).setOnClickListener(v -> {
+            if (controller == null) return;
+            controller.prepare();
+            controller.play();
+        });
+        findViewById(R.id.problem_copy).setOnClickListener(v -> report(this::copy));
+        findViewById(R.id.problem_close).setOnClickListener(v -> finish());
+        sheetBack.setOnClickListener(v -> openSheet(this::mainSheet));
+        findViewById(R.id.sheet_close).setOnClickListener(v -> closeSheet());
+        bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar s, int progress, boolean fromUser) {
+                if (!fromUser || controller == null) return;
+                showTime(progress);
+                controller.seekTo(progress);
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar s) {
+                dragging = true;
+                PlayerService.scrubbing(true);
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar s) {
+                dragging = false;
+                PlayerService.scrubbing(false);
+                showControls(true);
+            }
+        });
+
+        title.setText(name);
+        controls.setVisibility(controlsShown ? View.VISIBLE : View.GONE);
+        showBanner();
+        showProblem();
+        if (sheetNow != null) openSheet(sheetNow);
+        update();
+    }
+
+    private void playOrPause() {
+        if (controller == null) return;
+        if (controller.isPlaying()) controller.pause();
+        else {
+            if (controller.getPlaybackState() == Player.STATE_ENDED) controller.seekTo(0);
+            if (controller.getPlaybackState() == Player.STATE_IDLE) controller.prepare();
+            controller.play();
+        }
+        showControls(true);
+    }
+
+    private void showControls(boolean on) {
+        controlsShown = on;
+        hideAt = SystemClock.uptimeMillis() + HIDE_MS;
+        controls.setVisibility(on ? View.VISIBLE : View.GONE);
+        update();
+    }
+
+    private final Runnable tick = new Runnable() {
+        @Override
+        public void run() {
+            if (controlsShown && controller != null && controller.isPlaying() && !dragging && sheetNow == null
+                && SystemClock.uptimeMillis() > hideAt) showControls(false);
+            else update();
+            main.postDelayed(this, TICK_MS);
+        }
+    };
+
+    private void update() {
+        boolean waiting = controller != null && controller.getPlaybackState() == Player.STATE_BUFFERING;
+        busy.setVisibility(waiting && !dragging ? View.VISIBLE : View.GONE);
+        if (!controlsShown) return;
+        boolean playing = controller != null && controller.isPlaying();
+        boolean ended = controller != null && controller.getPlaybackState() == Player.STATE_ENDED;
+        play.setImageResource(ended ? R.drawable.ic_replay : playing ? R.drawable.ic_pause : R.drawable.ic_play_arrow);
+        play.setContentDescription(getString(ended ? R.string.play_again : playing ? R.string.pause : R.string.play));
+        play.setVisibility(waiting && !dragging || problem.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE);
+        fill.setImageResource(fills ? R.drawable.ic_fit : R.drawable.ic_fill);
+        fill.setContentDescription(getString(fills ? R.string.whole_picture : R.string.fill_screen));
+        if (!dragging && controller != null) {
+            long length = Math.max(0, controller.getDuration());
+            bar.setMax((int) Math.max(1, length));
+            bar.setProgress((int) controller.getCurrentPosition());
+            showTime(controller.getCurrentPosition());
+        }
+
+        boolean high = panel.isHigh();
+        pill4k.setVisibility(videoWidth > 0 && panel.worthIt(videoWidth, videoHeight) ? View.VISIBLE : View.GONE);
+        pill4k.setText(high ? R.string.pill_4k_on : highAllowed ? R.string.pill_4k_waiting : R.string.pill_4k_off);
+        pill4k.setSelected(high);
+        pill4k.setTextColor(getColor(high ? R.color.on_accent : R.color.text));
+        Boolean hardware = Decoders.hardware(Now.INSTANCE.videoDecoder);
+        pillDecoder.setVisibility(hardware == null ? View.GONE : View.VISIBLE);
+        if (hardware != null) {
+            pillDecoder.setText(hardware ? R.string.pill_hardware : R.string.pill_software);
+            pillDecoder.setContentDescription(getString(hardware ? R.string.decoder_hardware : R.string.decoder_software));
+            pillDecoder.setTextColor(getColor(hardware ? R.color.hardware : R.color.software));
+        }
+    }
+
+    private void showTime(long at) {
+        time.setText(getString(R.string.time_of, Words.time(at), Words.time(controller == null ? 0 : Math.max(0, controller.getDuration()))));
+    }
+
+    private void say(String text, int gravity) {
+        bubble.setText(text);
+        FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) bubble.getLayoutParams();
+        p.gravity = gravity;
+        bubble.setLayoutParams(p);
+        bubble.animate().cancel();
+        bubble.setAlpha(1);
+        bubble.animate().alpha(0).setStartDelay(900).setDuration(300).start();
+    }
+
+    // ---- The box on the side
+
+    private void openSheet(Runnable content) {
+        sheetNow = content;
+        sheet.setVisibility(View.VISIBLE);
+        content.run();
+        listenForBack(true);
+    }
+
+    private void closeSheet() {
+        sheetNow = null;
+        sheet.setVisibility(View.GONE);
+        listenForBack(false);
+        showControls(controlsShown);
+    }
+
+    private void listenForBack(boolean on) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return;
+        if (on && backCallback == null) {
+            OnBackInvokedCallback c = this::closeSheet;
+            backCallback = c;
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, c);
+        } else if (!on && backCallback != null) {
+            getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback((OnBackInvokedCallback) backCallback);
+            backCallback = null;
+        }
+    }
+
+    @SuppressLint("GestureBackNavigation")
+    @SuppressWarnings("deprecation")
+    @Override
+    public void onBackPressed() {
+        if (sheetNow != null) closeSheet();
+        else super.onBackPressed();
+    }
+
+    private void sheet(int titleId, boolean isMain) {
+        sheetTitle.setText(titleId);
+        sheetBack.setVisibility(isMain ? View.GONE : View.VISIBLE);
+        sheetRows.removeAllViews();
+    }
+
+    private void row(String text, @Nullable String detail, boolean checked, @Nullable Runnable does) {
+        View row = getLayoutInflater().inflate(R.layout.row, sheetRows, false);
+        ((TextView) row.findViewById(R.id.row_title)).setText(text);
+        TextView d = row.findViewById(R.id.row_detail);
+        d.setText(detail);
+        d.setVisibility(detail == null ? View.GONE : View.VISIBLE);
+        row.findViewById(R.id.row_check).setVisibility(checked ? View.VISIBLE : View.INVISIBLE);
+        if (does != null) row.setOnClickListener(v -> does.run());
+        sheetRows.addView(row);
+    }
+
+    private void mainSheet() {
+        if (controller == null) return;
+        sheet(R.string.settings, true);
+        row(getString(R.string.subtitles), selected(C.TRACK_TYPE_TEXT), false, () -> openSheet(() -> tracksSheet(C.TRACK_TYPE_TEXT)));
+        row(getString(R.string.sound_track), selected(C.TRACK_TYPE_AUDIO), false, () -> openSheet(() -> tracksSheet(C.TRACK_TYPE_AUDIO)));
+        row(getString(R.string.sound_delay), Words.delay(this, SoundDelay.of(this, SoundDelay.output(this))), false,
+            () -> openSheet(this::delaySheet));
+        row(getString(R.string.speed), speed(controller.getPlaybackParameters().speed), false, () -> openSheet(this::speedSheet));
+        boolean goesOn = prefs().getBoolean(PREF_LOCKED, false);
+        row(getString(R.string.sound_when_locked), getString(goesOn ? R.string.on : R.string.off), goesOn, () -> {
+            prefs().edit().putBoolean(PREF_LOCKED, !goesOn).apply();
+            mainSheet();
+        });
+        if (canPip() && playingVideo()) row(getString(R.string.small_window), getString(R.string.small_window_about), false, this::enterPip);
+        row(getString(R.string.details), null, false, () -> openSheet(this::detailsSheet));
+    }
+
+    /** What's chosen of a kind, in words */
+    private String selected(int type) {
+        boolean any = false;
+        for (Tracks.Group g : controller.getCurrentTracks().getGroups()) {
+            if (g.getType() != type) continue;
+            for (int n = 0; n < g.length; n++) {
+                any = true;
+                if (g.isTrackSelected(n)) return trackName(g.getTrackFormat(n), 0);
+            }
+        }
+        return getString(any ? R.string.off : R.string.none);
+    }
+
+    private String trackName(Format f, int number) {
+        List<String> parts = new ArrayList<>();
+        if (f.label != null && !f.label.isEmpty()) parts.add(f.label);
+        String what = f.channelCount > 0 ? Tech.audio(f) : Tech.language(f.language);
+        if (what != null && !what.isEmpty() && !what.equals(f.label)) parts.add(what);
+        return parts.isEmpty() ? getString(R.string.track_number, Math.max(1, number)) : String.join(" · ", parts);
+    }
+
+    private void tracksSheet(int type) {
+        if (controller == null) return;
+        sheet(type == C.TRACK_TYPE_TEXT ? R.string.subtitles : R.string.sound_track, false);
+        boolean some = false;
+        int number = 0;
+        List<Runnable> rows = new ArrayList<>();
+        for (Tracks.Group g : controller.getCurrentTracks().getGroups()) {
+            if (g.getType() != type) continue;
+            for (int n = 0; n < g.length; n++) {
+                int track = n;
+                boolean can = g.isTrackSupported(n), on = g.isTrackSelected(n);
+                some |= on;
+                String called = trackName(g.getTrackFormat(n), ++number);
+                rows.add(() -> row(can ? called : getString(R.string.track_unplayable, called), null, on, !can ? null : () -> {
+                    if (controller == null) return;
+                    controller.setTrackSelectionParameters(controller.getTrackSelectionParameters().buildUpon()
+                            .setTrackTypeDisabled(type, false)
+                            .setOverrideForType(new TrackSelectionOverride(g.getMediaTrackGroup(), track)).build());
+                    closeSheet();
+                }));
+            }
+        }
+        if (type == C.TRACK_TYPE_TEXT && number > 0)
+            row(getString(R.string.off), null, !some, () -> {
+                if (controller == null) return;
+                controller.setTrackSelectionParameters(controller.getTrackSelectionParameters().buildUpon()
+                        .clearOverridesOfType(type).setTrackTypeDisabled(type, true).build());
+                closeSheet();
+            });
+        for (Runnable r : rows) r.run();
+        if (number == 0) row(getString(R.string.none), null, false, null);
+    }
+
+    private void speedSheet() {
+        if (controller == null) return;
+        sheet(R.string.speed, false);
+        float now = controller.getPlaybackParameters().speed;
+        for (float s : new float[]{0.5f, 0.75f, 1, 1.25f, 1.5f, 2})
+            row(speed(s), null, Math.abs(now - s) < 0.01f, () -> {
+                if (controller != null) controller.setPlaybackSpeed(s);
+                closeSheet();
+            });
+    }
+
+    private String speed(float s) {
+        if (Math.abs(s - 1) < 0.01f) return getString(R.string.normal_speed);
+        return (s == (int) s ? String.valueOf((int) s) : String.format(Locale.getDefault(), "%.2f", s).replaceAll("0$", "")) + "×";
+    }
+
+    private void delaySheet() {
+        sheet(R.string.sound_delay, false);
+        View v = getLayoutInflater().inflate(R.layout.sheet_delay, sheetRows, false);
+        sheetRows.addView(v);
+        SoundDelay.Output to = SoundDelay.output(this);
+        // Only Bluetooth has a value for everything: a cable or the phone's speaker has none, unless it gets its own
+        boolean own = !to.bluetooth || SoundDelay.hasOwn(this, to);
+        int now = SoundDelay.of(this, to);
+        ((TextView) v.findViewById(R.id.delay_output)).setText(getString(R.string.output_now, outputName(to)));
+        ((TextView) v.findViewById(R.id.delay_value)).setText(Words.delay(this, now));
+        LinearLayout buttons = v.findViewById(R.id.delay_buttons);
+        for (int by : new int[]{-5 * SoundDelay.STEP, -SoundDelay.STEP, SoundDelay.STEP, 5 * SoundDelay.STEP}) {
+            Button b = new Button(this, null, android.R.attr.borderlessButtonStyle);
+            b.setText(String.format(Locale.getDefault(), "%+d", by));
+            b.setTextSize(17);
+            b.setOnClickListener(x -> {
+                SoundDelay.set(this, to, now + by, own);
+                delaySheet();
+            });
+            buttons.addView(b, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        }
+        Switch mine = v.findViewById(R.id.delay_own);
+        mine.setVisibility(to.bluetooth ? View.VISIBLE : View.GONE);
+        mine.setText(getString(R.string.delay_for_this, outputName(to)));
+        mine.setChecked(own);
+        mine.setOnCheckedChangeListener((x, on) -> {
+            SoundDelay.setOwn(this, to, on);
+            delaySheet();
+        });
+        v.findViewById(R.id.delay_for_all).setVisibility(to.bluetooth && !own ? View.VISIBLE : View.GONE);
+        View reset = v.findViewById(R.id.delay_reset);
+        reset.setVisibility(now == 0 ? View.GONE : View.VISIBLE);
+        reset.setOnClickListener(x -> {
+            SoundDelay.set(this, to, 0, own);
+            delaySheet();
+        });
+    }
+
+    private String outputName(SoundDelay.Output to) {
+        if (!to.name.isEmpty()) return to.name;
+        boolean wired = to.type == AudioDeviceInfo.TYPE_WIRED_HEADPHONES || to.type == AudioDeviceInfo.TYPE_WIRED_HEADSET;
+        return getString(wired ? R.string.output_wired : R.string.output_phone);
+    }
+
+    // ---- Technical details and the report
+
+    private void detailsSheet() {
+        sheet(R.string.details, false);
+        TextView text = new TextView(this);
+        int side = Math.round(16 * getResources().getDisplayMetrics().density);
+        text.setPadding(side, 0, side, 0);
+        text.setTextColor(getColor(R.color.text));
+        text.setTextSize(14);
+        text.setLineSpacing(0, 1.15f);
+        text.setText(details());
+        text.setTextIsSelectable(true);
+        sheetRows.addView(text);
+        row(getString(R.string.report_copy), null, false, () -> report(this::copy));
+        row(getString(R.string.report_save), null, false, () -> report(this::save));
+        row(getString(R.string.report_share), null, false, () -> report(this::share));
+    }
+
+    private String details() {
+        Now now = Now.INSTANCE;
+        List<String> lines = new ArrayList<>();
+        lines.add(getString(R.string.info_video, now.videoFormat == null ? getString(R.string.unknown) : Tech.video(now.videoFormat)));
+        Boolean hardware = Decoders.hardware(now.videoDecoder);
+        if (hardware != null) {
+            lines.add(getString(R.string.info_decoder, getString(hardware ? R.string.decoder_hardware : R.string.decoder_software),
+                                now.videoDecoder));
+            if (!hardware && now.videoFormat != null) {
+                boolean has = false;
+                for (Decoders.One d : Decoders.video())
+                    has |= d.hardware && d.mime.equalsIgnoreCase(now.videoFormat.sampleMimeType);
+                lines.add(getString(has ? R.string.info_software_refused : R.string.info_software_no_hardware));
+            }
+        }
+        if (videoWidth > 0) lines.add(getString(R.string.info_shown, stage.getWidth(), stage.getHeight()));
+        lines.add(getString(panel.isHigh() ? R.string.info_panel_full
+                            : videoWidth > 0 && panel.hasHigh() && !panel.worthIt(videoWidth, videoHeight) ? R.string.info_panel_enough
+                            : R.string.info_panel, panel.now()));
+        lines.add(getString(R.string.info_dropped, now.dropped));
+        lines.add(getString(R.string.info_sound, now.audioFormat == null ? getString(R.string.unknown) : Tech.audio(now.audioFormat)));
+        SoundDelay.Output to = SoundDelay.output(this);
+        lines.add(getString(R.string.info_output, outputName(to), Words.delay(this, SoundDelay.now()).toLowerCase(Locale.getDefault())));
+        return String.join("\n", lines);
+    }
+
+    private interface Handing {
+        void over(String report);
+    }
+
+    private void report(Handing then) {
+        Uri of = uri;
+        if (of == null) return;
+        String called = name;
+        Now now = Now.INSTANCE;
+        String player = "Video decoder: " + now.videoDecoder + "\nSound decoder: " + now.audioDecoder + "\nDropped: " + now.dropped
+                        + (controller == null ? "" : "\nAt " + controller.getCurrentPosition() + " of " + controller.getDuration() + " ms");
+        String screen = "Video " + videoWidth + "x" + videoHeight + ", shown at " + stage.getWidth() + "x" + stage.getHeight()
+                        + (fills ? " (filling the screen)" : "") + ", panel " + panel.now() + (panel.isHigh() ? " (full size)" : "")
+                        + "\nSound delay " + SoundDelay.now() + " ms";
+        List<String> events = now.events();
+        say(getString(R.string.report_writing), TOP);
+        new Thread(() -> {
+            String text = Report.make(getApplicationContext(), of, called, events, player, screen);
+            main.post(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                try {
+                    then.over(text);
+                } catch (RuntimeException e) {
+                    say(getString(R.string.report_failed, String.valueOf(e.getMessage())), TOP);
+                }
+            });
+        }, "report").start();
+    }
+
+    private void copy(String report) {
+        ClipboardManager board = getSystemService(ClipboardManager.class);
+        if (board == null) return;
+        board.setPrimaryClip(ClipData.newPlainText(getString(R.string.report_subject), report));
+        say(getString(R.string.report_copied), TOP);
+    }
+
+    private void save(String report) {
+        toSave = report;
+        startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("text/plain")
+                .putExtra(Intent.EXTRA_TITLE, getString(R.string.report_name, name.replaceAll("[\\\\/:*?\"<>|]", "_"))), SAVE);
+    }
+
+    private void share(String report) {
+        startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain")
+                .putExtra(Intent.EXTRA_SUBJECT, getString(R.string.report_subject)).putExtra(Intent.EXTRA_TEXT, report), null));
+    }
+
+    @Override
+    protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        if (request != SAVE || result != RESULT_OK || data == null || data.getData() == null || toSave == null) return;
+        String said;
+        try (OutputStream o = getContentResolver().openOutputStream(data.getData())) {
+            if (o == null) throw new IOException();
+            o.write(toSave.getBytes(StandardCharsets.UTF_8));
+            said = getString(R.string.report_saved);
+        } catch (IOException | RuntimeException e) {
+            said = getString(R.string.report_failed, String.valueOf(e.getMessage()));
+        }
+        toSave = null;
+        say(said, TOP);
+    }
+}

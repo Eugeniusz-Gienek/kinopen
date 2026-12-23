@@ -1,0 +1,22 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- A screen that's open on one corner, and what comes out of it -->
+    <path
+        android:pathData="M64,36H35A7,7 0,0 0,28 43V65A7,7 0,0 0,35 72H73A7,7 0,0 0,80 65V52"
+        android:strokeWidth="5"
+        android:strokeColor="#FF4DD0C4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M72,36H80V44M80,36L70,46"
+        android:strokeWidth="5"
+        android:strokeColor="#FFF2F5F7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:fillColor="#FFF2F5F7"
+        android:pathData="M48,46.5V61.5A1.6,1.6 0,0 0,50.5 62.9L61.8,55.4A1.6,1.6 0,0 0,61.8 52.6L50.5,45.1A1.6,1.6 0,0 0,48 46.5Z" />
+</vector>
