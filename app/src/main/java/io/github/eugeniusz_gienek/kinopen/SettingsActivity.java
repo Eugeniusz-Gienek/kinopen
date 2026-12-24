@@ -15,6 +15,7 @@
  */
 package io.github.eugeniusz_gienek.kinopen;
 
+import android.app.AlertDialog;
 import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.View;
@@ -47,6 +48,7 @@ public class SettingsActivity extends Page {
         Library.of(this).listen(listed, true);
         if (Choices.on(this, Choices.LIBRARY)) Library.of(this).open();
         show();
+        if (OpensVideos.onlyOnce(this)) askWhoOpensVideos(R.string.opens_videos_once_title, R.string.opens_videos_once);
     }
 
     @Override
@@ -62,6 +64,7 @@ public class SettingsActivity extends Page {
         onOff(R.string.turns, R.string.turns_about, Choices.TURNS);
         onOff(R.string.sound_when_locked, R.string.sound_when_locked_about, Choices.SOUND_WHEN_LOCKED);
         heading(R.string.settings_files, 20, 28);
+        opensVideos();
         onOff(R.string.phones_picker, R.string.phones_picker_about, Choices.PHONES_PICKER);
 
         boolean on = Choices.on(this, Choices.LIBRARY);
@@ -115,6 +118,24 @@ public class SettingsActivity extends Page {
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         p.topMargin = Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, above, getResources().getDisplayMetrics()));
         list.addView(t, p);
+    }
+
+    private void opensVideos() {
+        boolean kinopen = OpensVideos.kinopen(this);
+        String another = kinopen ? null : OpensVideos.another(this);
+        setting(getString(R.string.opens_videos), kinopen ? getString(R.string.opens_videos_on)
+                : another != null ? getString(R.string.opens_videos_another, another) : getString(R.string.opens_videos_asks), null, () -> {
+            if (!kinopen) askWhoOpensVideos(R.string.opens_videos_title, R.string.opens_videos_how);
+        });
+    }
+
+    private void askWhoOpensVideos(int title, int how) {
+        new AlertDialog.Builder(this)
+                .setTitle(title)
+                .setMessage(how)
+                .setPositiveButton(R.string.go_on, (d, which) -> OpensVideos.ask(this))
+                .setNegativeButton(R.string.cancel, null)
+                .show();
     }
 
     private void version() {

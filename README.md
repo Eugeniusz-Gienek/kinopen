@@ -7,7 +7,7 @@ Some phones have a 4K screen but run it in a lower mode to save power, and most 
 
 ## What it does
 
-- **Real 4K** on phones that have the mode, with a button to switch it off and on while the video plays, so you can compare
+- **Real 4K** on phones that have the mode, with a button to switch it off and on while the video plays, so you can compare. And a test picture that shows what 4K makes of the finest lines on your screen
 - **Every video as big as the screen lets it be**, whatever its resolution. Two fingers fill the screen completely, and once more zoom in as far as you like
 - **Tells you what's going on**: hardware or software decoder, the real screen mode, the picture's size, skipped frames. Plus a list of what your phone can decode
 - **Shows what a video is before you play it**: resolution, frame rate, codec, sound, and if your phone's hardware takes it. The file browser reads a folder only when you open it, there's no library that's always out of date. If you do want a list of all videos, you can switch it on and choose the folders for it

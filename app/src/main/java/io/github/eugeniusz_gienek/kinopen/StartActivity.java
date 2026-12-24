@@ -43,14 +43,17 @@ public class StartActivity extends Page {
         super.onCreate(state);
         setContentView(R.layout.activity_start);
         keepClear(findViewById(R.id.page));
-        findViewById(R.id.panel).setVisibility(new Panel(this).hasHigh() ? View.VISIBLE : View.GONE);
+        int high = new Panel(this).hasHigh() ? View.VISIBLE : View.GONE;
+        findViewById(R.id.panel).setVisibility(high);
+        findViewById(R.id.compare).setVisibility(high);
+        findViewById(R.id.compare).setOnClickListener(v -> startActivity(new Intent(this, CompareActivity.class)));
         findViewById(R.id.open).setOnClickListener(v -> {
             if (Choices.on(this, Choices.PHONES_PICKER)) pick();
             else startActivity(VideosActivity.at(this, Choices.folder(this)));
         });
         findViewById(R.id.all_videos).setOnClickListener(v -> startActivity(VideosActivity.all(this)));
         findViewById(R.id.settings).setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
-        findViewById(R.id.decoders).setOnClickListener(v -> startActivity(new Intent(this, DecodersActivity.class)));
+        findViewById(R.id.phone).setOnClickListener(v -> startActivity(new Intent(this, PhoneActivity.class)));
         findViewById(R.id.recent_more).setOnClickListener(v -> {
             more = !more;
             showRecent();

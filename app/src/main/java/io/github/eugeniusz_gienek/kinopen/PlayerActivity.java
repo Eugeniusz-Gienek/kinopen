@@ -41,8 +41,6 @@ import android.view.Gravity;
 import android.view.SurfaceView;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.WindowInsets;
-import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.FrameLayout;
@@ -137,6 +135,11 @@ public class PlayerActivity extends Activity implements Touches.Does {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        // There's no video behind it, it was only about which app gets it
+        if (OpensVideos.isQuestion(getIntent())) {
+            finish();
+            return;
+        }
         setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
         panel = new Panel(this);
         setContentView(R.layout.activity_player);
@@ -173,7 +176,7 @@ public class PlayerActivity extends Activity implements Touches.Does {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         // The notification only brings the player back
-        if (intent.getData() == null) return;
+        if (intent.getData() == null || OpensVideos.isQuestion(intent)) return;
         setIntent(intent);
         opened = false;
         if (controller != null) open();
@@ -505,21 +508,7 @@ public class PlayerActivity extends Activity implements Touches.Does {
     }
 
     private void fullScreen() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            getWindow().setDecorFitsSystemWindows(false);
-            WindowInsetsController c = getWindow().getInsetsController();
-            if (c == null) return;
-            c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
-            c.hide(WindowInsets.Type.systemBars());
-        } else oldFullScreen();
-    }
-
-    @SuppressWarnings("deprecation")
-    private void oldFullScreen() {
-        getWindow().getDecorView().setSystemUiVisibility(
-                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN
-                | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+        Page.fullScreen(getWindow());
     }
 
     // ---- Picture in picture

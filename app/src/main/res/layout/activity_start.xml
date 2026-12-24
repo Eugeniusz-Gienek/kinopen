@@ -44,11 +44,16 @@
             android:textColor="@color/text_dim"
             android:textSize="15sp" />
 
+        <TextView
+            android:id="@+id/compare"
+            style="@style/TextAction"
+            android:text="@string/compare" />
+
         <Button
             android:id="@+id/open"
             android:layout_width="match_parent"
             android:layout_height="56dp"
-            android:layout_marginTop="20dp"
+            android:layout_marginTop="12dp"
             android:background="@drawable/main_button"
             android:stateListAnimator="@null"
             android:text="@string/open_video"
@@ -73,7 +78,7 @@
             android:visibility="gone" />
 
         <TextView
-            android:id="@+id/decoders"
+            android:id="@+id/phone"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
@@ -82,7 +87,7 @@
             android:minHeight="56dp"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-            android:text="@string/decoders_link"
+            android:text="@string/phone"
             android:textColor="@color/text"
             android:textSize="16sp" />
 

@@ -14,6 +14,14 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
     <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
 
+    <queries>
+        <!-- To see which app opens videos now -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:mimeType="video/*" android:scheme="content" />
+        </intent>
+    </queries>
+
     <uses-feature android:name="android.software.picture_in_picture" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
@@ -39,9 +47,17 @@
         </activity>
 
         <activity
-            android:name=".DecodersActivity"
+            android:name=".PhoneActivity"
             android:exported="false"
-            android:label="@string/decoders_title" />
+            android:label="@string/phone" />
+
+        <activity
+            android:name=".CompareActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboard|keyboardHidden|navigation|uiMode|fontScale|layoutDirection|colorMode"
+            android:exported="false"
+            android:label="@string/compare"
+            android:screenOrientation="sensorLandscape"
+            android:theme="@style/Kinopen.Player" />
 
         <activity
             android:name=".VideosActivity"
@@ -66,7 +82,14 @@
             android:exported="true"
             android:launchMode="singleTask"
             android:supportsPictureInPicture="true"
-            android:theme="@style/Kinopen.Player">
+            android:theme="@style/Kinopen.Player" />
+
+        <!-- Videos from other apps. The second one takes over when Android has to ask again (see OpensVideos) -->
+        <activity-alias
+            android:name=".OpenVideos"
+            android:enabled="true"
+            android:exported="true"
+            android:targetActivity=".PlayerActivity">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -75,7 +98,22 @@
                 <data android:scheme="file" />
                 <data android:mimeType="video/*" />
             </intent-filter>
-        </activity>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".OpenVideosAgain"
+            android:enabled="false"
+            android:exported="true"
+            android:targetActivity=".PlayerActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="video/*" />
+            </intent-filter>
+        </activity-alias>
 
         <!-- Open to the system's media controls, headphone buttons and so on (see its Callback for what they may do) -->
         <service

@@ -15,7 +15,9 @@
  */
 package io.github.eugeniusz_gienek.kinopen;
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.view.Display;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
@@ -29,9 +31,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Which kinds of video the phone decodes, by hardware or by software */
+/** What the screen can do, and which kinds of video the phone decodes, by hardware or by software */
 @OptIn(markerClass = UnstableApi.class)
-public class DecodersActivity extends Page {
+public class PhoneActivity extends Page {
     /** What videos mostly are nowadays comes first, also when the phone has nothing for it */
     private static final String[] FIRST = {MimeTypes.VIDEO_H264, MimeTypes.VIDEO_H265, MimeTypes.VIDEO_AV1, MimeTypes.VIDEO_VP9,
                                            MimeTypes.VIDEO_DOLBY_VISION};
@@ -45,8 +47,10 @@ public class DecodersActivity extends Page {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        setContentView(R.layout.activity_decoders);
+        setContentView(R.layout.activity_phone);
         keepClear(findViewById(R.id.page));
+
+        screen();
 
         Map<String, List<Decoders.One>> kinds = new LinkedHashMap<>();
         for (String mime : FIRST) kinds.put(mime, new ArrayList<>());
@@ -90,5 +94,19 @@ public class DecodersActivity extends Page {
         TextView about = findViewById(R.id.own_about);
         about.setVisibility(Soft.THERE ? View.VISIBLE : View.GONE);
         if (Soft.THERE) about.setText(getString(R.string.own_about, Soft.version()));
+    }
+
+    @SuppressWarnings("deprecation")
+    private void screen() {
+        Display display = getWindowManager().getDefaultDisplay();
+        Panel panel = new Panel(this);
+        String hdr = Panel.hdr(display);
+        List<String> lines = Panel.modes(display);
+        lines.add(getString(R.string.screen_now, panel.now()));
+        lines.add(hdr.isEmpty() ? getString(R.string.screen_no_hdr) : "HDR: " + hdr);
+        ((TextView) findViewById(R.id.screen_modes)).setText(String.join("\n", lines));
+        View compare = findViewById(R.id.compare);
+        compare.setVisibility(panel.hasHigh() ? View.VISIBLE : View.GONE);
+        compare.setOnClickListener(v -> startActivity(new Intent(this, CompareActivity.class)));
     }
 }

@@ -16,10 +16,17 @@
 package io.github.eugeniusz_gienek.kinopen;
 
 import android.app.Activity;
+import android.os.Build;
 import android.view.Display;
 import android.view.WindowManager;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.TreeSet;
 
 /**
  * The display's sizes. Phones with a 4K panel run it at a lower one to save power, and an app has to ask for the full
@@ -59,6 +66,41 @@ final class Panel {
 
     static int shortSide(Display.Mode m) {
         return Math.min(m.getPhysicalWidth(), m.getPhysicalHeight());
+    }
+
+    /** For a picture that has a pixel for each of the screen's */
+    int longest() {
+        return longSide(high != null ? high : display().getMode());
+    }
+
+    int shortest() {
+        return shortSide(high != null ? high : display().getMode());
+    }
+
+    /** All that the screen can do, biggest first: "3840×1644: 60, 120 Hz" */
+    static List<String> modes(Display display) {
+        TreeMap<Long, TreeSet<Integer>> rates = new TreeMap<>(Collections.reverseOrder());
+        for (Display.Mode m : display.getSupportedModes())
+            rates.computeIfAbsent((long) longSide(m) << 32 | shortSide(m), size -> new TreeSet<>()).add(Math.round(m.getRefreshRate()));
+        List<String> all = new ArrayList<>();
+        for (Map.Entry<Long, TreeSet<Integer>> size : rates.entrySet()) {
+            String s = size.getValue().toString();
+            all.add(String.format(Locale.US, "%d×%d: %s Hz", size.getKey() >> 32, size.getKey() & 0xffffffffL, s.substring(1, s.length() - 1)));
+        }
+        return all;
+    }
+
+    /** "HDR10, HLG", or nothing */
+    @SuppressWarnings("deprecation")
+    static String hdr(Display display) {
+        int[] types = {};
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) types = display.getMode().getSupportedHdrTypes();
+        else if (display.getHdrCapabilities() != null) types = display.getHdrCapabilities().getSupportedHdrTypes();
+        List<String> names = new ArrayList<>();
+        for (int t : types)
+            names.add(t == Display.HdrCapabilities.HDR_TYPE_DOLBY_VISION ? "Dolby Vision" : t == Display.HdrCapabilities.HDR_TYPE_HDR10 ? "HDR10"
+                      : t == Display.HdrCapabilities.HDR_TYPE_HLG ? "HLG" : t == Display.HdrCapabilities.HDR_TYPE_HDR10_PLUS ? "HDR10+" : "?" + t);
+        return String.join(", ", names);
     }
 
     boolean hasHigh() {

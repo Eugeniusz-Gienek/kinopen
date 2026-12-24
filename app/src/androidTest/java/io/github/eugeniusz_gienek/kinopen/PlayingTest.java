@@ -536,9 +536,14 @@ public class PlayingTest {
         activity = on.startActivitySync(new Intent(app, StartActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         picture("1-start");
         close();
-        activity = on.startActivitySync(new Intent(app, DecodersActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        activity = on.startActivitySync(new Intent(app, PhoneActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         picture("8-decoders");
         assertTrue(main(() -> texts(activity.findViewById(R.id.list))).contains("H.264"));
+        assertTrue(main(() -> texts(activity.findViewById(R.id.list))).contains("2400×1080: 60 Hz"));
+        close();
+        // This screen has one size only: the picture is there all the same
+        activity = on.startActivitySync(new Intent(app, CompareActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        picture("23-compare");
     }
 
     private static String texts(View v) {
