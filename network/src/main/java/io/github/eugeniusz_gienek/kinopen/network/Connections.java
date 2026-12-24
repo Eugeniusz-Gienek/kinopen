@@ -15,20 +15,38 @@
  */
 package io.github.eugeniusz_gienek.kinopen.network;
 
+import android.os.SystemClock;
+
+import androidx.annotation.Nullable;
+
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 /** The connections that are open. One for each server, for as long as somebody needs it and a little longer */
 final class Connections {
-    private static final int REST_S = 60;
+    /**
+     * The phone sleeps, changes the Wi-Fi or stops an app that isn't looked at, and nobody tells the connection. After a short
+     * while without use it's asked if it's still there, and after a longer one there's a new one
+     */
+    private static final int REST_S = 30, ASK_MS = 3000, ANSWER_MS = 2500;
     private static final Map<String, One> ALL = new HashMap<>();
     private static final ScheduledExecutorService LATER = Executors.newSingleThreadScheduledExecutor(r -> {
         Thread t = new Thread(r, "connections");
+        t.setDaemon(true);
+        return t;
+    });
+
+    private static final ExecutorService ASKING = Executors.newCachedThreadPool(r -> {
+        Thread t = new Thread(r, "asking");
         t.setDaemon(true);
         return t;
     });
@@ -38,17 +56,36 @@ final class Connections {
     private static final class One {
         private Connection now;
         private int users;
+        /** Also counts while the phone sleeps */
         private long used;
 
         /** Waits for others who are connecting to the same server */
         synchronized Connection get(Server s) throws IOException {
-            if (now != null && !now.alive()) drop();
+            long idle = users > 1 ? 0 : SystemClock.elapsedRealtime() - used;
+            if (now != null && (!now.alive() || idle > REST_S * 1000L || idle > ASK_MS && !answers(now))) drop();
             if (now == null) now = Connection.to(s);
+            used = SystemClock.elapsedRealtime();
             return now;
         }
 
+        private static boolean answers(Connection c) {
+            Future<Boolean> asked = ASKING.submit(() -> {
+                c.probe();
+                return true;
+            });
+            try {
+                return asked.get(ANSWER_MS, TimeUnit.MILLISECONDS);
+            } catch (ExecutionException | TimeoutException e) {
+                return false;
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return false;
+            }
+        }
+
+        /** Closing can take long, too, when there's nobody at the other end */
         synchronized void drop() {
-            if (now != null) now.close();
+            if (now != null) ASKING.execute(now::close);
             now = null;
         }
 
@@ -59,12 +96,12 @@ final class Connections {
 
         synchronized void use(int more) {
             users += more;
-            used = System.nanoTime();
+            if (more < 0) used = SystemClock.elapsedRealtime();
             if (users == 0) LATER.schedule(this::rest, REST_S, TimeUnit.SECONDS);
         }
 
         private synchronized void rest() {
-            if (users == 0 && System.nanoTime() - used >= REST_S * 900_000_000L) drop();
+            if (users == 0 && SystemClock.elapsedRealtime() - used >= REST_S * 900L) drop();
         }
     }
 
@@ -83,18 +120,28 @@ final class Connections {
         if (o != null) o.drop();
     }
 
-    static List<Connection.Entry> list(Server s, String path) throws IOException {
+    static final class Folder {
+        final List<Connection.Entry> entries;
+        @Nullable final String place;
+
+        Folder(Connection c, String path) throws IOException {
+            entries = c.list(path);
+            place = c.place(path);
+        }
+    }
+
+    static Folder list(Server s, String path) throws IOException {
         One o = one(s.id);
         o.use(1);
         try {
             try {
-                return o.get(s).list(path);
+                return new Folder(o.get(s), path);
             } catch (IOException | RuntimeException e) {
                 // It may have been cut while nobody looked
                 Problem p = Problem.of(e);
                 if (!p.passing()) throw p;
                 o.drop();
-                return o.get(s).list(path);
+                return new Folder(o.get(s), path);
             }
         } catch (RuntimeException e) {
             throw Problem.of(e);

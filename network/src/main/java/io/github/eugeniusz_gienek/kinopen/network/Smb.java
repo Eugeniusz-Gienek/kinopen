@@ -15,6 +15,8 @@
  */
 package io.github.eugeniusz_gienek.kinopen.network;
 
+import androidx.annotation.NonNull;
+
 import com.hierynomus.msdtyp.AccessMask;
 import com.hierynomus.mserref.NtStatus;
 import com.hierynomus.msfscc.FileAttributes;
@@ -54,7 +56,7 @@ final class Smb extends Connection {
     private final Map<String, DiskShare> shares = new HashMap<>();
 
     Smb(Server s) throws IOException {
-        base = s.folder;
+        base = Server.join(s.folder, "");
         client = new SMBClient(SmbConfig.builder().withTimeout(PATIENCE_MS, TimeUnit.MILLISECONDS).withSoTimeout(PATIENCE_MS * 2)
                                        .withReadBufferSize(1 << 20).withDfsEnabled(true).build());
         try {
@@ -100,9 +102,19 @@ final class Smb extends Connection {
         return d;
     }
 
+    private String full(String path) {
+        return path.startsWith("/") ? Server.join(path, "") : Server.join(base, path);
+    }
+
+    @NonNull
+    @Override
+    String place(String path) {
+        return "/" + full(path);
+    }
+
     @Override
     List<Entry> list(String path) throws IOException {
-        String full = Server.join(base, path);
+        String full = full(path);
         List<Entry> all = new ArrayList<>();
         if (full.isEmpty()) {
             List<NetShareInfo1> found;
@@ -131,7 +143,7 @@ final class Smb extends Connection {
 
     @Override
     Source open(String path) throws IOException {
-        String full = Server.join(base, path);
+        String full = full(path);
         int at = full.indexOf('/');
         if (at < 0) throw new Problem(Problem.What.GONE, full);
         try {
@@ -169,7 +181,28 @@ final class Smb extends Connection {
     }
 
     @Override
+    void probe() throws IOException {
+        DiskShare any;
+        synchronized (this) {
+            any = shares.isEmpty() ? null : shares.values().iterator().next();
+        }
+        // The one for the names of the shares can't be asked again
+        if (any == null) throw new Problem(Problem.What.REACH, "Not known");
+        try {
+            any.folderExists("");
+        } catch (RuntimeException e) {
+            throw why(e);
+        }
+    }
+
+    @Override
     void close() {
+        try {
+            // Without saying goodbye: a server that's gone doesn't answer to that, either
+            connection.close(true);
+        } catch (IOException | RuntimeException ignored) {
+            // Then it is closed
+        }
         client.close();
     }
 }

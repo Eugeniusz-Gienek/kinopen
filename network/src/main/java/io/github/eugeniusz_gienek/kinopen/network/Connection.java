@@ -15,6 +15,8 @@
  */
 package io.github.eugeniusz_gienek.kinopen.network;
 
+import androidx.annotation.Nullable;
+
 import java.io.IOException;
 import java.util.List;
 
@@ -55,11 +57,20 @@ abstract class Connection {
         }
     }
 
+    /** A path is from where the server starts, or from its top if it begins with a "/" */
     abstract List<Entry> list(String path) throws IOException;
+
+    /** The same from the top in any case. Null if there's nothing above where the server starts */
+    @Nullable
+    abstract String place(String path);
 
     abstract Source open(String path) throws IOException;
 
+    /** As far as one can tell without asking the server */
     abstract boolean alive();
+
+    /** Asks it something small. Fails or takes too long if the connection is gone, and nobody has noticed */
+    abstract void probe() throws IOException;
 
     abstract void close();
 

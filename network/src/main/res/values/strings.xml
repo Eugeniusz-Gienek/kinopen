@@ -37,6 +37,7 @@
     <string name="passphrase">Passphrase of the key, if it has one</string>
     <string name="folder">Start in this folder</string>
     <string name="folder_hint_sftp">Empty: your own folder</string>
+    <string name="all_shares">All shares</string>
     <string name="folder_hint_smb">Empty: all shares</string>
     <string name="name">Name for the list</string>
     <string name="connect">Connect and save</string>
@@ -45,6 +46,7 @@
     <string name="remove_server">Remove this server</string>
     <string name="remove_title">Remove “%s”?</string>
     <string name="remove_about">Kinopen forgets how to get there, with the password and the key. Nothing happens to the videos on it.</string>
+    <string name="change">Change</string>
     <string name="remove">Remove</string>
     <string name="identity_title">Is this your server?</string>
     <string name="identity_about">%1$s says it\'s this one:\n\n%2$s\n\nIf you can, compare that with the server\'s own fingerprint (ssh-keygen -lf on the server shows it). From now on Kinopen only accepts this one there.</string>

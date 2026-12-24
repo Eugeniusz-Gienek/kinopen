@@ -59,6 +59,14 @@ public class ServerTest {
     }
 
     @Test
+    public void placesFromTheTop() {
+        assertEquals("/srv/videos", Server.clean("/srv//clips/../videos/."));
+        assertEquals("/", Server.clean("/"));
+        assertEquals("/", Server.clean("/../.."));
+        assertEquals("/a b/c\\d", Server.clean("a b/c\\d"));
+    }
+
+    @Test
     public void webAddresses() {
         assertEquals("https://cloud.example.com/dav", Dav.address("cloud.example.com/dav"));
         assertEquals("http://nas:8080", Dav.address(" dav://nas:8080 "));

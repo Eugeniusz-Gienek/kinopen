@@ -18,9 +18,12 @@ package io.github.eugeniusz_gienek.kinopen.network;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.PopupMenu;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import io.github.eugeniusz_gienek.kinopen.common.Contract;
 
@@ -52,9 +55,33 @@ public class StartActivity extends Page {
         new AlertDialog.Builder(this).setTitle(R.string.licences).setMessage(all).setPositiveButton(R.string.close, null).show();
     }
 
+    private boolean more(View row, Server s) {
+        PopupMenu menu = new PopupMenu(this, row, Gravity.END);
+        menu.getMenu().add(R.string.change).setOnMenuItemClickListener(x -> row.performClick());
+        menu.getMenu().add(R.string.remove).setOnMenuItemClickListener(x -> {
+            new AlertDialog.Builder(this).setTitle(getString(R.string.remove_title, s.title())).setMessage(R.string.remove_about)
+                    .setPositiveButton(R.string.remove, (d, which) -> {
+                        try {
+                            Servers.remove(this, s.id);
+                        } catch (IOException e) {
+                            Toast.makeText(this, getString(R.string.problem_other, e.getMessage()), Toast.LENGTH_LONG).show();
+                        }
+                        show();
+                    })
+                    .setNegativeButton(R.string.cancel, null).show();
+            return true;
+        });
+        menu.show();
+        return true;
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
+        show();
+    }
+
+    private void show() {
         ViewGroup list = findViewById(R.id.list);
         list.removeAllViews();
         List<Server> all = Servers.all(this);
@@ -63,6 +90,7 @@ public class StartActivity extends Page {
             ((TextView) row.findViewById(R.id.server_name)).setText(s.title());
             ((TextView) row.findViewById(R.id.server_about)).setText(s.about());
             row.setOnClickListener(v -> startActivity(new Intent(this, ServerActivity.class).putExtra(Contract.SERVER, s.id)));
+            row.setOnLongClickListener(v -> more(row, s));
             list.addView(row);
         }
         findViewById(R.id.none).setVisibility(all.isEmpty() ? View.VISIBLE : View.GONE);

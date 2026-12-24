@@ -11,6 +11,10 @@ Kinopen plays videos that are on your phone. It doesn't collect anything about y
 
 None of it goes into Android's cloud backup.
 
+## The settings in a file
+
+You can save the settings to a file, and bring them back from there. With the add-on, the servers go into it, too, with their passwords and keys. The file is encrypted with a password you choose, and it goes where you put it and nowhere else. What you've watched isn't in it.
+
 ## The report
 
 If a video doesn't play right, you can make a report about it. It has the file's name, technical details of the file, your phone's model, Android version and decoders. Nothing happens with it until you copy, save or share it yourself.
@@ -26,8 +30,8 @@ If a video doesn't play right, you can make a report about it. It has the file's
 It's a separate app, and nothing of this is there if you don't install it.
 
 - It connects to the servers you add yourself, and to nothing else. They see what any server sees: your address in the network, the user name, and which files are read.
-- It keeps the servers' addresses, user names, passwords and keys on the phone, encrypted with a key in the Android Keystore. They don't go into any backup, and removing a server deletes them.
-- Only Kinopen can ask it for folders and videos. Android checks that by the signature.
+- It keeps the servers' addresses, user names, passwords and keys on the phone, encrypted with a key in the Android Keystore. They don't go into Android's backup, only into the encrypted file with settings if you make one, and removing a server deletes them from the phone.
+- Only Kinopen can ask it for folders, videos and what goes into that file. Android checks that by the signature.
 - Kinopen reads the beginning of the videos in a folder you open to show what they are, except on connections that cost money. Videos you've played appear in Kinopen's list with their address in the add-on, without user name and password.
 - Its permissions: internet, seeing if the connection is one that costs money, and keeping the Wi-Fi awake while a video plays.
 

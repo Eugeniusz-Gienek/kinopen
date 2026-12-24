@@ -20,6 +20,9 @@ import android.content.SharedPreferences;
 
 import androidx.annotation.Nullable;
 
+import org.json.JSONException;
+import org.json.JSONObject;
+
 import java.io.File;
 
 /** What's set for the whole app. All of it is off at first */
@@ -67,6 +70,26 @@ final class Choices {
 
     static void where(Context context, Where where) {
         prefs(context).edit().putString(WHERE, where.save()).apply();
+    }
+
+    // ---- For a backup. Where the phone's folders were left, or what Android does on this phone, doesn't belong in there
+
+    private static final String[] TO_KEEP = {SOUND_WHEN_LOCKED, TURNS, PHONES_PICKER, LIBRARY};
+
+    static JSONObject save(Context context) throws JSONException {
+        JSONObject o = new JSONObject();
+        for (String what : TO_KEEP) o.put(what, on(context, what));
+        return o.put(SORT, sort(context)).put(WHERE, where(context).save());
+    }
+
+    static void load(Context context, JSONObject from) {
+        boolean list = on(context, LIBRARY);
+        for (String what : TO_KEEP) if (from.has(what)) set(context, what, from.optBoolean(what));
+        // The list of all videos needs to see them, and nobody has been asked here yet
+        if (Access.now(context) == Access.NONE) set(context, LIBRARY, false);
+        if (list && !on(context, LIBRARY)) Library.of(context).remove();
+        sort(context, Math.max(Folders.BY_NAME, Math.min(Folders.MOST_DETAIL, from.optInt(SORT, Folders.BY_NAME))));
+        where(context, Where.load(from.optString(WHERE, null)));
     }
 
     private static SharedPreferences prefs(Context context) {

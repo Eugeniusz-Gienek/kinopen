@@ -15,18 +15,22 @@
  */
 package io.github.eugeniusz_gienek.kinopen;
 
+import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
+import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.ListView;
+import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -46,7 +50,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * no access to it, and asks for the add-on if it isn't there. Each folder is a page of its own.
  */
 public class NetworkActivity extends Page {
-    private static final String TITLE = "title";
+    private static final String TITLE = "title", FROM_PARENT = "from_parent";
     private static final String GET_IT = "https://github.com/Eugeniusz-Gienek/kinopen/releases";
 
     static Intent at(Context from, @Nullable Uri folder, @Nullable String title) {
@@ -79,12 +83,14 @@ public class NetworkActivity extends Page {
 
     private static final class Found {
         final List<Item> items = new ArrayList<>();
-        @Nullable String problem;
+        @Nullable String problem, place, top;
         boolean metered;
     }
 
     /** Folders that have been open, until the app ends or the list is pulled down */
     private static final Map<Uri, Found> OPENED = new ConcurrentHashMap<>();
+    /** What the servers looked like then. After a change there's something else in them */
+    private static final Map<String, String> SERVERS = new ConcurrentHashMap<>();
 
     /** Null: the servers */
     @Nullable private Uri folder;
@@ -109,7 +115,12 @@ public class NetworkActivity extends Page {
         pull.setOnRefreshListener(this::read);
         ListView list = findViewById(R.id.videos);
         list.setAdapter(rows);
-        list.setOnItemClickListener((l, v, at, id) -> open(shown.get(at)));
+        list.setOnItemClickListener((l, v, at, id) -> {
+            Item i = rows.getItem(at);
+            if (i == null) up();
+            else open(i);
+        });
+        list.setOnItemLongClickListener((l, v, at, id) -> more(v, rows.getItem(at)));
     }
 
     @Override
@@ -143,9 +154,9 @@ public class NetworkActivity extends Page {
         Found f = new Found();
         try (Cursor c = app.getContentResolver().query(Contract.servers(), null, null, null, null)) {
             while (c != null && c.moveToNext()) {
-                String id = c.getString(c.getColumnIndexOrThrow(Contract.ID));
-                f.items.add(new Item(Contract.server(id), c.getString(c.getColumnIndexOrThrow(Contract.NAME)),
-                                     c.getString(c.getColumnIndexOrThrow(Contract.ABOUT)), true, 0, 0));
+                String id = c.getString(c.getColumnIndexOrThrow(Contract.ID)), about = c.getString(c.getColumnIndexOrThrow(Contract.ABOUT));
+                f.items.add(new Item(Contract.server(id), c.getString(c.getColumnIndexOrThrow(Contract.NAME)), about, true, 0, 0));
+                if (!about.equals(SERVERS.put(id, about))) OPENED.keySet().removeIf(u -> Contract.id(u).equals(id));
             }
         } catch (RuntimeException e) {
             // An add-on with another signature: Android lets nobody in
@@ -160,13 +171,15 @@ public class NetworkActivity extends Page {
             if (c == null) throw new IllegalStateException();
             f.problem = c.getExtras().getString(Contract.PROBLEM);
             f.metered = c.getExtras().getBoolean(Contract.METERED);
+            f.place = c.getExtras().getString(Contract.PLACE);
+            f.top = c.getExtras().getString(Contract.TOP_NAME);
             int name = c.getColumnIndexOrThrow(Contract.NAME), is = c.getColumnIndexOrThrow(Contract.IS_FOLDER);
             int size = c.getColumnIndexOrThrow(Contract.SIZE), changed = c.getColumnIndexOrThrow(Contract.CHANGED);
             while (c.moveToNext()) {
                 String n = c.getString(name);
                 boolean inside = c.getInt(is) != 0;
                 if (inside || Folders.isVideo(n))
-                    f.items.add(new Item(Contract.inside(folder, n, inside), n, null, inside, c.getLong(size), c.getLong(changed)));
+                    f.items.add(new Item(Contract.inside(folder, f.place, n, inside), n, null, inside, c.getLong(size), c.getLong(changed)));
             }
         } catch (RuntimeException e) {
             f.problem = app.getString(R.string.network_stranger);
@@ -182,6 +195,10 @@ public class NetworkActivity extends Page {
         if (folder != null) now.sort((a, b) -> a.folder != b.folder ? (a.folder ? -1 : 1) : order(a, b));
         shown = now;
         rows.notifyDataSetChanged();
+
+        TextView where = findViewById(R.id.folder_path);
+        where.setText(found == null ? null : found.place);
+        where.setVisibility(found == null || found.place == null ? View.GONE : View.VISIBLE);
 
         boolean empty = there && found != null && now.isEmpty() && found.problem == null;
         String says = !there ? getString(R.string.network_get_about) : found == null ? null : found.problem != null ? found.problem
@@ -219,27 +236,109 @@ public class NetworkActivity extends Page {
     }
 
     private void addon(String page) {
+        addon(new Intent().setClassName(Contract.ADDON, page));
+    }
+
+    private void addon(Intent page) {
         try {
-            startActivity(new Intent().setClassName(Contract.ADDON, page));
+            startActivity(page);
         } catch (ActivityNotFoundException | SecurityException e) {
             Toast.makeText(this, R.string.network_stranger, Toast.LENGTH_LONG).show();
         }
     }
 
+    // ---- Going somewhere
+
     private void open(Item i) {
-        if (i.folder) startActivity(at(this, i.uri, i.name));
+        if (i.folder) startActivity(at(this, i.uri, i.name).putExtra(FROM_PARENT, folder != null));
         else play(i.uri);
+    }
+
+    /** One further up, as the first row. Null: this is as far as it goes */
+    @Nullable
+    private Uri above() {
+        return folder == null || found == null ? null : Contract.above(folder, found.place);
+    }
+
+    private String aboveName() {
+        List<String> up = above() == null ? Collections.emptyList() : above().getPathSegments();
+        // Without a place there's only the name of the server for the top, and the page before this one has it
+        return up.size() > 2 ? up.get(up.size() - 1) : found != null && found.top != null && found.place != null ? found.top : getString(R.string.network_start);
+    }
+
+    private void up() {
+        Uri to = above();
+        if (to == null) return;
+        if (!getIntent().getBooleanExtra(FROM_PARENT, false)) startActivity(at(this, to, aboveName()));
+        finish();
+    }
+
+    // ---- With a long press
+
+    private boolean more(View row, @Nullable Item i) {
+        if (i == null || !i.folder) return false;
+        PopupMenu menu = new PopupMenu(this, row, Gravity.END);
+        if (folder == null) {
+            menu.getMenu().add(R.string.network_change).setOnMenuItemClickListener(x -> {
+                addon(new Intent().setClassName(Contract.ADDON, Contract.FORM).putExtra(Contract.SERVER, Contract.id(i.uri)));
+                return true;
+            });
+            menu.getMenu().add(R.string.network_remove).setOnMenuItemClickListener(x -> {
+                new AlertDialog.Builder(this).setTitle(getString(R.string.network_remove_title, i.name)).setMessage(R.string.network_remove_about)
+                        .setPositiveButton(R.string.network_remove, (d, which) -> change(i.uri, null, null))
+                        .setNegativeButton(R.string.cancel, null).show();
+                return true;
+            });
+        } else {
+            if (found == null || found.place == null) return false;
+            String to = (found.place.equals("/") ? "" : found.place) + "/" + i.name;
+            menu.getMenu().add(R.string.network_start_here).setOnMenuItemClickListener(x -> {
+                change(Contract.server(Contract.id(folder)), to, getString(R.string.network_starts, to));
+                return true;
+            });
+        }
+        menu.show();
+        return true;
+    }
+
+    /** Where the server starts, or null to remove it */
+    private void change(Uri server, @Nullable String starts, @Nullable String then) {
+        Context app = getApplicationContext();
+        new Thread(() -> {
+            int done = 0;
+            try {
+                if (starts == null) done = app.getContentResolver().delete(server, null, null);
+                else {
+                    ContentValues v = new ContentValues();
+                    v.put(Contract.STARTS, starts);
+                    done = app.getContentResolver().update(server, v, null, null);
+                }
+            } catch (RuntimeException e) {
+                // An add-on from before that was possible
+                Now.INSTANCE.note("the add-on doesn't do that: " + e);
+            }
+            boolean ok = done > 0;
+            if (ok) OPENED.keySet().removeIf(u -> Contract.isServer(u) && Contract.id(u).equals(Contract.id(server)));
+            runOnUiThread(() -> {
+                if (!ok) Toast.makeText(app, R.string.network_not_changed, Toast.LENGTH_LONG).show();
+                else if (then != null) Toast.makeText(app, then, Toast.LENGTH_LONG).show();
+                if (ok && folder == null) read();
+            });
+        }, "network").start();
     }
 
     private final class Rows extends BaseAdapter {
         @Override
         public int getCount() {
-            return shown.size();
+            return shown.size() + (above() == null ? 0 : 1);
         }
 
+        /** Null: one further up */
+        @Nullable
         @Override
         public Item getItem(int at) {
-            return shown.get(at);
+            if (above() == null) return shown.get(at);
+            return at == 0 ? null : shown.get(at - 1);
         }
 
         @Override
@@ -254,19 +353,22 @@ public class NetworkActivity extends Page {
 
         @Override
         public int getItemViewType(int at) {
-            return getItem(at).folder ? 0 : 1;
+            Item i = getItem(at);
+            return i == null || i.folder ? 0 : 1;
         }
 
         @Override
         public View getView(int at, View old, ViewGroup in) {
             Item i = getItem(at);
-            View row = old != null ? old : getLayoutInflater().inflate(i.folder ? R.layout.folder : R.layout.video, in, false);
-            ((TextView) row.findViewById(R.id.item_name)).setText(i.name);
-            if (i.folder) {
-                ((ImageView) row.findViewById(R.id.item_icon)).setImageResource(folder == null ? R.drawable.ic_network : R.drawable.ic_folder);
+            boolean inside = i == null || i.folder;
+            View row = old != null ? old : getLayoutInflater().inflate(inside ? R.layout.folder : R.layout.video, in, false);
+            ((TextView) row.findViewById(R.id.item_name)).setText(i == null ? getString(R.string.up_to, aboveName()) : i.name);
+            if (inside) {
+                ((ImageView) row.findViewById(R.id.item_icon)).setImageResource(i == null ? R.drawable.ic_up : folder == null ? R.drawable.ic_network
+                                                                                                                             : R.drawable.ic_folder);
                 TextView about = row.findViewById(R.id.item_count);
-                about.setText(i.about);
-                about.setVisibility(i.about == null ? View.GONE : View.VISIBLE);
+                about.setText(i == null ? null : i.about);
+                about.setVisibility(i == null || i.about == null ? View.GONE : View.VISIBLE);
                 return row;
             }
             ImageView picture = row.findViewById(R.id.item_picture);

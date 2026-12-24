@@ -16,10 +16,12 @@
 package io.github.eugeniusz_gienek.kinopen.network;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.util.ArrayDeque;
 import java.util.UUID;
 
 /** How to get to a server, with everything it wants to know */
@@ -107,6 +109,22 @@ final class Server {
         // With SFTP it's from the top of the server, with SMB it starts with the share
         String path = join(rest, "");
         if (folder.isEmpty() && !path.isEmpty()) folder = SFTP.equals(kind) ? "/" + path : path;
+    }
+
+    /** The same from the top, or null if one has to ask the server for that */
+    @Nullable
+    String start() {
+        return DAV.equals(kind) ? null : SMB.equals(kind) ? "/" + join(folder, "") : folder.startsWith("/") ? clean(folder) : null;
+    }
+
+    /** From the top: "/srv/videos" for "/srv//clips/../videos/", and "/" for the top itself */
+    static String clean(String path) {
+        ArrayDeque<String> parts = new ArrayDeque<>();
+        for (String part : path.split("/")) {
+            if (part.equals("..")) parts.pollLast();
+            else if (!part.isEmpty() && !part.equals(".")) parts.addLast(part);
+        }
+        return "/" + String.join("/", parts);
     }
 
     /** Parts of a path without empty ones in between, and without a way out of it */

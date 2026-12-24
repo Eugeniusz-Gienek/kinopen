@@ -173,5 +173,10 @@ public class FormTest {
         assertEquals(s.key, changed.key);
         assertEquals(3, Servers.all(app).size());
         on.runOnMainSync(start::finish);
+
+        // One that Kinopen's tests may take away
+        Server spare = ServersTest.smb("", "", "Open");
+        spare.name = "Spare";
+        Servers.put(app, spare);
     }
 }

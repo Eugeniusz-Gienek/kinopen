@@ -72,7 +72,7 @@ final class Sftp extends Connection {
             session.connect(PATIENCE_MS);
             looking = channel();
             // The user's own folder is where the server puts one at first
-            base = s.folder.isEmpty() ? looking.getHome() : s.folder.startsWith("/") ? s.folder : looking.getHome() + "/" + s.folder;
+            base = Server.clean(s.folder.startsWith("/") ? s.folder : looking.getHome() + "/" + s.folder);
         } catch (JSchException e) {
             throw why(e, s, identity);
         } catch (SftpException e) {
@@ -114,9 +114,15 @@ final class Sftp extends Connection {
         return c;
     }
 
+    @NonNull
+    @Override
+    String place(String path) {
+        return Server.clean(path.startsWith("/") ? path : base + "/" + path);
+    }
+
     /** The library takes some characters for wildcards */
     private String full(String path) {
-        return (path.isEmpty() ? base : base + "/" + path).replace("\\", "\\\\").replace("*", "\\*").replace("?", "\\?");
+        return place(path).replace("\\", "\\\\").replace("*", "\\*").replace("?", "\\?");
     }
 
     @Override
@@ -128,7 +134,7 @@ final class Sftp extends Connection {
                 if (hidden(e.getFilename())) continue;
                 SftpATTRS a = e.getAttrs();
                 if (a.isLink()) try {
-                    a = looking.stat(full(path.isEmpty() ? e.getFilename() : path + "/" + e.getFilename()));
+                    a = looking.stat(full(place(path) + "/" + e.getFilename()));
                 } catch (SftpException leadsNowhere) {
                     continue;
                 }
@@ -203,6 +209,15 @@ final class Sftp extends Connection {
     @Override
     boolean alive() {
         return session.isConnected() && looking.isConnected();
+    }
+
+    @Override
+    synchronized void probe() throws IOException {
+        try {
+            looking.realpath(".");
+        } catch (SftpException e) {
+            throw why(e);
+        }
     }
 
     @Override

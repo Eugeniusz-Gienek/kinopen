@@ -294,6 +294,14 @@ public class ServersTest {
         s.folder = "";
         Connection c = Connection.to(s);
         assertTrue(find(c.list(""), "Videos").folder);
+        assertEquals("/home/tester", c.place(""));
+        // Further up than where it starts, and down again somewhere else
+        assertTrue(find(c.list("/home"), "open").folder);
+        assertTrue(find(c.list("/"), "home").folder);
+        assertTrue(find(c.list("/"), "etc").folder);
+        assertEquals("/", c.place("/"));
+        find(c.list("/home/open/Videos"), "big.mkv");
+        c.open("/home/open/Videos/Clips/wide.mp4").close();
         c.close();
     }
 
@@ -346,6 +354,12 @@ public class ServersTest {
         assertFalse(has(shares, "IPC$"));
         find(c.list("Videos/Clips"), "wide.mp4");
         c.close();
+        c = Connection.to(smb("tester", "a secret", "Videos/Clips"));
+        assertEquals("/Videos/Clips", c.place(""));
+        find(c.list("/Videos"), "big.mkv");
+        find(c.list("/"), "Open");
+        c.open("/Videos/big.mkv").close();
+        c.close();
     }
 
     @Test
@@ -391,6 +405,7 @@ public class ServersTest {
     private static final class Between implements AutoCloseable {
         final ServerSocket door = new ServerSocket(0, 50, InetAddress.getByName("127.0.0.1"));
         private final List<Socket> open = new ArrayList<>();
+        private final java.util.Set<Socket> dead = java.util.concurrent.ConcurrentHashMap.newKeySet();
         private final int port;
 
         Between(int port) throws IOException {
@@ -424,13 +439,20 @@ public class ServersTest {
             t.start();
         }
 
-        private static void pass(Socket from, Socket to) {
+        private void pass(Socket from, Socket to) {
             run(() -> {
                 try (InputStream in = from.getInputStream(); OutputStream out = to.getOutputStream()) {
                     byte[] b = new byte[16 << 10];
-                    for (int n; (n = in.read(b)) > 0; ) out.write(b, 0, n);
+                    for (int n; (n = in.read(b)) > 0; ) if (!dead.contains(from)) out.write(b, 0, n);
                 }
             });
+        }
+
+        /** Nothing gets through anymore on what's open now, and nobody is told */
+        void goSilent() {
+            synchronized (open) {
+                dead.addAll(open);
+            }
         }
 
         int cut() throws IOException {
@@ -473,8 +495,34 @@ public class ServersTest {
             a.close();
             // And looking around after a connection has died unnoticed
             b.cut();
-            find(Connections.list(s, ""), "Clips");
+            find(Connections.list(s, "").entries, "Clips");
         }
+    }
+
+    /** As after the phone has slept, or with another Wi-Fi */
+    private static void noticesSilence(Server s, int port) throws Exception {
+        try (Between b = new Between(port)) {
+            if (Server.DAV.equals(s.kind)) s.address = "http://127.0.0.1:" + b.door.getLocalPort();
+            else {
+                s.address = "127.0.0.1";
+                s.port = b.door.getLocalPort();
+            }
+            if (Server.SFTP.equals(s.kind)) known(s);
+            find(Connections.list(s, "").entries, "Clips");
+            b.goSilent();
+            Thread.sleep(6000);
+            long begin = System.nanoTime();
+            find(Connections.list(s, "Clips").entries, "wide.mp4");
+            long ms = (System.nanoTime() - begin) / 1_000_000;
+            assertTrue(s.kind + " took " + ms + " ms", ms < 8000);
+        }
+    }
+
+    @Test
+    public void silenceIsNoticed() throws Exception {
+        noticesSilence(sftp(2222, "tester", "a secret"), 2222);
+        noticesSilence(smb("tester", "a secret", "Videos"), 445);
+        noticesSilence(dav("tester", "a secret"), 8080);
     }
 
     @Test

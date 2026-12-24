@@ -39,6 +39,7 @@ public class SettingsActivity extends Page {
 
     private ViewGroup list;
     private final Runnable listed = this::show;
+    private final BackupDialogs backup = new BackupDialogs(this, this::show);
 
     @Override
     protected void onCreate(Bundle state) {
@@ -88,6 +89,11 @@ public class SettingsActivity extends Page {
                 else askToSearch(null);
             });
         }
+        if (BackupDialogs.possible()) {
+            heading(R.string.backup, 20, 28);
+            setting(getString(R.string.backup_save), getString(R.string.backup_save_short), null, backup::save);
+            setting(getString(R.string.backup_load), getString(R.string.backup_load_short), null, backup::load);
+        }
         version();
     }
 
@@ -107,6 +113,11 @@ public class SettingsActivity extends Page {
         show();
         // Changed their mind: then there's no list, either
         askToSearch(() -> library(false));
+    }
+
+    @Override
+    protected void onActivityResult(int request, int result, @Nullable Intent data) {
+        if (!backup.result(request, result, data)) super.onActivityResult(request, result, data);
     }
 
     @Override

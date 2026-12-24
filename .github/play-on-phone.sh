@@ -37,12 +37,15 @@ fi
 adb logcat -c
 adb shell am instrument -w -r $app.test/androidx.test.runner.AndroidJUnitRunner | tee result.txt
 adb pull /sdcard/Android/data/$app/files/pictures/. pictures/ || true
-adb pull /sdcard/Android/data/$app/files/network.txt network-videos.txt || exit 1
-adb logcat -d -v time AndroidRuntime:E ExoPlayerImplInternal:E MediaCodecVideoRenderer:E '*:S' > pictures/errors.txt || true
+adb logcat -d -v time AndroidRuntime:E ExoPlayerImplInternal:E MediaCodecVideoRenderer:E KinopenNetwork:V '*:S' > pictures/errors.txt || true
 if ! grep -q '^OK (' result.txt; then
     echo "::group::Errors on the phone"; cat pictures/errors.txt; echo "::endgroup::"
+    # What the add-on was waiting for (NetworkTest asks it when something takes too long)
+    adb root > /dev/null; sleep 3
+    echo "::group::What the add-on was doing"; adb shell 'cat /data/anr/* 2>/dev/null' | grep -B1 -A24 -E '^"(binder|connections|file|Ok|sftp|Packet|SMB|Connect)' | head -n 700; echo "::endgroup::"
     exit 1
 fi
+adb pull /sdcard/Android/data/$app/files/network.txt network-videos.txt || exit 1
 
 # The release build is a shrunk one, so something could be missing there and only there. Signed with the debug key,
 # it takes the tested one's place and plays the clip the tests left behind
@@ -51,7 +54,7 @@ adb install -r network/build/outputs/apk/release/network-release.apk || exit 1
 adb logcat -c
 # With the phone's decoder, and with Kinopen's own, and then from each server
 for uri in file:///data/user/0/$app/files/{wide,444}.mp4 $(cat network-videos.txt); do
-    clip=$(basename "$uri" .mp4)
+    clip=$(basename "${uri%%\?*}" .mp4)
     playing=
     echo "$uri"
     adb shell am force-stop $app

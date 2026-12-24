@@ -35,6 +35,7 @@ import java.util.TimeZone;
 import java.util.concurrent.TimeUnit;
 
 import okhttp3.Call;
+import okhttp3.ConnectionPool;
 import okhttp3.Credentials;
 import okhttp3.HttpUrl;
 import okhttp3.MediaType;
@@ -60,7 +61,9 @@ final class Dav extends Connection {
         login = s.user.isEmpty() ? null : Credentials.basic(s.user, s.password, StandardCharsets.UTF_8);
         client = new OkHttpClient.Builder().connectTimeout(PATIENCE_MS, TimeUnit.MILLISECONDS).readTimeout(PATIENCE_MS * 2, TimeUnit.MILLISECONDS)
                 // To where it leads, but the password only goes to where it was meant for
-                .followRedirects(true).followSslRedirects(false).build();
+                .followRedirects(true).followSslRedirects(false)
+                // One that nobody has used for a while may be gone without a word. A new one is quicker than finding out
+                .connectionPool(new ConnectionPool(4, 5, TimeUnit.SECONDS)).build();
         // Nothing is open here all the time, so this is how one sees if it works
         ask(base, 0);
     }
@@ -190,6 +193,13 @@ final class Dav extends Connection {
         return all;
     }
 
+    /** What's above the address isn't necessarily something with folders */
+    @Nullable
+    @Override
+    String place(String path) {
+        return null;
+    }
+
     @Override
     Source open(String path) throws IOException {
         HttpUrl url = url(path, false);
@@ -249,6 +259,10 @@ final class Dav extends Connection {
     boolean alive() {
         return true;
     }
+
+    /** Each request can get a connection of its own */
+    @Override
+    void probe() { }
 
     @Override
     void close() {

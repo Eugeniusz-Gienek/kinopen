@@ -71,6 +71,31 @@
     <string name="compare_normal">Normal</string>
     <string name="compare_text">can you read this? 0123456789</string>
 
+    <!-- All settings in a file, and back -->
+    <string name="backup">Backup</string>
+    <string name="backup_save">Save the settings to a file</string>
+    <string name="backup_save_short">For a new phone, or just in case. Protected with a password</string>
+    <string name="backup_save_about">Choose a password. Without it nobody can open the file, and you can\'t either.</string>
+    <string name="backup_save_servers">Your servers go into it, too, with their passwords and keys. So choose a good password. Without it nobody can open the file, and you can\'t either.</string>
+    <string name="backup_load">Bring settings back from a file</string>
+    <string name="backup_load_short">The ones from the file take the place of the ones here</string>
+    <string name="backup_load_about">Which password did you choose for this file?</string>
+    <string name="backup_wrong">That isn\'t the right password, or the file is damaged. Try again.</string>
+    <string name="backup_password">Password</string>
+    <string name="backup_password_again">The same again</string>
+    <string name="backup_password_short">At least %d characters</string>
+    <string name="backup_password_other">These two aren\'t the same</string>
+    <string name="backup_moment">One moment…</string>
+    <string name="backup_saved">Saved</string>
+    <string name="backup_saved_about">Everything is in the file, except for the videos watched last and Android\'s own permissions.</string>
+    <string name="backup_loaded">Everything is back</string>
+    <string name="backup_loaded_about">The settings are the ones from the file now.</string>
+    <string name="backup_loaded_servers">The settings are the ones from the file now. Servers brought back: %d</string>
+    <string name="backup_loaded_no_addon">The settings are the ones from the file now. There are servers in it, too: install the add-on for videos on the network, then bring the settings back once more.</string>
+    <string name="backup_other_file">This isn\'t a file with settings from Kinopen.</string>
+    <string name="backup_no_picker">There\'s no file picker on this phone.</string>
+    <string name="backup_failed">That didn\'t work. Nothing was changed.</string>
+
     <!-- Videos on a server. Everything that goes over the network is done by the add-on -->
     <string name="network">Videos on the network</string>
     <string name="network_permission">Play videos from your servers</string>
@@ -80,6 +105,14 @@
     <string name="network_no_servers">Add the server or the network drive your videos are on. SFTP, SMB (Windows shares) and WebDAV (Nextcloud) work.</string>
     <string name="network_add">Add a server</string>
     <string name="network_servers">Change the servers</string>
+    <string name="network_change">Change</string>
+    <string name="network_remove">Remove</string>
+    <string name="network_remove_title">Remove “%s”?</string>
+    <string name="network_remove_about">Its address, password and key are deleted from the phone. Nothing happens to the videos on the server.</string>
+    <string name="network_start_here">Always start in this folder</string>
+    <string name="network_starts">This server starts in “%s” from now on</string>
+    <string name="network_start">the start</string>
+    <string name="network_not_changed">That didn\'t work. Maybe the add-on is older than Kinopen: install the same version of both.</string>
     <string name="network_empty">No videos and no folders here</string>
     <string name="network_again">Try again</string>
     <string name="network_from">From the network</string>

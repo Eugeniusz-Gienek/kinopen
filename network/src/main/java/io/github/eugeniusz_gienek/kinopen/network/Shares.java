@@ -39,6 +39,8 @@ import androidx.annotation.Nullable;
 
 import io.github.eugeniusz_gienek.kinopen.common.Contract;
 
+import org.json.JSONException;
+
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.List;
@@ -61,17 +63,18 @@ public class Shares extends ContentProvider {
     private static String path(Uri uri) {
         List<String> all = uri.getPathSegments();
         StringBuilder b = new StringBuilder();
+        boolean top = Contract.isFromTop(uri);
         for (String s : all.subList(Math.min(2, all.size()), all.size())) {
             // They're names, and nothing else
             if (s.contains("/") || s.equals("..") || s.equals(".")) throw new IllegalArgumentException();
             b.append(b.length() == 0 ? "" : "/").append(s);
         }
-        return b.toString();
+        return top ? "/" + b : b.toString();
     }
 
     @Nullable
     private Server server(Uri uri) {
-        return Servers.one(app(), uri.getPathSegments().get(1));
+        return Servers.one(app(), Contract.id(uri));
     }
 
     @Nullable
@@ -93,14 +96,22 @@ public class Shares extends ContentProvider {
         ConnectivityManager m = app().getSystemService(ConnectivityManager.class);
         more.putBoolean(Contract.METERED, m != null && m.isActiveNetworkMetered());
         Server s = server(uri);
+        long begin = System.nanoTime();
         try {
             if (s == null) throw new Problem(Problem.What.GONE, null);
-            for (Connection.Entry e : Connections.list(s, path(uri))) c.addRow(new Object[]{e.name, e.folder ? 1 : 0, e.size, e.changed});
+            more.putString(Contract.TOP_NAME, Server.SMB.equals(s.kind) ? app().getString(R.string.all_shares) : "/");
+            // Also if it isn't there anymore: that's when one wants to get away from it
+            more.putString(Contract.PLACE, Contract.isFromTop(uri) ? path(uri) : Contract.isServer(uri) ? s.start() : null);
+            Connections.Folder f = Connections.list(s, path(uri));
+            more.putString(Contract.PLACE, f.place);
+            for (Connection.Entry e : f.entries) c.addRow(new Object[]{e.name, e.folder ? 1 : 0, e.size, e.changed});
         } catch (IOException e) {
             Problem p = Problem.of(e);
             Log.w("KinopenNetwork", "Can't list " + uri.getPathSegments().size() + " levels down: " + p, e);
             more.putString(Contract.PROBLEM, p.words(app()));
         }
+        long ms = (System.nanoTime() - begin) / 1_000_000;
+        if (ms > 3000) Log.w("KinopenNetwork", "It took " + ms + " ms to list a folder over " + (s == null ? "nothing" : s.kind));
         c.setExtras(more);
         return c;
     }
@@ -180,6 +191,54 @@ public class Shares extends ContentProvider {
         else if (lock.isHeld()) lock.release();
     }
 
+    // ---- What one can change from Kinopen. The rest is in the form, with the passwords
+
+    @Override
+    public int delete(@NonNull Uri uri, @Nullable String selection, @Nullable String[] args) {
+        if (!Contract.isServer(uri)) throw new UnsupportedOperationException();
+        try {
+            if (server(uri) == null) return 0;
+            Servers.remove(app(), Contract.id(uri));
+            return 1;
+        } catch (IOException e) {
+            Log.w("KinopenNetwork", "Can't remove it", e);
+            return 0;
+        }
+    }
+
+    @Override
+    public int update(@NonNull Uri uri, @Nullable ContentValues values, @Nullable String selection, @Nullable String[] args) {
+        String starts = values == null ? null : values.getAsString(Contract.STARTS);
+        if (!Contract.isServer(uri) || starts == null) throw new UnsupportedOperationException();
+        Server s = server(uri);
+        if (s == null || Server.DAV.equals(s.kind)) return 0;
+        s.folder = Server.SMB.equals(s.kind) ? Server.join(starts, "") : Server.clean(starts);
+        try {
+            Servers.put(app(), s);
+            return 1;
+        } catch (IOException e) {
+            Log.w("KinopenNetwork", "Can't change it", e);
+            return 0;
+        }
+    }
+
+    /** For Kinopen's backup, which seals it with a password. Android doesn't look at the permission for each call by itself */
+    @Nullable
+    @Override
+    public Bundle call(@NonNull String method, @Nullable String arg, @Nullable Bundle extras) {
+        app().enforceCallingOrSelfPermission(Contract.PERMISSION, null);
+        Bundle b = new Bundle();
+        try {
+            if (method.equals(Contract.GIVE_ALL)) b.putString(Contract.ALL, Servers.save(app()));
+            else if (method.equals(Contract.TAKE_ALL) && extras != null) b.putInt(Contract.COUNT, Servers.add(app(), extras.getString(Contract.ALL, "[]")));
+            else return null;
+        } catch (IOException | JSONException e) {
+            // Not the message: it can have a piece of what's in there
+            Log.w("KinopenNetwork", "No backup: " + e.getClass());
+        }
+        return b;
+    }
+
     // ---- The rest isn't for this
 
     @Nullable
@@ -191,16 +250,6 @@ public class Shares extends ContentProvider {
     @Nullable
     @Override
     public Uri insert(@NonNull Uri uri, @Nullable ContentValues values) {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public int delete(@NonNull Uri uri, @Nullable String selection, @Nullable String[] args) {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public int update(@NonNull Uri uri, @Nullable ContentValues values, @Nullable String selection, @Nullable String[] args) {
         throw new UnsupportedOperationException();
     }
 }

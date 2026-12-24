@@ -17,6 +17,7 @@ Some phones have a 4K screen but run it in a lower mode to save power, and most 
 - **Plays from your own server or network drive** (SFTP, SMB, WebDAV) with a small add-on, see below
 - Double tap to jump, hold for double speed, drag down for a small window
 - Turns with the phone if you want it to
+- **Settings in a file** for the next phone, with your servers if you have the add-on. Encrypted with a password you choose (AES-256-GCM, PBKDF2)
 - Says it when a part of a video can't be played, with a report you can copy
 
 It has no internet permission, no ads and no accounts. It asks to see your videos only for its own file browser, and you can use the phone's instead. See [PRIVACY.md](PRIVACY.md).

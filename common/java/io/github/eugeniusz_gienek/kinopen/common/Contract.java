@@ -17,18 +17,32 @@ package io.github.eugeniusz_gienek.kinopen.common;
 
 import android.net.Uri;
 
+import androidx.annotation.Nullable;
+
 /** What Kinopen and its add-on for network videos agree on. Both are built with it */
 public final class Contract {
     public static final String ADDON = "io.github.eugeniusz_gienek.kinopen.network", KINOPEN = "io.github.eugeniusz_gienek.kinopen";
     /** The add-on's pages: its list of servers, and the form for one (without the extra: a new one) */
     public static final String START = ADDON + ".StartActivity", FORM = ADDON + ".ServerActivity", SERVER = "server";
 
-    private static final String AUTHORITY = ADDON, SERVERS = "servers", FOLDER = "folder", FILE = "file";
+    /** Calls for a backup: all servers with everything that's known of them, and back again. The answer to that is how many */
+    public static final String GIVE_ALL = "give_all", TAKE_ALL = "take_all", ALL = "all", COUNT = "count";
+    /** Only for apps with the same signature */
+    public static final String PERMISSION = KINOPEN + ".NETWORK";
+
+    private static final String AUTHORITY = ADDON, SERVERS = "servers", FOLDER = "folder", FILE = "file", TOP = "top";
 
     /** Columns of the servers, and of what's in a folder. The time is in seconds */
     public static final String ID = "id", NAME = "name", ABOUT = "about", IS_FOLDER = "folder", SIZE = "size", CHANGED = "changed";
     /** With what's in a folder: why there's nothing, in words. And whether the connection is one that may cost money */
     public static final String PROBLEM = "problem", METERED = "metered";
+    /**
+     * Also with it: where this folder is, from the top of the server ("/srv/videos"), and what the top is called. Not there
+     * if one can't go any further up than where the server starts
+     */
+    public static final String PLACE = "place", TOP_NAME = "top_name";
+    /** To change with an update of the server: the place where it starts */
+    public static final String STARTS = "starts";
 
     private Contract() { }
 
@@ -41,10 +55,44 @@ public final class Contract {
         return new Uri.Builder().scheme("content").authority(AUTHORITY).appendPath(FOLDER).appendPath(id).build();
     }
 
-    public static Uri inside(Uri folder, String name, boolean isFolder) {
+    /** By its place, so it stays the same wherever the server starts */
+    public static Uri at(Uri server, String place, boolean isFolder) {
+        Uri.Builder b = new Uri.Builder().scheme("content").authority(AUTHORITY).appendPath(isFolder ? FOLDER : FILE).appendPath(id(server));
+        for (String s : place.split("/")) if (!s.isEmpty()) b.appendPath(s);
+        return b.appendQueryParameter(TOP, "1").build();
+    }
+
+    /** Place: that of the folder, or null if there's none */
+    public static Uri inside(Uri folder, @Nullable String place, String name, boolean isFolder) {
+        if (place != null) return at(folder, place + "/" + name, isFolder);
         Uri.Builder b = new Uri.Builder().scheme("content").authority(AUTHORITY).appendPath(isFolder ? FOLDER : FILE);
         for (String s : folder.getPathSegments().subList(1, folder.getPathSegments().size())) b.appendPath(s);
         return b.appendPath(name).build();
+    }
+
+    /** The folder this one is in, or null at the top */
+    @Nullable
+    public static Uri above(Uri folder, @Nullable String place) {
+        if (place != null) return place.equals("/") ? null : at(folder, place.substring(0, place.lastIndexOf('/')), true);
+        int n = folder.getPathSegments().size();
+        if (n < 3) return null;
+        Uri.Builder b = new Uri.Builder().scheme("content").authority(AUTHORITY);
+        for (String s : folder.getPathSegments().subList(0, n - 1)) b.appendPath(s);
+        return b.build();
+    }
+
+    /** Of a server, or of anything on it */
+    public static String id(Uri uri) {
+        return uri.getPathSegments().get(1);
+    }
+
+    /** Whether it's by its place, and not from where the server starts */
+    public static boolean isFromTop(Uri uri) {
+        return uri.getQueryParameter(TOP) != null;
+    }
+
+    public static boolean isServer(Uri uri) {
+        return isFolder(uri) && uri.getPathSegments().size() == 2 && !isFromTop(uri);
     }
 
     public static boolean isServers(Uri uri) {

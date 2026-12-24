@@ -62,12 +62,16 @@ final class Servers {
 
     static synchronized void put(Context context, Server server) throws IOException {
         List<Server> all = all(context);
+        put(all, server);
+        write(context, all);
+        Connections.forget(server.id);
+    }
+
+    private static void put(List<Server> all, Server server) {
         int at = 0;
         while (at < all.size() && !all.get(at).id.equals(server.id)) at++;
         if (at < all.size()) all.set(at, server);
         else all.add(server);
-        write(context, all);
-        Connections.forget(server.id);
     }
 
     static synchronized void remove(Context context, String id) throws IOException {
@@ -75,6 +79,25 @@ final class Servers {
         all.removeIf(s -> s.id.equals(id));
         write(context, all);
         Connections.forget(id);
+    }
+
+    static synchronized String save(Context context) throws JSONException {
+        JSONArray a = new JSONArray();
+        for (Server s : all(context)) a.put(s.save());
+        return a.toString();
+    }
+
+    /** One that's there already is replaced, the others stay */
+    static synchronized int add(Context context, String saved) throws JSONException, IOException {
+        JSONArray a = new JSONArray(saved);
+        List<Server> all = all(context);
+        for (int n = 0; n < a.length(); n++) {
+            Server s = Server.load(a.getJSONObject(n));
+            put(all, s);
+            Connections.forget(s.id);
+        }
+        if (a.length() > 0) write(context, all);
+        return a.length();
     }
 
     private static void write(Context context, List<Server> all) throws IOException {

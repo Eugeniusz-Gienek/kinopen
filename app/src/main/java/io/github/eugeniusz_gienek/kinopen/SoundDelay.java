@@ -25,6 +25,9 @@ import android.os.Build;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import org.json.JSONObject;
+
+import java.util.Iterator;
 import java.util.List;
 
 /**
@@ -156,6 +159,21 @@ final class SoundDelay {
         SharedPreferences.Editor e = values(context).edit();
         if (own) e.putInt(output.key(), of(context, output));
         else e.remove(output.key());
+        e.apply();
+        refresh(context);
+    }
+
+    /** For a backup */
+    static JSONObject save(Context context) {
+        return new JSONObject(values(context).getAll());
+    }
+
+    static void load(Context context, JSONObject from) {
+        SharedPreferences.Editor e = values(context).edit().clear();
+        for (Iterator<String> all = from.keys(); all.hasNext(); ) {
+            String key = all.next();
+            if (key.equals(BLUETOOTH) || key.equals(FULL_SIZE) || key.startsWith(DEVICE)) e.putInt(key, clamp(from.optInt(key)));
+        }
         e.apply();
         refresh(context);
     }

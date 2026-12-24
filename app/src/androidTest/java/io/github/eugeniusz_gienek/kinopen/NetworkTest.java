@@ -89,8 +89,21 @@ public class NetworkTest {
             Thread.sleep(200);
         }
         picture("failed-network");
+        // It writes down what each of its threads is doing (see .github/play-on-phone.sh)
+        String addon = io.github.eugeniusz_gienek.kinopen.common.Contract.ADDON;
+        shell("run-as " + addon + " kill -3 " + shell("pidof " + addon).trim());
+        Thread.sleep(3000);
         throw new AssertionError("Didn't happen: " + what + "\n" + main(() -> texts(activity.getWindow().getDecorView())) + "\n"
                                  + String.join("\n", main(Now.INSTANCE::events)));
+    }
+
+    private String shell(String command) throws Exception {
+        try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(new android.os.ParcelFileDescriptor.AutoCloseInputStream(
+                on.getUiAutomation().executeShellCommand(command))))) {
+            StringBuilder b = new StringBuilder();
+            for (String l; (l = r.readLine()) != null; ) b.append(l).append('\n');
+            return b.toString();
+        }
     }
 
     private static String texts(View v) {
@@ -161,6 +174,7 @@ public class NetworkTest {
             assertTrue(all, all.contains("big.mkv") && !all.contains("notes.txt") && !all.contains("hidden"));
             if (first) picture("51-folder");
 
+            android.util.Log.i("KinopenNetwork", "Into the clips of " + server);
             into("Clips", NetworkActivity.class);
             // Without playing it: it only takes the beginning
             until("details", () -> texts(activity.findViewById(R.id.videos)).contains("1280×536"));
@@ -207,6 +221,109 @@ public class NetworkTest {
             finish();
             open.clear();
         }
+    }
+
+    /** Up from where the server starts, to its top, and down again on another way */
+    @Test
+    public void goesUpToTheTop() throws Exception {
+        start(NetworkActivity.at(app, null, null));
+        into("Basement", NetworkActivity.class);
+        into(app.getString(R.string.up_to, "tester"), NetworkActivity.class);
+        until("the user's folder", () -> texts(activity.findViewById(R.id.videos)).contains("Videos\n"));
+        assertEquals("/home/tester", main(() -> ((TextView) activity.findViewById(R.id.folder_path)).getText().toString()));
+        into(app.getString(R.string.up_to, "home"), NetworkActivity.class);
+        into(app.getString(R.string.up_to, "/"), NetworkActivity.class);
+        until("the top", () -> texts(activity.findViewById(R.id.videos)).contains("etc\n"));
+        assertFalse(main(() -> texts(activity.findViewById(R.id.videos)).contains("Up to")));
+        picture("56-top");
+        into("home", NetworkActivity.class);
+        into("open", NetworkActivity.class);
+        into("Videos", NetworkActivity.class);
+        into("Clips", NetworkActivity.class);
+        into("wide.mp4", PlayerActivity.class);
+        plays();
+        finish();
+        open.clear();
+
+        start(NetworkActivity.at(app, null, null));
+        into("10.0.2.2", NetworkActivity.class);
+        into(app.getString(R.string.up_to, "All shares"), NetworkActivity.class);
+        until("the shares", () -> texts(activity.findViewById(R.id.videos)).contains("Open\n"));
+        picture("57-shares");
+        into("Open", NetworkActivity.class);
+        until("the other share", () -> texts(activity.findViewById(R.id.videos)).contains("big.mkv\n"));
+    }
+
+    private boolean press(String text) {
+        for (long until = SystemClock.uptimeMillis() + 10_000; SystemClock.uptimeMillis() < until; SystemClock.sleep(300))
+            for (android.view.accessibility.AccessibilityWindowInfo w : windows()) {
+                android.view.accessibility.AccessibilityNodeInfo root = w.getRoot();
+                if (root != null) for (android.view.accessibility.AccessibilityNodeInfo n : root.findAccessibilityNodeInfosByText(text)) {
+                    if (n.getText() == null || !n.getText().toString().equalsIgnoreCase(text)) continue;
+                    while (n != null && !n.isClickable()) n = n.getParent();
+                    if (n != null && n.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK)) return true;
+                }
+            }
+        return false;
+    }
+
+    private List<android.view.accessibility.AccessibilityWindowInfo> windows() {
+        android.accessibilityservice.AccessibilityServiceInfo i = on.getUiAutomation().getServiceInfo();
+        i.flags |= android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS;
+        on.getUiAutomation().setServiceInfo(i);
+        return on.getUiAutomation().getWindows();
+    }
+
+    private void holds(String name) throws Exception {
+        until(name, () -> texts(activity.findViewById(R.id.videos)).contains(name + "\n"));
+        assertTrue(name, main(() -> {
+            ListView list = activity.findViewById(R.id.videos);
+            for (int n = 0; n < list.getChildCount(); n++)
+                if (texts(list.getChildAt(n)).startsWith(name + "\n")) return list.getChildAt(n).performLongClick() || list.showContextMenuForChild(list.getChildAt(n));
+            return false;
+        }));
+    }
+
+    @Test
+    public void menuWithALongPress() throws Exception {
+        start(NetworkActivity.at(app, null, null));
+        Activity servers = activity;
+        holds("Spare");
+        picture("58-menu");
+        assertTrue(press(app.getString(R.string.network_remove)));
+        SystemClock.sleep(1000);
+        picture("59-remove");
+        assertTrue(press(app.getString(R.string.network_remove)));
+        until("one less", () -> !texts(activity.findViewById(R.id.videos)).contains("Spare\n") && texts(activity.findViewById(R.id.videos)).contains("Cloud\n"));
+
+        // Another folder to start in, and what was open before doesn't come back
+        into("Basement", NetworkActivity.class);
+        holds("Clips");
+        assertTrue(press(app.getString(R.string.network_start_here)));
+        SystemClock.sleep(2000);
+        on.runOnMainSync(activity::finish);
+        activity = servers;
+        until("the new start", () -> activity.hasWindowFocus() && texts(activity.findViewById(R.id.videos)).contains("/home/tester/Videos/Clips\n"));
+        into("Basement", NetworkActivity.class);
+        until("the clips", () -> texts(activity.findViewById(R.id.videos)).contains("dts.mkv\n"));
+
+        // And back, for the others
+        into(app.getString(R.string.up_to, "Videos"), NetworkActivity.class);
+        into(app.getString(R.string.up_to, "tester"), NetworkActivity.class);
+        holds("Videos");
+        assertTrue(press(app.getString(R.string.network_start_here)));
+        SystemClock.sleep(2000);
+        finish();
+        open.clear();
+        start(NetworkActivity.at(app, null, null));
+        until("the old start", () -> texts(activity.findViewById(R.id.videos)).contains(":2222/home/tester/Videos\n"));
+        holds("Basement");
+        assertTrue(press(app.getString(R.string.network_change)));
+        SystemClock.sleep(3000);
+        android.view.accessibility.AccessibilityNodeInfo form = on.getUiAutomation().getRootInActiveWindow();
+        assertEquals(io.github.eugeniusz_gienek.kinopen.common.Contract.ADDON, String.valueOf(form.getPackageName()));
+        on.getUiAutomation().performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK);
+        SystemClock.sleep(1000);
     }
 
     @Test
