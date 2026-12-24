@@ -336,7 +336,8 @@ public class PlayingTest {
     @Test
     public void jumpsAndRemembers() throws Exception {
         play("wide.mp4");
-        until("a picture", () -> happened("first picture shown") && !happened("stopped"));
+        // The first picture is there before it plays, and what never played doesn't get into the list
+        until("a picture", () -> happened("first picture shown") && happened("ready") && !happened("stopped"));
         on.runOnMainSync(() -> ((PlayerActivity) activity).jump(true, 1));
         until("the jump", () -> ((TextView) activity.findViewById(R.id.time)).getText().toString().startsWith("0:1"));
         close();

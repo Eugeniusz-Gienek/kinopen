@@ -40,6 +40,8 @@ final class OpensVideos {
 
     /** The question led to Kinopen, but it can have been "Just once" */
     private static boolean answered;
+    /** How often in a row */
+    private static int times;
 
     /** The player got the video that isn't one */
     static boolean isQuestion(@Nullable Intent intent) {
@@ -54,8 +56,15 @@ final class OpensVideos {
      */
     static boolean onlyOnce(Context context) {
         boolean once = answered && !kinopen(context);
+        if (once) times++;
+        else if (answered) times = 0;
         answered = false;
         return once;
+    }
+
+    /** Again just once, so Android has kept the other app at the top. It will do that forever (see MakeDefault) */
+    static boolean stuck() {
+        return times > 1;
     }
 
     private static Intent video(String kind) {
@@ -99,7 +108,7 @@ final class OpensVideos {
         from.startActivity(video("video/*"));
     }
 
-    private static void comeInAnotherWay(Context context) {
+    static void comeInAnotherWay(Context context) {
         PackageManager m = context.getPackageManager();
         ComponentName first = new ComponentName(context, BuildConfig.APPLICATION_ID + WAYS[0]);
         ComponentName second = new ComponentName(context, BuildConfig.APPLICATION_ID + WAYS[1]);

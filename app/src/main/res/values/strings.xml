@@ -77,9 +77,14 @@
     <string name="opens_videos_another">%s opens them now. Tap to change that</string>
     <string name="opens_videos_asks">Android asks each time. Tap to change that</string>
     <string name="opens_videos_title">Always open videos with Kinopen?</string>
-    <string name="opens_videos_how">Android will ask you which app to use. Choose Kinopen there, and then “Always”.\n\nYou can choose another app at any time in the phone\'s settings.</string>
+    <string name="opens_videos_how">Android will show you a list of apps. Tap Kinopen there.\n\nThen tap “Always”. If another app is at the top, Android offers that only for this one at first. That\'s fine: tap Kinopen all the same, and Kinopen will ask Android once more.\n\nYou can choose another app at any time in the phone\'s settings.</string>
     <string name="opens_videos_once_title">Almost there</string>
-    <string name="opens_videos_once">That was just for this one time. Android will ask again now, with Kinopen at the top. Tap “Always” there.</string>
+    <string name="opens_videos_once">That was just for this one time. Android will ask again now. If Kinopen is at the top, tap “Always” there. If it isn\'t, tap Kinopen again, and Kinopen will help you on.</string>
+    <string name="opens_videos_stuck_title">Android holds on to the other app</string>
+    <string name="opens_videos_stuck">Newer Android versions have a bug: an app that opened videos once stays at the top of the list, and “Always” is only offered for that one. There are two ways around it:\n\n1. With a computer and adb: copy the command and run it there. It only changes who opens videos.\n\n2. On the phone: in the settings for all apps, open the menu and choose “Reset app preferences”. Then come back and try again. Android forgets other choices then, too: apps you\'ve switched off, their notifications and permissions you\'ve taken away.</string>
+    <string name="opens_videos_copy">Copy the command</string>
+    <string name="opens_videos_apps">Settings for all apps</string>
+    <string name="opens_videos_no_settings">Please open the phone\'s settings yourself</string>
     <string name="go_on">Go on</string>
     <string name="settings_player">Player</string>
     <string name="settings_files">Finding videos</string>

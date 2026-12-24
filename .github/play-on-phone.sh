@@ -51,7 +51,14 @@ done
 sleep 1
 adb exec-out screencap -p > pictures/9-release.png
 adb logcat -d -v time AndroidRuntime:E ExoPlayerImplInternal:E '*:S' | tee pictures/release-errors.txt
-[ -n "$playing" ] && echo "The release build plays" && exit 0
+if [ -n "$playing" ]; then
+    echo "The release build plays"
+    # The command from the settings, as somebody would run it
+    adb shell 'CLASSPATH=$(pm path io.github.eugeniusz_gienek.kinopen | head -n 1 | cut -d: -f2) app_process / io.github.eugeniusz_gienek.kinopen.MakeDefault' | tee default.txt
+    grep -q "Kinopen opens videos now" default.txt && exit 0
+    echo "::error::It can't become the default player with adb"
+    exit 1
+fi
 echo "::error::The release build doesn't play $clip.mp4"
 adb shell dumpsys media_session | head -60
 exit 1

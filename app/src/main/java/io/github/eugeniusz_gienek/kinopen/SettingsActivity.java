@@ -16,13 +16,19 @@
 package io.github.eugeniusz_gienek.kinopen;
 
 import android.app.AlertDialog;
+import android.content.ActivityNotFoundException;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Intent;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.util.TypedValue;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.Switch;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -48,7 +54,9 @@ public class SettingsActivity extends Page {
         Library.of(this).listen(listed, true);
         if (Choices.on(this, Choices.LIBRARY)) Library.of(this).open();
         show();
-        if (OpensVideos.onlyOnce(this)) askWhoOpensVideos(R.string.opens_videos_once_title, R.string.opens_videos_once);
+        if (!OpensVideos.onlyOnce(this)) return;
+        if (OpensVideos.stuck()) stuck();
+        else askWhoOpensVideos(R.string.opens_videos_once_title, R.string.opens_videos_once);
     }
 
     @Override
@@ -134,6 +142,25 @@ public class SettingsActivity extends Page {
                 .setTitle(title)
                 .setMessage(how)
                 .setPositiveButton(R.string.go_on, (d, which) -> OpensVideos.ask(this))
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    private void stuck() {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.opens_videos_stuck_title)
+                .setMessage(R.string.opens_videos_stuck)
+                .setPositiveButton(R.string.opens_videos_apps, (d, which) -> {
+                    try {
+                        startActivity(new Intent(Settings.ACTION_APPLICATION_SETTINGS));
+                    } catch (ActivityNotFoundException e) {
+                        Toast.makeText(this, R.string.opens_videos_no_settings, Toast.LENGTH_LONG).show();
+                    }
+                })
+                .setNeutralButton(R.string.opens_videos_copy, (d, which) -> {
+                    ClipboardManager board = getSystemService(ClipboardManager.class);
+                    if (board != null) board.setPrimaryClip(ClipData.newPlainText("adb", MakeDefault.COMMAND));
+                })
                 .setNegativeButton(R.string.cancel, null)
                 .show();
     }
