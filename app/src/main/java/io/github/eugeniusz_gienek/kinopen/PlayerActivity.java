@@ -427,6 +427,11 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         update();
     }
 
+    /** With the bars or without them: what the fingers chose is right for this video the next time, too */
+    private void rememberBars() {
+        if (zoom.hasBars()) bars.want(zoom.step() == Zoom.Step.BARS);
+    }
+
     /** Lying for a wide video and standing for a tall one, or however the phone is held */
     private void turn() {
         if (videoWidth <= 0 || inPip()) return;
@@ -538,8 +543,10 @@ public class PlayerActivity extends Speaks implements Touches.Does {
     private void place(boolean smoothly) {
         int w = root.getWidth(), h = root.getHeight();
         if (w <= 0 || h <= 0 || videoWidth <= 0) return;
-        if (!inPip()) zoom.sizes(videoWidth, videoHeight, w, h);
-        else {
+        if (!inPip()) {
+            zoom.sizes(videoWidth, videoHeight, w, h);
+            if (bars.wanted() && zoom.step() == Zoom.Step.WHOLE && zoom.hasBars()) zoom.go(Zoom.Step.BARS);
+        } else {
             inSmall.sizes(videoWidth, videoHeight, w, h);
             inSmall.cut(shownBars());
         }
@@ -587,6 +594,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
 
     private void step(Zoom.Step to) {
         zoom.go(to);
+        rememberBars();
         show(true);
         sayStep();
         update();
@@ -777,6 +785,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
     @Override
     public void pinchEnds() {
         zoom.end();
+        rememberBars();
         update();
     }
 
@@ -1334,7 +1343,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
             }
         }
         if (videoWidth > 0) lines.add(getString(R.string.info_shown, shownWidth(), shownHeight()));
-        if (bars.now().any()) lines.add(getString(R.string.info_bars_cut, Math.round(videoWidth * bars.now().across()), Math.round(videoHeight * bars.now().down())));
+        if (bars.now().any() && zoom.step() != Zoom.Step.BARS) lines.add(getString(R.string.info_bars_cut, Math.round(videoWidth * bars.now().across()), Math.round(videoHeight * bars.now().down())));
         else if (bars.moving()) lines.add(getString(R.string.info_bars_move));
         lines.add(getString(panel.isHigh() ? R.string.info_panel_full
                             : videoWidth > 0 && panel.hasHigh() && !panel.worthIt(videoWidth, videoHeight) ? R.string.info_panel_enough

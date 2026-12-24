@@ -150,7 +150,7 @@ final class Bars {
         /** That much more or less is still the same bar, with some dirt at its edge. And both sides are as good as equal */
         private static final float SAME = 0.012f, EVEN = 0.02f;
         /** How much of an edge has to be seen to be sure right away, or to count at all */
-        private static final float CLEAR = 0.4f, FAINT = 0.05f;
+        private static final float CLEAR = 0.4f, FAINT = 0.15f;
         private static final float ENOUGH = 4, FOR_FAINT = 0.2f;
         private static final long LONG_ENOUGH_MS = 1800, WITHOUT_MS = 1000;
         private static final int WITHOUT = 3;
@@ -162,12 +162,15 @@ final class Bars {
         private float a, b, weight;
         /** What was seen so far of the bars that it seems to be */
         private final List<Float> as = new ArrayList<>(), bs = new ArrayList<>();
+        /** Everything that was seen between the logo and the credits: when, and how far it was black from both sides */
+        private final List<float[]> all = new ArrayList<>();
+        private static final int REMEMBER = 5000;
         /** Where bars were seen first, where the ones being looked at are from and to */
         private long from = Long.MAX_VALUE, first, last;
         /** Where the bars went away late in the video. Maybe that's the credits, or else they come back */
         private long to = Long.MAX_VALUE;
         private boolean away;
-        private int without, inTheWay, mistakes, over, back;
+        private int without, inTheWay, flashes, mistakes, over, back;
         private long withoutFirst, withoutLast;
 
         /** Most: how much both can take together */
@@ -217,7 +220,7 @@ final class Bars {
 
         /** Until there: a logo. In a film there may be several */
         static long intro(long duration) {
-            return Math.min(duration * 15 / 100, Math.max(30_000, duration / 50));
+            return Math.min(duration * 15 / 100, Math.max(10_000, duration / 50));
         }
 
         /** From there on: who made it */
@@ -232,6 +235,7 @@ final class Bars {
             boolean intro = at < Math.min(from, intro(duration)), credits = at > Math.min(to, credits(duration));
             if (state == State.CUT) return !intro && (credits ? atTheEnd(p) : check(p, at, at > duration / 100 * LATE));
             if (credits) return false;
+            if (!intro && all.size() < REMEMBER) all.add(new float[]{at / 1000f, p.a, p.b});
             if (Math.min(p.a, p.b) < NOTHING) {
                 weight = 0;
                 if (intro) return false;
@@ -244,12 +248,26 @@ final class Bars {
             }
             learn(p, at);
             if (weight < ENOUGH || last - first < LONG_ENOUGH_MS) return false;
-            state = State.CUT;
             a = usual(as);
             b = usual(bs);
             from = Math.min(from, first);
             inTheWay = 0;
+            // It's black there now, but was it always?
+            state = wasPicture() ? State.LEAVE : State.CUT;
             return true;
+        }
+
+        /** Before there were bars, and longer than a logo takes, there was something to see in their place */
+        private boolean wasPicture() {
+            int n = 0;
+            float least = Float.MAX_VALUE, most = 0;
+            for (float[] l : all) {
+                if (l[1] >= a - SAME && l[2] >= b - SAME) continue;
+                n++;
+                least = Math.min(least, l[0]);
+                most = Math.max(most, l[0]);
+            }
+            return n >= WITHOUT && most - least >= WITHOUT_MS / 1000f;
         }
 
         private void learn(Pair p, long at) {
@@ -288,10 +306,11 @@ final class Bars {
                 inTheWay = 0;
                 return again;
             }
-            // Once can be a flash
-            if (++inTheWay < 2) return again;
-            inTheWay = 0;
             boolean gone = Math.min(p.a, p.b) < NOTHING;
+            if (gone) flashes++;
+            // Once can be a flash. Some clips tear their bars off for just a moment, but not only once
+            if (++inTheWay < 2 && flashes < 2) return again;
+            inTheWay = flashes = 0;
             if (gone && late) {
                 // For now there's all of it to see. The next time it's known what this is
                 to = at - 2 * WITHOUT_MS;

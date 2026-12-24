@@ -49,8 +49,10 @@ final class BlackBars {
     private static final int MANY = 120;
     /** The picture has to be higher than half of the video. In a standing one there can be much more around it */
     private static final float MOST = 0.5f, MOST_STANDING = 0.72f;
-    private static final String FILE = "bars";
+    /** The first one is from when it knew less about it */
+    private static final String OLD = "bars", FILE = "bars2";
     private static final int KEEP = 2000;
+    private static final String WANTED = "bars";
 
     private static final ExecutorService LOOKING = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "bars");
@@ -68,6 +70,8 @@ final class BlackBars {
     private Bars.Watch upright, across;
     private Bars now = Bars.NONE;
     private boolean on = true, busy;
+    /** Known from the last time, and somebody wanted to have the bars */
+    private boolean known, wanted;
     /** Counts the videos, for answers that come too late */
     private int video, looks;
     private long nextAt, lastPosition = -1;
@@ -76,6 +80,7 @@ final class BlackBars {
         this.context = context.getApplicationContext();
         this.stage = stage;
         this.changed = changed;
+        this.context.deleteSharedPreferences(OLD);
         forget();
     }
 
@@ -83,7 +88,7 @@ final class BlackBars {
     void forget() {
         video++;
         key = "";
-        busy = false;
+        busy = known = wanted = false;
         looks = 0;
         lastPosition = -1;
         upright = across = new Bars.Watch(MOST);
@@ -110,6 +115,8 @@ final class BlackBars {
         String[] kept = prefs().getString(key, "").split(";");
         upright = load(kept, 0, width > height ? MOST : MOST_STANDING);
         across = load(kept, 1, MOST);
+        known = upright.state() == Bars.Watch.State.CUT || across.state() == Bars.Watch.State.CUT;
+        wanted = kept.length > 2 && kept[2].equals(WANTED);
         decide(true);
     }
 
@@ -144,7 +151,8 @@ final class BlackBars {
         if (of != video) return;
         busy = false;
         boolean learning = upright.state() == Bars.Watch.State.LEARNING || across.state() == Bars.Watch.State.LEARNING;
-        long in = upright.suspicious() || across.suspicious() ? LEARNING_MS : !learning || now.any() ? SURE_MS : looks < MANY ? LEARNING_MS : UNSURE_MS;
+        boolean soon = upright.suspicious() || across.suspicious() || now.any() && !known;
+        long in = soon ? LEARNING_MS : !learning || now.any() ? SURE_MS : looks < MANY ? LEARNING_MS : UNSURE_MS;
         // The ticks aren't on time to the millisecond
         nextAt = SystemClock.uptimeMillis() + in - 50;
     }
@@ -167,6 +175,17 @@ final class BlackBars {
         changed.to(is, known);
     }
 
+    /** Somebody has brought the bars back, or cut them off again. That's how it is with this video from now on */
+    void want(boolean bars) {
+        if (key.isEmpty() || bars == wanted) return;
+        wanted = bars;
+        keep();
+    }
+
+    boolean wanted() {
+        return wanted;
+    }
+
     /** They come and go, so they stay */
     boolean moving() {
         return upright.state() == Bars.Watch.State.LEAVE && upright.from() < Long.MAX_VALUE;
@@ -175,7 +194,7 @@ final class BlackBars {
     @NonNull
     @Override
     public String toString() {
-        return now.any() ? now + " cut off" : !on ? "not cut off" : upright.state() == Bars.Watch.State.CUT ? "gone, maybe it's the credits" : moving() ? "they come and go" : upright.state() == Bars.Watch.State.LEAVE ? "none"
+        return now.any() ? now + (wanted ? ", but somebody wants to have them" : " cut off") : !on ? "not cut off" : upright.state() == Bars.Watch.State.CUT ? "gone, maybe it's the credits" : moving() ? "they come and go" : upright.state() == Bars.Watch.State.LEAVE ? "none"
                          : "not sure";
     }
 
@@ -198,7 +217,7 @@ final class BlackBars {
     }
 
     private void keep() {
-        SharedPreferences.Editor e = prefs().edit().putString(key, save(upright) + ";" + save(across));
+        SharedPreferences.Editor e = prefs().edit().putString(key, save(upright) + ";" + save(across) + (wanted ? ";" + WANTED : ""));
         Map<String, ?> all = prefs().getAll();
         // Any of them: it finds out again when it's needed
         if (all.size() > KEEP) for (String k : all.keySet()) if (!k.equals(key) && k.hashCode() % 10 == 0) e.remove(k);

@@ -175,6 +175,34 @@ public class BarsTest {
         assertEquals(Bars.Watch.State.LEAVE, play(v, new Bars.Watch(0.5f), 100_000, 230).watch.state());
     }
 
+    // A real one: a dark screen full of thin lines, a picture between wide bars, and the bars get torn off again and again.
+    // The numbers are from three moments of it
+
+    private static final Bars.Pair LINES = new Bars.Pair(0.0417f, 0.0333f, 0.05f), WIDE = new Bars.Pair(0.2139f, 0.2056f, 0.86f),
+            TORN = new Bars.Pair(0, 0.0417f, 0.12f);
+
+    @Test
+    public void leavesBarsAfterALongBeginningWithoutThem() {
+        Played p = play(t -> t < 20_000 ? LINES : t % 40_000 < 25_000 ? WIDE : TORN, 217);
+        assertEquals(-1, p.cutAt);
+        assertEquals(Bars.Watch.State.LEAVE, p.watch.state());
+    }
+
+    /** Never longer than a third of a second, so there's never more than one look at it */
+    @Test
+    public void leavesBarsThatAreGoneForMoments() {
+        for (int phase = 0; phase < 250; phase += 50) {
+            int shift = phase;
+            Played p = play(t -> t < 8000 ? LINES : t > 15_000 && (t + shift) % 4100 < 330 ? TORN : WIDE, 217);
+            assertEquals(Bars.Watch.State.LEAVE, p.watch.state());
+            assertEquals(1, p.changes);
+            // Somebody has seen it only from the middle on, and starts over
+            Bars.Watch late = play(t -> WIDE, new Bars.Watch(0.5f), 100_000, 217).watch;
+            Played over = play(t -> t < 8000 ? LINES : t > 15_000 && (t + shift) % 4100 < 330 ? TORN : WIDE, again(late), 0, 217);
+            assertEquals(Bars.Watch.State.LEAVE, over.watch.state());
+        }
+    }
+
     /** A minute of names. The first time that could be anything */
     @Test
     public void longCreditsAreKnownTheNextTime() {
@@ -220,7 +248,7 @@ public class BarsTest {
     @Test
     public void takesItsTimeInTheDark() {
         Random r = new Random(5);
-        Video v = t -> t / 1000 % 7 < 4 ? new Bars.Pair(B + r.nextFloat() * 0.3f, B + r.nextFloat() * 0.3f, 0.02f) : new Bars.Pair(B, B, 0.1f);
+        Video v = t -> t / 1000 % 7 < 4 ? new Bars.Pair(B + r.nextFloat() * 0.3f, B + r.nextFloat() * 0.3f, 0.02f) : new Bars.Pair(B, B, 0.2f);
         Played p = play(v, 264);
         assertTrue("" + p.cutAt, p.cutAt > 4000 && p.cutAt < 30_000);
         assertEquals(0, p.changes);
@@ -287,7 +315,7 @@ public class BarsTest {
         long hours = 7_200_000;
         assertEquals(144_000, Bars.Watch.intro(hours));
         assertEquals(hours - 600_000, Bars.Watch.credits(hours));
-        assertEquals(30_000, Bars.Watch.intro(264_000));
+        assertEquals(10_000, Bars.Watch.intro(264_000));
         assertEquals(6000, Bars.Watch.intro(40_000));
     }
 }

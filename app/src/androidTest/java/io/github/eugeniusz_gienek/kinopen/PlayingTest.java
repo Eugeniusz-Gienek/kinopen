@@ -470,6 +470,19 @@ public class PlayingTest {
         playLying("bars.mp4");
         assertTrue(main(() -> String.join("\n", Now.INSTANCE.events())), main(this::cut));
         assertFalse(happened("black bars at"));
+
+        // Somebody likes this one better with its bars, and later changes his mind
+        for (int n = 0; n < 2; n++) click(R.id.fill);
+        until("with its bars", () -> !animating() && asItIs());
+        close();
+        playLying("bars.mp4");
+        Thread.sleep(3000);
+        assertTrue(main(this::asItIs));
+        click(R.id.fill);
+        until("without them", () -> !animating() && cut());
+        close();
+        playLying("bars.mp4");
+        assertTrue(main(this::cut));
         close();
 
         on.runOnMainSync(() -> Choices.set(app, Choices.CUT_BARS, false));
