@@ -176,6 +176,8 @@
     <string name="settings_files">Videote leidmine</string>
     <string name="turns">Pööra videot koos telefoniga</string>
     <string name="turns_about">Väljas: laiad videod rõhtsalt, kõrged püsti. Pleieris on nupp nende pööramiseks</string>
+    <string name="cut_bars">Lõika mustad ribad ära</string>
+    <string name="cut_bars_about">Kui need on videos algusest lõpuni. Logo alguses või lõputiitrid võivad kaotada ülemise ja alumise serva. Kus ribad tulevad ja lähevad, ei lõigata midagi</string>
     <string name="sound_when_locked_about">Väljas: telefoni lukustamine peatab video</string>
     <string name="phones_picker">Kasuta telefoni failivalijat</string>
     <string name="phones_picker_about">Kinopeni enda oma asemel. See ei näita, mis laadi video failis on</string>
@@ -231,6 +233,8 @@
     <string name="pill_4k_about">4K ekraanirežiim, vahetamiseks puuduta</string>
     <string name="bubble_fills">Täidab ekraani</string>
     <string name="bubble_fills_lost">Täidab ekraani, %d%% pildist lõigatakse ära</string>
+    <string name="bubble_cut">Mustad ribad ära lõigatud</string>
+    <string name="bubble_bars">Koos mustade ribadega</string>
     <string name="bubble_whole">Kogu pilt</string>
     <string name="subtitles">Subtiitrid</string>
     <string name="sound_track">Heliriba</string>
@@ -272,6 +276,8 @@
     <string name="info_decoder">Dekooder: %1$s · %2$s</string>
     <string name="info_software_no_hardware">Selles telefonis pole sellise video jaoks riistvaradekoodrit.</string>
     <string name="info_software_refused">Telefoni riistvaradekooder ei võta seda vastu.</string>
+    <string name="info_bars_cut">Mustad ribad ära lõigatud, pilt ise on %1$d×%2$d</string>
+    <string name="info_bars_move">Mustad ribad: need tulevad ja lähevad, seega ei lõigata midagi</string>
     <string name="info_shown">Näidatakse: %1$d×%2$d</string>
     <string name="info_panel">Ekraan: %s</string>
     <string name="info_panel_full">Ekraan: %s, täielik eraldusvõime</string>

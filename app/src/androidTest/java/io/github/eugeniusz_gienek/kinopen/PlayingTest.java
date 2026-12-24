@@ -16,6 +16,7 @@
 package io.github.eugeniusz_gienek.kinopen;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
@@ -57,7 +58,9 @@ public class PlayingTest {
     public void clean() {
         app.getSharedPreferences("recent", Context.MODE_PRIVATE).edit().clear().commit();
         app.getSharedPreferences("sound_delay", Context.MODE_PRIVATE).edit().clear().commit();
+        app.getSharedPreferences("bars", Context.MODE_PRIVATE).edit().clear().commit();
         Choices.set(app, Choices.TURNS, false);
+        Choices.set(app, Choices.CUT_BARS, true);
     }
 
     @After
@@ -401,6 +404,108 @@ public class PlayingTest {
         until("a picture", () -> happened("first picture shown") && !happened("stopped"));
         showControls();
         assertTrue(main(() -> !visible(R.id.turn)));
+    }
+
+    // ---- Black bars in the video
+
+    /** Its picture is 640x268 in 640x360 */
+    private static final float WITHOUT_BARS = 640 / 268f;
+
+    private boolean cut() {
+        View root = activity.findViewById(R.id.root);
+        return stage().getScaleX() > 1.05f && Math.abs(stage().getWidth() * stage().getScaleX() - root.getWidth()) < root.getWidth() * 0.02f;
+    }
+
+    /** Into the test's output: how quick it was */
+    private void tellAboutBars() throws Exception {
+        android.os.Bundle b = new android.os.Bundle();
+        b.putString("bars", main(() -> {
+            StringBuilder all = new StringBuilder();
+            for (String e : Now.INSTANCE.events()) if (e.contains("black bars")) all.append(e.trim()).append("; ");
+            return all.toString();
+        }));
+        on.sendStatus(0, b);
+    }
+
+    private boolean asItIs() {
+        return stage().getScaleX() == 1;
+    }
+
+    private void playLying(String clip) throws Exception {
+        play(clip);
+        until("a picture", () -> happened("first picture shown") && !happened("stopped"));
+        until("landscape", () -> activity.findViewById(R.id.root).getWidth() > activity.findViewById(R.id.root).getHeight()
+                                 && stage().getHeight() == activity.findViewById(R.id.root).getHeight());
+    }
+
+    @Test
+    public void cutsOffBlackBars() throws Exception {
+        playLying("bars.mp4");
+        until("without bars", this::cut);
+        assertTrue(texts(activity.findViewById(R.id.bubble)).contains(app.getString(R.string.bubble_cut)));
+        tellAboutBars();
+        Thread.sleep(400);
+        showControls();
+        picture("90-bars-cut");
+        // Round once with the button: over the edge, with the bars, and without them again
+        click(R.id.fill);
+        until("over the edge", () -> !animating() && stage().getScaleX() > 1.25f);
+        click(R.id.fill);
+        until("with its bars", () -> !animating() && asItIs());
+        showControls();
+        picture("90b-bars-there");
+        click(R.id.fill);
+        until("without them again", () -> !animating() && cut());
+        if (main(() -> visible(R.id.small_window))) {
+            int wide = activity.findViewById(R.id.root).getWidth();
+            click(R.id.small_window);
+            View root = activity.findViewById(R.id.root);
+            until("the small window without bars", () -> activity.isInPictureInPictureMode() && root.getWidth() < wide / 2
+                    && Math.abs((float) root.getWidth() / root.getHeight() - WITHOUT_BARS) < 0.05f && stage().getScaleX() > 1.25f);
+            picture("90c-bars-small");
+        }
+        close();
+
+        // It's known now. No waiting, and nothing to say
+        playLying("bars.mp4");
+        assertTrue(main(() -> String.join("\n", Now.INSTANCE.events())), main(this::cut));
+        assertFalse(happened("black bars at"));
+        close();
+
+        on.runOnMainSync(() -> Choices.set(app, Choices.CUT_BARS, false));
+        playLying("bars.mp4");
+        Thread.sleep(4000);
+        assertTrue(main(this::asItIs));
+    }
+
+    /** All of the screen for the logo at the start and for who made it at the end, and bars in between */
+    @Test
+    public void logoAndCreditsDontCount() throws Exception {
+        playLying("bars-logo.mp4");
+        assertTrue(main(this::asItIs));
+        until("without bars", this::cut);
+        // Almost at the end
+        for (int n = 0; n < 3; n++) on.runOnMainSync(() -> ((PlayerActivity) activity).jump(true, 1));
+        Thread.sleep(2000);
+        assertTrue(main(() -> String.join("\n", Now.INSTANCE.events())), main(this::cut));
+        picture("91-credits");
+        tellAboutBars();
+    }
+
+    /** They're there at first, and then come and go */
+    @Test
+    public void leavesBarsThatMove() throws Exception {
+        playLying("bars-moving.mp4");
+        until("without bars", this::cut);
+        until("all of it", () -> happened("they come and go") && !animating() && asItIs());
+        picture("92-moved");
+        tellAboutBars();
+        Thread.sleep(9000);
+        assertTrue(main(this::asItIs));
+        close();
+        playLying("bars-moving.mp4");
+        Thread.sleep(4000);
+        assertTrue("Known from the last time", main(this::asItIs));
     }
 
     /** PCM sound in an MP4, which phones don't understand by themselves, and subtitles that claim to go on for much longer */

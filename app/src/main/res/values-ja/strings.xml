@@ -174,6 +174,8 @@
     <string name="settings_files">動画を探す</string>
     <string name="turns">スマートフォンに合わせて動画を回転</string>
     <string name="turns_about">オフ: 横長の動画は横向き、縦長の動画は縦向き。プレーヤーのボタンで向きを変えられます</string>
+    <string name="cut_bars">黒い帯を切り取る</string>
+    <string name="cut_bars_about">動画の最初から最後まで帯がある場合。冒頭のロゴやエンドクレジットは上下が切れることがあります。帯が出たり消えたりする動画では何も切り取りません</string>
     <string name="sound_when_locked_about">オフ: スマートフォンをロックすると一時停止します</string>
     <string name="phones_picker">スマートフォンのファイル選択を使う</string>
     <string name="phones_picker_about">Kinopen自身のものの代わりです。ファイルがどんな動画かは表示できません</string>
@@ -229,6 +231,8 @@
     <string name="pill_4k_about">4K画面モード、タップして切り替え</string>
     <string name="bubble_fills">画面いっぱい</string>
     <string name="bubble_fills_lost">画面いっぱい、映像の%d%%が切れます</string>
+    <string name="bubble_cut">黒い帯を切り取りました</string>
+    <string name="bubble_bars">黒い帯も表示</string>
     <string name="bubble_whole">映像全体</string>
     <string name="subtitles">字幕</string>
     <string name="sound_track">音声トラック</string>
@@ -270,6 +274,8 @@
     <string name="info_decoder">デコーダー: %1$s · %2$s</string>
     <string name="info_software_no_hardware">このスマートフォンには、この種類の動画用のハードウェアデコーダーがありません。</string>
     <string name="info_software_refused">スマートフォンのハードウェアデコーダーがこの動画を受け付けません。</string>
+    <string name="info_bars_cut">黒い帯を切り取りました。映像そのものは%1$d×%2$d</string>
+    <string name="info_bars_move">黒い帯: 出たり消えたりするため、何も切り取りません</string>
     <string name="info_shown">表示サイズ: %1$d×%2$d</string>
     <string name="info_panel">画面: %s</string>
     <string name="info_panel_full">画面: %s、最大解像度</string>

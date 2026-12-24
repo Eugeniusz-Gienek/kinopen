@@ -180,6 +180,8 @@
     <string name="settings_files">Znajdowanie filmów</string>
     <string name="turns">Obracaj film razem z telefonem</string>
     <string name="turns_about">Wyłączone: szerokie filmy w poziomie, wysokie w pionie. W odtwarzaczu jest przycisk do obracania</string>
+    <string name="cut_bars">Obcinaj czarne pasy</string>
+    <string name="cut_bars_about">Jeśli film ma je od początku do końca. Logo na początku albo napisy końcowe mogą stracić górę i dół. Tam, gdzie pasy pojawiają się i znikają, nic nie jest obcinane</string>
     <string name="sound_when_locked_about">Wyłączone: zablokowanie telefonu wstrzymuje film</string>
     <string name="phones_picker">Używaj systemowego wyboru plików</string>
     <string name="phones_picker_about">Zamiast tego z Kinopen. Nie pokazuje, jaki to rodzaj filmu</string>
@@ -235,6 +237,8 @@
     <string name="pill_4k_about">Tryb ekranu 4K, dotknij, aby przełączyć</string>
     <string name="bubble_fills">Wypełnia ekran</string>
     <string name="bubble_fills_lost">Wypełnia ekran, ucięte %d%% obrazu</string>
+    <string name="bubble_cut">Czarne pasy obcięte</string>
+    <string name="bubble_bars">Z czarnymi pasami</string>
     <string name="bubble_whole">Cały obraz</string>
     <string name="subtitles">Napisy</string>
     <string name="sound_track">Ścieżka dźwiękowa</string>
@@ -276,6 +280,8 @@
     <string name="info_decoder">Dekoder: %1$s · %2$s</string>
     <string name="info_software_no_hardware">Ten telefon nie ma sprzętowego dekodera do tego rodzaju filmów.</string>
     <string name="info_software_refused">Sprzętowy dekoder telefonu nie przyjmuje tego filmu.</string>
+    <string name="info_bars_cut">Czarne pasy obcięte, sam obraz ma %1$d×%2$d</string>
+    <string name="info_bars_move">Czarne pasy: pojawiają się i znikają, więc nic nie jest obcinane</string>
     <string name="info_shown">Wyświetlany w: %1$d×%2$d</string>
     <string name="info_panel">Ekran: %s</string>
     <string name="info_panel_full">Ekran: %s, pełna rozdzielczość</string>

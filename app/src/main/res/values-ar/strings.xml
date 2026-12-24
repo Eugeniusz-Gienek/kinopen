@@ -184,6 +184,8 @@
     <string name="settings_files">العثور على الفيديوهات</string>
     <string name="turns">تدوير الفيديو مع الهاتف</string>
     <string name="turns_about">متوقف: الفيديوهات العريضة تُعرض أفقيًا والطويلة عموديًا. وفي المشغّل زر لتدويرها</string>
+    <string name="cut_bars">قص الأشرطة السوداء</string>
+    <string name="cut_bars_about">إذا كانت في الفيديو من بدايته إلى نهايته. قد يُقتطع أعلى وأسفل الشعار في البداية أو أسماء العاملين في النهاية. وحيث تظهر الأشرطة وتختفي لا يُقص شيء</string>
     <string name="sound_when_locked_about">متوقف: قفل الهاتف يوقف الفيديو مؤقتًا</string>
     <string name="phones_picker">استخدام منتقي الملفات في الهاتف</string>
     <string name="phones_picker_about">بدلًا من منتقي Kinopen. ولا يمكنه إظهار نوع الفيديو في الملف</string>
@@ -239,6 +241,8 @@
     <string name="pill_4k_about">وضع شاشة 4K، انقر للتبديل</string>
     <string name="bubble_fills">يملأ الشاشة</string>
     <string name="bubble_fills_lost">يملأ الشاشة، ويُقتطع %d%% من الصورة</string>
+    <string name="bubble_cut">قُصّت الأشرطة السوداء</string>
+    <string name="bubble_bars">مع الأشرطة السوداء</string>
     <string name="bubble_whole">الصورة كاملة</string>
     <string name="subtitles">الترجمة</string>
     <string name="sound_track">المسار الصوتي</string>
@@ -280,6 +284,8 @@
     <string name="info_decoder">مفكك الترميز: %1$s · %2$s</string>
     <string name="info_software_no_hardware">ليس في هذا الهاتف مفكك ترميز عتادي لهذا النوع من الفيديو.</string>
     <string name="info_software_refused">لا يقبل مفكك الترميز العتادي في الهاتف هذا الفيديو.</string>
+    <string name="info_bars_cut">قُصّت الأشرطة السوداء، والصورة نفسها %1$d×%2$d</string>
+    <string name="info_bars_move">الأشرطة السوداء: تظهر وتختفي، لذا لا يُقص شيء</string>
     <string name="info_shown">يُعرض بدقة: %1$d×%2$d</string>
     <string name="info_panel">الشاشة: %s</string>
     <string name="info_panel_full">الشاشة: %s، دقتها الكاملة</string>

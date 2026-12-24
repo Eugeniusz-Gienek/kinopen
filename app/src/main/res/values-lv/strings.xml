@@ -178,6 +178,8 @@
     <string name="settings_files">Video meklēšana</string>
     <string name="turns">Pagriezt video kopā ar tālruni</string>
     <string name="turns_about">Izslēgts: plati video guleniski, augsti vertikāli. Atskaņotājā ir poga to pagriešanai</string>
+    <string name="cut_bars">Nogriezt melnās joslas</string>
+    <string name="cut_bars_about">Ja tās video ir no sākuma līdz beigām. Logotips sākumā vai titri beigās var zaudēt augšu un apakšu. Kur joslas parādās un pazūd, nekas netiek nogriezts</string>
     <string name="sound_when_locked_about">Izslēgts: tālruņa bloķēšana pauzē video</string>
     <string name="phones_picker">Izmantot tālruņa failu atlasītāju</string>
     <string name="phones_picker_about">Kinopen paša vietā. Tas nerāda, kāds video ir failā</string>
@@ -233,6 +235,8 @@
     <string name="pill_4k_about">4K ekrāna režīms, pieskarieties, lai pārslēgtu</string>
     <string name="bubble_fills">Aizpilda ekrānu</string>
     <string name="bubble_fills_lost">Aizpilda ekrānu, nogriezti %d%% attēla</string>
+    <string name="bubble_cut">Melnās joslas nogrieztas</string>
+    <string name="bubble_bars">Ar melnajām joslām</string>
     <string name="bubble_whole">Viss attēls</string>
     <string name="subtitles">Subtitri</string>
     <string name="sound_track">Skaņas celiņš</string>
@@ -274,6 +278,8 @@
     <string name="info_decoder">Dekoders: %1$s · %2$s</string>
     <string name="info_software_no_hardware">Šim tālrunim nav aparatūras dekodera šāda veida video.</string>
     <string name="info_software_refused">Tālruņa aparatūras dekoders šo nepieņem.</string>
+    <string name="info_bars_cut">Melnās joslas nogrieztas, pats attēls ir %1$d×%2$d</string>
+    <string name="info_bars_move">Melnās joslas: tās parādās un pazūd, tāpēc nekas netiek nogriezts</string>
     <string name="info_shown">Rādīts: %1$d×%2$d</string>
     <string name="info_panel">Ekrāns: %s</string>
     <string name="info_panel_full">Ekrāns: %s, pilna izšķirtspēja</string>

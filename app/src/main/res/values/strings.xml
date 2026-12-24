@@ -196,6 +196,8 @@
     <string name="settings_files">Finding videos</string>
     <string name="turns">Turn the video with the phone</string>
     <string name="turns_about">Off: wide videos play in landscape, tall ones in portrait. The player has a button to turn them</string>
+    <string name="cut_bars">Cut off black bars</string>
+    <string name="cut_bars_about">If a video has them from beginning to end. A logo at the start or the credits may lose their top and bottom. Where the bars come and go, nothing is cut off</string>
     <string name="sound_when_locked_about">Off: locking the phone pauses the video</string>
     <string name="phones_picker">Use the phone\'s file picker</string>
     <string name="phones_picker_about">Instead of Kinopen\'s own. It can\'t show what kind of video a file is</string>
@@ -267,6 +269,8 @@
     <string name="bubble_fills_lost">Fills the screen, %d%% of the picture is cut off</string>
     <!-- How many times bigger than the whole picture -->
     <string name="bubble_zoom" translatable="false">%.1f×</string>
+    <string name="bubble_cut">Black bars cut off</string>
+    <string name="bubble_bars">With the black bars</string>
     <string name="bubble_whole">The whole picture</string>
 
     <!-- Player settings -->
@@ -318,6 +322,8 @@
     <string name="info_decoder">Decoder: %1$s · %2$s</string>
     <string name="info_software_no_hardware">This phone has no hardware decoder for this kind of video.</string>
     <string name="info_software_refused">The phone\'s hardware decoder doesn\'t take this one.</string>
+    <string name="info_bars_cut">Black bars cut off, the picture itself is %1$d×%2$d</string>
+    <string name="info_bars_move">Black bars: they come and go, so nothing is cut off</string>
     <string name="info_shown">Shown at: %1$d×%2$d</string>
     <string name="info_panel">Screen: %s</string>
     <string name="info_panel_full">Screen: %s, its full size</string>

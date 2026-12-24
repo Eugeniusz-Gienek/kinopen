@@ -180,6 +180,8 @@
     <string name="settings_files">Vaizdo įrašų paieška</string>
     <string name="turns">Sukti vaizdą kartu su telefonu</string>
     <string name="turns_about">Išjungta: platūs vaizdo įrašai gulsčiai, aukšti stačiai. Leistuve yra mygtukas jiems pasukti</string>
+    <string name="cut_bars">Nukirpti juodas juostas</string>
+    <string name="cut_bars_about">Jei vaizdo įraše jos yra nuo pradžios iki galo. Logotipas pradžioje ar titrai pabaigoje gali netekti viršaus ir apačios. Kur juostos atsiranda ir dingsta, niekas nenukerpama</string>
     <string name="sound_when_locked_about">Išjungta: užrakinus telefoną vaizdo įrašas pristabdomas</string>
     <string name="phones_picker">Naudoti telefono failų parinkiklį</string>
     <string name="phones_picker_about">Vietoj Kinopen savojo. Jis nerodo, koks vaizdo įrašas yra faile</string>
@@ -235,6 +237,8 @@
     <string name="pill_4k_about">4K ekrano režimas, palieskite, kad perjungtumėte</string>
     <string name="bubble_fills">Užpildo ekraną</string>
     <string name="bubble_fills_lost">Užpildo ekraną, nukerpama %d%% vaizdo</string>
+    <string name="bubble_cut">Juodos juostos nukirptos</string>
+    <string name="bubble_bars">Su juodomis juostomis</string>
     <string name="bubble_whole">Visas vaizdas</string>
     <string name="subtitles">Subtitrai</string>
     <string name="sound_track">Garso takelis</string>
@@ -276,6 +280,8 @@
     <string name="info_decoder">Dekoderis: %1$s · %2$s</string>
     <string name="info_software_no_hardware">Šis telefonas neturi aparatinio dekoderio tokiam vaizdo įrašui.</string>
     <string name="info_software_refused">Telefono aparatinis dekoderis šio nepriima.</string>
+    <string name="info_bars_cut">Juodos juostos nukirptos, pats vaizdas yra %1$d×%2$d</string>
+    <string name="info_bars_move">Juodos juostos: jos atsiranda ir dingsta, todėl niekas nenukerpama</string>
     <string name="info_shown">Rodoma: %1$d×%2$d</string>
     <string name="info_panel">Ekranas: %s</string>
     <string name="info_panel_full">Ekranas: %s, visa raiška</string>

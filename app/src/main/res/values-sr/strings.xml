@@ -178,6 +178,8 @@
     <string name="settings_files">Тражење видеа</string>
     <string name="turns">Окрећи видео са телефоном</string>
     <string name="turns_about">Искључено: широки видеи су водоравно, високи усправно. У плејеру је дугме за окретање</string>
+    <string name="cut_bars">Одсеци црне траке</string>
+    <string name="cut_bars_about">Ако их видео има од почетка до краја. Лого на почетку или одјавна шпица могу да изгубе горњи и доњи део. Где се траке појављују и нестају, ништа се не сече</string>
     <string name="sound_when_locked_about">Искључено: закључавање телефона паузира видео</string>
     <string name="phones_picker">Користи избор датотека телефона</string>
     <string name="phones_picker_about">Уместо оног у Kinopen-у. Не показује какав је видео у датотеци</string>
@@ -233,6 +235,8 @@
     <string name="pill_4k_about">4K режим екрана, додирните за промену</string>
     <string name="bubble_fills">Попуњава екран</string>
     <string name="bubble_fills_lost">Попуњава екран, одсечено је %d%% слике</string>
+    <string name="bubble_cut">Црне траке одсечене</string>
+    <string name="bubble_bars">Са црним тракама</string>
     <string name="bubble_whole">Цела слика</string>
     <string name="subtitles">Титлови</string>
     <string name="sound_track">Звучни запис</string>
@@ -274,6 +278,8 @@
     <string name="info_decoder">Декодер: %1$s · %2$s</string>
     <string name="info_software_no_hardware">Овај телефон нема хардверски декодер за такав видео.</string>
     <string name="info_software_refused">Хардверски декодер телефона не прихвата овај видео.</string>
+    <string name="info_bars_cut">Црне траке одсечене, сама слика има %1$d×%2$d</string>
+    <string name="info_bars_move">Црне траке: појављују се и нестају, па се ништа не сече</string>
     <string name="info_shown">Приказано у: %1$d×%2$d</string>
     <string name="info_panel">Екран: %s</string>
     <string name="info_panel_full">Екран: %s, пуна резолуција</string>

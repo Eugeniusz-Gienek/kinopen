@@ -176,6 +176,8 @@
     <string name="settings_files">Videoiden löytäminen</string>
     <string name="turns">Käännä video puhelimen mukana</string>
     <string name="turns_about">Ei: leveät videot vaaka-asennossa, korkeat pystyssä. Soittimessa on painike niiden kääntämiseen</string>
+    <string name="cut_bars">Rajaa mustat palkit pois</string>
+    <string name="cut_bars_about">Jos videossa on ne alusta loppuun. Alun logosta tai lopputeksteistä voi jäädä ylä- ja alareuna pois. Jos palkit tulevat ja menevät, mitään ei rajata</string>
     <string name="sound_when_locked_about">Ei: puhelimen lukitseminen keskeyttää videon</string>
     <string name="phones_picker">Käytä puhelimen tiedostonvalitsinta</string>
     <string name="phones_picker_about">Kinopenin oman sijaan. Se ei näytä, millainen video tiedosto on</string>
@@ -231,6 +233,8 @@
     <string name="pill_4k_about">4K-näyttötila, vaihda napauttamalla</string>
     <string name="bubble_fills">Täyttää näytön</string>
     <string name="bubble_fills_lost">Täyttää näytön, kuvasta leikkautuu %d%%</string>
+    <string name="bubble_cut">Mustat palkit rajattu pois</string>
+    <string name="bubble_bars">Mustien palkkien kanssa</string>
     <string name="bubble_whole">Koko kuva</string>
     <string name="subtitles">Tekstitykset</string>
     <string name="sound_track">Ääniraita</string>
@@ -272,6 +276,8 @@
     <string name="info_decoder">Purkaja: %1$s · %2$s</string>
     <string name="info_software_no_hardware">Tässä puhelimessa ei ole laitteistopurkajaa tällaiselle videolle.</string>
     <string name="info_software_refused">Puhelimen laitteistopurkaja ei hyväksy tätä videota.</string>
+    <string name="info_bars_cut">Mustat palkit rajattu pois, itse kuva on %1$d×%2$d</string>
+    <string name="info_bars_move">Mustat palkit: ne tulevat ja menevät, joten mitään ei rajata</string>
     <string name="info_shown">Näytetään: %1$d×%2$d</string>
     <string name="info_panel">Näyttö: %s</string>
     <string name="info_panel_full">Näyttö: %s, täysi tarkkuus</string>

@@ -174,6 +174,8 @@
     <string name="settings_files">Menemukan video</string>
     <string name="turns">Putar video mengikuti ponsel</string>
     <string name="turns_about">Nonaktif: video lebar mendatar, video tinggi tegak. Di pemutar ada tombol untuk memutarnya</string>
+    <string name="cut_bars">Potong bilah hitam</string>
+    <string name="cut_bars_about">Kalau video punya bilah dari awal sampai akhir. Logo di awal atau nama kru di akhir bisa kehilangan bagian atas dan bawahnya. Kalau bilahnya muncul dan hilang, tidak ada yang dipotong</string>
     <string name="sound_when_locked_about">Nonaktif: mengunci ponsel menjeda video</string>
     <string name="phones_picker">Gunakan pemilih file ponsel</string>
     <string name="phones_picker_about">Sebagai ganti milik Kinopen. Tidak bisa menunjukkan jenis video dalam file</string>
@@ -229,6 +231,8 @@
     <string name="pill_4k_about">Mode layar 4K, ketuk untuk beralih</string>
     <string name="bubble_fills">Memenuhi layar</string>
     <string name="bubble_fills_lost">Memenuhi layar, %d%% gambar terpotong</string>
+    <string name="bubble_cut">Bilah hitam dipotong</string>
+    <string name="bubble_bars">Dengan bilah hitam</string>
     <string name="bubble_whole">Seluruh gambar</string>
     <string name="subtitles">Subtitel</string>
     <string name="sound_track">Trek audio</string>
@@ -270,6 +274,8 @@
     <string name="info_decoder">Dekoder: %1$s · %2$s</string>
     <string name="info_software_no_hardware">Ponsel ini tidak punya dekoder perangkat keras untuk jenis video ini.</string>
     <string name="info_software_refused">Dekoder perangkat keras ponsel tidak menerima video ini.</string>
+    <string name="info_bars_cut">Bilah hitam dipotong, gambarnya sendiri %1$d×%2$d</string>
+    <string name="info_bars_move">Bilah hitam: muncul dan hilang, jadi tidak ada yang dipotong</string>
     <string name="info_shown">Ditampilkan pada: %1$d×%2$d</string>
     <string name="info_panel">Layar: %s</string>
     <string name="info_panel_full">Layar: %s, resolusi penuhnya</string>

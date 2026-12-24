@@ -176,6 +176,8 @@
     <string name="settings_files">Намиране на видео</string>
     <string name="turns">Видеото да се върти с телефона</string>
     <string name="turns_about">Изключено: широкото видео е хоризонтално, високото вертикално. В плейъра има бутон за завъртане</string>
+    <string name="cut_bars">Изрязване на черните ленти</string>
+    <string name="cut_bars_about">Ако ги има от началото до края на видеото. Лого в началото или надписи в края може да загубят горната и долната си част. Където лентите се появяват и изчезват, не се изрязва нищо</string>
     <string name="sound_when_locked_about">Изключено: заключването на телефона спира видеото на пауза</string>
     <string name="phones_picker">Използване на файловия избор на телефона</string>
     <string name="phones_picker_about">Вместо този на Kinopen. Той не показва какво видео е даден файл</string>
@@ -231,6 +233,8 @@
     <string name="pill_4k_about">Режим на екрана 4K, докоснете за превключване</string>
     <string name="bubble_fills">Запълва екрана</string>
     <string name="bubble_fills_lost">Запълва екрана, %d%% от картината са отрязани</string>
+    <string name="bubble_cut">Черните ленти са изрязани</string>
+    <string name="bubble_bars">С черните ленти</string>
     <string name="bubble_whole">Цялата картина</string>
     <string name="subtitles">Субтитри</string>
     <string name="sound_track">Звукова пътека</string>
@@ -272,6 +276,8 @@
     <string name="info_decoder">Декодер: %1$s · %2$s</string>
     <string name="info_software_no_hardware">Този телефон няма хардуерен декодер за такова видео.</string>
     <string name="info_software_refused">Хардуерният декодер на телефона не приема това видео.</string>
+    <string name="info_bars_cut">Черните ленти са изрязани, самата картина е %1$d×%2$d</string>
+    <string name="info_bars_move">Черни ленти: появяват се и изчезват, затова не се изрязва нищо</string>
     <string name="info_shown">Показано в: %1$d×%2$d</string>
     <string name="info_panel">Екран: %s</string>
     <string name="info_panel_full">Екран: %s, пълната му резолюция</string>

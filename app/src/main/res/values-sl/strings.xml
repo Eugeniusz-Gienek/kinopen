@@ -180,6 +180,8 @@
     <string name="settings_files">Iskanje videoposnetkov</string>
     <string name="turns">Vrti videoposnetek s telefonom</string>
     <string name="turns_about">Izklopljeno: široki videoposnetki ležeče, visoki pokončno. V predvajalniku je gumb za obračanje</string>
+    <string name="cut_bars">Obreži črne pasove</string>
+    <string name="cut_bars_about">Če jih ima videoposnetek od začetka do konca. Logotip na začetku ali napisi na koncu lahko izgubijo zgornji in spodnji del. Kjer se pasovi pojavljajo in izginjajo, se nič ne obreže</string>
     <string name="sound_when_locked_about">Izklopljeno: zaklep telefona začasno ustavi videoposnetek</string>
     <string name="phones_picker">Uporabljaj izbirnik datotek telefona</string>
     <string name="phones_picker_about">Namesto tistega v Kinopen. Ne pokaže, kakšen videoposnetek je v datoteki</string>
@@ -235,6 +237,8 @@
     <string name="pill_4k_about">Način zaslona 4K, dotaknite se za preklop</string>
     <string name="bubble_fills">Zapolni zaslon</string>
     <string name="bubble_fills_lost">Zapolni zaslon, odrezano je %d%% slike</string>
+    <string name="bubble_cut">Črni pasovi obrezani</string>
+    <string name="bubble_bars">S črnimi pasovi</string>
     <string name="bubble_whole">Cela slika</string>
     <string name="subtitles">Podnapisi</string>
     <string name="sound_track">Zvočni posnetek</string>
@@ -276,6 +280,8 @@
     <string name="info_decoder">Dekodirnik: %1$s · %2$s</string>
     <string name="info_software_no_hardware">Ta telefon za takšen videoposnetek nima strojnega dekodirnika.</string>
     <string name="info_software_refused">Strojni dekodirnik telefona tega ne sprejme.</string>
+    <string name="info_bars_cut">Črni pasovi obrezani, sama slika ima %1$d×%2$d</string>
+    <string name="info_bars_move">Črni pasovi: pojavljajo se in izginjajo, zato se nič ne obreže</string>
     <string name="info_shown">Prikazano v: %1$d×%2$d</string>
     <string name="info_panel">Zaslon: %s</string>
     <string name="info_panel_full">Zaslon: %s, polna ločljivost</string>

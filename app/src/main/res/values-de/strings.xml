@@ -176,6 +176,8 @@
     <string name="settings_files">Videos finden</string>
     <string name="turns">Video mit dem Handy drehen</string>
     <string name="turns_about">Aus: Breite Videos laufen im Querformat, hohe im Hochformat. Zum Drehen gibt es im Player einen Knopf</string>
+    <string name="cut_bars">Schwarze Balken abschneiden</string>
+    <string name="cut_bars_about">Wenn ein Video sie von Anfang bis Ende hat. Ein Logo am Anfang oder der Abspann verliert dabei vielleicht oben und unten etwas. Wo die Balken kommen und gehen, wird nichts abgeschnitten</string>
     <string name="sound_when_locked_about">Aus: Wenn du das Handy sperrst, hält das Video an</string>
     <string name="phones_picker">Dateiauswahl des Handys benutzen</string>
     <string name="phones_picker_about">Statt Kinopens eigener. Sie kann nicht zeigen, was für ein Video eine Datei ist</string>
@@ -231,6 +233,8 @@
     <string name="pill_4k_about">4K-Bildschirmmodus, tippe zum Umschalten</string>
     <string name="bubble_fills">Füllt den Bildschirm</string>
     <string name="bubble_fills_lost">Füllt den Bildschirm, %d%% des Bilds sind abgeschnitten</string>
+    <string name="bubble_cut">Schwarze Balken abgeschnitten</string>
+    <string name="bubble_bars">Mit den schwarzen Balken</string>
     <string name="bubble_whole">Das ganze Bild</string>
     <string name="subtitles">Untertitel</string>
     <string name="sound_track">Tonspur</string>
@@ -272,6 +276,8 @@
     <string name="info_decoder">Decoder: %1$s · %2$s</string>
     <string name="info_software_no_hardware">Dieses Handy hat keinen Hardware-Decoder für diese Art von Video.</string>
     <string name="info_software_refused">Der Hardware-Decoder des Handys nimmt dieses Video nicht an.</string>
+    <string name="info_bars_cut">Schwarze Balken abgeschnitten, das Bild selbst hat %1$d×%2$d</string>
+    <string name="info_bars_move">Schwarze Balken: Sie kommen und gehen, deshalb wird nichts abgeschnitten</string>
     <string name="info_shown">Gezeigt mit: %1$d×%2$d</string>
     <string name="info_panel">Bildschirm: %s</string>
     <string name="info_panel_full">Bildschirm: %s, seine volle Auflösung</string>

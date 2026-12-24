@@ -176,6 +176,8 @@
     <string name="settings_files">Video\'s vinden</string>
     <string name="turns">Video met de telefoon meedraaien</string>
     <string name="turns_about">Uit: brede video\'s liggend, hoge staand. De speler heeft een knop om ze te draaien</string>
+    <string name="cut_bars">Zwarte balken afsnijden</string>
+    <string name="cut_bars_about">Als een video ze van begin tot eind heeft. Een logo aan het begin of de aftiteling kan de boven- en onderkant kwijtraken. Waar de balken komen en gaan, wordt niets afgesneden</string>
     <string name="sound_when_locked_about">Uit: de telefoon vergrendelen pauzeert de video</string>
     <string name="phones_picker">Bestandskiezer van de telefoon gebruiken</string>
     <string name="phones_picker_about">In plaats van die van Kinopen. Hij kan niet tonen wat voor video een bestand is</string>
@@ -231,6 +233,8 @@
     <string name="pill_4k_about">4K-schermstand, tik om te wisselen</string>
     <string name="bubble_fills">Vult het scherm</string>
     <string name="bubble_fills_lost">Vult het scherm, %d%% van het beeld valt weg</string>
+    <string name="bubble_cut">Zwarte balken afgesneden</string>
+    <string name="bubble_bars">Met de zwarte balken</string>
     <string name="bubble_whole">Het hele beeld</string>
     <string name="subtitles">Ondertitels</string>
     <string name="sound_track">Geluidsspoor</string>
@@ -272,6 +276,8 @@
     <string name="info_decoder">Decoder: %1$s · %2$s</string>
     <string name="info_software_no_hardware">Deze telefoon heeft geen hardwaredecoder voor dit soort video.</string>
     <string name="info_software_refused">De hardwaredecoder van de telefoon neemt deze niet aan.</string>
+    <string name="info_bars_cut">Zwarte balken afgesneden, het beeld zelf is %1$d×%2$d</string>
+    <string name="info_bars_move">Zwarte balken: ze komen en gaan, dus wordt er niets afgesneden</string>
     <string name="info_shown">Getoond op: %1$d×%2$d</string>
     <string name="info_panel">Scherm: %s</string>
     <string name="info_panel_full">Scherm: %s, de volledige resolutie</string>

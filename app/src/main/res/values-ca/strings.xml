@@ -178,6 +178,8 @@
     <string name="settings_files">Trobar vídeos</string>
     <string name="turns">Gira el vídeo amb el telèfon</string>
     <string name="turns_about">Desactivat: els vídeos amples en horitzontal, els alts en vertical. Al reproductor hi ha un botó per girar-los</string>
+    <string name="cut_bars">Retalla les franges negres</string>
+    <string name="cut_bars_about">Si el vídeo en té del principi al final. Un logotip al principi o els crèdits poden perdre la part de dalt i de baix. On les franges van i venen, no es retalla res</string>
     <string name="sound_when_locked_about">Desactivat: blocar el telèfon posa el vídeo en pausa</string>
     <string name="phones_picker">Fes servir el selector de fitxers del telèfon</string>
     <string name="phones_picker_about">En comptes del del Kinopen. No mostra quina mena de vídeo és un fitxer</string>
@@ -233,6 +235,8 @@
     <string name="pill_4k_about">Mode de pantalla 4K, toca per canviar-lo</string>
     <string name="bubble_fills">Omple la pantalla</string>
     <string name="bubble_fills_lost">Omple la pantalla, es retalla un %d%% de la imatge</string>
+    <string name="bubble_cut">Franges negres retallades</string>
+    <string name="bubble_bars">Amb les franges negres</string>
     <string name="bubble_whole">Tota la imatge</string>
     <string name="subtitles">Subtítols</string>
     <string name="sound_track">Pista de so</string>
@@ -274,6 +278,8 @@
     <string name="info_decoder">Descodificador: %1$s · %2$s</string>
     <string name="info_software_no_hardware">Aquest telèfon no té descodificador de maquinari per a aquesta mena de vídeo.</string>
     <string name="info_software_refused">El descodificador de maquinari del telèfon no accepta aquest.</string>
+    <string name="info_bars_cut">Franges negres retallades, la imatge en si té %1$d×%2$d</string>
+    <string name="info_bars_move">Franges negres: van i venen, per això no es retalla res</string>
     <string name="info_shown">Mostrat a: %1$d×%2$d</string>
     <string name="info_panel">Pantalla: %s</string>
     <string name="info_panel_full">Pantalla: %s, la seva resolució completa</string>

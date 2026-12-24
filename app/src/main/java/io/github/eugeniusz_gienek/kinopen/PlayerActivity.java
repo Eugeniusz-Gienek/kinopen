@@ -91,7 +91,7 @@ import java.util.Locale;
 @OptIn(markerClass = UnstableApi.class)
 public class PlayerActivity extends Speaks implements Touches.Does {
     static final long JUMP_MS = 10_000;
-    private static final long HIDE_MS = 3500, TICK_MS = 250;
+    private static final long HIDE_MS = 3500, TICK_MS = 250, STEP_MS = 220;
     private static final float FAST = 2;
     private static final int CONNECT_TRIES = 10;
     private static final int SAVE = 1;
@@ -132,7 +132,8 @@ public class PlayerActivity extends Speaks implements Touches.Does {
     private String name = "";
 
     private int videoWidth, videoHeight;
-    private final Zoom zoom = new Zoom();
+    private final Zoom zoom = new Zoom(), inSmall = new Zoom();
+    private BlackBars bars;
     /** Turned with the button, for as long as this video is open (null: it lies or stands as the video does) */
     @Nullable private Boolean lying;
     private boolean inFront, own, highAllowed = true, controlsShown = true, dragging;
@@ -179,6 +180,8 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         holder = findViewById(R.id.holder);
         stage = findViewById(R.id.stage);
         subtitles = findViewById(R.id.subtitles);
+        bars = new BlackBars(this, stage, this::cut);
+        bars.on(Choices.on(this, Choices.CUT_BARS));
         subtitles.setUserDefaultStyle();
         subtitles.setUserDefaultTextSize();
         touches = new Touches(this);
@@ -252,6 +255,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         fullScreen();
         smallOrNot();
         decidePanel();
+        bars.on(Choices.on(this, Choices.CUT_BARS));
         main.removeCallbacks(tick);
         main.post(tick);
         meter.start();
@@ -326,6 +330,8 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         preparePreview();
         bannerSays = null;
         zoom.go(Zoom.Step.WHOLE);
+        bars.forget();
+        zoom.cut(Bars.NONE);
         highAllowed = true;
         own = false;
         lying = null;
@@ -385,6 +391,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         @Override
         public void onPlaybackStateChanged(int state) {
             if (state == Player.STATE_ENDED) showControls(true);
+            whichVideo();
             update();
         }
 
@@ -401,8 +408,23 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         videoHeight = size.height;
         turn();
         decidePanel();
+        whichVideo();
         place();
         updatePip();
+    }
+
+    // ---- Black bars that are a part of the video
+
+    private void whichVideo() {
+        if (controller != null && videoWidth > 0 && controller.getPlaybackState() != Player.STATE_IDLE)
+            bars.is(name, Math.max(0, controller.getDuration()), videoWidth, videoHeight);
+    }
+
+    private void cut(Bars now, boolean known) {
+        zoom.cut(now);
+        place(!known);
+        if (!known && now.any() && zoom.hasBars() && zoom.step() != Zoom.Step.BARS && !inPip()) say(getString(R.string.bubble_cut), TOP, 1500);
+        update();
     }
 
     /** Lying for a wide video and standing for a tall one, or however the phone is held */
@@ -510,9 +532,17 @@ public class PlayerActivity extends Speaks implements Touches.Does {
 
     /** As big as the screen lets it be, and from there as the fingers want it (see Zoom) */
     private void place() {
+        place(false);
+    }
+
+    private void place(boolean smoothly) {
         int w = root.getWidth(), h = root.getHeight();
         if (w <= 0 || h <= 0 || videoWidth <= 0) return;
         if (!inPip()) zoom.sizes(videoWidth, videoHeight, w, h);
+        else {
+            inSmall.sizes(videoWidth, videoHeight, w, h);
+            inSmall.cut(shownBars());
+        }
         Fit f = Fit.inside(videoWidth, videoHeight, w, h);
         FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) stage.getLayoutParams();
         if (p.width != f.width || p.height != f.height) {
@@ -520,15 +550,20 @@ public class PlayerActivity extends Speaks implements Touches.Does {
             p.height = f.height;
             stage.setLayoutParams(p);
         }
-        show(false);
+        show(smoothly);
         updatePip();
     }
 
+    /** What the small window doesn't show either */
+    private Bars shownBars() {
+        return zoom.step() == Zoom.Step.BARS ? Bars.NONE : bars.now();
+    }
+
     private void show(boolean smoothly) {
-        boolean small = inPip();
-        float scale = small ? 1 : zoom.scale(), x = small ? 0 : zoom.offsetX(), y = small ? 0 : zoom.offsetY();
+        Zoom z = inPip() ? inSmall : zoom;
+        float scale = z.all(), x = z.offsetX(), y = z.offsetY();
         stage.animate().cancel();
-        if (smoothly) stage.animate().scaleX(scale).scaleY(scale).translationX(x).translationY(y).setDuration(180).start();
+        if (smoothly) stage.animate().scaleX(scale).scaleY(scale).translationX(x).translationY(y).setDuration(STEP_MS).start();
         else {
             stage.setScaleX(scale);
             stage.setScaleY(scale);
@@ -537,17 +572,17 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         }
     }
 
-    /** Times the whole picture: where it's going, if it's still on its way */
+    /** Times the size at which all of the video is visible: where it's going, if it's still on its way */
     float size() {
-        return zoom.scale();
+        return zoom.all();
     }
 
     private int shownWidth() {
-        return Math.round(stage.getWidth() * zoom.scale());
+        return Math.round(stage.getWidth() * zoom.all() * shownBars().across());
     }
 
     private int shownHeight() {
-        return Math.round(stage.getHeight() * zoom.scale());
+        return Math.round(stage.getHeight() * zoom.all() * shownBars().down());
     }
 
     private void step(Zoom.Step to) {
@@ -558,8 +593,8 @@ public class PlayerActivity extends Speaks implements Touches.Does {
     }
 
     private void sayStep() {
-        int lost = Fit.lost(videoWidth, videoHeight, root.getWidth(), root.getHeight());
-        say(zoom.step() == Zoom.Step.WHOLE ? getString(R.string.bubble_whole)
+        int lost = Fit.lost(zoom.pictureW(), zoom.pictureH(), root.getWidth(), root.getHeight());
+        say(zoom.step() == Zoom.Step.BARS ? getString(R.string.bubble_bars) : zoom.step() == Zoom.Step.WHOLE ? getString(R.string.bubble_whole)
                 : lost > 0 ? getString(R.string.bubble_fills_lost, lost) : getString(R.string.bubble_fills), TOP);
     }
 
@@ -608,10 +643,14 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         PictureInPictureParams.Builder b = new PictureInPictureParams.Builder();
         if (videoWidth > 0) {
             // The system takes 1:2.39 to 2.39:1
-            float ratio = Math.max(1 / 2.39f, Math.min(2.39f, (float) videoWidth / videoHeight));
+            float ratio = Math.max(1 / 2.39f, Math.min(2.39f, videoWidth * shownBars().across() / (videoHeight * shownBars().down())));
             b.setAspectRatio(new Rational(Math.round(ratio * 1000), 1000));
             android.graphics.Rect at = new android.graphics.Rect();
-            if (stage.getGlobalVisibleRect(at)) b.setSourceRectHint(at);
+            if (!inPip() && shownBars().any()) {
+                int[] p = zoom.visible();
+                at.set(p[0], p[1], p[2], p[3]);
+                b.setSourceRectHint(at);
+            } else if (stage.getGlobalVisibleRect(at)) b.setSourceRectHint(at);
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             b.setAutoEnterEnabled(playingVideo());
@@ -804,7 +843,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         findViewById(R.id.close).setOnClickListener(v -> finish());
         findViewById(R.id.settings).setOnClickListener(v -> openSheet(this::mainSheet));
         fill.setOnClickListener(v -> {
-            step(zoom.step() == Zoom.Step.WHOLE ? Zoom.Step.FILLS : Zoom.Step.WHOLE);
+            step(zoom.next());
             showControls(true);
         });
         play.setOnClickListener(v -> playOrPause());
@@ -981,6 +1020,10 @@ public class PlayerActivity extends Speaks implements Touches.Does {
                 && SystemClock.uptimeMillis() > hideAt) showControls(false);
             else update();
             takePreview();
+            whichVideo();
+            // Not while it's on its way to the small window or back
+            if (controller != null && controller.isPlaying() && !dragging && !inPip() && SystemClock.uptimeMillis() > calmUntil)
+                bars.look(controller.getCurrentPosition(), controller.getDuration(), SystemClock.uptimeMillis());
             main.postDelayed(this, TICK_MS);
         }
     };
@@ -994,9 +1037,9 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         play.setImageResource(ended ? R.drawable.ic_replay : playing ? R.drawable.ic_pause : R.drawable.ic_play_arrow);
         play.setContentDescription(getString(ended ? R.string.play_again : playing ? R.string.pause : R.string.play));
         play.setVisibility(waiting && !dragging || problem.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE);
-        boolean whole = zoom.step() == Zoom.Step.WHOLE;
-        fill.setImageResource(whole ? R.drawable.ic_fill : R.drawable.ic_fit);
-        fill.setContentDescription(getString(whole ? R.string.fill_screen : R.string.whole_picture));
+        Zoom.Step next = zoom.next();
+        fill.setImageResource(next == Zoom.Step.FILLS || zoom.step() == Zoom.Step.BARS ? R.drawable.ic_fill : R.drawable.ic_fit);
+        fill.setContentDescription(getString(next == Zoom.Step.FILLS ? R.string.fill_screen : next == Zoom.Step.BARS ? R.string.bubble_bars : R.string.whole_picture));
         if (!dragging && controller != null) {
             long length = Math.max(0, controller.getDuration());
             bar.setMax((int) Math.max(1, length));
@@ -1112,6 +1155,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
             () -> openSheet(this::delaySheet));
         row(getString(R.string.speed), speed(controller.getPlaybackParameters().speed), false, () -> openSheet(this::speedSheet));
         toggle(R.string.turns, Choices.TURNS, this::turn);
+        toggle(R.string.cut_bars, Choices.CUT_BARS, () -> bars.on(Choices.on(this, Choices.CUT_BARS)));
         toggle(R.string.sound_when_locked, Choices.SOUND_WHEN_LOCKED, null);
         row(getString(R.string.details), null, false, () -> openSheet(this::detailsSheet));
     }
@@ -1290,6 +1334,8 @@ public class PlayerActivity extends Speaks implements Touches.Does {
             }
         }
         if (videoWidth > 0) lines.add(getString(R.string.info_shown, shownWidth(), shownHeight()));
+        if (bars.now().any()) lines.add(getString(R.string.info_bars_cut, Math.round(videoWidth * bars.now().across()), Math.round(videoHeight * bars.now().down())));
+        else if (bars.moving()) lines.add(getString(R.string.info_bars_move));
         lines.add(getString(panel.isHigh() ? R.string.info_panel_full
                             : videoWidth > 0 && panel.hasHigh() && !panel.worthIt(videoWidth, videoHeight) ? R.string.info_panel_enough
                             : R.string.info_panel, panel.now()));
@@ -1317,8 +1363,8 @@ public class PlayerActivity extends Speaks implements Touches.Does {
                         + (controller == null ? "" : "\nAt " + controller.getCurrentPosition() + " of " + controller.getDuration() + " ms");
         OnTime.Said said = OnTime.said;
         String screen = "Video " + videoWidth + "x" + videoHeight + ", shown at " + shownWidth() + "x" + shownHeight()
-                        + (zoom.step() == Zoom.Step.WHOLE ? "" : zoom.step() == Zoom.Step.FILLS ? " (filling the screen)" : " (zoomed)") + ", panel " + panel.now() + (panel.isHigh() ? " (full size)" : "")
-                        + "\nSound delay " + SoundDelay.now() + " ms\nPicture timing: "
+                        + (zoom.step() == Zoom.Step.WHOLE ? "" : zoom.step() == Zoom.Step.BARS ? " (with its bars)" : zoom.step() == Zoom.Step.FILLS ? " (filling the screen)" : " (zoomed)") + ", panel " + panel.now() + (panel.isHigh() ? " (full size)" : "")
+                        + "\nBlack bars: " + bars + "\nSound delay " + SoundDelay.now() + " ms\nPicture timing: "
                         + (said == null ? OnTime.silent ? "the phone doesn't say" : "not measured yet"
                            : String.format(Locale.ROOT, "%+.1f ms, sent %.1f ms earlier", said.lateMs, said.soonerMs));
         List<String> events = now.events();

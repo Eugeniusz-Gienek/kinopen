@@ -176,6 +176,8 @@
     <string name="settings_files">वीडियो ढूँढना</string>
     <string name="turns">फ़ोन के साथ वीडियो घुमाएँ</string>
     <string name="turns_about">बंद: चौड़े वीडियो आड़े, लंबे वीडियो खड़े चलते हैं। प्लेयर में इन्हें घुमाने का बटन है</string>
+    <string name="cut_bars">काली पट्टियाँ काटें</string>
+    <string name="cut_bars_about">अगर वे वीडियो में शुरू से अंत तक हों। शुरू के लोगो या अंत के नामों का ऊपर और नीचे का हिस्सा कट सकता है। जहाँ पट्टियाँ आती-जाती हैं, वहाँ कुछ नहीं काटा जाता</string>
     <string name="sound_when_locked_about">बंद: फ़ोन लॉक करने पर वीडियो रुक जाता है</string>
     <string name="phones_picker">फ़ोन का फ़ाइल पिकर इस्तेमाल करें</string>
     <string name="phones_picker_about">Kinopen के अपने पिकर की जगह। यह नहीं दिखा सकता कि फ़ाइल किस तरह का वीडियो है</string>
@@ -231,6 +233,8 @@
     <string name="pill_4k_about">4K स्क्रीन मोड, बदलने के लिए टैप करें</string>
     <string name="bubble_fills">स्क्रीन भरी हुई</string>
     <string name="bubble_fills_lost">स्क्रीन भरी हुई, तस्वीर का %d%% कट गया</string>
+    <string name="bubble_cut">काली पट्टियाँ काटी गईं</string>
+    <string name="bubble_bars">काली पट्टियों के साथ</string>
     <string name="bubble_whole">पूरी तस्वीर</string>
     <string name="subtitles">सबटाइटल</string>
     <string name="sound_track">ऑडियो ट्रैक</string>
@@ -272,6 +276,8 @@
     <string name="info_decoder">डिकोडर: %1$s · %2$s</string>
     <string name="info_software_no_hardware">इस तरह के वीडियो के लिए इस फ़ोन में हार्डवेयर डिकोडर नहीं है।</string>
     <string name="info_software_refused">फ़ोन का हार्डवेयर डिकोडर इसे नहीं लेता।</string>
+    <string name="info_bars_cut">काली पट्टियाँ काटी गईं, तस्वीर ख़ुद %1$d×%2$d है</string>
+    <string name="info_bars_move">काली पट्टियाँ: वे आती-जाती हैं, इसलिए कुछ नहीं काटा जाता</string>
     <string name="info_shown">दिखाया गया: %1$d×%2$d</string>
     <string name="info_panel">स्क्रीन: %s</string>
     <string name="info_panel_full">स्क्रीन: %s, इसका पूरा रिज़ॉल्यूशन</string>

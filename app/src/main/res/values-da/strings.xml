@@ -176,6 +176,8 @@
     <string name="settings_files">Find videoer</string>
     <string name="turns">Drej videoen med telefonen</string>
     <string name="turns_about">Fra: brede videoer på langs, høje på højkant. Afspilleren har en knap til at vende dem</string>
+    <string name="cut_bars">Skær sorte bjælker væk</string>
+    <string name="cut_bars_about">Hvis videoen har dem fra start til slut. Et logo i starten eller rulleteksterne kan miste top og bund. Hvor bjælkerne kommer og går, skæres intet væk</string>
     <string name="sound_when_locked_about">Fra: videoen sættes på pause, når telefonen låses</string>
     <string name="phones_picker">Brug telefonens filvælger</string>
     <string name="phones_picker_about">I stedet for Kinopens egen. Den kan ikke vise, hvilken slags video en fil er</string>
@@ -231,6 +233,8 @@
     <string name="pill_4k_about">4K-skærmtilstand, tryk for at skifte</string>
     <string name="bubble_fills">Fylder skærmen</string>
     <string name="bubble_fills_lost">Fylder skærmen, %d%% af billedet skæres væk</string>
+    <string name="bubble_cut">Sorte bjælker skåret væk</string>
+    <string name="bubble_bars">Med de sorte bjælker</string>
     <string name="bubble_whole">Hele billedet</string>
     <string name="subtitles">Undertekster</string>
     <string name="sound_track">Lydspor</string>
@@ -272,6 +276,8 @@
     <string name="info_decoder">Afkoder: %1$s · %2$s</string>
     <string name="info_software_no_hardware">Telefonen har ingen hardwareafkoder til denne slags video.</string>
     <string name="info_software_refused">Telefonens hardwareafkoder tager ikke denne.</string>
+    <string name="info_bars_cut">Sorte bjælker skåret væk, selve billedet er %1$d×%2$d</string>
+    <string name="info_bars_move">Sorte bjælker: de kommer og går, så intet skæres væk</string>
     <string name="info_shown">Vist i: %1$d×%2$d</string>
     <string name="info_panel">Skærm: %s</string>
     <string name="info_panel_full">Skærm: %s, dens fulde opløsning</string>

@@ -176,6 +176,8 @@
     <string name="settings_files">Εύρεση βίντεο</string>
     <string name="turns">Το βίντεο γυρίζει με το τηλέφωνο</string>
     <string name="turns_about">Όχι: τα πλατιά βίντεο οριζόντια, τα ψηλά κατακόρυφα. Στην αναπαραγωγή υπάρχει κουμπί που τα γυρίζει</string>
+    <string name="cut_bars">Αποκοπή μαύρων λωρίδων</string>
+    <string name="cut_bars_about">Αν το βίντεο τις έχει από την αρχή ως το τέλος. Ένα λογότυπο στην αρχή ή οι τίτλοι τέλους μπορεί να χάσουν το πάνω και το κάτω μέρος. Όπου οι λωρίδες έρχονται και φεύγουν, δεν κόβεται τίποτα</string>
     <string name="sound_when_locked_about">Όχι: το κλείδωμα του τηλεφώνου κάνει παύση στο βίντεο</string>
     <string name="phones_picker">Χρήση της επιλογής αρχείων του τηλεφώνου</string>
     <string name="phones_picker_about">Αντί για αυτή του Kinopen. Δεν δείχνει τι είδους βίντεο είναι ένα αρχείο</string>
@@ -231,6 +233,8 @@
     <string name="pill_4k_about">Λειτουργία οθόνης 4K, πάτησε για εναλλαγή</string>
     <string name="bubble_fills">Γεμίζει την οθόνη</string>
     <string name="bubble_fills_lost">Γεμίζει την οθόνη, κόβεται το %d%% της εικόνας</string>
+    <string name="bubble_cut">Οι μαύρες λωρίδες κόπηκαν</string>
+    <string name="bubble_bars">Με τις μαύρες λωρίδες</string>
     <string name="bubble_whole">Όλη η εικόνα</string>
     <string name="subtitles">Υπότιτλοι</string>
     <string name="sound_track">Κομμάτι ήχου</string>
@@ -272,6 +276,8 @@
     <string name="info_decoder">Αποκωδικοποιητής: %1$s · %2$s</string>
     <string name="info_software_no_hardware">Αυτό το τηλέφωνο δεν έχει αποκωδικοποιητή υλικού για τέτοιο βίντεο.</string>
     <string name="info_software_refused">Ο αποκωδικοποιητής υλικού του τηλεφώνου δεν το δέχεται.</string>
+    <string name="info_bars_cut">Οι μαύρες λωρίδες κόπηκαν, η ίδια η εικόνα είναι %1$d×%2$d</string>
+    <string name="info_bars_move">Μαύρες λωρίδες: έρχονται και φεύγουν, γι\' αυτό δεν κόβεται τίποτα</string>
     <string name="info_shown">Εμφανίζεται σε: %1$d×%2$d</string>
     <string name="info_panel">Οθόνη: %s</string>
     <string name="info_panel_full">Οθόνη: %s, η πλήρης ανάλυσή της</string>

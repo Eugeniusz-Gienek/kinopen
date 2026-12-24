@@ -178,6 +178,8 @@
     <string name="settings_files">Encontrar vídeos</string>
     <string name="turns">Rodar o vídeo com o telemóvel</string>
     <string name="turns_about">Desligado: vídeos largos na horizontal, altos na vertical. O leitor tem um botão para os rodar</string>
+    <string name="cut_bars">Cortar as faixas pretas</string>
+    <string name="cut_bars_about">Se o vídeo as tiver do início ao fim. Um logótipo no início ou os créditos podem perder a parte de cima e a de baixo. Onde as faixas vão e vêm, nada é cortado</string>
     <string name="sound_when_locked_about">Desligado: bloquear o telemóvel põe o vídeo em pausa</string>
     <string name="phones_picker">Usar o seletor de ficheiros do telemóvel</string>
     <string name="phones_picker_about">Em vez do seletor do Kinopen. Não mostra que tipo de vídeo é um ficheiro</string>
@@ -233,6 +235,8 @@
     <string name="pill_4k_about">Modo de ecrã 4K, toque para alternar</string>
     <string name="bubble_fills">Enche o ecrã</string>
     <string name="bubble_fills_lost">Enche o ecrã, %d%% da imagem fica cortada</string>
+    <string name="bubble_cut">Faixas pretas cortadas</string>
+    <string name="bubble_bars">Com as faixas pretas</string>
     <string name="bubble_whole">A imagem toda</string>
     <string name="subtitles">Legendas</string>
     <string name="sound_track">Faixa de áudio</string>
@@ -274,6 +278,8 @@
     <string name="info_decoder">Descodificador: %1$s · %2$s</string>
     <string name="info_software_no_hardware">Este telemóvel não tem descodificador de hardware para este tipo de vídeo.</string>
     <string name="info_software_refused">O descodificador de hardware do telemóvel não aceita este vídeo.</string>
+    <string name="info_bars_cut">Faixas pretas cortadas, a imagem em si tem %1$d×%2$d</string>
+    <string name="info_bars_move">Faixas pretas: vão e vêm, por isso nada é cortado</string>
     <string name="info_shown">Mostrado a: %1$d×%2$d</string>
     <string name="info_panel">Ecrã: %s</string>
     <string name="info_panel_full">Ecrã: %s, a resolução máxima</string>

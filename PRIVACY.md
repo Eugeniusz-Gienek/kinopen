@@ -7,6 +7,7 @@ Kinopen plays videos that are on your phone. It doesn't collect anything about y
 - The videos you played last and where you stopped, so you can go on from there. You can remove them from the list.
 - Sound delays you set, with the names of the headphones or speakers they're for.
 - A few settings.
+- Whether a video you played has black bars, so Kinopen doesn't have to look again. That's kept under a number made from the video's name, length and size, not under the name itself.
 - Details and small previews of videos on servers, if you use the add-on. They're in Android's cache folder, you set how much there may be, and you can delete all of it in the settings.
 - If you switch on the list of all videos: where they are on the phone and what kind of video each one is. Switching it off deletes that.
 

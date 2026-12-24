@@ -176,6 +176,8 @@
     <string name="settings_files">Hitta videor</string>
     <string name="turns">Vrid videon med telefonen</string>
     <string name="turns_about">Av: breda videor visas liggande, höga stående. Spelaren har en knapp för att vända dem</string>
+    <string name="cut_bars">Skär bort svarta fält</string>
+    <string name="cut_bars_about">Om en video har dem från början till slut. En logga i början eller eftertexterna kan förlora sin över- och underkant. Där fälten kommer och går skärs inget bort</string>
     <string name="sound_when_locked_about">Av: videon pausas när telefonen låses</string>
     <string name="phones_picker">Använd telefonens filväljare</string>
     <string name="phones_picker_about">I stället för Kinopens egen. Den kan inte visa vilken sorts video en fil är</string>
@@ -231,6 +233,8 @@
     <string name="pill_4k_about">4K-skärmläge, tryck för att växla</string>
     <string name="bubble_fills">Fyller skärmen</string>
     <string name="bubble_fills_lost">Fyller skärmen, %d%% av bilden skärs bort</string>
+    <string name="bubble_cut">Svarta fält bortskurna</string>
+    <string name="bubble_bars">Med de svarta fälten</string>
     <string name="bubble_whole">Hela bilden</string>
     <string name="subtitles">Undertexter</string>
     <string name="sound_track">Ljudspår</string>
@@ -272,6 +276,8 @@
     <string name="info_decoder">Avkodare: %1$s · %2$s</string>
     <string name="info_software_no_hardware">Telefonen har ingen hårdvaruavkodare för den här sortens video.</string>
     <string name="info_software_refused">Telefonens hårdvaruavkodare tar inte emot den här.</string>
+    <string name="info_bars_cut">Svarta fält bortskurna, själva bilden är %1$d×%2$d</string>
+    <string name="info_bars_move">Svarta fält: de kommer och går, så inget skärs bort</string>
     <string name="info_shown">Visas i: %1$d×%2$d</string>
     <string name="info_panel">Skärm: %s</string>
     <string name="info_panel_full">Skärm: %s, full upplösning</string>

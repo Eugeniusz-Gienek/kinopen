@@ -178,6 +178,8 @@
     <string name="settings_files">Trovare i video</string>
     <string name="turns">Ruota il video con il telefono</string>
     <string name="turns_about">No: i video larghi in orizzontale, quelli alti in verticale. Nel lettore c\'è un pulsante per girarli</string>
+    <string name="cut_bars">Taglia le bande nere</string>
+    <string name="cut_bars_about">Se il video le ha dall\'inizio alla fine. Un logo all\'inizio o i titoli di coda possono perdere la parte alta e quella bassa. Dove le bande vanno e vengono, non si taglia nulla</string>
     <string name="sound_when_locked_about">No: bloccare il telefono mette in pausa il video</string>
     <string name="phones_picker">Usa la scelta file del telefono</string>
     <string name="phones_picker_about">Al posto di quella di Kinopen. Non può mostrare che tipo di video è un file</string>
@@ -233,6 +235,8 @@
     <string name="pill_4k_about">Modalità schermo 4K, tocca per cambiarla</string>
     <string name="bubble_fills">Riempie lo schermo</string>
     <string name="bubble_fills_lost">Riempie lo schermo, il %d%% dell\'immagine è tagliato</string>
+    <string name="bubble_cut">Bande nere tagliate</string>
+    <string name="bubble_bars">Con le bande nere</string>
     <string name="bubble_whole">Tutta l\'immagine</string>
     <string name="subtitles">Sottotitoli</string>
     <string name="sound_track">Traccia audio</string>
@@ -274,6 +278,8 @@
     <string name="info_decoder">Decoder: %1$s · %2$s</string>
     <string name="info_software_no_hardware">Questo telefono non ha un decoder hardware per questo tipo di video.</string>
     <string name="info_software_refused">Il decoder hardware del telefono non accetta questo video.</string>
+    <string name="info_bars_cut">Bande nere tagliate, l\'immagine vera è %1$d×%2$d</string>
+    <string name="info_bars_move">Bande nere: vanno e vengono, quindi non si taglia nulla</string>
     <string name="info_shown">Mostrato a: %1$d×%2$d</string>
     <string name="info_panel">Schermo: %s</string>
     <string name="info_panel_full">Schermo: %s, la sua risoluzione piena</string>

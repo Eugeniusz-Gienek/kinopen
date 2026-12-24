@@ -25,11 +25,11 @@ import org.json.JSONObject;
 
 import java.io.File;
 
-/** What's set for the whole app. All of it is off at first */
+/** What's set for the whole app. Most of it is off at first */
 final class Choices {
     private static final String FILE = "player";
     static final String SOUND_WHEN_LOCKED = "sound_when_locked", TURNS = "turns_with_phone", PHONES_PICKER = "phones_picker", LIBRARY = "library",
-            HEAT_PINNED = "heat_pinned", HEAT_WARN = "heat_warn", HEAT_ALERT = "heat_alert";
+            HEAT_PINNED = "heat_pinned", HEAT_WARN = "heat_warn", HEAT_ALERT = "heat_alert", CUT_BARS = "cut_bars";
     /** Android never offers "Always" for Kinopen (see MakeDefault) */
     static final String STUCK = "opens_videos_stuck";
     private static final String SORT = "sort", KEEP = "keep_network", WARN_FROM = "heat_warn_from", ALERT_FROM = "heat_alert_from", FOLDER = "folder", WHERE = "where";
@@ -37,8 +37,8 @@ final class Choices {
     private Choices() { }
 
     static boolean on(Context context, String what) {
-        // These two are for those who don't know there's such a setting
-        return prefs(context).getBoolean(what, what.equals(HEAT_WARN) || what.equals(HEAT_ALERT));
+        // These are for those who don't know there's such a setting
+        return prefs(context).getBoolean(what, what.equals(HEAT_WARN) || what.equals(HEAT_ALERT) || what.equals(CUT_BARS));
     }
 
     static void set(Context context, String what, boolean on) {
@@ -98,7 +98,7 @@ final class Choices {
 
     // ---- For a backup. Where the phone's folders were left, or what Android does on this phone, doesn't belong in there
 
-    private static final String[] TO_KEEP = {SOUND_WHEN_LOCKED, TURNS, PHONES_PICKER, LIBRARY, HEAT_PINNED, HEAT_WARN, HEAT_ALERT};
+    private static final String[] TO_KEEP = {SOUND_WHEN_LOCKED, TURNS, PHONES_PICKER, LIBRARY, HEAT_PINNED, HEAT_WARN, HEAT_ALERT, CUT_BARS};
 
     static JSONObject save(Context context) throws JSONException {
         JSONObject o = new JSONObject();

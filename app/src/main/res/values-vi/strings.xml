@@ -174,6 +174,8 @@
     <string name="settings_files">Tìm video</string>
     <string name="turns">Xoay video theo điện thoại</string>
     <string name="turns_about">Tắt: video rộng phát ngang, video cao phát dọc. Trong trình phát có nút để xoay</string>
+    <string name="cut_bars">Cắt dải đen</string>
+    <string name="cut_bars_about">Nếu video có dải đen từ đầu đến cuối. Logo ở đầu hoặc phần giới thiệu ở cuối có thể mất phần trên và dưới. Nếu dải đen lúc có lúc không thì không cắt gì</string>
     <string name="sound_when_locked_about">Tắt: khóa điện thoại sẽ tạm dừng video</string>
     <string name="phones_picker">Dùng trình chọn tệp của điện thoại</string>
     <string name="phones_picker_about">Thay cho trình chọn của Kinopen. Nó không cho biết tệp là loại video nào</string>
@@ -229,6 +231,8 @@
     <string name="pill_4k_about">Chế độ màn hình 4K, chạm để chuyển</string>
     <string name="bubble_fills">Lấp đầy màn hình</string>
     <string name="bubble_fills_lost">Lấp đầy màn hình, %d%% hình bị cắt</string>
+    <string name="bubble_cut">Đã cắt dải đen</string>
+    <string name="bubble_bars">Kèm dải đen</string>
     <string name="bubble_whole">Toàn bộ hình</string>
     <string name="subtitles">Phụ đề</string>
     <string name="sound_track">Bản âm thanh</string>
@@ -270,6 +274,8 @@
     <string name="info_decoder">Bộ giải mã: %1$s · %2$s</string>
     <string name="info_software_no_hardware">Điện thoại này không có bộ giải mã phần cứng cho loại video này.</string>
     <string name="info_software_refused">Bộ giải mã phần cứng của điện thoại không nhận video này.</string>
+    <string name="info_bars_cut">Đã cắt dải đen, bản thân hình là %1$d×%2$d</string>
+    <string name="info_bars_move">Dải đen: lúc có lúc không nên không cắt gì</string>
     <string name="info_shown">Hiển thị ở: %1$d×%2$d</string>
     <string name="info_panel">Màn hình: %s</string>
     <string name="info_panel_full">Màn hình: %s, độ phân giải đầy đủ</string>

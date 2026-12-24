@@ -174,6 +174,8 @@
     <string name="settings_files">동영상 찾기</string>
     <string name="turns">휴대전화와 함께 동영상 회전</string>
     <string name="turns_about">꺼짐: 넓은 동영상은 가로, 긴 동영상은 세로로 재생. 플레이어에 돌리는 버튼이 있습니다</string>
+    <string name="cut_bars">검은 띠 잘라내기</string>
+    <string name="cut_bars_about">동영상의 처음부터 끝까지 띠가 있을 때. 시작 부분의 로고나 끝부분의 자막은 위아래가 잘릴 수 있습니다. 띠가 나타났다 사라지는 동영상은 자르지 않습니다</string>
     <string name="sound_when_locked_about">꺼짐: 휴대전화를 잠그면 동영상이 일시중지됩니다</string>
     <string name="phones_picker">휴대전화의 파일 선택기 사용</string>
     <string name="phones_picker_about">Kinopen 자체 선택기 대신입니다. 파일이 어떤 동영상인지는 보여주지 못합니다</string>
@@ -229,6 +231,8 @@
     <string name="pill_4k_about">4K 화면 모드, 전환하려면 탭하세요</string>
     <string name="bubble_fills">화면을 채움</string>
     <string name="bubble_fills_lost">화면을 채움, 영상의 %d%%가 잘림</string>
+    <string name="bubble_cut">검은 띠를 잘라냈습니다</string>
+    <string name="bubble_bars">검은 띠 포함</string>
     <string name="bubble_whole">전체 영상</string>
     <string name="subtitles">자막</string>
     <string name="sound_track">오디오 트랙</string>
@@ -270,6 +274,8 @@
     <string name="info_decoder">디코더: %1$s · %2$s</string>
     <string name="info_software_no_hardware">이 휴대전화에는 이런 종류의 동영상을 위한 하드웨어 디코더가 없습니다.</string>
     <string name="info_software_refused">휴대전화의 하드웨어 디코더가 이 동영상을 받아들이지 않습니다.</string>
+    <string name="info_bars_cut">검은 띠를 잘라냈습니다. 화면 자체는 %1$d×%2$d</string>
+    <string name="info_bars_move">검은 띠: 나타났다 사라지므로 자르지 않습니다</string>
     <string name="info_shown">표시 크기: %1$d×%2$d</string>
     <string name="info_panel">화면: %s</string>
     <string name="info_panel_full">화면: %s, 전체 해상도</string>

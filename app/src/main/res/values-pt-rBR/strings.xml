@@ -178,6 +178,8 @@
     <string name="settings_files">Encontrar vídeos</string>
     <string name="turns">Girar o vídeo com o celular</string>
     <string name="turns_about">Desligado: vídeos largos na horizontal, altos na vertical. O player tem um botão para girá-los</string>
+    <string name="cut_bars">Cortar as faixas pretas</string>
+    <string name="cut_bars_about">Se o vídeo as tem do começo ao fim. Um logotipo no começo ou os créditos podem perder a parte de cima e a de baixo. Onde as faixas vão e voltam, nada é cortado</string>
     <string name="sound_when_locked_about">Desligado: bloquear o celular pausa o vídeo</string>
     <string name="phones_picker">Usar o seletor de arquivos do celular</string>
     <string name="phones_picker_about">Em vez do seletor do Kinopen. Ele não mostra que tipo de vídeo é um arquivo</string>
@@ -233,6 +235,8 @@
     <string name="pill_4k_about">Modo de tela 4K, toque para alternar</string>
     <string name="bubble_fills">Preenche a tela</string>
     <string name="bubble_fills_lost">Preenche a tela, %d%% da imagem fica cortada</string>
+    <string name="bubble_cut">Faixas pretas cortadas</string>
+    <string name="bubble_bars">Com as faixas pretas</string>
     <string name="bubble_whole">A imagem inteira</string>
     <string name="subtitles">Legendas</string>
     <string name="sound_track">Faixa de áudio</string>
@@ -274,6 +278,8 @@
     <string name="info_decoder">Decodificador: %1$s · %2$s</string>
     <string name="info_software_no_hardware">Este celular não tem decodificador de hardware para este tipo de vídeo.</string>
     <string name="info_software_refused">O decodificador de hardware do celular não aceita este vídeo.</string>
+    <string name="info_bars_cut">Faixas pretas cortadas, a imagem em si tem %1$d×%2$d</string>
+    <string name="info_bars_move">Faixas pretas: elas vão e voltam, por isso nada é cortado</string>
     <string name="info_shown">Exibido em: %1$d×%2$d</string>
     <string name="info_panel">Tela: %s</string>
     <string name="info_panel_full">Tela: %s, a resolução máxima dela</string>

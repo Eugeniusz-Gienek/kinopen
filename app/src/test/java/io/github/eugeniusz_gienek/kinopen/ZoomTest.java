@@ -15,6 +15,7 @@
  */
 package io.github.eugeniusz_gienek.kinopen;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -147,5 +148,132 @@ public class ZoomTest {
         Zoom z = of(3840, 1644);
         pinch(z, 50);
         assertEquals(Zoom.MOST, z.scale(), 0.01);
+    }
+
+    // ---- With black bars in the video
+
+    /** 2.4:1 in 16:9, on a screen of 2.34:1 */
+    private static final Bars BARS = new Bars(0, 280 / 2160f, 0, 280 / 2160f);
+
+    private static Zoom without(Bars bars) {
+        Zoom z = of(3840, 2160);
+        z.cut(bars);
+        return z;
+    }
+
+    @Test
+    public void barsGoAndThePictureFitsTheScreen() {
+        Zoom z = without(BARS);
+        assertEquals(Zoom.Step.WHOLE, z.step());
+        assertEquals(1, z.scale(), 0);
+        // All of it would be 1644 high. Now it's as wide as the screen: as many pixels as the video has
+        assertEquals(2160 / 1644f, z.all(), 0.001);
+        assertEquals(3840, z.pictureW());
+        assertEquals(1600, z.pictureH());
+        assertEquals(1.0275, z.filling(), 0.001);
+        z.cut(Bars.NONE);
+        assertEquals(1, z.all(), 0);
+    }
+
+    @Test
+    public void unevenBarsStillLeaveThePictureInTheMiddle() {
+        Zoom z = without(new Bars(0, 0.1f, 0, 0.2f));
+        // Its middle is above that of the video, so the video goes down
+        assertEquals(0.05f * 1644 * z.all(), z.offsetY(), 1);
+        assertEquals(0, z.offsetX(), 0.01);
+        z.go(Zoom.Step.BARS);
+        assertEquals(0, z.offsetY(), 0);
+        assertEquals(1, z.all(), 0);
+    }
+
+    @Test
+    public void buttonGoesRound() {
+        Zoom z = without(BARS);
+        assertEquals(Zoom.Step.FILLS, z.next());
+        z.go(z.next());
+        assertEquals(Zoom.Step.BARS, z.next());
+        z.go(z.next());
+        assertEquals(Zoom.Step.WHOLE, z.next());
+        Zoom plain = of(3840, 2160);
+        assertEquals(Zoom.Step.FILLS, plain.next());
+        plain.go(plain.next());
+        assertEquals(Zoom.Step.WHOLE, plain.next());
+        // Just as wide as the screen without them: filling it would be the same
+        Zoom same = without(new Bars(0, (2160 - 1644) / 4320f, 0, (2160 - 1644) / 4320f));
+        assertEquals(Zoom.Step.BARS, same.next());
+    }
+
+    @Test
+    public void fingersGetTheBarsBack() {
+        Zoom z = without(BARS);
+        pinch(z, 0.8f);
+        assertEquals(Zoom.Step.BARS, z.step());
+        assertEquals(1, z.all(), 0);
+        pinch(z, 0.5f);
+        assertEquals(Zoom.Step.BARS, z.step());
+        pinch(z, 1.5f);
+        assertEquals(Zoom.Step.WHOLE, z.step());
+        pinch(z, 1.5f);
+        assertEquals(Zoom.Step.FILLS, z.step());
+        pinch(z, 2);
+        assertEquals(Zoom.Step.FREE, z.step());
+        pinch(z, 0.1f);
+        assertEquals(Zoom.Step.WHOLE, z.step());
+        // The same where filling the screen makes no difference
+        z = without(new Bars(0, (2160 - 1644) / 4320f, 0, (2160 - 1644) / 4320f));
+        pinch(z, 0.8f);
+        assertEquals(Zoom.Step.BARS, z.step());
+        pinch(z, 1.5f);
+        assertEquals(Zoom.Step.WHOLE, z.step());
+        pinch(z, 2);
+        assertEquals(Zoom.Step.FREE, z.step());
+    }
+
+    @Test
+    public void whatTheFingersDidStays() {
+        Zoom z = of(3840, 2160);
+        pinch(z, 3);
+        pinch(z, 2);
+        z.move(200, 40);
+        float all = z.all(), x = z.offsetX(), y = z.offsetY();
+        z.cut(new Bars(0, 0.13f, 0, 0.12f));
+        assertEquals(all, z.all(), 0.001);
+        assertEquals(x, z.offsetX(), 0.5);
+        assertEquals(y, z.offsetY(), 0.5);
+        z.cut(Bars.NONE);
+        assertEquals(all, z.all(), 0.001);
+        assertEquals(y, z.offsetY(), 0.5);
+    }
+
+    @Test
+    public void barsAtTheSidesTakeNothingAway() {
+        // 4:3 in 16:9: it's as high as the screen already
+        Zoom z = without(new Bars(0.125f, 0, 0.125f, 0));
+        assertEquals(1, z.all(), 0.001);
+        assertFalse(z.hasBars());
+        // But standing it gets bigger
+        z.sizes(3840, 2160, 1644, 3840);
+        assertTrue(z.hasBars());
+        assertEquals(1 / 0.75f, z.all(), 0.001);
+    }
+
+    @Test
+    public void knowsWhereThePictureIs() {
+        Zoom z = without(BARS);
+        assertArrayEquals(new int[]{0, 22, 3840, 1622}, z.visible());
+        z.go(Zoom.Step.BARS);
+        // 1644 high with its bars, and in the middle
+        assertArrayEquals(new int[]{459, 213, 3382, 1431}, z.visible());
+        z.go(Zoom.Step.FILLS);
+        assertArrayEquals(new int[]{0, 0, 3840, 1644}, z.visible());
+    }
+
+    @Test
+    public void withoutAScreenNothingBreaks() {
+        Zoom z = new Zoom();
+        z.cut(BARS);
+        z.cut(Bars.NONE);
+        z.sizes(3840, 2160, W, H);
+        assertEquals(1, z.all(), 0);
     }
 }

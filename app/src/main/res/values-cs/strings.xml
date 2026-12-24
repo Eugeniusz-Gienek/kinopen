@@ -180,6 +180,8 @@
     <string name="settings_files">Hledání videí</string>
     <string name="turns">Otáčet video s telefonem</string>
     <string name="turns_about">Vypnuto: široká videa na šířku, vysoká na výšku. V přehrávači je tlačítko pro otočení</string>
+    <string name="cut_bars">Oříznout černé pruhy</string>
+    <string name="cut_bars_about">Když je video má od začátku do konce. Logo na začátku nebo titulky na konci můžou přijít o horní a dolní okraj. Kde se pruhy objevují a mizí, nic se neořízne</string>
     <string name="sound_when_locked_about">Vypnuto: zamknutí telefonu video pozastaví</string>
     <string name="phones_picker">Používat systémový výběr souborů</string>
     <string name="phones_picker_about">Místo vlastního v Kinopen. Neukáže, jaké video v souboru je</string>
@@ -235,6 +237,8 @@
     <string name="pill_4k_about">Režim obrazovky 4K, klepnutím přepnete</string>
     <string name="bubble_fills">Vyplňuje obrazovku</string>
     <string name="bubble_fills_lost">Vyplňuje obrazovku, uříznuto %d%% obrazu</string>
+    <string name="bubble_cut">Černé pruhy oříznuty</string>
+    <string name="bubble_bars">S černými pruhy</string>
     <string name="bubble_whole">Celý obraz</string>
     <string name="subtitles">Titulky</string>
     <string name="sound_track">Zvuková stopa</string>
@@ -276,6 +280,8 @@
     <string name="info_decoder">Dekodér: %1$s · %2$s</string>
     <string name="info_software_no_hardware">Tento telefon nemá pro takové video hardwarový dekodér.</string>
     <string name="info_software_refused">Hardwarový dekodér telefonu toto video nepřijímá.</string>
+    <string name="info_bars_cut">Černé pruhy oříznuty, samotný obraz má %1$d×%2$d</string>
+    <string name="info_bars_move">Černé pruhy: objevují se a mizí, proto se nic neořezává</string>
     <string name="info_shown">Zobrazeno v: %1$d×%2$d</string>
     <string name="info_panel">Obrazovka: %s</string>
     <string name="info_panel_full">Obrazovka: %s, plné rozlišení</string>

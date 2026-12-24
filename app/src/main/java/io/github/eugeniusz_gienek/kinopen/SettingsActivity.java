@@ -84,6 +84,7 @@ public class SettingsActivity extends Page {
         language();
         heading(R.string.settings_player, 20, 20);
         onOff(R.string.turns, R.string.turns_about, Choices.TURNS);
+        onOff(R.string.cut_bars, R.string.cut_bars_about, Choices.CUT_BARS);
         onOff(R.string.sound_when_locked, R.string.sound_when_locked_about, Choices.SOUND_WHEN_LOCKED);
         heading(R.string.settings_files, 20, 28);
         opensVideos();

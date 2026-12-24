@@ -178,6 +178,8 @@
     <string name="settings_files">Encontrar vídeos</string>
     <string name="turns">Girar el vídeo con el teléfono</string>
     <string name="turns_about">Desactivado: los vídeos anchos van en horizontal y los altos en vertical. En el reproductor hay un botón para girarlos</string>
+    <string name="cut_bars">Recortar las franjas negras</string>
+    <string name="cut_bars_about">Si el vídeo las tiene de principio a fin. Un logotipo al principio o los créditos pueden perder la parte de arriba y la de abajo. Donde las franjas van y vienen, no se recorta nada</string>
     <string name="sound_when_locked_about">Desactivado: al bloquear el teléfono se pausa el vídeo</string>
     <string name="phones_picker">Usar el selector de archivos del teléfono</string>
     <string name="phones_picker_about">En vez del de Kinopen. No puede mostrar qué clase de vídeo es un archivo</string>
@@ -233,6 +235,8 @@
     <string name="pill_4k_about">Modo de pantalla 4K, toca para cambiarlo</string>
     <string name="bubble_fills">Llena la pantalla</string>
     <string name="bubble_fills_lost">Llena la pantalla, se corta un %d%% de la imagen</string>
+    <string name="bubble_cut">Franjas negras recortadas</string>
+    <string name="bubble_bars">Con las franjas negras</string>
     <string name="bubble_whole">Toda la imagen</string>
     <string name="subtitles">Subtítulos</string>
     <string name="sound_track">Pista de sonido</string>
@@ -274,6 +278,8 @@
     <string name="info_decoder">Decodificador: %1$s · %2$s</string>
     <string name="info_software_no_hardware">Este teléfono no tiene decodificador de hardware para esta clase de vídeo.</string>
     <string name="info_software_refused">El decodificador de hardware del teléfono no acepta este.</string>
+    <string name="info_bars_cut">Franjas negras recortadas, la imagen en sí tiene %1$d×%2$d</string>
+    <string name="info_bars_move">Franjas negras: van y vienen, por eso no se recorta nada</string>
     <string name="info_shown">Mostrado a: %1$d×%2$d</string>
     <string name="info_panel">Pantalla: %s</string>
     <string name="info_panel_full">Pantalla: %s, su resolución completa</string>

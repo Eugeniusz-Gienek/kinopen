@@ -176,6 +176,8 @@
     <string name="settings_files">Finne videoer</string>
     <string name="turns">Drei videoen med telefonen</string>
     <string name="turns_about">Av: brede videoer liggende, høye stående. Spilleren har en knapp for å snu dem</string>
+    <string name="cut_bars">Skjær bort svarte felt</string>
+    <string name="cut_bars_about">Hvis videoen har dem fra start til slutt. En logo i starten eller rulleteksten kan miste toppen og bunnen. Der feltene kommer og går, skjæres ingenting bort</string>
     <string name="sound_when_locked_about">Av: videoen settes på pause når telefonen låses</string>
     <string name="phones_picker">Bruk telefonens filvelger</string>
     <string name="phones_picker_about">I stedet for Kinopens egen. Den kan ikke vise hva slags video en fil er</string>
@@ -231,6 +233,8 @@
     <string name="pill_4k_about">4K-skjermmodus, trykk for å bytte</string>
     <string name="bubble_fills">Fyller skjermen</string>
     <string name="bubble_fills_lost">Fyller skjermen, %d%% av bildet kuttes</string>
+    <string name="bubble_cut">Svarte felt skåret bort</string>
+    <string name="bubble_bars">Med de svarte feltene</string>
     <string name="bubble_whole">Hele bildet</string>
     <string name="subtitles">Undertekster</string>
     <string name="sound_track">Lydspor</string>
@@ -272,6 +276,8 @@
     <string name="info_decoder">Dekoder: %1$s · %2$s</string>
     <string name="info_software_no_hardware">Telefonen har ingen maskinvaredekoder for denne typen video.</string>
     <string name="info_software_refused">Telefonens maskinvaredekoder tar ikke denne.</string>
+    <string name="info_bars_cut">Svarte felt skåret bort, selve bildet er %1$d×%2$d</string>
+    <string name="info_bars_move">Svarte felt: de kommer og går, så ingenting skjæres bort</string>
     <string name="info_shown">Vist i: %1$d×%2$d</string>
     <string name="info_panel">Skjerm: %s</string>
     <string name="info_panel_full">Skjerm: %s, full oppløsning</string>

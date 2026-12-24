@@ -178,6 +178,8 @@
     <string name="settings_files">Trouver les vidéos</string>
     <string name="turns">Tourner la vidéo avec le téléphone</string>
     <string name="turns_about">Désactivé : les vidéos larges en paysage, les hautes en portrait. Un bouton du lecteur permet de les tourner</string>
+    <string name="cut_bars">Couper les bandes noires</string>
+    <string name="cut_bars_about">Si la vidéo en a du début à la fin. Un logo au début ou le générique peuvent perdre le haut et le bas. Si les bandes vont et viennent, rien n\'est coupé</string>
     <string name="sound_when_locked_about">Désactivé : verrouiller le téléphone met la vidéo en pause</string>
     <string name="phones_picker">Utiliser le sélecteur de fichiers du téléphone</string>
     <string name="phones_picker_about">Au lieu de celui de Kinopen. Il ne montre pas de quel type de vidéo il s\'agit</string>
@@ -233,6 +235,8 @@
     <string name="pill_4k_about">Mode d\'écran 4K, touchez pour basculer</string>
     <string name="bubble_fills">Remplit l\'écran</string>
     <string name="bubble_fills_lost">Remplit l\'écran, %d%% de l\'image est coupé</string>
+    <string name="bubble_cut">Bandes noires coupées</string>
+    <string name="bubble_bars">Avec les bandes noires</string>
     <string name="bubble_whole">Toute l\'image</string>
     <string name="subtitles">Sous-titres</string>
     <string name="sound_track">Piste audio</string>
@@ -274,6 +278,8 @@
     <string name="info_decoder">Décodeur : %1$s · %2$s</string>
     <string name="info_software_no_hardware">Ce téléphone n\'a pas de décodeur matériel pour ce type de vidéo.</string>
     <string name="info_software_refused">Le décodeur matériel du téléphone n\'accepte pas celle-ci.</string>
+    <string name="info_bars_cut">Bandes noires coupées, l\'image elle-même fait %1$d×%2$d</string>
+    <string name="info_bars_move">Bandes noires : elles vont et viennent, donc rien n\'est coupé</string>
     <string name="info_shown">Affichée en : %1$d×%2$d</string>
     <string name="info_panel">Écran : %s</string>
     <string name="info_panel_full">Écran : %s, sa pleine résolution</string>

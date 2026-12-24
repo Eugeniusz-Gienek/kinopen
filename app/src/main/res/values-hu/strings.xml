@@ -176,6 +176,8 @@
     <string name="settings_files">Videók keresése</string>
     <string name="turns">A videó forduljon a telefonnal</string>
     <string name="turns_about">Ki: a széles videók fekvő, a magasak álló helyzetben mennek. A lejátszóban van gomb a forgatásukhoz</string>
+    <string name="cut_bars">Fekete sávok levágása</string>
+    <string name="cut_bars_about">Ha a videóban elejétől a végéig ott vannak. Az elején egy logó vagy a stáblista elveszítheti a tetejét és az alját. Ahol a sávok jönnek-mennek, ott semmi sem lesz levágva</string>
     <string name="sound_when_locked_about">Ki: a telefon zárolása szünetelteti a videót</string>
     <string name="phones_picker">A telefon fájlválasztójának használata</string>
     <string name="phones_picker_about">A Kinopen sajátja helyett. Nem mutatja, milyen videó egy fájl</string>
@@ -231,6 +233,8 @@
     <string name="pill_4k_about">4K-s képernyőmód, koppints a váltáshoz</string>
     <string name="bubble_fills">Kitölti a képernyőt</string>
     <string name="bubble_fills_lost">Kitölti a képernyőt, a kép %d%%-a lemarad</string>
+    <string name="bubble_cut">Fekete sávok levágva</string>
+    <string name="bubble_bars">A fekete sávokkal</string>
     <string name="bubble_whole">A teljes kép</string>
     <string name="subtitles">Feliratok</string>
     <string name="sound_track">Hangsáv</string>
@@ -272,6 +276,8 @@
     <string name="info_decoder">Dekódoló: %1$s · %2$s</string>
     <string name="info_software_no_hardware">Ennek a telefonnak nincs hardveres dekódolója az ilyen videókhoz.</string>
     <string name="info_software_refused">A telefon hardveres dekódolója ezt nem fogadja el.</string>
+    <string name="info_bars_cut">Fekete sávok levágva, maga a kép %1$d×%2$d</string>
+    <string name="info_bars_move">Fekete sávok: jönnek-mennek, ezért semmi sem lesz levágva</string>
     <string name="info_shown">Megjelenítve: %1$d×%2$d</string>
     <string name="info_panel">Képernyő: %s</string>
     <string name="info_panel_full">Képernyő: %s, a teljes felbontása</string>

@@ -180,6 +180,8 @@
     <string name="settings_files">Пошук відео</string>
     <string name="turns">Повертати відео разом із телефоном</string>
     <string name="turns_about">Вимкнено: широкі відео горизонтально, високі вертикально. У програвачі є кнопка, щоб їх повернути</string>
+    <string name="cut_bars">Обрізати чорні смуги</string>
+    <string name="cut_bars_about">Якщо вони є у відео від початку до кінця. Логотип на початку або титри в кінці можуть втратити верх і низ. Де смуги з\'являються й зникають, нічого не обрізається</string>
     <string name="sound_when_locked_about">Вимкнено: блокування телефону призупиняє відео</string>
     <string name="phones_picker">Користуватися системним вибором файлів</string>
     <string name="phones_picker_about">Замість власного в Kinopen. Він не показує, що це за відео</string>
@@ -235,6 +237,8 @@
     <string name="pill_4k_about">Режим екрана 4K, торкніться, щоб перемкнути</string>
     <string name="bubble_fills">Заповнює екран</string>
     <string name="bubble_fills_lost">Заповнює екран, обрізано %d%% зображення</string>
+    <string name="bubble_cut">Чорні смуги обрізано</string>
+    <string name="bubble_bars">З чорними смугами</string>
     <string name="bubble_whole">Усе зображення</string>
     <string name="subtitles">Субтитри</string>
     <string name="sound_track">Звукова доріжка</string>
@@ -276,6 +280,8 @@
     <string name="info_decoder">Декодер: %1$s · %2$s</string>
     <string name="info_software_no_hardware">Цей телефон не має апаратного декодера для такого виду відео.</string>
     <string name="info_software_refused">Апаратний декодер телефону не приймає цього відео.</string>
+    <string name="info_bars_cut">Чорні смуги обрізано, само зображення має %1$d×%2$d</string>
+    <string name="info_bars_move">Чорні смуги: вони з\'являються й зникають, тому нічого не обрізається</string>
     <string name="info_shown">Показано у: %1$d×%2$d</string>
     <string name="info_panel">Екран: %s</string>
     <string name="info_panel_full">Екран: %s, повна роздільність</string>

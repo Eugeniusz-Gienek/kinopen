@@ -178,6 +178,8 @@
     <string name="settings_files">Traženje videa</string>
     <string name="turns">Okreći video sa telefonom</string>
     <string name="turns_about">Isključeno: široki videi su vodoravno, visoki uspravno. U plejeru je dugme za okretanje</string>
+    <string name="cut_bars">Odseci crne trake</string>
+    <string name="cut_bars_about">Ako ih video ima od početka do kraja. Logo na početku ili odjavna špica mogu da izgube gornji i donji deo. Gde se trake pojavljuju i nestaju, ništa se ne seče</string>
     <string name="sound_when_locked_about">Isključeno: zaključavanje telefona pauzira video</string>
     <string name="phones_picker">Koristi izbor datoteka telefona</string>
     <string name="phones_picker_about">Umesto onog u Kinopen-u. Ne pokazuje kakav je video u datoteci</string>
@@ -233,6 +235,8 @@
     <string name="pill_4k_about">4K režim ekrana, dodirnite za promenu</string>
     <string name="bubble_fills">Popunjava ekran</string>
     <string name="bubble_fills_lost">Popunjava ekran, odsečeno je %d%% slike</string>
+    <string name="bubble_cut">Crne trake odsečene</string>
+    <string name="bubble_bars">Sa crnim trakama</string>
     <string name="bubble_whole">Cela slika</string>
     <string name="subtitles">Titlovi</string>
     <string name="sound_track">Zvučni zapis</string>
@@ -274,6 +278,8 @@
     <string name="info_decoder">Dekoder: %1$s · %2$s</string>
     <string name="info_software_no_hardware">Ovaj telefon nema hardverski dekoder za takav video.</string>
     <string name="info_software_refused">Hardverski dekoder telefona ne prihvata ovaj video.</string>
+    <string name="info_bars_cut">Crne trake odsečene, sama slika ima %1$d×%2$d</string>
+    <string name="info_bars_move">Crne trake: pojavljuju se i nestaju, pa se ništa ne seče</string>
     <string name="info_shown">Prikazano u: %1$d×%2$d</string>
     <string name="info_panel">Ekran: %s</string>
     <string name="info_panel_full">Ekran: %s, puna rezolucija</string>

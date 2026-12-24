@@ -174,6 +174,8 @@
     <string name="settings_files">查找视频</string>
     <string name="turns">视频随手机旋转</string>
     <string name="turns_about">关闭：宽视频横屏播放，高视频竖屏播放。播放器里有旋转按钮</string>
+    <string name="cut_bars">裁掉黑边</string>
+    <string name="cut_bars_about">视频从头到尾都有黑边时裁掉。开头的标志或片尾字幕的上下部分可能会被裁掉。黑边时有时无的视频不会裁剪</string>
     <string name="sound_when_locked_about">关闭：锁定手机会暂停视频</string>
     <string name="phones_picker">使用手机的文件选择器</string>
     <string name="phones_picker_about">代替 Kinopen 自带的。它无法显示文件是哪种视频</string>
@@ -229,6 +231,8 @@
     <string name="pill_4k_about">4K 屏幕模式，点按可切换</string>
     <string name="bubble_fills">填满屏幕</string>
     <string name="bubble_fills_lost">填满屏幕，画面被裁掉 %d%%</string>
+    <string name="bubble_cut">已裁掉黑边</string>
+    <string name="bubble_bars">保留黑边</string>
     <string name="bubble_whole">完整画面</string>
     <string name="subtitles">字幕</string>
     <string name="sound_track">音轨</string>
@@ -270,6 +274,8 @@
     <string name="info_decoder">解码器：%1$s · %2$s</string>
     <string name="info_software_no_hardware">这部手机没有适用于此类视频的硬件解码器。</string>
     <string name="info_software_refused">手机的硬件解码器不接受这个视频。</string>
+    <string name="info_bars_cut">已裁掉黑边，画面本身为 %1$d×%2$d</string>
+    <string name="info_bars_move">黑边：时有时无，因此不裁剪</string>
     <string name="info_shown">显示尺寸：%1$d×%2$d</string>
     <string name="info_panel">屏幕：%s</string>
     <string name="info_panel_full">屏幕：%s，全分辨率</string>

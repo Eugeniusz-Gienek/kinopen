@@ -178,6 +178,8 @@
     <string name="settings_files">Traženje videozapisa</string>
     <string name="turns">Okreći videozapis s telefonom</string>
     <string name="turns_about">Isključeno: široki su videozapisi vodoravno, visoki okomito. U playeru je gumb za okretanje</string>
+    <string name="cut_bars">Odreži crne trake</string>
+    <string name="cut_bars_about">Ako ih videozapis ima od početka do kraja. Logotip na početku ili odjavna špica mogu izgubiti gornji i donji dio. Gdje se trake pojavljuju i nestaju, ništa se ne reže</string>
     <string name="sound_when_locked_about">Isključeno: zaključavanje telefona pauzira videozapis</string>
     <string name="phones_picker">Koristi odabir datoteka telefona</string>
     <string name="phones_picker_about">Umjesto Kinopenova. Ne pokazuje kakav je videozapis u datoteci</string>
@@ -233,6 +235,8 @@
     <string name="pill_4k_about">4K način zaslona, dodirnite za promjenu</string>
     <string name="bubble_fills">Ispunjava zaslon</string>
     <string name="bubble_fills_lost">Ispunjava zaslon, odrezano je %d%% slike</string>
+    <string name="bubble_cut">Crne trake odrezane</string>
+    <string name="bubble_bars">S crnim trakama</string>
     <string name="bubble_whole">Cijela slika</string>
     <string name="subtitles">Titlovi</string>
     <string name="sound_track">Zvučni zapis</string>
@@ -274,6 +278,8 @@
     <string name="info_decoder">Dekoder: %1$s · %2$s</string>
     <string name="info_software_no_hardware">Ovaj telefon nema hardverski dekoder za takav videozapis.</string>
     <string name="info_software_refused">Hardverski dekoder telefona ne prihvaća ovaj videozapis.</string>
+    <string name="info_bars_cut">Crne trake odrezane, sama slika ima %1$d×%2$d</string>
+    <string name="info_bars_move">Crne trake: pojavljuju se i nestaju, pa se ništa ne reže</string>
     <string name="info_shown">Prikazano u: %1$d×%2$d</string>
     <string name="info_panel">Zaslon: %s</string>
     <string name="info_panel_full">Zaslon: %s, puna razlučivost</string>

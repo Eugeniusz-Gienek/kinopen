@@ -176,6 +176,8 @@
     <string name="settings_files">Videoları bulma</string>
     <string name="turns">Videoyu telefonla birlikte döndür</string>
     <string name="turns_about">Kapalı: geniş videolar yatay, uzun videolar dikey oynar. Oynatıcıda döndürmek için bir düğme var</string>
+    <string name="cut_bars">Siyah şeritleri kes</string>
+    <string name="cut_bars_about">Videoda baştan sona varsa. Başlangıçtaki bir logonun ya da sondaki yazıların üstü ve altı kesilebilir. Şeritler gelip gidiyorsa hiçbir şey kesilmez</string>
     <string name="sound_when_locked_about">Kapalı: telefonu kilitlemek videoyu duraklatır</string>
     <string name="phones_picker">Telefonun dosya seçicisini kullan</string>
     <string name="phones_picker_about">Kinopen\'inkinin yerine. Bir dosyanın ne tür video olduğunu gösteremez</string>
@@ -231,6 +233,8 @@
     <string name="pill_4k_about">4K ekran modu, değiştirmek için dokun</string>
     <string name="bubble_fills">Ekranı dolduruyor</string>
     <string name="bubble_fills_lost">Ekranı dolduruyor, resmin %%%d kadarı kesiliyor</string>
+    <string name="bubble_cut">Siyah şeritler kesildi</string>
+    <string name="bubble_bars">Siyah şeritlerle birlikte</string>
     <string name="bubble_whole">Resmin tamamı</string>
     <string name="subtitles">Altyazılar</string>
     <string name="sound_track">Ses parçası</string>
@@ -272,6 +276,8 @@
     <string name="info_decoder">Çözücü: %1$s · %2$s</string>
     <string name="info_software_no_hardware">Bu telefonda bu tür videolar için donanım çözücüsü yok.</string>
     <string name="info_software_refused">Telefonun donanım çözücüsü bunu kabul etmiyor.</string>
+    <string name="info_bars_cut">Siyah şeritler kesildi, görüntünün kendisi %1$d×%2$d</string>
+    <string name="info_bars_move">Siyah şeritler: gelip gidiyorlar, bu yüzden hiçbir şey kesilmiyor</string>
     <string name="info_shown">Gösterildiği boyut: %1$d×%2$d</string>
     <string name="info_panel">Ekran: %s</string>
     <string name="info_panel_full">Ekran: %s, tam çözünürlüğü</string>
