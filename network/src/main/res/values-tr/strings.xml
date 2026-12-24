@@ -2,7 +2,7 @@
 <resources>
     <string name="permission">Sunucularındaki videoları oynatma</string>
     <string name="permission_about">Kinopen için: Kinopen Network\'teki sunucuların klasörlerine göz atma ve oradaki videoları oynatma. Başka uygulamalar bunu alamaz.</string>
-    <string name="about">Kendi sunucundaki ya da ağ sürücündeki videoları Kinopen\'de oynatır. Bu uygulama yalnızca burada eklediğin sunuculara gider, başka hiçbir yere gitmez.</string>
+    <string name="about">Kendi sunucundaki ya da ağ sürücündeki videoları Kinopen\'de oynatır. Bu uygulama yalnızca burada eklediğin sunuculara ve başka uygulamalardan açtığın videolara gider, başka hiçbir yere gitmez.</string>
     <string name="no_kinopen">Kinopen henüz bu telefonda değil. Bu yalnızca onun bir eklentisi.</string>
     <string name="servers">Sunucular</string>
     <string name="no_servers">Henüz yok.</string>

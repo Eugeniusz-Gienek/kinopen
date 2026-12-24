@@ -2,7 +2,7 @@
 <resources>
     <string name="permission">Video\'s van je servers afspelen</string>
     <string name="permission_about">Voor Kinopen: door de mappen van de servers in Kinopen Network bladeren en de video\'s daar afspelen. Andere apps kunnen dit niet krijgen.</string>
-    <string name="about">Speelt video\'s van je eigen server of netwerkschijf af in Kinopen. Deze app gaat alleen naar de servers die je hier toevoegt, en nergens anders heen.</string>
+    <string name="about">Speelt video\'s van je eigen server of netwerkschijf af in Kinopen. Deze app gaat alleen naar de servers die je hier toevoegt en naar video\'s die je vanuit andere apps opent, en nergens anders heen.</string>
     <string name="no_kinopen">Kinopen staat nog niet op deze telefoon. Dit is er alleen een add-on voor.</string>
     <string name="servers">Servers</string>
     <string name="no_servers">Nog geen.</string>

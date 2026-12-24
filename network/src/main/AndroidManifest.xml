@@ -51,6 +51,23 @@
             android:permission="io.github.eugeniusz_gienek.kinopen.NETWORK"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- "Open with" for videos with an address, as file managers have it for those on their servers. It's Kinopen that plays them -->
+        <activity
+            android:name=".OpenActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="@string/kinopen"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="http" />
+                <data android:scheme="https" />
+                <data android:mimeType="video/*" />
+            </intent-filter>
+        </activity>
+
         <provider
             android:name=".Shares"
             android:authorities="io.github.eugeniusz_gienek.kinopen.network"

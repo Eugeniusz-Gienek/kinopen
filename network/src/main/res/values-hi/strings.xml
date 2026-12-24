@@ -2,7 +2,7 @@
 <resources>
     <string name="permission">अपने सर्वर से वीडियो चलाएँ</string>
     <string name="permission_about">Kinopen के लिए: Kinopen Network के सर्वर के फ़ोल्डर देखना और वहाँ के वीडियो चलाना। दूसरे ऐप्स को यह नहीं मिल सकता।</string>
-    <string name="about">Kinopen में आपके अपने सर्वर या नेटवर्क ड्राइव से वीडियो चलाता है। यह ऐप सिर्फ़ उन्हीं सर्वर से जुड़ता है जो आप यहाँ जोड़ते हैं, और कहीं नहीं।</string>
+    <string name="about">Kinopen में आपके अपने सर्वर या नेटवर्क ड्राइव से वीडियो चलाता है। यह ऐप सिर्फ़ उन्हीं सर्वर से जुड़ता है जो आप यहाँ जोड़ते हैं, और उन वीडियो से जो आप दूसरे ऐप्स से खोलते हैं, और कहीं नहीं।</string>
     <string name="no_kinopen">Kinopen अभी इस फ़ोन में नहीं है। यह सिर्फ़ उसका ऐड-ऑन है।</string>
     <string name="servers">सर्वर</string>
     <string name="no_servers">अभी कोई नहीं।</string>

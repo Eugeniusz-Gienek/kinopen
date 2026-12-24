@@ -2,7 +2,7 @@
 <resources>
     <string name="permission">내 서버의 동영상 재생</string>
     <string name="permission_about">Kinopen용: Kinopen Network에 있는 서버의 폴더를 살펴보고 동영상을 재생합니다. 다른 앱은 이 권한을 가질 수 없습니다.</string>
-    <string name="about">내 서버나 네트워크 드라이브의 동영상을 Kinopen에서 재생합니다. 이 앱은 여기에 추가한 서버에만 연결합니다.</string>
+    <string name="about">내 서버나 네트워크 드라이브의 동영상을 Kinopen에서 재생합니다. 이 앱은 여기에 추가한 서버와 다른 앱에서 연 동영상에만 연결합니다.</string>
     <string name="no_kinopen">이 휴대전화에는 아직 Kinopen이 없습니다. 이것은 Kinopen의 부가 앱일 뿐입니다.</string>
     <string name="servers">서버</string>
     <string name="no_servers">아직 없습니다.</string>

@@ -16,14 +16,19 @@
 package io.github.eugeniusz_gienek.kinopen.common;
 
 import android.net.Uri;
+import android.util.Base64;
 
 import androidx.annotation.Nullable;
+
+import java.nio.charset.StandardCharsets;
 
 /** What Kinopen and its add-on for network videos agree on. Both are built with it */
 public final class Contract {
     public static final String ADDON = "io.github.eugeniusz_gienek.kinopen.network", KINOPEN = "io.github.eugeniusz_gienek.kinopen";
     /** The add-on's pages: its list of servers, and the form for one (without the extra: a new one) */
     public static final String START = ADDON + ".StartActivity", FORM = ADDON + ".ServerActivity", SERVER = "server";
+    /** Kinopen's player */
+    public static final String PLAYER = KINOPEN + ".PlayerActivity";
 
     /** Calls for a backup: all servers with everything that's known of them, and back again. The answer to that is how many */
     public static final String GIVE_ALL = "give_all", TAKE_ALL = "take_all", ALL = "all", COUNT = "count";
@@ -32,7 +37,8 @@ public final class Contract {
     /** Only for apps with the same signature */
     public static final String PERMISSION = KINOPEN + ".NETWORK";
 
-    private static final String AUTHORITY = ADDON, SERVERS = "servers", FOLDER = "folder", FILE = "file", TOP = "top";
+    private static final String AUTHORITY = ADDON, SERVERS = "servers", FOLDER = "folder", FILE = "file", TOP = "top", LINK = "=";
+    private static final int BASE64 = Base64.URL_SAFE | Base64.NO_WRAP | Base64.NO_PADDING;
 
     /** Columns of the servers, and of what's in a folder. The time is in seconds */
     public static final String ID = "id", NAME = "name", ABOUT = "about", IS_FOLDER = "folder", SIZE = "size", CHANGED = "changed";
@@ -112,6 +118,25 @@ public final class Contract {
 
     public static boolean isFile(Uri uri) {
         return isOurs(uri) && uri.getPathSegments().size() > 2 && uri.getPathSegments().get(0).equals(FILE);
+    }
+
+    /** A video that isn't on any of the servers, but has an address of its own ("http://127.0.0.1:1234/video.mkv") */
+    public static Uri link(String address, String name) {
+        return new Uri.Builder().scheme("content").authority(AUTHORITY).appendPath(FILE)
+                .appendPath(LINK + Base64.encodeToString(address.getBytes(StandardCharsets.UTF_8), BASE64)).appendPath(name).build();
+    }
+
+    public static boolean isLink(Uri uri) {
+        return isFile(uri) && id(uri).startsWith(LINK);
+    }
+
+    /** Empty if somebody has made up one that isn't right */
+    public static String address(Uri link) {
+        try {
+            return new String(Base64.decode(id(link).substring(LINK.length()), BASE64), StandardCharsets.UTF_8);
+        } catch (IllegalArgumentException e) {
+            return "";
+        }
     }
 
     public static boolean isOurs(Uri uri) {

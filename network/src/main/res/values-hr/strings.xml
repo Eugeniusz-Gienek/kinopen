@@ -2,7 +2,7 @@
 <resources>
     <string name="permission">Reprodukcija videozapisa s vaših poslužitelja</string>
     <string name="permission_about">Za Kinopen: pregledavanje mapa na poslužiteljima u Kinopen Network i reprodukcija videozapisa s njih. Druge aplikacije to ne mogu dobiti.</string>
-    <string name="about">U Kinopenu reproducira videozapise s vašeg poslužitelja ili mrežnog diska. Ova se aplikacija povezuje samo s poslužiteljima koje ovdje dodate i ni s čim drugim.</string>
+    <string name="about">U Kinopenu reproducira videozapise s vašeg poslužitelja ili mrežnog diska. Ova se aplikacija povezuje samo s poslužiteljima koje ovdje dodate i s videozapisima koje otvorite iz drugih aplikacija, i ni s čim drugim.</string>
     <string name="no_kinopen">Kinopena još nema na ovom telefonu. Ovo je samo dodatak za njega.</string>
     <string name="servers">Poslužitelji</string>
     <string name="no_servers">Još nijedan.</string>

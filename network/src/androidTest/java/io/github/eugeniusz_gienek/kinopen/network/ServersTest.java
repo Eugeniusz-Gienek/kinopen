@@ -384,6 +384,119 @@ public class ServersTest {
         c.close();
     }
 
+    // ---- Links from other apps
+
+    /** A file manager with a video, as small as it gets */
+    private static final class Tiny implements AutoCloseable {
+        private final ServerSocket at = new ServerSocket(0, 8, InetAddress.getByName("127.0.0.1"));
+        final byte[] video = new byte[3_000_000];
+        /** Can send a part of it, and says how long it is */
+        final boolean parts, length;
+
+        Tiny(boolean parts, boolean length) throws IOException {
+            this.parts = parts;
+            this.length = length;
+            new Random(7).nextBytes(video);
+            Thread t = new Thread(() -> {
+                while (true) {
+                    try {
+                        Socket s = at.accept();
+                        new Thread(() -> answer(s)).start();
+                    } catch (IOException e) {
+                        return;
+                    }
+                }
+            });
+            t.start();
+        }
+
+        private void answer(Socket s) {
+            try (Socket closed = s) {
+                java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(s.getInputStream(), StandardCharsets.US_ASCII));
+                int from = 0;
+                for (String l; (l = r.readLine()) != null && !l.isEmpty(); )
+                    if (l.toLowerCase(java.util.Locale.ROOT).startsWith("range: bytes=")) from = Integer.parseInt(l.substring(13, l.indexOf('-', 13)).trim());
+                if (!parts) from = 0;
+                OutputStream o = s.getOutputStream();
+                o.write(((parts ? "HTTP/1.1 206 Partial Content\r\nContent-Range: bytes " + from + "-" + (video.length - 1) + "/" + video.length + "\r\n" : "HTTP/1.1 200 OK\r\n")
+                         + (length ? "Content-Length: " + (video.length - from) + "\r\n" : "") + "Connection: close\r\n\r\n").getBytes(StandardCharsets.US_ASCII));
+                o.write(video, from, video.length - from);
+            } catch (IOException e) {
+                // Enough of it
+            }
+        }
+
+        Server link() {
+            return Server.link("http://127.0.0.1:" + at.getLocalPort() + "/a/video.mkv?of=1");
+        }
+
+        @Override
+        public void close() throws IOException {
+            at.close();
+        }
+    }
+
+    @Test
+    public void link() throws IOException {
+        try (Tiny t = new Tiny(true, true)) {
+            Connection c = Connection.to(t.link());
+            Connection.Source f = c.open("");
+            assertEquals(t.video.length, f.size());
+            byte[] some = new byte[50_000];
+            for (int at : new int[]{0, 50_000, 2_000_000, 10, t.video.length - 50_000}) {
+                assertEquals(some.length, full(f, at, some));
+                org.junit.Assert.assertArrayEquals(java.util.Arrays.copyOfRange(t.video, at, at + some.length), some);
+            }
+            f.close();
+            c.close();
+        }
+    }
+
+    @Test
+    public void linkWithoutParts() throws IOException {
+        try (Tiny t = new Tiny(false, true)) {
+            Connection c = Connection.to(t.link());
+            Connection.Source f = c.open("");
+            assertEquals(t.video.length, f.size());
+            byte[] all = new byte[t.video.length];
+            assertEquals(all.length, full(f, 0, all));
+            org.junit.Assert.assertArrayEquals(t.video, all);
+            try {
+                f.read(1000, all, 0, 10);
+                fail("It jumps");
+            } catch (Problem p) {
+                assertEquals(Problem.What.NO_JUMPING, p.what);
+            }
+            f.close();
+            c.close();
+        }
+        // It doesn't even say how much there is
+        try (Tiny t = new Tiny(false, false)) {
+            Connection c = Connection.to(t.link());
+            c.open("").close();
+            fail("It opens something without an end");
+        } catch (Problem p) {
+            assertEquals(Problem.What.NO_JUMPING, p.what);
+        }
+    }
+
+    @Test
+    public void linkWithAPassword() throws IOException {
+        Connection c = Connection.to(Server.link("http://tester:a%20secret@" + host() + ":8080/big.mkv"));
+        Connection.Source f = c.open("");
+        assertEquals(BIG, f.size());
+        byte[] some = new byte[100_000];
+        for (long at : new long[]{0, 30_000_000, 5, BIG - 50_000}) check(some, at, full(f, at, some));
+        f.close();
+        c.close();
+        try {
+            Connection.to(Server.link("http://tester:wrong@" + host() + ":8080/big.mkv")).open("").close();
+            fail("It opens with a wrong password");
+        } catch (IOException e) {
+            assertEquals(String.valueOf(e), Problem.What.LOGIN, Problem.of(e).what);
+        }
+    }
+
     // ---- NFS
 
     @Test

@@ -353,13 +353,17 @@ public class PlayingTest {
     public void crossClosesAndArrowMakesItSmall() throws Exception {
         play("wide.mp4");
         until("a picture", () -> happened("first picture shown") && !happened("stopped"));
+        // Not while the screen is still turning
+        until("landscape", () -> activity.findViewById(R.id.root).getWidth() > activity.findViewById(R.id.root).getHeight());
         showControls();
         if (main(() -> visible(R.id.small_window))) {
+            int wide = activity.findViewById(R.id.root).getWidth();
             click(R.id.small_window);
-            until("the small window", () -> android.os.Build.VERSION.SDK_INT < 24 || activity.isInPictureInPictureMode());
-            Thread.sleep(1500);
+            // Android says yes at once, but getting there takes it a while
+            until("the small window", () -> activity.isInPictureInPictureMode() && happened("small window") && !visible(R.id.controls)
+                    && activity.findViewById(R.id.root).getWidth() < wide / 2);
             picture("4d-small");
-            assertTrue(main(() -> !happened("stopped") && !activity.isFinishing() && !visible(R.id.controls)));
+            assertTrue(main(() -> String.join("\n", Now.INSTANCE.events())), main(() -> !happened("stopped") && !activity.isFinishing()));
             // And back, the way the notification does it
             app.startActivity(new Intent(app, PlayerActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             until("the whole screen", () -> happened("back from the small window") && activity.hasWindowFocus());

@@ -2,7 +2,7 @@
 <resources>
     <string name="permission">播放您服务器上的视频</string>
     <string name="permission_about">供 Kinopen 使用：浏览 Kinopen Network 中服务器的文件夹并播放其中的视频。其他应用无法获得此权限。</string>
-    <string name="about">在 Kinopen 中播放您自己的服务器或网络硬盘上的视频。此应用只连接您在这里添加的服务器，不会连接其他地方。</string>
+    <string name="about">在 Kinopen 中播放您自己的服务器或网络硬盘上的视频。此应用只连接您在这里添加的服务器和您从其他应用打开的视频，不会连接其他地方。</string>
     <string name="no_kinopen">这部手机上还没有 Kinopen。这只是它的附加组件。</string>
     <string name="servers">服务器</string>
     <string name="no_servers">还没有。</string>

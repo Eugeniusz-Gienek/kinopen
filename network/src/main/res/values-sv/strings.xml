@@ -2,7 +2,7 @@
 <resources>
     <string name="permission">Spela videor från dina servrar</string>
     <string name="permission_about">För Kinopen: bläddra i mapparna på servrarna i Kinopen Network och spela videorna där. Andra appar kan inte få det.</string>
-    <string name="about">Spelar videor från din egen server eller nätverksdisk i Kinopen. Appen går bara till de servrar du lägger till här, och ingen annanstans.</string>
+    <string name="about">Spelar videor från din egen server eller nätverksdisk i Kinopen. Appen går bara till de servrar du lägger till här och till videor du öppnar från andra appar, och ingen annanstans.</string>
     <string name="no_kinopen">Kinopen finns inte på telefonen än. Det här är bara ett tillägg till den.</string>
     <string name="servers">Servrar</string>
     <string name="no_servers">Inga än.</string>

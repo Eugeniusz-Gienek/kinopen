@@ -54,6 +54,7 @@ abstract class Connection {
             case Server.SMB: return new Smb(s);
             case Server.NFS: return new Nfs(s);
             case Server.DAV: return new Dav(s);
+            case Server.LINK: return new Link(s);
             default: return new Sftp(s);
         }
     }

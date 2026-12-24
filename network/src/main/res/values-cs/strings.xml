@@ -2,7 +2,7 @@
 <resources>
     <string name="permission">Přehrávání videí z vašich serverů</string>
     <string name="permission_about">Pro Kinopen: procházení složek na serverech v Kinopen Network a přehrávání videí z nich. Jiné aplikace to dostat nemohou.</string>
-    <string name="about">Přehrává v Kinopen videa z vašeho serveru nebo síťového disku. Tato aplikace se připojuje jen k serverům, které tu přidáte, a nikam jinam.</string>
+    <string name="about">Přehrává v Kinopen videa z vašeho serveru nebo síťového disku. Tato aplikace se připojuje jen k serverům, které tu přidáte, a k videím, která otevřete z jiných aplikací, a nikam jinam.</string>
     <string name="no_kinopen">Kinopen v tomto telefonu zatím není. Tohle je jen doplněk k němu.</string>
     <string name="servers">Servery</string>
     <string name="no_servers">Zatím žádné.</string>

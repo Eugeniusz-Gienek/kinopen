@@ -2,7 +2,7 @@
 <resources>
     <string name="permission">Odtwarzanie filmów z Twoich serwerów</string>
     <string name="permission_about">Dla Kinopen: przeglądanie folderów na serwerach w Kinopen Network i odtwarzanie filmów z nich. Inne aplikacje nie mogą tego dostać.</string>
-    <string name="about">Odtwarza w Kinopen filmy z Twojego serwera lub dysku sieciowego. Ta aplikacja łączy się tylko z serwerami, które tu dodasz, i z niczym więcej.</string>
+    <string name="about">Odtwarza w Kinopen filmy z Twojego serwera lub dysku sieciowego. Ta aplikacja łączy się tylko z serwerami, które tu dodasz, i z filmami, które otworzysz z innych aplikacji, i z niczym więcej.</string>
     <string name="no_kinopen">Na tym telefonie nie ma jeszcze Kinopen. To tylko dodatek do niego.</string>
     <string name="servers">Serwery</string>
     <string name="no_servers">Jeszcze żadnego.</string>

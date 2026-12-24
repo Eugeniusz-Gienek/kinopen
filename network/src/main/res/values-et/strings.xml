@@ -2,7 +2,7 @@
 <resources>
     <string name="permission">Videote esitamine sinu serveritest</string>
     <string name="permission_about">Kinopeni jaoks: Kinopen Networki serverite kaustade sirvimine ja sealsete videote esitamine. Teised rakendused seda ei saa.</string>
-    <string name="about">Esitab Kinopenis videoid sinu serverist või võrgukettalt. See rakendus ühendub ainult siia lisatud serveritega ja mitte kuhugi mujale.</string>
+    <string name="about">Esitab Kinopenis videoid sinu serverist või võrgukettalt. See rakendus ühendub ainult siia lisatud serveritega ja videotega, mille avad teistest rakendustest, ja mitte kuhugi mujale.</string>
     <string name="no_kinopen">Kinopeni pole selles telefonis veel. See on ainult selle lisa.</string>
     <string name="servers">Serverid</string>
     <string name="no_servers">Veel pole.</string>

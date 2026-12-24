@@ -2,7 +2,7 @@
 <resources>
     <string name="permission">Memutar video dari servermu</string>
     <string name="permission_about">Untuk Kinopen: melihat folder server di Kinopen Network dan memutar video di sana. Aplikasi lain tidak bisa mendapatkannya.</string>
-    <string name="about">Memutar video dari server atau drive jaringanmu sendiri di Kinopen. Aplikasi ini hanya terhubung ke server yang kamu tambahkan di sini, tidak ke tempat lain.</string>
+    <string name="about">Memutar video dari server atau drive jaringanmu sendiri di Kinopen. Aplikasi ini hanya terhubung ke server yang kamu tambahkan di sini dan ke video yang kamu buka dari aplikasi lain, tidak ke tempat lain.</string>
     <string name="no_kinopen">Kinopen belum ada di ponsel ini. Ini hanya add-on untuknya.</string>
     <string name="servers">Server</string>
     <string name="no_servers">Belum ada.</string>

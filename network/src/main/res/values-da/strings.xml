@@ -2,7 +2,7 @@
 <resources>
     <string name="permission">Afspil videoer fra dine servere</string>
     <string name="permission_about">Til Kinopen: gennemse mapperne på serverne i Kinopen Network og afspil videoerne der. Andre apps kan ikke få det.</string>
-    <string name="about">Afspiller videoer fra din egen server eller netværksdisk i Kinopen. Appen går kun til de servere, du tilføjer her, og ingen andre steder hen.</string>
+    <string name="about">Afspiller videoer fra din egen server eller netværksdisk i Kinopen. Appen går kun til de servere, du tilføjer her, og til videoer, du åbner fra andre apps, og ingen andre steder hen.</string>
     <string name="no_kinopen">Kinopen er ikke på denne telefon endnu. Dette er kun en tilføjelse til den.</string>
     <string name="servers">Servere</string>
     <string name="no_servers">Ingen endnu.</string>

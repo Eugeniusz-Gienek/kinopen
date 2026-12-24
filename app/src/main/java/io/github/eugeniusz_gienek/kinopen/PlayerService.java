@@ -46,6 +46,8 @@ import androidx.media3.session.MediaSessionService;
 import com.google.common.util.concurrent.Futures;
 import com.google.common.util.concurrent.ListenableFuture;
 
+import io.github.eugeniusz_gienek.kinopen.common.Contract;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -189,6 +191,8 @@ public class PlayerService extends MediaSessionService {
     private void note() {
         MediaItem item = player.getCurrentMediaItem();
         if (item == null || item.localConfiguration == null || player.getDuration() == C.TIME_UNSET) return;
+        // The address from a file manager only works as long as that's open. The next time it's another one
+        if (Contract.isLink(item.localConfiguration.uri)) return;
         CharSequence name = item.mediaMetadata.title;
         Recent.note(this, item.localConfiguration.uri, name == null ? "" : name.toString(),
                     player.getPlaybackState() == Player.STATE_ENDED ? 0 : player.getCurrentPosition(), player.getDuration());

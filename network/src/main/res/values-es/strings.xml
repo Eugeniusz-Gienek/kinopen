@@ -2,7 +2,7 @@
 <resources>
     <string name="permission">Reproducir vídeos de tus servidores</string>
     <string name="permission_about">Para Kinopen: recorrer las carpetas de los servidores de Kinopen Network y reproducir sus vídeos. Otras aplicaciones no pueden tenerlo.</string>
-    <string name="about">Reproduce en Kinopen vídeos de tu propio servidor o disco de red. Esta aplicación solo va a los servidores que añades aquí, y a ningún otro sitio.</string>
+    <string name="about">Reproduce en Kinopen vídeos de tu propio servidor o disco de red. Esta aplicación solo va a los servidores que añades aquí y a los vídeos que abres desde otras aplicaciones, y a ningún otro sitio.</string>
     <string name="no_kinopen">Kinopen aún no está en este teléfono. Esto es solo un complemento para él.</string>
     <string name="servers">Servidores</string>
     <string name="no_servers">Aún ninguno.</string>

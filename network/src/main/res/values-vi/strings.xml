@@ -2,7 +2,7 @@
 <resources>
     <string name="permission">Phát video từ máy chủ của bạn</string>
     <string name="permission_about">Cho Kinopen: duyệt thư mục của các máy chủ trong Kinopen Network và phát video ở đó. Ứng dụng khác không thể có quyền này.</string>
-    <string name="about">Phát trong Kinopen các video từ máy chủ hoặc ổ mạng của riêng bạn. Ứng dụng này chỉ kết nối tới các máy chủ bạn thêm ở đây, không tới nơi nào khác.</string>
+    <string name="about">Phát trong Kinopen các video từ máy chủ hoặc ổ mạng của riêng bạn. Ứng dụng này chỉ kết nối tới các máy chủ bạn thêm ở đây và tới video bạn mở từ ứng dụng khác, không tới nơi nào khác.</string>
     <string name="no_kinopen">Điện thoại này chưa có Kinopen. Đây chỉ là tiện ích cho nó.</string>
     <string name="servers">Máy chủ</string>
     <string name="no_servers">Chưa có.</string>

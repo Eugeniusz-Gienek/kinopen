@@ -2,7 +2,7 @@
 <resources>
     <string name="permission">Puštanje videa sa vaših servera</string>
     <string name="permission_about">Za Kinopen: pregledanje fascikli na serverima u Kinopen Network i puštanje videa sa njih. Druge aplikacije ne mogu to da dobiju.</string>
-    <string name="about">U Kinopen-u pušta videe sa vašeg servera ili mrežnog diska. Ova aplikacija se povezuje samo sa serverima koje ovde dodate i ni sa čim drugim.</string>
+    <string name="about">U Kinopen-u pušta videe sa vašeg servera ili mrežnog diska. Ova aplikacija se povezuje samo sa serverima koje ovde dodate i sa videima koje otvorite iz drugih aplikacija, i ni sa čim drugim.</string>
     <string name="no_kinopen">Kinopen još nije na ovom telefonu. Ovo je samo dodatak za njega.</string>
     <string name="servers">Serveri</string>
     <string name="no_servers">Još nijedan.</string>

@@ -2,7 +2,7 @@
 <resources>
     <string name="permission">播放您伺服器上的影片</string>
     <string name="permission_about">供 Kinopen 使用：瀏覽 Kinopen Network 中伺服器的資料夾並播放其中的影片。其他應用程式無法獲得此權限。</string>
-    <string name="about">在 Kinopen 中播放您自己的伺服器或網路硬碟上的影片。此應用程式只連線您在這裡新增的伺服器，不會連線其他地方。</string>
+    <string name="about">在 Kinopen 中播放您自己的伺服器或網路硬碟上的影片。此應用程式只連線您在這裡新增的伺服器和您從其他應用程式開啟的影片，不會連線其他地方。</string>
     <string name="no_kinopen">這支手機上還沒有 Kinopen。這只是它的附加元件。</string>
     <string name="servers">伺服器</string>
     <string name="no_servers">還沒有。</string>

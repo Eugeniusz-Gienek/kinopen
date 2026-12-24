@@ -2,7 +2,7 @@
 <resources>
     <string name="permission">Predvajanje videoposnetkov z vaših strežnikov</string>
     <string name="permission_about">Za Kinopen: brskanje po mapah strežnikov v Kinopen Network in predvajanje tamkajšnjih videoposnetkov. Druge aplikacije tega ne morejo dobiti.</string>
-    <string name="about">V Kinopen predvaja videoposnetke z vašega strežnika ali omrežnega diska. Ta aplikacija se povezuje samo s strežniki, ki jih dodate tu, in nikamor drugam.</string>
+    <string name="about">V Kinopen predvaja videoposnetke z vašega strežnika ali omrežnega diska. Ta aplikacija se povezuje samo s strežniki, ki jih dodate tu, in z videoposnetki, ki jih odprete iz drugih aplikacij, in nikamor drugam.</string>
     <string name="no_kinopen">Aplikacije Kinopen še ni v tem telefonu. To je samo dodatek zanjo.</string>
     <string name="servers">Strežniki</string>
     <string name="no_servers">Še nobenega.</string>

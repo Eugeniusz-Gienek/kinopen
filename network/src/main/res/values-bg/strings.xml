@@ -2,7 +2,7 @@
 <resources>
     <string name="permission">Пускане на видео от вашите сървъри</string>
     <string name="permission_about">За Kinopen: разглеждане на папките на сървърите в Kinopen Network и пускане на видеоклиповете там. Други приложения не могат да получат това.</string>
-    <string name="about">Пуска в Kinopen видео от ваш сървър или мрежов диск. Това приложение се свързва само със сървърите, които добавите тук, и с нищо друго.</string>
+    <string name="about">Пуска в Kinopen видео от ваш сървър или мрежов диск. Това приложение се свързва само със сървърите, които добавите тук, и с видеото, което отваряте от други приложения, и с нищо друго.</string>
     <string name="no_kinopen">Kinopen още го няма на този телефон. Това е само добавка към него.</string>
     <string name="servers">Сървъри</string>
     <string name="no_servers">Още няма.</string>

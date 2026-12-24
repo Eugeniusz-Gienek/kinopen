@@ -2,7 +2,7 @@
 <resources>
     <string name="permission">Vaizdo įrašų leidimas iš jūsų serverių</string>
     <string name="permission_about">Kinopen: Kinopen Network serverių aplankų naršymas ir ten esančių vaizdo įrašų leidimas. Kitos programos to gauti negali.</string>
-    <string name="about">Leidžia Kinopen programoje vaizdo įrašus iš jūsų serverio ar tinklo disko. Ši programa jungiasi tik prie čia pridėtų serverių ir niekur kitur.</string>
+    <string name="about">Leidžia Kinopen programoje vaizdo įrašus iš jūsų serverio ar tinklo disko. Ši programa jungiasi tik prie čia pridėtų serverių ir vaizdo įrašų, kuriuos atidarote iš kitų programų, ir niekur kitur.</string>
     <string name="no_kinopen">Kinopen šiame telefone dar nėra. Tai tik jo priedas.</string>
     <string name="servers">Serveriai</string>
     <string name="no_servers">Dar nėra.</string>

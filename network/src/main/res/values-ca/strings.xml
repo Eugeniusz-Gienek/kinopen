@@ -2,7 +2,7 @@
 <resources>
     <string name="permission">Reproduir vídeos dels teus servidors</string>
     <string name="permission_about">Per al Kinopen: recórrer les carpetes dels servidors del Kinopen Network i reproduir-ne els vídeos. Les altres aplicacions no ho poden tenir.</string>
-    <string name="about">Reprodueix al Kinopen vídeos del teu propi servidor o disc de xarxa. Aquesta aplicació només va als servidors que hi afegeixes, i enlloc més.</string>
+    <string name="about">Reprodueix al Kinopen vídeos del teu propi servidor o disc de xarxa. Aquesta aplicació només va als servidors que hi afegeixes i als vídeos que obres des d\'altres aplicacions, i enlloc més.</string>
     <string name="no_kinopen">El Kinopen encara no és en aquest telèfon. Això només n\'és un complement.</string>
     <string name="servers">Servidors</string>
     <string name="no_servers">Encara cap.</string>

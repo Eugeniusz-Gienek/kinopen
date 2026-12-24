@@ -32,7 +32,7 @@ The page "What this phone can do" shows your phone's name, model and chips, and 
 
 It's a separate app, and nothing of this is there if you don't install it.
 
-- It connects to the servers you add yourself, and to nothing else. They see what any server sees: your address in the network, the user name, and which files are read.
+- It connects to the servers you add yourself, and to nothing else, except when you open a video with an address in another app and choose Kinopen for it: then it gets that one video from there, and doesn't keep the address. The servers see what any server sees: your address in the network, the user name, and which files are read.
 - It keeps the servers' addresses, user names, passwords and keys on the phone, encrypted with a key in the Android Keystore. They don't go into Android's backup, only into the encrypted file with settings if you make one, and removing a server deletes them from the phone.
 - Only Kinopen can ask it for folders, videos and what goes into that file. Android checks that by the signature.
 - Kinopen reads the beginning of the videos in a folder you open to show what they are, except on connections that cost money. Videos you've played appear in Kinopen's list with their address in the add-on, without user name and password.

@@ -2,7 +2,7 @@
 <resources>
     <string name="permission">Toista videoita palvelimiltasi</string>
     <string name="permission_about">Kinopenille: selata Kinopen Network -sovelluksen palvelimien kansioita ja toistaa niiden videoita. Muut sovellukset eivät voi saada tätä.</string>
-    <string name="about">Toistaa Kinopenissa videoita omalta palvelimeltasi tai verkkolevyltäsi. Tämä sovellus ottaa yhteyden vain tänne lisäämiisi palvelimiin, ei minnekään muualle.</string>
+    <string name="about">Toistaa Kinopenissa videoita omalta palvelimeltasi tai verkkolevyltäsi. Tämä sovellus ottaa yhteyden vain tänne lisäämiisi palvelimiin ja videoihin, jotka avaat muista sovelluksista, ei minnekään muualle.</string>
     <string name="no_kinopen">Kinopen ei ole vielä tässä puhelimessa. Tämä on vain sen lisäosa.</string>
     <string name="servers">Palvelimet</string>
     <string name="no_servers">Ei vielä yhtään.</string>

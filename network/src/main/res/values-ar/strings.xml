@@ -2,7 +2,7 @@
 <resources>
     <string name="permission">تشغيل فيديوهات من خوادمك</string>
     <string name="permission_about">لـ Kinopen: تصفح مجلدات الخوادم في Kinopen Network وتشغيل الفيديوهات فيها. لا يمكن لتطبيقات أخرى الحصول على ذلك.</string>
-    <string name="about">يشغّل في Kinopen فيديوهات من خادمك أو قرص الشبكة لديك. لا يتصل هذا التطبيق إلا بالخوادم التي تضيفها هنا، ولا بأي مكان آخر.</string>
+    <string name="about">يشغّل في Kinopen فيديوهات من خادمك أو قرص الشبكة لديك. لا يتصل هذا التطبيق إلا بالخوادم التي تضيفها هنا وبالفيديوهات التي تفتحها من تطبيقات أخرى، ولا بأي مكان آخر.</string>
     <string name="no_kinopen">لا يوجد Kinopen على هذا الهاتف بعد. هذه مجرد إضافة له.</string>
     <string name="servers">الخوادم</string>
     <string name="no_servers">لا يوجد بعد.</string>

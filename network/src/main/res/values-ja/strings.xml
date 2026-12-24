@@ -2,7 +2,7 @@
 <resources>
     <string name="permission">サーバーの動画を再生</string>
     <string name="permission_about">Kinopen用: Kinopen Networkにあるサーバーのフォルダを開き、動画を再生します。他のアプリには許可されません。</string>
-    <string name="about">自分のサーバーやネットワークドライブの動画をKinopenで再生します。このアプリは、ここで追加したサーバーにだけ接続します。</string>
+    <string name="about">自分のサーバーやネットワークドライブの動画をKinopenで再生します。このアプリは、ここで追加したサーバーと、ほかのアプリから開いた動画にだけ接続します。</string>
     <string name="no_kinopen">このスマートフォンにはまだKinopenがありません。これはそのアドオンです。</string>
     <string name="servers">サーバー</string>
     <string name="no_servers">まだありません。</string>

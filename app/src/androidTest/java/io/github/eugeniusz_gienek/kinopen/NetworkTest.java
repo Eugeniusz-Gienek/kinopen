@@ -210,6 +210,33 @@ public class NetworkTest {
     }
 
     /** A name with everything that could go wrong in an address */
+    /** As a file manager opens a video that's on one of its servers */
+    @Test
+    public void opensLinksFromOtherApps() throws Exception {
+        String addon = io.github.eugeniusz_gienek.kinopen.common.Contract.ADDON;
+        Intent open = new Intent(Intent.ACTION_VIEW)
+                .setDataAndType(android.net.Uri.parse("http://tester:a%20secret@10.0.2.2:8080/Clips/wide.mp4?id=7"), "video/mp4").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        List<String> names = new ArrayList<>();
+        for (android.content.pm.ResolveInfo r : app.getPackageManager().queryIntentActivities(open, 0))
+            names.add(r.activityInfo.packageName + " " + r.loadLabel(app.getPackageManager()));
+        assertTrue(names.toString(), names.contains(addon + " Kinopen"));
+
+        Instrumentation.ActivityMonitor next = on.addMonitor(PlayerActivity.class.getName(), null, false);
+        app.startActivity(new Intent(open).setPackage(addon));
+        activity = on.waitForMonitorWithTimeout(next, 15_000);
+        on.removeMonitor(next);
+        assertTrue("The player", activity != null);
+        this.open.add(activity);
+        plays();
+        until("its name", () -> texts(activity.findViewById(R.id.title)).contains("wide.mp4"));
+        // Into the middle of it
+        on.runOnMainSync(() -> ((PlayerActivity) activity).jump(true, 1));
+        until("the jump", () -> ((TextView) activity.findViewById(R.id.time)).getText().toString().startsWith("0:1"));
+        on.runOnMainSync(activity::finish);
+        Thread.sleep(1500);
+        assertTrue("The address is gone tomorrow, so it isn't in the list", Recent.all(app).isEmpty());
+    }
+
     @Test
     public void playsOddNames() throws Exception {
         for (String server : new String[]{"Basement", "Cloud", "Shelf", "10.0.2.2"}) {

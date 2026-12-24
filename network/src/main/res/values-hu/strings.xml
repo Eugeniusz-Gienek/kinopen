@@ -2,7 +2,7 @@
 <resources>
     <string name="permission">Videók lejátszása a szervereidről</string>
     <string name="permission_about">A Kinopenhez: a Kinopen Network szervereinek mappáiban böngészés és az ott lévő videók lejátszása. Más alkalmazás ezt nem kaphatja meg.</string>
-    <string name="about">A saját szerveredről vagy hálózati meghajtódról játszik le videókat a Kinopenben. Ez az alkalmazás csak az itt hozzáadott szerverekhez kapcsolódik, máshová nem.</string>
+    <string name="about">A saját szerveredről vagy hálózati meghajtódról játszik le videókat a Kinopenben. Ez az alkalmazás csak az itt hozzáadott szerverekhez és a más alkalmazásokból megnyitott videókhoz kapcsolódik, máshová nem.</string>
     <string name="no_kinopen">A Kinopen még nincs ezen a telefonon. Ez csak egy kiegészítő hozzá.</string>
     <string name="servers">Szerverek</string>
     <string name="no_servers">Még nincs.</string>

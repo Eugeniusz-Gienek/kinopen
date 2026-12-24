@@ -75,7 +75,7 @@ public class Shares extends ContentProvider {
 
     @Nullable
     private Server server(Uri uri) {
-        return Servers.one(app(), Contract.id(uri));
+        return Contract.isLink(uri) ? Server.link(Contract.address(uri)) : Servers.one(app(), Contract.id(uri));
     }
 
     @Nullable
@@ -89,7 +89,8 @@ public class Shares extends ContentProvider {
         if (Contract.isFile(uri)) {
             Server of = server(uri);
             MatrixCursor c = new MatrixCursor(new String[]{OpenableColumns.DISPLAY_NAME, Contract.ORIGIN});
-            c.addRow(new Object[]{uri.getLastPathSegment(), of == null ? null : of.origin()});
+            // Nothing is kept about a link: the next one to the same video can be another
+            c.addRow(new Object[]{uri.getLastPathSegment(), of == null || Contract.isLink(uri) ? null : of.origin()});
             return c;
         }
         if (!Contract.isFolder(uri)) return null;

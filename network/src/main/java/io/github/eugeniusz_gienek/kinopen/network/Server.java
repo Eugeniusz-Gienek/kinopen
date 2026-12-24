@@ -31,6 +31,8 @@ import java.util.UUID;
 /** How to get to a server, with everything it wants to know */
 final class Server {
     static final String SFTP = "sftp", SMB = "smb", DAV = "webdav", NFS = "nfs";
+    /** Not one of the list, just for a video that has an address of its own */
+    static final String LINK = "link";
 
     String id = UUID.randomUUID().toString(), kind = SFTP, name = "", address = "", user = "", password = "";
     /** 0: the usual one */
@@ -46,6 +48,14 @@ final class Server {
         return new JSONObject().put("id", id).put("kind", kind).put("name", name).put("address", address).put("port", port)
                 .put("user", user).put("password", password).put("key", key).put("keyName", keyName).put("passphrase", passphrase)
                 .put("folder", folder).put("identity", identity);
+    }
+
+    static Server link(String address) {
+        Server s = new Server();
+        s.id = s.kind = LINK;
+        s.id += " " + address;
+        s.address = address;
+        return s;
     }
 
     static Server load(JSONObject o) {

@@ -2,7 +2,7 @@
 <resources>
     <string name="permission">Redarea videoclipurilor de pe serverele tale</string>
     <string name="permission_about">Pentru Kinopen: răsfoirea dosarelor de pe serverele din Kinopen Network și redarea videoclipurilor de acolo. Alte aplicații nu pot primi asta.</string>
-    <string name="about">Redă în Kinopen videoclipuri de pe propriul tău server sau disc de rețea. Această aplicație se conectează doar la serverele adăugate aici și nicăieri altundeva.</string>
+    <string name="about">Redă în Kinopen videoclipuri de pe propriul tău server sau disc de rețea. Această aplicație se conectează doar la serverele adăugate aici și la videoclipurile pe care le deschizi din alte aplicații, și nicăieri altundeva.</string>
     <string name="no_kinopen">Kinopen nu e încă pe acest telefon. Acesta e doar un supliment pentru el.</string>
     <string name="servers">Servere</string>
     <string name="no_servers">Încă niciunul.</string>

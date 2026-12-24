@@ -34,7 +34,6 @@ import java.util.Locale;
 import java.util.TimeZone;
 import java.util.concurrent.TimeUnit;
 
-import okhttp3.Call;
 import okhttp3.ConnectionPool;
 import okhttp3.Credentials;
 import okhttp3.HttpUrl;
@@ -91,17 +90,12 @@ final class Dav extends Connection {
         return login == null ? b : b.header("Authorization", login);
     }
 
-    private static Problem why(int code, String says) {
-        return new Problem(code == 401 ? Problem.What.LOGIN : code == 403 ? Problem.What.DENIED : code == 404 || code == 410 ? Problem.What.GONE
-                                                                                                    : Problem.What.OTHER, code + " " + says);
-    }
-
     private List<Found> ask(HttpUrl url, int depth) throws IOException {
         Request r = request(url).header("Depth", String.valueOf(depth))
                 .method("PROPFIND", RequestBody.create(WANTED, MediaType.get("application/xml; charset=utf-8"))).build();
         try (Response a = client.newCall(r).execute()) {
             if (a.code() == 405 || a.code() == 501 || a.code() == 200) throw new Problem(Problem.What.OTHER, "No WebDAV at " + url);
-            if (!a.isSuccessful() || a.body() == null) throw why(a.code(), a.message());
+            if (!a.isSuccessful() || a.body() == null) throw WebFile.why(a);
             return read(a.body().byteStream());
         } catch (XmlPullParserException e) {
             throw new Problem(Problem.What.OTHER, "No WebDAV at " + url, e);
@@ -206,53 +200,7 @@ final class Dav extends Connection {
         List<Found> found = ask(url, 0);
         if (found.isEmpty() || found.get(0).folder) throw new Problem(Problem.What.GONE, path);
         long size = found.get(0).size;
-        return new Source() {
-            @Nullable private Call call;
-            @Nullable private Response answer;
-            @Nullable private InputStream in;
-            private long at;
-
-            @Override
-            public long size() {
-                return size;
-            }
-
-            @Override
-            public int read(long from, byte[] into, int offset, int length) throws IOException {
-                if (from >= size) return -1;
-                if (in == null || from != at) {
-                    close();
-                    call = client.newCall(request(url).header("Range", "bytes=" + from + "-").header("Accept-Encoding", "identity").build());
-                    answer = call.execute();
-                    if (!answer.isSuccessful() || answer.body() == null) {
-                        Problem p = why(answer.code(), answer.message());
-                        close();
-                        throw p;
-                    }
-                    // All of it, although only a part was wanted
-                    if (from > 0 && answer.code() != 206) {
-                        close();
-                        throw new Problem(Problem.What.NO_JUMPING, url.host());
-                    }
-                    in = answer.body().byteStream();
-                    at = from;
-                }
-                int n = in.read(into, offset, length);
-                if (n < 0) throw new Problem(Problem.What.OTHER, "The file ends at " + at + " instead of " + size);
-                at += n;
-                return n;
-            }
-
-            @Override
-            public void close() {
-                // Otherwise it tries to take in the rest first
-                if (call != null && at < size) call.cancel();
-                if (answer != null) answer.close();
-                call = null;
-                answer = null;
-                in = null;
-            }
-        };
+        return new WebFile(client, request(url).build(), size);
     }
 
     @Override

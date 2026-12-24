@@ -2,7 +2,7 @@
 <resources>
     <string name="permission">Spill videoer fra serverne dine</string>
     <string name="permission_about">For Kinopen: bla gjennom mappene på serverne i Kinopen Network og spill videoene der. Andre apper kan ikke få dette.</string>
-    <string name="about">Spiller videoer fra din egen server eller nettverksdisk i Kinopen. Appen går bare til serverne du legger til her, og ingen andre steder.</string>
+    <string name="about">Spiller videoer fra din egen server eller nettverksdisk i Kinopen. Appen går bare til serverne du legger til her, og til videoer du åpner fra andre apper, og ingen andre steder.</string>
     <string name="no_kinopen">Kinopen er ikke på denne telefonen ennå. Dette er bare et tillegg til den.</string>
     <string name="servers">Servere</string>
     <string name="no_servers">Ingen ennå.</string>

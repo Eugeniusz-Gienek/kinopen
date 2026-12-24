@@ -2,7 +2,7 @@
 <resources>
     <string name="permission">Lire les vidéos de vos serveurs</string>
     <string name="permission_about">Pour Kinopen : parcourir les dossiers des serveurs de Kinopen Network et y lire les vidéos. Les autres applications ne peuvent pas l\'obtenir.</string>
-    <string name="about">Lit dans Kinopen les vidéos de votre propre serveur ou disque réseau. Cette application ne va que vers les serveurs que vous ajoutez ici, et nulle part ailleurs.</string>
+    <string name="about">Lit dans Kinopen les vidéos de votre propre serveur ou disque réseau. Cette application ne va que vers les serveurs que vous ajoutez ici et les vidéos que vous ouvrez depuis d\'autres applications, et nulle part ailleurs.</string>
     <string name="no_kinopen">Kinopen n\'est pas encore sur ce téléphone. Ceci n\'est qu\'un module pour lui.</string>
     <string name="servers">Serveurs</string>
     <string name="no_servers">Aucun pour l\'instant.</string>

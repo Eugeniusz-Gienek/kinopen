@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">Kinopen Network</string>
+    <string name="kinopen" translatable="false">Kinopen</string>
     <string name="permission">Play videos from your servers</string>
     <string name="permission_about">For Kinopen: look through the folders of the servers in Kinopen Network and play the videos there. Other apps can\'t have it.</string>
 
     <!-- The servers -->
-    <string name="about">Plays videos from your own server or network drive in Kinopen. This app only goes to the servers you add here, and nowhere else.</string>
+    <string name="about">Plays videos from your own server or network drive in Kinopen. This app only goes to the servers you add here and to videos that you open from other apps, and nowhere else.</string>
     <string name="no_kinopen">Kinopen isn\'t on this phone yet. This is just an add-on for it.</string>
     <string name="servers">Servers</string>
     <string name="no_servers">None yet.</string>

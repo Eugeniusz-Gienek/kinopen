@@ -2,7 +2,7 @@
 <resources>
     <string name="permission">Videos von deinen Servern abspielen</string>
     <string name="permission_about">Für Kinopen: durch die Ordner der Server in Kinopen Network blättern und die Videos dort abspielen. Andere Apps können das nicht bekommen.</string>
-    <string name="about">Spielt Videos von deinem eigenen Server oder Netzlaufwerk in Kinopen ab. Diese App geht nur zu den Servern, die du hier hinzufügst, und sonst nirgendwohin.</string>
+    <string name="about">Spielt Videos von deinem eigenen Server oder Netzlaufwerk in Kinopen ab. Diese App geht nur zu den Servern, die du hier hinzufügst, und zu Videos, die du aus anderen Apps öffnest, und sonst nirgendwohin.</string>
     <string name="no_kinopen">Kinopen ist noch nicht auf diesem Handy. Das hier ist nur eine Erweiterung dafür.</string>
     <string name="servers">Server</string>
     <string name="no_servers">Noch keine.</string>

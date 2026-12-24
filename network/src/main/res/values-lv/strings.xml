@@ -2,7 +2,7 @@
 <resources>
     <string name="permission">Video atskaņošana no jūsu serveriem</string>
     <string name="permission_about">Kinopen: pārlūkot Kinopen Network serveru mapes un atskaņot tajās esošos video. Citas lietotnes to nevar iegūt.</string>
-    <string name="about">Atskaņo Kinopen lietotnē video no jūsu servera vai tīkla diska. Šī lietotne savienojas tikai ar šeit pievienotajiem serveriem un nekur citur.</string>
+    <string name="about">Atskaņo Kinopen lietotnē video no jūsu servera vai tīkla diska. Šī lietotne savienojas tikai ar šeit pievienotajiem serveriem un video, ko atverat no citām lietotnēm, un nekur citur.</string>
     <string name="no_kinopen">Kinopen šajā tālrunī vēl nav. Šis ir tikai tā papildinājums.</string>
     <string name="servers">Serveri</string>
     <string name="no_servers">Vēl nav.</string>
