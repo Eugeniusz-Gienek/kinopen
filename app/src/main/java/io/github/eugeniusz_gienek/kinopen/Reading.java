@@ -1,0 +1,245 @@
+/*
+ * Copyright 2026 Eugeniusz-Gienek
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package io.github.eugeniusz_gienek.kinopen;
+
+import android.content.ContentProviderClient;
+import android.content.ContentResolver;
+import android.content.Context;
+import android.net.Uri;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.ParcelFileDescriptor;
+import android.os.RemoteException;
+import android.system.ErrnoException;
+import android.system.Os;
+import android.system.OsConstants;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.annotation.OptIn;
+import androidx.media3.common.C;
+import androidx.media3.common.PlaybackException;
+import androidx.media3.common.util.UnstableApi;
+import androidx.media3.datasource.BaseDataSource;
+import androidx.media3.datasource.DataSource;
+import androidx.media3.datasource.DataSourceException;
+import androidx.media3.datasource.DataSpec;
+import androidx.media3.datasource.DefaultDataSource;
+import androidx.media3.datasource.TransferListener;
+
+import io.github.eugeniusz_gienek.kinopen.common.Contract;
+
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.io.InterruptedIOException;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Where the player gets the content of a video from. Those from the network come out of the add-on as open files. They stay
+ * open while the player jumps back and forth, because opening one again means going to the server again.
+ */
+@OptIn(markerClass = UnstableApi.class)
+final class Reading implements DataSource {
+    static DataSource.Factory from(Context context) {
+        Context app = context.getApplicationContext();
+        DataSource.Factory others = new DefaultDataSource.Factory(app);
+        return () -> new Reading(others.createDataSource(), new Network(app.getContentResolver()));
+    }
+
+    private final DataSource here, network;
+    @Nullable private DataSource now;
+
+    private Reading(DataSource here, DataSource network) {
+        this.here = here;
+        this.network = network;
+    }
+
+    @Override
+    public void addTransferListener(@NonNull TransferListener listener) {
+        here.addTransferListener(listener);
+        network.addTransferListener(listener);
+    }
+
+    @Override
+    public long open(@NonNull DataSpec what) throws IOException {
+        now = Contract.isFile(what.uri) ? network : here;
+        return now.open(what);
+    }
+
+    @Override
+    public int read(@NonNull byte[] to, int offset, int length) throws IOException {
+        if (now == null) throw new IOException("Not open");
+        return now.read(to, offset, length);
+    }
+
+    @Nullable
+    @Override
+    public Uri getUri() {
+        return now == null ? null : now.getUri();
+    }
+
+    @Override
+    public void close() throws IOException {
+        if (now != null) now.close();
+        now = null;
+    }
+
+    // ---- The open files
+
+    private static final class Held {
+        /** Keeps the add-on going */
+        final ContentProviderClient addon;
+        final ParcelFileDescriptor file;
+        int users;
+
+        Held(ContentProviderClient addon, ParcelFileDescriptor file) {
+            this.addon = addon;
+            this.file = file;
+        }
+    }
+
+    private static final int REST_MS = 5000;
+    private static final Map<Uri, Held> HELD = new HashMap<>();
+
+    private static Held take(ContentResolver from, Uri uri) throws FileNotFoundException {
+        synchronized (HELD) {
+            Held h = HELD.get(uri);
+            if (h != null) {
+                h.users++;
+                return h;
+            }
+        }
+        // "Unstable": if the add-on ends, that's an error here and not the end of Kinopen, too
+        ContentProviderClient addon = from.acquireUnstableContentProviderClient(uri);
+        if (addon == null) throw new FileNotFoundException("There's no add-on");
+        ParcelFileDescriptor f;
+        try {
+            // Can take a while, and others mustn't wait for it
+            f = addon.openFile(uri, "r");
+        } catch (RemoteException | FileNotFoundException | RuntimeException e) {
+            addon.close();
+            if (e instanceof FileNotFoundException) throw (FileNotFoundException) e;
+            throw (FileNotFoundException) new FileNotFoundException(e.getMessage()).initCause(e);
+        }
+        if (f == null) {
+            addon.close();
+            throw new FileNotFoundException(uri.getLastPathSegment());
+        }
+        synchronized (HELD) {
+            Held h = HELD.get(uri), mine = new Held(addon, f);
+            if (h == null) HELD.put(uri, h = mine);
+            else shut(mine);
+            h.users++;
+            return h;
+        }
+    }
+
+    private static void leave(Uri uri, Held h, boolean broken) {
+        synchronized (HELD) {
+            h.users--;
+            // The next one gets a new one
+            if (broken && HELD.get(uri) == h) HELD.remove(uri);
+            if (h.users == 0 && HELD.get(uri) != h) shut(h);
+            if (h.users > 0 || HELD.get(uri) != h) return;
+        }
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            synchronized (HELD) {
+                if (h.users > 0 || HELD.get(uri) != h) return;
+                HELD.remove(uri);
+                shut(h);
+            }
+        }, REST_MS);
+    }
+
+    private static void shut(Held h) {
+        // Not on the main thread: at the other end somebody says goodbye to a server
+        new Thread(() -> {
+            try {
+                h.file.close();
+            } catch (IOException ignored) {
+                // Then it is closed
+            }
+            h.addon.close();
+        }, "shut").start();
+    }
+
+    private static final class Network extends BaseDataSource {
+        private final ContentResolver from;
+        @Nullable private Held held;
+        @Nullable private Uri uri;
+        private long at, left;
+        private boolean broken;
+
+        Network(ContentResolver from) {
+            super(true);
+            this.from = from;
+        }
+
+        @Override
+        public long open(@NonNull DataSpec what) throws IOException {
+            uri = what.uri;
+            broken = false;
+            transferInitializing(what);
+            try {
+                held = take(from, uri);
+            } catch (FileNotFoundException e) {
+                throw new DataSourceException(e.getMessage(), e, PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED);
+            }
+            long size = held.file.getStatSize();
+            if (what.position > size) throw new DataSourceException(PlaybackException.ERROR_CODE_IO_READ_POSITION_OUT_OF_RANGE);
+            at = what.position;
+            left = what.length == C.LENGTH_UNSET ? size - at : Math.min(what.length, size - at);
+            transferStarted(what);
+            return left;
+        }
+
+        @Override
+        public int read(@NonNull byte[] to, int offset, int length) throws IOException {
+            if (length == 0) return 0;
+            if (left == 0) return C.RESULT_END_OF_INPUT;
+            if (held == null) throw new IOException("Not open");
+            try {
+                int n = Os.pread(held.file.getFileDescriptor(), to, offset, (int) Math.min(length, left), at);
+                if (n <= 0) throw new ErrnoException("pread", OsConstants.EIO);
+                at += n;
+                left -= n;
+                bytesTransferred(n);
+                return n;
+            } catch (ErrnoException e) {
+                if (e.errno == OsConstants.EINTR) throw new InterruptedIOException();
+                broken = true;
+                throw new DataSourceException(e, PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED);
+            }
+        }
+
+        @Nullable
+        @Override
+        public Uri getUri() {
+            return uri;
+        }
+
+        @Override
+        public void close() {
+            if (held != null && uri != null) {
+                leave(uri, held, broken);
+                transferEnded();
+            }
+            held = null;
+            uri = null;
+        }
+    }
+}

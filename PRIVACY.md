@@ -1,6 +1,6 @@
 # Privacy policy
 
-Kinopen plays videos that are on your phone. It doesn't collect anything about you, and it can't send anything anywhere: it has no internet permission.
+Kinopen plays videos that are on your phone. It doesn't collect anything about you, and it can't send anything anywhere: it has no internet permission. The add-on for videos on the network has one, and has its own part below.
 
 ## What stays on the phone
 
@@ -20,6 +20,16 @@ If a video doesn't play right, you can make a report about it. It has the file's
 - Foreground service and wake lock: playing on in a small window, and with the screen locked if you switch that on.
 
 - Videos: only for Kinopen's own list of them. It's asked for when you open that list for the first time. From Android 14 on you can also pick some of them only. If you say no, you can still open videos with the phone's file picker or from a file manager, and Kinopen sees only those.
+
+## The add-on Kinopen Network
+
+It's a separate app, and nothing of this is there if you don't install it.
+
+- It connects to the servers you add yourself, and to nothing else. They see what any server sees: your address in the network, the user name, and which files are read.
+- It keeps the servers' addresses, user names, passwords and keys on the phone, encrypted with a key in the Android Keystore. They don't go into any backup, and removing a server deletes them.
+- Only Kinopen can ask it for folders and videos. Android checks that by the signature.
+- Kinopen reads the beginning of the videos in a folder you open to show what they are, except on connections that cost money. Videos you've played appear in Kinopen's list with their address in the add-on, without user name and password.
+- Its permissions: internet, seeing if the connection is one that costs money, and keeping the Wi-Fi awake while a video plays.
 
 ## Contact
 

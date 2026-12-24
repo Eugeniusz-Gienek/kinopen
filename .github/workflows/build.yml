@@ -45,7 +45,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: reports
-          path: app/build/reports
+          path: |
+            app/build/reports
+            network/build/reports
           if-no-files-found: ignore
 
   phone:
@@ -78,6 +80,8 @@ jobs:
           export KINOPEN_STORE_FILE="$(find ~ -name debug.keystore 2> /dev/null | head -n 1)" KINOPEN_STORE_PASSWORD=android
           export KINOPEN_KEY_PASSWORD=android KINOPEN_KEY_ALIAS=androiddebugkey
           ./gradlew --no-daemon assembleRelease
+      - name: Servers for the add-on
+        run: .github/servers.sh
       - name: Play
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -135,6 +139,7 @@ jobs:
         if: steps.key.outputs.there
         run: |
           name=$(sed -n 's/^ *versionName "\(.*\)"$/\1/p' app/build.gradle)
+          addon=$(sed -n 's/^ *versionName "\(.*\)"$/\1/p' network/build.gradle)
           code=$(sed -n 's/^ *versionCode \([0-9]*\)$/\1/p' app/build.gradle)
           if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$name" ]; then
             echo "::error::Tag $GITHUB_REF_NAME doesn't match versionName $name"; exit 1
@@ -150,6 +155,7 @@ jobs:
           suffix=""
           [ "$GITHUB_REF_TYPE" = tag ] || suffix="-${GITHUB_SHA::7}"
           cp app/build/outputs/apk/release/app-release.apk "out/kinopen-${name}${suffix}.apk"
+          cp network/build/outputs/apk/release/network-release.apk "out/kinopen-network-${addon}${suffix}.apk"
           (cd out && sha256sum *.apk > SHA256SUMS)
       - uses: actions/upload-artifact@v4
         if: steps.key.outputs.there

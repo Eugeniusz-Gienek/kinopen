@@ -26,6 +26,8 @@ import java.io.File;
 final class Choices {
     private static final String FILE = "player";
     static final String SOUND_WHEN_LOCKED = "sound_when_locked", TURNS = "turns_with_phone", PHONES_PICKER = "phones_picker", LIBRARY = "library";
+    /** Android never offers "Always" for Kinopen (see MakeDefault) */
+    static final String STUCK = "opens_videos_stuck";
     private static final String SORT = "sort", FOLDER = "folder", WHERE = "where";
 
     private Choices() { }

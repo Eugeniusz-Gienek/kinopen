@@ -1,0 +1,99 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'io.github.eugeniusz_gienek.kinopen.network'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "io.github.eugeniusz_gienek.kinopen.network"
+        // From there on an app can hand over a file that it only fetches while it's read
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName "0.1.0"
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+    }
+
+    // The look, and what Kinopen and its add-on for network videos agree on
+    sourceSets {
+        main {
+            res.srcDirs += ['../common/res']
+            java.srcDirs += ['../common/java']
+        }
+    }
+
+    // Kinopen's key: that's how the two know each other
+    signingConfigs {
+        release {
+            if (System.getenv("KINOPEN_STORE_FILE") != null) {
+                storeFile file(System.getenv("KINOPEN_STORE_FILE"))
+                storePassword System.getenv("KINOPEN_STORE_PASSWORD")
+                keyAlias System.getenv("KINOPEN_KEY_ALIAS")
+                keyPassword System.getenv("KINOPEN_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            if (System.getenv("KINOPEN_STORE_FILE") != null) {
+                signingConfig signingConfigs.release
+            }
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            vcsInfo.include = false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    packaging {
+        resources {
+            excludes += ['META-INF/versions/**', 'META-INF/*.md', 'META-INF/LICENSE*', 'META-INF/NOTICE*', 'META-INF/DEPENDENCIES', 'META-INF/INDEX.LIST',
+                         'META-INF/maven/**', 'org/bouncycastle/**']
+        }
+    }
+
+    lint {
+        textReport true
+    }
+
+    // Encrypted with a key of Google's, nobody else can read it
+    dependenciesInfo {
+        includeInApk = false
+    }
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+dependencies {
+    implementation 'androidx.annotation:annotation:1.9.1'
+    // SFTP (BSD licence)
+    implementation 'com.github.mwiede:jsch:2.28.9'
+    implementation 'org.bouncycastle:bcprov-jdk18on:1.86'
+    // SMB (Apache licence), and asking a server for its shares (BSD licence)
+    implementation 'com.hierynomus:smbj:0.14.0'
+    implementation 'com.rapid7.client:dcerpc:0.12.13'
+    // WebDAV (Apache licence)
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+
+    testImplementation 'junit:junit:4.13.2'
+
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'androidx.test:core:1.6.1'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+}

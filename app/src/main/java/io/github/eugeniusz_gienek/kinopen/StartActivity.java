@@ -25,6 +25,8 @@ import android.view.ViewGroup;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
+import io.github.eugeniusz_gienek.kinopen.common.Contract;
+
 import java.io.File;
 import java.util.List;
 
@@ -53,6 +55,7 @@ public class StartActivity extends Page {
         });
         findViewById(R.id.all_videos).setOnClickListener(v -> startActivity(VideosActivity.all(this)));
         findViewById(R.id.settings).setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
+        findViewById(R.id.network).setOnClickListener(v -> startActivity(NetworkActivity.at(this, null, null)));
         findViewById(R.id.phone).setOnClickListener(v -> startActivity(new Intent(this, PhoneActivity.class)));
         findViewById(R.id.recent_more).setOnClickListener(v -> {
             more = !more;
@@ -103,7 +106,11 @@ public class StartActivity extends Page {
                     v.position > 0 ? getString(R.string.watched_of, Words.time(v.position), Words.time(v.duration)) : Words.time(v.duration));
             TextView facts = row.findViewById(R.id.video_facts);
             facts.setVisibility(View.GONE);
-            Facts.ask(this, v.uri.toString(), v.uri, f -> {
+            // Not each time this page opens: it takes a piece of the video
+            if (Contract.isOurs(v.uri)) {
+                facts.setText(R.string.network_from);
+                facts.setVisibility(View.VISIBLE);
+            } else Facts.ask(this, v.uri.toString(), v.uri, f -> {
                 facts.setText(Words.facts(this, f, 0));
                 facts.setVisibility(f.unreadable() ? View.GONE : View.VISIBLE);
             });
@@ -122,6 +129,7 @@ public class StartActivity extends Page {
     }
 
     private boolean mayRead(Uri uri) {
+        if (Contract.isOurs(uri)) return NetworkActivity.there(this);
         if (ContentResolver.SCHEME_FILE.equals(uri.getScheme())) return uri.getPath() != null && new File(uri.getPath()).canRead();
         for (android.content.UriPermission p : getContentResolver().getPersistedUriPermissions())
             if (p.isReadPermission() && p.getUri().equals(uri)) return true;

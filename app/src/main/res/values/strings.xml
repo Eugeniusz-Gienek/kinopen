@@ -71,6 +71,20 @@
     <string name="compare_normal">Normal</string>
     <string name="compare_text">can you read this? 0123456789</string>
 
+    <!-- Videos on a server. Everything that goes over the network is done by the add-on -->
+    <string name="network">Videos on the network</string>
+    <string name="network_permission">Play videos from your servers</string>
+    <string name="network_permission_about">Look through the folders of the servers in Kinopen Network and play the videos there. Other apps can\'t have it.</string>
+    <string name="network_get_about">Kinopen can play videos from your own server or network drive. That needs a small add-on, because Kinopen itself has no access to the network, and never asks for it.</string>
+    <string name="network_get">Get the add-on</string>
+    <string name="network_no_servers">Add the server or the network drive your videos are on. SFTP, SMB (Windows shares) and WebDAV (Nextcloud) work.</string>
+    <string name="network_add">Add a server</string>
+    <string name="network_servers">Change the servers</string>
+    <string name="network_empty">No videos and no folders here</string>
+    <string name="network_again">Try again</string>
+    <string name="network_from">From the network</string>
+    <string name="network_stranger">This add-on isn\'t from the same place as Kinopen, so Android doesn\'t let the two talk to each other. Install both from the same source.</string>
+
     <!-- Settings of the app -->
     <string name="opens_videos">Open videos with Kinopen</string>
     <string name="opens_videos_on">Yes, also those from other apps</string>
@@ -79,9 +93,9 @@
     <string name="opens_videos_title">Always open videos with Kinopen?</string>
     <string name="opens_videos_how">Android will show you a list of apps. Tap Kinopen there.\n\nThen tap “Always”. If another app is at the top, Android offers that only for this one at first. That\'s fine: tap Kinopen all the same, and Kinopen will ask Android once more.\n\nYou can choose another app at any time in the phone\'s settings.</string>
     <string name="opens_videos_once_title">Almost there</string>
-    <string name="opens_videos_once">That was just for this one time. Android will ask again now. If Kinopen is at the top, tap “Always” there. If it isn\'t, tap Kinopen again, and Kinopen will help you on.</string>
+    <string name="opens_videos_once">That was just for this one time, so Android will ask once more now. If Kinopen is at the top, tap “Always”. If another app is still there, tap Kinopen all the same, and you\'ll get to a way that works.</string>
     <string name="opens_videos_stuck_title">Android holds on to the other app</string>
-    <string name="opens_videos_stuck">Newer Android versions have a bug: an app that opened videos once stays at the top of the list, and “Always” is only offered for that one. There are two ways around it:\n\n1. With a computer and adb: copy the command and run it there. It only changes who opens videos.\n\n2. On the phone: in the settings for all apps, open the menu and choose “Reset app preferences”. Then come back and try again. Android forgets other choices then, too: apps you\'ve switched off, their notifications and permissions you\'ve taken away.</string>
+    <string name="opens_videos_stuck">Newer Android versions have a bug: the first app that ever opened a video stays at the top of the list forever, and “Always” is only offered for that one. Tapping Kinopen more often doesn\'t help. This does:\n\n• With a computer and adb: copy the command and run it there. It only changes who opens videos.\n\n• Without a computer: in the settings for all apps, open the menu and choose “Reset app preferences”, then come back and try again. Android forgets other choices then, too: which apps are switched off, which ones may send notifications, and which permissions you\'ve taken away.</string>
     <string name="opens_videos_copy">Copy the command</string>
     <string name="opens_videos_apps">Settings for all apps</string>
     <string name="opens_videos_no_settings">Please open the phone\'s settings yourself</string>
@@ -197,6 +211,7 @@
     <string name="no_picture">This video\'s picture (%s) can\'t be played on this phone.</string>
     <string name="problem_title">This video can\'t be played</string>
     <string name="problem_gone">The file isn\'t there anymore, or Kinopen isn\'t allowed to read it. Open it again from where it is.</string>
+    <string name="problem_network">The server doesn\'t answer anymore. Check the connection and try again.</string>
     <string name="problem_damaged">The file is damaged, or it isn\'t a kind of video this player knows.</string>
     <string name="problem_decoder">This phone has no decoder that can deal with it.</string>
     <string name="problem_other">Something went wrong: %s</string>

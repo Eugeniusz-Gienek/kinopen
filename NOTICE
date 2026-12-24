@@ -4,3 +4,6 @@ Copyright 2026 Eugeniusz-Gienek
 Kinopen's software decoders contain parts of FFmpeg (https://ffmpeg.org), Copyright (c) 2000-2026 the FFmpeg developers,
 under the GNU Lesser General Public License 2.1 or later: see native/LICENSE-FFmpeg.txt. native/build.sh says which
 version, fetches its source code and builds the library from it, so it can be changed and built again.
+
+The add-on Kinopen Network contains JSch, SMBJ, SMBJ-RPC, OkHttp, Bouncy Castle and others: see
+network/src/main/res/raw/licences.txt for their copyright notices and licences.

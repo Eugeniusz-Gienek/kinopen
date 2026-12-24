@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Kinopen Network</string>
+    <string name="permission">Play videos from your servers</string>
+    <string name="permission_about">For Kinopen: look through the folders of the servers in Kinopen Network and play the videos there. Other apps can\'t have it.</string>
+
+    <!-- The servers -->
+    <string name="about">Plays videos from your own server or network drive in Kinopen. This app only goes to the servers you add here, and nowhere else.</string>
+    <string name="no_kinopen">Kinopen isn\'t on this phone yet. This is just an add-on for it.</string>
+    <string name="servers">Servers</string>
+    <string name="no_servers">None yet.</string>
+    <string name="add_server">Add a server</string>
+    <string name="open_kinopen">Open Kinopen</string>
+    <string name="licences">Open source parts</string>
+    <string name="close">Close</string>
+    <string name="version">Version %s</string>
+
+    <!-- One of them -->
+    <string name="change_server">Change the server</string>
+    <string name="back">Back</string>
+    <string name="kind_sftp">SFTP: any computer with SSH</string>
+    <string name="kind_smb">SMB: Windows shares, most network drives</string>
+    <string name="kind_dav">WebDAV: Nextcloud and others</string>
+    <string name="address">Address</string>
+    <string name="address_hint">192.168.0.10 or a name</string>
+    <string name="address_hint_dav">https://cloud.example.com/remote.php/dav/files/me</string>
+    <string name="address_open">Without https the password goes through the network readable. At home that may be fine, over the internet it isn\'t.</string>
+    <string name="address_missing">The address is missing.</string>
+    <string name="port">Port</string>
+    <string name="port_hint">%d, if you don\'t know</string>
+    <string name="user">User name</string>
+    <string name="password">Password</string>
+    <string name="key_use">Use a key file…</string>
+    <string name="key_remove">Don\'t use the key “%s” anymore</string>
+    <string name="key_wrong">That isn\'t a private key. It\'s usually called id_ed25519 or id_rsa, without .pub at the end.</string>
+    <string name="key_no_picker">There\'s no app on this phone to pick files with.</string>
+    <string name="passphrase">Passphrase of the key, if it has one</string>
+    <string name="folder">Start in this folder</string>
+    <string name="folder_hint_sftp">Empty: your own folder</string>
+    <string name="folder_hint_smb">Empty: all shares</string>
+    <string name="name">Name for the list</string>
+    <string name="connect">Connect and save</string>
+    <string name="connecting">Connecting…</string>
+    <string name="cancel">Cancel</string>
+    <string name="remove_server">Remove this server</string>
+    <string name="remove_title">Remove “%s”?</string>
+    <string name="remove_about">Kinopen forgets how to get there, with the password and the key. Nothing happens to the videos on it.</string>
+    <string name="remove">Remove</string>
+    <string name="identity_title">Is this your server?</string>
+    <string name="identity_about">%1$s says it\'s this one:\n\n%2$s\n\nIf you can, compare that with the server\'s own fingerprint (ssh-keygen -lf on the server shows it). From now on Kinopen only accepts this one there.</string>
+    <string name="identity_right">Yes, connect</string>
+
+    <!-- What can go wrong -->
+    <string name="problem_reach">The server doesn\'t answer. Is it on, is the address right, and are you in the same network?</string>
+    <string name="problem_login">The server doesn\'t accept this user name and password.</string>
+    <string name="problem_key">The server doesn\'t accept this key, or its passphrase is wrong.</string>
+    <string name="problem_new_identity">This server is new. Open it in Kinopen Network once.</string>
+    <string name="problem_other_identity">Another server answers at this address than before (%s). If it was set up again, remove it here and add it again. If not, somebody may be in between.</string>
+    <string name="problem_gone">That isn\'t there anymore.</string>
+    <string name="problem_denied">This user isn\'t allowed to see that.</string>
+    <string name="problem_no_shares">The server doesn\'t tell which shares it has. Write the name of the share into “Start in this folder”.</string>
+    <string name="problem_no_jumping">This server can only send whole files, so jumping around in a video doesn\'t work.</string>
+    <string name="problem_other">It didn\'t work: %s</string>
+</resources>

@@ -33,7 +33,7 @@
 #define JAVA(result, name) JNIEXPORT result JNICALL Java_io_github_eugeniusz_1gienek_kinopen_Soft_##name
 
 /* What went wrong, the same numbers are in Soft.java */
-enum { SHOWN = 0, NO_GRAPHICS = -1, NO_SURFACE = -2, UNKNOWN_PIXELS = -3, NOT_SHOWN = -4 };
+enum { SHOWN = 0, NO_GRAPHICS = -1, NO_SURFACE = -2, UNKNOWN_PIXELS = -3 };
 
 /* As in Soft.java */
 #define NOT_YET INT64_MIN
@@ -296,7 +296,11 @@ JAVA(jint, show)(JNIEnv *env, jclass c, jlong screen, jobject surface, jlong pic
     if (time && s->when) s->when(s->display, s->surface, time);
     EGLuint64KHR number = 0;
     int follow = due && s->telling && s->number(s->display, s->surface, &number);
-    if (!eglSwapBuffers(s->display, s->surface)) return NOT_SHOWN;
+    if (!eglSwapBuffers(s->display, s->surface)) {
+        // It went away in the middle of drawing, or it has to be set up again
+        leave(s);
+        return NO_SURFACE;
+    }
     if (follow) {
         if (s->count == WAITING) memmove(s->sent, s->sent + 1, --s->count * sizeof *s->sent);
         s->sent[s->count].number = number;

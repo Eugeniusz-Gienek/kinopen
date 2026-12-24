@@ -55,7 +55,10 @@ public class SettingsActivity extends Page {
         if (Choices.on(this, Choices.LIBRARY)) Library.of(this).open();
         show();
         if (!OpensVideos.onlyOnce(this)) return;
-        if (OpensVideos.stuck()) stuck();
+        if (OpensVideos.stuck()) {
+            Choices.set(this, Choices.STUCK, true);
+            stuck();
+        }
         else askWhoOpensVideos(R.string.opens_videos_once_title, R.string.opens_videos_once);
     }
 
@@ -130,10 +133,13 @@ public class SettingsActivity extends Page {
 
     private void opensVideos() {
         boolean kinopen = OpensVideos.kinopen(this);
+        if (kinopen) Choices.set(this, Choices.STUCK, false);
         String another = kinopen ? null : OpensVideos.another(this);
         setting(getString(R.string.opens_videos), kinopen ? getString(R.string.opens_videos_on)
                 : another != null ? getString(R.string.opens_videos_another, another) : getString(R.string.opens_videos_asks), null, () -> {
-            if (!kinopen) askWhoOpensVideos(R.string.opens_videos_title, R.string.opens_videos_how);
+            // No use in tapping through the question again
+            if (!kinopen && Choices.on(this, Choices.STUCK)) stuck();
+            else if (!kinopen) askWhoOpensVideos(R.string.opens_videos_title, R.string.opens_videos_how);
         });
     }
 
@@ -150,16 +156,18 @@ public class SettingsActivity extends Page {
         new AlertDialog.Builder(this)
                 .setTitle(R.string.opens_videos_stuck_title)
                 .setMessage(R.string.opens_videos_stuck)
-                .setPositiveButton(R.string.opens_videos_apps, (d, which) -> {
+                .setPositiveButton(R.string.opens_videos_copy, (d, which) -> {
+                    ClipboardManager board = getSystemService(ClipboardManager.class);
+                    if (board != null) board.setPrimaryClip(ClipData.newPlainText("adb", MakeDefault.COMMAND));
+                })
+                .setNeutralButton(R.string.opens_videos_apps, (d, which) -> {
+                    // After that it's worth another try
+                    Choices.set(this, Choices.STUCK, false);
                     try {
                         startActivity(new Intent(Settings.ACTION_APPLICATION_SETTINGS));
                     } catch (ActivityNotFoundException e) {
                         Toast.makeText(this, R.string.opens_videos_no_settings, Toast.LENGTH_LONG).show();
                     }
-                })
-                .setNeutralButton(R.string.opens_videos_copy, (d, which) -> {
-                    ClipboardManager board = getSystemService(ClipboardManager.class);
-                    if (board != null) board.setPrimaryClip(ClipData.newPlainText("adb", MakeDefault.COMMAND));
                 })
                 .setNegativeButton(R.string.cancel, null)
                 .show();

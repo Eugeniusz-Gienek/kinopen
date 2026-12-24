@@ -431,6 +431,8 @@ public class PlayerActivity extends Activity implements Touches.Does {
             case PlaybackException.ERROR_CODE_IO_NO_PERMISSION:
             case PlaybackException.ERROR_CODE_IO_UNSPECIFIED:
                 return getString(R.string.problem_gone);
+            case PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED:
+                return getString(R.string.problem_network);
             case PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED:
             case PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED:
             case PlaybackException.ERROR_CODE_IO_READ_POSITION_OUT_OF_RANGE:

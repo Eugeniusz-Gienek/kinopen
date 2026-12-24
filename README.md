@@ -14,18 +14,31 @@ Some phones have a 4K screen but run it in a lower mode to save power, and most 
 - **Hardware decoders first**, software only when there's no other way. Kinopen brings some of its own (FFmpeg) for what the phone doesn't take: DTS, AC-3 and TrueHD sound, H.264 in 4:4:4 or 10 bits, old formats
 - **Sound delay per Bluetooth device** (or one for all of them), never per video. Plus one for the 4K mode, where the screen itself takes a little longer
 - **Pictures on time**: where the phone tells when a picture really was on the screen, late ones are sent earlier
+- **Plays from your own server or network drive** (SFTP, SMB, WebDAV) with a small add-on, see below
 - Double tap to jump, hold for double speed, drag down for a small window
 - Turns with the phone if you want it to
 - Says it when a part of a video can't be played, with a report you can copy
 
 It has no internet permission, no ads and no accounts. It asks to see your videos only for its own file browser, and you can use the phone's instead. See [PRIVACY.md](PRIVACY.md).
 
+## Videos on the network
+
+Kinopen can't go online, and that stays like this. If you want to play videos from a server, install the add-on **Kinopen Network** next to it. It has the internet permission, goes only to the servers you add, and gives what's on them to Kinopen and to no other app.
+
+- **SFTP**: any computer with SSH, with a password, a key file or neither. It shows you the server's fingerprint the first time and refuses any other one from then on
+- **SMB**: Windows shares, Samba, most network drives
+- **WebDAV**: Nextcloud, rclone and others
+
+Passwords and keys are encrypted with a key that stays in the phone's own safe (Android Keystore). It reads ahead, and gets over a Wi-Fi that's gone for a moment.
+
+Both have to come from the same place, because Android only lets them talk to each other when they have the same signature. The add-on needs Android 8 or newer.
+
 ## Building
 
-`./gradlew assembleDebug`, or open the folder in Android Studio.
+`./gradlew assembleDebug`, or open the folder in Android Studio. `app` is Kinopen, `network` is the add-on, and `common` is what both have.
 
 That's without Kinopen's own decoders. `native/build.sh` builds them first (Linux, needs the Android NDK), and the app takes them along.
 
 ## Licence
 
-[Apache License 2.0](LICENSE.txt). The software decoders contain parts of FFmpeg under the [LGPL 2.1 or later](native/LICENSE-FFmpeg.txt)
+[Apache License 2.0](LICENSE.txt). The software decoders contain parts of FFmpeg under the [LGPL 2.1 or later](native/LICENSE-FFmpeg.txt). What the add-on uses is listed [here](network/src/main/res/raw/licences.txt)

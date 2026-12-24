@@ -97,7 +97,7 @@ public class PlayerService extends MediaSessionService {
     public void onCreate() {
         super.onCreate();
         player = new ExoPlayer.Builder(this, renderers = new Renderers(this))
-                .setMediaSourceFactory(new DefaultMediaSourceFactory(this, new Files()))
+                .setMediaSourceFactory(new DefaultMediaSourceFactory(Reading.from(this), new Files()))
                 .setAudioAttributes(new AudioAttributes.Builder().setUsage(C.USAGE_MEDIA)
                                             .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
                 .setHandleAudioBecomingNoisy(true)
@@ -195,6 +195,8 @@ public class PlayerService extends MediaSessionService {
     }
 
     private final Player.Listener listener = new Player.Listener() {
+        private long takenAway = -10_000;
+
         @Override
         public void onIsPlayingChanged(boolean isPlaying) {
             main.removeCallbacks(noting);
@@ -213,6 +215,13 @@ public class PlayerService extends MediaSessionService {
         @Override
         public void onPlayerError(@NonNull PlaybackException e) {
             switch (e.errorCode) {
+                case PlaybackException.ERROR_CODE_DECODING_RESOURCES_RECLAIMED:
+                    // Another app needed it more, or Android's own part of it has started over. Not again and again, though
+                    if (SystemClock.elapsedRealtime() - takenAway < 10_000) return;
+                    takenAway = SystemClock.elapsedRealtime();
+                    Now.INSTANCE.note("the phone took the decoder away: once more");
+                    player.prepare();
+                    return;
                 case PlaybackException.ERROR_CODE_DECODER_INIT_FAILED:
                 case PlaybackException.ERROR_CODE_DECODING_FAILED:
                 case PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES:

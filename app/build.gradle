@@ -10,9 +10,17 @@ android {
         applicationId "io.github.eugeniusz_gienek.kinopen"
         minSdk 24
         targetSdk 36
-        versionCode 8
-        versionName "0.5.1"
+        versionCode 9
+        versionName "0.6.0"
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+    }
+
+    // The look, and what Kinopen and its add-on for network videos agree on
+    sourceSets {
+        main {
+            res.srcDirs += ['../common/res']
+            java.srcDirs += ['../common/java']
+        }
     }
 
     signingConfigs {

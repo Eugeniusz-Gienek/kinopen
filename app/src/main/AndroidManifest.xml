@@ -10,11 +10,20 @@
     <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
     <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
-    <!-- The player library asks for it; Kinopen plays files on the phone and never goes online -->
+    <!-- Videos from the network come from an add-on that only talks to Kinopen. The same is in there, so it doesn't matter
+         which one comes first. Only apps with the same signature get it -->
+    <permission
+        android:name="io.github.eugeniusz_gienek.kinopen.NETWORK"
+        android:description="@string/network_permission_about"
+        android:label="@string/network_permission"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="io.github.eugeniusz_gienek.kinopen.NETWORK" />
+    <!-- The player library asks for it; Kinopen itself never goes online -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
     <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
 
     <queries>
+        <package android:name="io.github.eugeniusz_gienek.kinopen.network" />
         <!-- To see which app opens videos now -->
         <intent>
             <action android:name="android.intent.action.VIEW" />
@@ -69,6 +78,11 @@
             android:name=".SettingsActivity"
             android:exported="false"
             android:label="@string/settings" />
+
+        <activity
+            android:name=".NetworkActivity"
+            android:exported="false"
+            android:label="@string/network" />
 
         <activity
             android:name=".WhereActivity"

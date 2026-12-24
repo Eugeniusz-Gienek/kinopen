@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Is it a connection that costs money? Then Kinopen doesn't look into every video of a folder -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Keeps the Wi-Fi awake while a video plays -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <!-- The same in Kinopen, so it doesn't matter which one comes first. Only apps with the same signature get it -->
+    <permission
+        android:name="io.github.eugeniusz_gienek.kinopen.NETWORK"
+        android:description="@string/permission_about"
+        android:label="@string/permission"
+        android:protectionLevel="signature" />
+
+    <queries>
+        <package android:name="io.github.eugeniusz_gienek.kinopen" />
+    </queries>
+
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <uses-feature android:name="android.hardware.wifi" android:required="false" />
+
+    <application
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/no_backup"
+        android:enableOnBackInvokedCallback="true"
+        android:fullBackupContent="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:networkSecurityConfig="@xml/network"
+        android:supportsRtl="true"
+        android:theme="@style/Kinopen"
+        tools:targetApi="36">
+
+        <activity
+            android:name=".StartActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".ServerActivity"
+            android:exported="true"
+            android:label="@string/add_server"
+            android:permission="io.github.eugeniusz_gienek.kinopen.NETWORK"
+            android:windowSoftInputMode="adjustResize" />
+
+        <provider
+            android:name=".Shares"
+            android:authorities="io.github.eugeniusz_gienek.kinopen.network"
+            android:exported="true"
+            android:permission="io.github.eugeniusz_gienek.kinopen.NETWORK" />
+    </application>
+</manifest>

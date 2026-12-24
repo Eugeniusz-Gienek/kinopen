@@ -82,7 +82,7 @@ final class Facts {
     /** Not on the main thread. A file that can't be read has no facts, which is one, too */
     static Facts read(Context context, Uri uri) {
         try (MetadataRetriever r = new MetadataRetriever.Builder(context, MediaItem.fromUri(uri))
-                .setMediaSourceFactory(new DefaultMediaSourceFactory(context, Files.forFacts())).build()) {
+                .setMediaSourceFactory(new DefaultMediaSourceFactory(Reading.from(context), Files.forFacts())).build()) {
             ListenableFuture<TrackGroupArray> tracks = r.retrieveTrackGroups();
             ListenableFuture<Long> length = r.retrieveDurationUs();
             return of(context, tracks.get(WAIT_S, TimeUnit.SECONDS), length.get(WAIT_S, TimeUnit.SECONDS));

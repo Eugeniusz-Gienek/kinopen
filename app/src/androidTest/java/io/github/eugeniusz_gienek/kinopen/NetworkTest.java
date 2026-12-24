@@ -1,0 +1,224 @@
+/*
+ * Copyright 2026 Eugeniusz-Gienek
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package io.github.eugeniusz_gienek.kinopen;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+import android.app.Activity;
+import android.app.Instrumentation;
+import android.content.Context;
+import android.content.Intent;
+import android.graphics.Bitmap;
+import android.net.Uri;
+import android.os.SystemClock;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ListView;
+import android.widget.TextView;
+
+import androidx.test.ext.junit.runners.AndroidJUnit4;
+import androidx.test.platform.app.InstrumentationRegistry;
+
+import org.junit.After;
+import org.junit.Assume;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.Callable;
+
+/** With the add-on, and the servers its own tests have added (FormTest) */
+@RunWith(AndroidJUnit4.class)
+public class NetworkTest {
+    private final Instrumentation on = InstrumentationRegistry.getInstrumentation();
+    private final Context app = on.getTargetContext();
+    private final List<Activity> open = new ArrayList<>();
+    private Activity activity;
+
+    @Before
+    public void isThere() {
+        Assume.assumeTrue("Without the add-on", NetworkActivity.there(app));
+        app.getSharedPreferences("recent", Context.MODE_PRIVATE).edit().clear().commit();
+    }
+
+    @After
+    public void finish() {
+        java.util.Collections.reverse(open);
+        on.runOnMainSync(() -> open.forEach(Activity::finish));
+        on.waitForIdleSync();
+    }
+
+    private <T> T main(Callable<T> what) throws Exception {
+        List<T> got = new ArrayList<>();
+        Exception[] e = new Exception[1];
+        on.runOnMainSync(() -> {
+            try {
+                got.add(what.call());
+            } catch (Exception x) {
+                e[0] = x;
+            }
+        });
+        if (e[0] != null) throw e[0];
+        return got.get(0);
+    }
+
+    private void until(String what, Callable<Boolean> happens) throws Exception {
+        for (int n = 0; n < 200; n++) {
+            if (main(happens)) return;
+            Thread.sleep(200);
+        }
+        picture("failed-network");
+        throw new AssertionError("Didn't happen: " + what + "\n" + main(() -> texts(activity.getWindow().getDecorView())) + "\n"
+                                 + String.join("\n", main(Now.INSTANCE::events)));
+    }
+
+    private static String texts(View v) {
+        if (v.getVisibility() != View.VISIBLE) return "";
+        if (v instanceof TextView) return ((TextView) v).getText() + "\n";
+        StringBuilder all = new StringBuilder();
+        if (v instanceof ViewGroup) for (int n = 0; n < ((ViewGroup) v).getChildCount(); n++) all.append(texts(((ViewGroup) v).getChildAt(n)));
+        return all.toString();
+    }
+
+    private void picture(String name) throws Exception {
+        Thread.sleep(1200);
+        Bitmap b = null;
+        for (int k = 0; k < 5 && b == null; k++) b = on.getUiAutomation().takeScreenshot();
+        File dir = new File(app.getExternalFilesDir(null), "pictures");
+        if (b == null || (!dir.exists() && !dir.mkdirs())) return;
+        try (OutputStream o = new FileOutputStream(new File(dir, name + ".jpg"))) {
+            b.compress(Bitmap.CompressFormat.JPEG, 60, o);
+        }
+    }
+
+    private void start(Intent i) {
+        activity = on.startActivitySync(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        open.add(activity);
+    }
+
+    /** Taps what's called like that in the list, and waits for the page it leads to */
+    private void into(String name, Class<? extends Activity> to) throws Exception {
+        until(name, () -> texts(activity.findViewById(R.id.videos)).contains(name + "\n"));
+        Instrumentation.ActivityMonitor next = on.addMonitor(to.getName(), null, false);
+        assertTrue(main(() -> {
+            ListView list = activity.findViewById(R.id.videos);
+            for (int n = 0; n < list.getChildCount(); n++)
+                if (texts(list.getChildAt(n)).startsWith(name + "\n") || texts(list.getChildAt(n)).contains("\n" + name + "\n"))
+                    return list.performItemClick(list.getChildAt(n), list.getFirstVisiblePosition() + n, 0);
+            return false;
+        }));
+        activity = on.waitForMonitorWithTimeout(next, 15_000);
+        on.removeMonitor(next);
+        assertTrue(name, activity != null);
+        open.add(activity);
+    }
+
+    private void plays() throws Exception {
+        until("the picture", () -> {
+            String all = String.join("\n", Now.INSTANCE.events());
+            return all.contains("first picture shown") && all.contains("ready") && !all.contains("stopped");
+        });
+    }
+
+    @Test
+    public void playsFromAllServers() throws Exception {
+        StringBuilder kept = new StringBuilder();
+        for (String server : new String[]{"Basement", "Cloud", "10.0.2.2"}) {
+            boolean first = kept.length() == 0;
+            start(new Intent(app, StartActivity.class));
+            Instrumentation.ActivityMonitor next = on.addMonitor(NetworkActivity.class.getName(), null, false);
+            on.runOnMainSync(() -> activity.findViewById(R.id.network).performClick());
+            activity = on.waitForMonitorWithTimeout(next, 10_000);
+            on.removeMonitor(next);
+            open.add(activity);
+            until("the servers", () -> texts(activity.findViewById(R.id.videos)).contains(server + "\n"));
+            if (first) picture("50-servers");
+
+            into(server, NetworkActivity.class);
+            until("the folders", () -> texts(activity.findViewById(R.id.videos)).contains("Clips\n"));
+            String all = main(() -> texts(activity.findViewById(R.id.videos)));
+            assertTrue(all, all.contains("big.mkv") && !all.contains("notes.txt") && !all.contains("hidden"));
+            if (first) picture("51-folder");
+
+            into("Clips", NetworkActivity.class);
+            // Without playing it: it only takes the beginning
+            until("details", () -> texts(activity.findViewById(R.id.videos)).contains("1280×536"));
+            if (first) picture("52-clips");
+            into("wide.mp4", PlayerActivity.class);
+            plays();
+            if (first) picture("53-playing");
+            // Far ahead and back, as fast as somebody can tap
+            for (int n = 0; n < 6; n++) {
+                boolean ahead = n < 3;
+                on.runOnMainSync(() -> ((PlayerActivity) activity).jump(ahead, 1));
+                SystemClock.sleep(150);
+            }
+            SystemClock.sleep(1000);
+            plays();
+
+            Recent.Video v = main(() -> Recent.all(app).get(0));
+            assertEquals("wide.mp4", v.name);
+            assertTrue(v.uri.toString(), io.github.eugeniusz_gienek.kinopen.common.Contract.isFile(v.uri));
+            kept.append(v.uri).append('\n');
+            finish();
+            open.clear();
+        }
+
+        // Those from the network are among the last ones, too, and lead back there
+        start(new Intent(app, StartActivity.class));
+        until("the last ones", () -> texts(activity.getWindow().getDecorView()).contains(app.getString(R.string.network_from)));
+        picture("54-last-ones");
+        // For the release build (.github/play-on-phone.sh)
+        try (OutputStream o = new FileOutputStream(new File(app.getExternalFilesDir(null), "network.txt"))) {
+            o.write(kept.toString().getBytes(StandardCharsets.UTF_8));
+        }
+    }
+
+    /** A name with everything that could go wrong in an address */
+    @Test
+    public void playsOddNames() throws Exception {
+        for (String server : new String[]{"Basement", "Cloud", "10.0.2.2"}) {
+            start(NetworkActivity.at(app, null, null));
+            into(server, NetworkActivity.class);
+            into("Żółć & Co #1 100% [4K]", NetworkActivity.class);
+            into("Ünï + çödé; 50%20 it's.mp4", PlayerActivity.class);
+            plays();
+            finish();
+            open.clear();
+        }
+    }
+
+    @Test
+    public void saysWhenItsGone() throws Exception {
+        start(NetworkActivity.at(app, null, null));
+        until("the servers", () -> texts(activity.findViewById(R.id.videos)).contains("Cloud\n"));
+        finish();
+        open.clear();
+        Uri nowhere = io.github.eugeniusz_gienek.kinopen.common.Contract.server("no-such-server");
+        start(NetworkActivity.at(app, nowhere, "Old one"));
+        until("the reason", () -> activity.findViewById(R.id.message).isShown());
+        assertFalse(main(() -> texts(activity.findViewById(R.id.message_part))).isEmpty());
+        picture("55-gone");
+    }
+}
