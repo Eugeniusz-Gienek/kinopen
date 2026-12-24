@@ -5,5 +5,8 @@ Kinopen's software decoders contain parts of FFmpeg (https://ffmpeg.org), Copyri
 under the GNU Lesser General Public License 2.1 or later: see native/LICENSE-FFmpeg.txt. native/build.sh says which
 version, fetches its source code and builds the library from it, so it can be changed and built again.
 
-The add-on Kinopen Network contains JSch, SMBJ, SMBJ-RPC, OkHttp, Bouncy Castle and others: see
+The add-on Kinopen Network contains libnfs (https://github.com/sahlberg/libnfs), Copyright (c) Ronnie Sahlberg and others,
+under the GNU Lesser General Public License 2.1 or later: see network/native/LICENSE-libnfs.txt. It's a library of its own
+there, and network/native/build.sh says which version, fetches its source code and builds it, so it can be changed and
+exchanged. The add-on also contains JSch, SMBJ, SMBJ-RPC, OkHttp, Bouncy Castle and others: see
 network/src/main/res/raw/licences.txt for their copyright notices and licences.

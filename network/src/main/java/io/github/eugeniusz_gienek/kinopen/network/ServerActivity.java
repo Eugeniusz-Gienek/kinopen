@@ -78,7 +78,7 @@ public class ServerActivity extends Page {
         if (fresh) server = new Server();
         ((TextView) findViewById(R.id.title)).setText(fresh ? R.string.add_server : R.string.change_server);
         if (state == null) {
-            kind.check(Server.SMB.equals(server.kind) ? R.id.kind_smb : Server.DAV.equals(server.kind) ? R.id.kind_dav : R.id.kind_sftp);
+            kind.check(Server.SMB.equals(server.kind) ? R.id.kind_smb : Server.NFS.equals(server.kind) ? R.id.kind_nfs : Server.DAV.equals(server.kind) ? R.id.kind_dav : R.id.kind_sftp);
             address.setText(server.address);
             port.setText(server.port > 0 ? String.valueOf(server.port) : "");
             user.setText(server.user);
@@ -90,6 +90,7 @@ public class ServerActivity extends Page {
             server.key = state.getString("key", "");
             server.keyName = state.getString("keyName", "");
         }
+        findViewById(R.id.kind_nfs).setVisibility(Nfs.THERE ? View.VISIBLE : View.GONE);
         kind.setOnCheckedChangeListener((g, id) -> show());
         address.addTextChangedListener(new TextWatcher() {
             @Override
@@ -130,15 +131,19 @@ public class ServerActivity extends Page {
 
     private String chosen() {
         int id = kind.getCheckedRadioButtonId();
-        return id == R.id.kind_smb ? Server.SMB : id == R.id.kind_dav ? Server.DAV : Server.SFTP;
+        return id == R.id.kind_smb ? Server.SMB : id == R.id.kind_nfs ? Server.NFS : id == R.id.kind_dav ? Server.DAV : Server.SFTP;
     }
 
     /** Each kind has its own questions */
     private void show() {
         String k = chosen();
-        boolean dav = Server.DAV.equals(k), sftp = Server.SFTP.equals(k), key = !server.key.isEmpty();
+        boolean dav = Server.DAV.equals(k), sftp = Server.SFTP.equals(k), nfs = Server.NFS.equals(k), key = !server.key.isEmpty();
         address.setHint(dav ? R.string.address_hint_dav : R.string.address_hint);
-        port.setHint(getString(R.string.port_hint, Server.SMB.equals(k) ? 445 : 22));
+        port.setHint(getString(R.string.port_hint, Server.SMB.equals(k) ? 445 : nfs ? 2049 : 22));
+        ((TextView) findViewById(R.id.user_label)).setText(nfs ? R.string.user_id : R.string.user);
+        user.setHint(nfs ? getString(R.string.user_id_hint) : null);
+        findViewById(R.id.password_part).setVisibility(nfs ? View.GONE : View.VISIBLE);
+        findViewById(R.id.nfs_about).setVisibility(nfs ? View.VISIBLE : View.GONE);
         folder.setHint(sftp ? R.string.folder_hint_sftp : R.string.folder_hint_smb);
         findViewById(R.id.port_part).setVisibility(dav ? View.GONE : View.VISIBLE);
         findViewById(R.id.folder_part).setVisibility(dav ? View.GONE : View.VISIBLE);
@@ -224,7 +229,7 @@ public class ServerActivity extends Page {
             s.folder = text(folder);
             s.typed(text(address));
         }
-        s.password = password.getText().toString();
+        s.password = Server.NFS.equals(s.kind) ? "" : password.getText().toString();
         s.name = text(name);
         if (Server.SFTP.equals(s.kind)) {
             s.key = server.key;
@@ -241,7 +246,13 @@ public class ServerActivity extends Page {
             address.requestFocus();
             return;
         }
-        tryIt(filled());
+        Server s = filled();
+        if (Server.NFS.equals(s.kind) && !Nfs.isWho(s.user)) {
+            say(getString(R.string.user_id_wrong));
+            user.requestFocus();
+            return;
+        }
+        tryIt(s);
     }
 
     private void tryIt(Server s) {

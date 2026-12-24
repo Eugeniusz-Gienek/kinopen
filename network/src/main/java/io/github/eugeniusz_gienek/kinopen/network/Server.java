@@ -30,12 +30,12 @@ import java.util.UUID;
 
 /** How to get to a server, with everything it wants to know */
 final class Server {
-    static final String SFTP = "sftp", SMB = "smb", DAV = "webdav";
+    static final String SFTP = "sftp", SMB = "smb", DAV = "webdav", NFS = "nfs";
 
     String id = UUID.randomUUID().toString(), kind = SFTP, name = "", address = "", user = "", password = "";
     /** 0: the usual one */
     int port;
-    /** For SFTP: the content of a key file, what it's called, and the passphrase that opens it */
+    /** For NFS the user is a number, or two with the group: "1000:100". For SFTP: the content of a key file, what it's called, and the passphrase that opens it */
     String key = "", keyName = "", passphrase = "";
     /** Where to start. Empty: the user's own folder, or all there is */
     String folder = "";
@@ -66,7 +66,7 @@ final class Server {
     }
 
     int realPort() {
-        return port > 0 ? port : SMB.equals(kind) ? 445 : 22;
+        return port > 0 ? port : SMB.equals(kind) ? 445 : NFS.equals(kind) ? 2049 : 22;
     }
 
     String title() {
@@ -108,11 +108,13 @@ final class Server {
             if (port == 0) port = Integer.parseInt(a.substring(at + 1));
             a = a.substring(0, at);
         }
+        // "nas:/srv/videos", as it's written for NFS
+        if (a.endsWith(":") && a.indexOf(':') == a.length() - 1) a = a.substring(0, a.length() - 1);
         if (a.startsWith("[") && a.endsWith("]")) a = a.substring(1, a.length() - 1);
         address = a;
         // With SFTP it's from the top of the server, with SMB it starts with the share
         String path = join(rest, "");
-        if (folder.isEmpty() && !path.isEmpty()) folder = SFTP.equals(kind) ? "/" + path : path;
+        if (folder.isEmpty() && !path.isEmpty()) folder = SFTP.equals(kind) || NFS.equals(kind) ? "/" + path : path;
     }
 
     /** Always the same for the same address and user, and nobody can tell from it which ones they are */
@@ -130,7 +132,7 @@ final class Server {
     /** The same from the top, or null if one has to ask the server for that */
     @Nullable
     String start() {
-        return DAV.equals(kind) ? null : SMB.equals(kind) ? "/" + join(folder, "") : folder.startsWith("/") ? clean(folder) : null;
+        return DAV.equals(kind) ? null : SMB.equals(kind) ? "/" + join(folder, "") : NFS.equals(kind) ? clean(folder) : folder.startsWith("/") ? clean(folder) : null;
     }
 
     /** From the top: "/srv/videos" for "/srv//clips/../videos/", and "/" for the top itself */

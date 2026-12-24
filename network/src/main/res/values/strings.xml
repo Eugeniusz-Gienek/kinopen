@@ -20,6 +20,7 @@
     <string name="back">Back</string>
     <string name="kind_sftp">SFTP: any computer with SSH</string>
     <string name="kind_smb">SMB: Windows shares, most network drives</string>
+    <string name="kind_nfs">NFS: Linux servers, many network drives</string>
     <string name="kind_dav">WebDAV: Nextcloud and others</string>
     <string name="address">Address</string>
     <string name="address_hint">192.168.0.10 or a name</string>
@@ -29,6 +30,10 @@
     <string name="port">Port</string>
     <string name="port_hint">%d, if you don\'t know</string>
     <string name="user">User name</string>
+    <string name="user_id">User ID</string>
+    <string name="user_id_hint">Empty: nobody. Or a number, like 1000</string>
+    <string name="user_id_wrong">The user ID has to be a number, like 1000, or two of them for user and group, like 1000:100.</string>
+    <string name="nfs_about">NFS doesn\'t ask for a password: the server lets in whoever comes from an address it knows. On Linux the export also needs the option “insecure”, or it only lets in computers and no phones.</string>
     <string name="password">Password</string>
     <string name="key_use">Use a key file…</string>
     <string name="key_remove">Don\'t use the key “%s” anymore</string>
@@ -61,6 +66,7 @@
     <string name="problem_other_identity">Another server answers at this address than before (%s). If it was set up again, remove it here and add it again. If not, somebody may be in between.</string>
     <string name="problem_gone">That isn\'t there anymore.</string>
     <string name="problem_denied">This user isn\'t allowed to see that.</string>
+    <string name="problem_not_let_in">The server doesn\'t let this phone in. Its address has to be allowed for that export, and on Linux the export needs the option “insecure” in /etc/exports (then run exportfs -ra).</string>
     <string name="problem_no_shares">The server doesn\'t tell which shares it has. Write the name of the share into “Start in this folder”.</string>
     <string name="problem_no_jumping">This server can only send whole files, so jumping around in a video doesn\'t work.</string>
     <string name="problem_other">It didn\'t work: %s</string>

@@ -141,21 +141,21 @@ public class FormTest {
         String kept = new String(Files.readAllBytes(new File(app.getNoBackupFilesDir(), "servers").toPath()), StandardCharsets.ISO_8859_1);
         for (String secret : new String[]{"tester", "opens it", "PRIVATE", "Big box"}) assertFalse(secret, kept.contains(secret));
 
-        // SMB and WebDAV
-        for (int kind : new int[]{R.id.kind_smb, R.id.kind_dav}) {
-            boolean dav = kind == R.id.kind_dav;
+        // The others
+        for (int kind : new int[]{R.id.kind_smb, R.id.kind_dav, R.id.kind_nfs}) {
+            boolean dav = kind == R.id.kind_dav, nfs = kind == R.id.kind_nfs;
             Activity f = on.startActivitySync(new Intent(app, ServerActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             on.runOnMainSync(() -> ((RadioGroup) f.findViewById(R.id.kind)).check(kind));
-            type(f, R.id.address, dav ? "http://" + ServersTest.host() + ":8080" : "\\\\" + ServersTest.host() + "\\Videos");
-            type(f, R.id.user, "tester");
+            type(f, R.id.address, dav ? "http://" + ServersTest.host() + ":8080" : nfs ? ServersTest.host() + ":/home/tester/Videos" : "\\\\" + ServersTest.host() + "\\Videos");
+            type(f, R.id.user, nfs ? "1000:1000" : "tester");
             type(f, R.id.password, "a secret");
-            type(f, R.id.name, dav ? "Cloud" : "");
+            type(f, R.id.name, dav ? "Cloud" : nfs ? "Shelf" : "");
             SystemClock.sleep(500);
-            picture(f, dav ? "44-webdav" : "43-smb");
+            picture(f, dav ? "44-webdav" : nfs ? "44b-nfs" : "43-smb");
             on.runOnMainSync(() -> f.findViewById(R.id.save).performClick());
             gone(f);
         }
-        assertEquals(3, Servers.all(app).size());
+        assertEquals(4, Servers.all(app).size());
         assertEquals("smb://tester@" + ServersTest.host() + "/Videos", Servers.all(app).get(1).about());
         SystemClock.sleep(1500);
         picture(start, "45-servers");
@@ -171,7 +171,7 @@ public class FormTest {
         assertNotNull(changed);
         assertEquals("Basement", changed.name);
         assertEquals(s.key, changed.key);
-        assertEquals(3, Servers.all(app).size());
+        assertEquals(4, Servers.all(app).size());
         on.runOnMainSync(start::finish);
 
         // One that Kinopen's tests may take away

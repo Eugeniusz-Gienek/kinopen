@@ -60,6 +60,11 @@
                     android:text="@string/kind_smb" />
 
                 <RadioButton
+                    android:id="@+id/kind_nfs"
+                    style="@style/Kind"
+                    android:text="@string/kind_nfs" />
+
+                <RadioButton
                     android:id="@+id/kind_dav"
                     style="@style/Kind"
                     android:text="@string/kind_dav" />
@@ -104,6 +109,7 @@
             </LinearLayout>
 
             <TextView
+                android:id="@+id/user_label"
                 style="@style/Label"
                 android:labelFor="@+id/user"
                 android:text="@string/user" />
@@ -115,15 +121,31 @@
                 android:inputType="textNoSuggestions" />
 
             <TextView
-                style="@style/Label"
-                android:labelFor="@+id/password"
-                android:text="@string/password" />
+                android:id="@+id/nfs_about"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/nfs_about"
+                android:textColor="@color/text_dim"
+                android:textSize="13sp"
+                android:visibility="gone" />
 
-            <EditText
-                android:id="@id/password"
-                style="@style/Field"
-                android:importantForAutofill="no"
-                android:inputType="textPassword" />
+            <LinearLayout
+                android:id="@+id/password_part"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/Label"
+                    android:labelFor="@+id/password"
+                    android:text="@string/password" />
+
+                <EditText
+                    android:id="@id/password"
+                    style="@style/Field"
+                    android:importantForAutofill="no"
+                    android:inputType="textPassword" />
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/key"

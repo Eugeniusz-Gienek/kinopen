@@ -157,7 +157,7 @@ public class NetworkTest {
     @Test
     public void playsFromAllServers() throws Exception {
         StringBuilder kept = new StringBuilder();
-        for (String server : new String[]{"Basement", "Cloud", "10.0.2.2"}) {
+        for (String server : new String[]{"Basement", "Cloud", "Shelf", "10.0.2.2"}) {
             boolean first = kept.length() == 0;
             start(new Intent(app, StartActivity.class));
             Instrumentation.ActivityMonitor next = on.addMonitor(NetworkActivity.class.getName(), null, false);
@@ -212,7 +212,7 @@ public class NetworkTest {
     /** A name with everything that could go wrong in an address */
     @Test
     public void playsOddNames() throws Exception {
-        for (String server : new String[]{"Basement", "Cloud", "10.0.2.2"}) {
+        for (String server : new String[]{"Basement", "Cloud", "Shelf", "10.0.2.2"}) {
             start(NetworkActivity.at(app, null, null));
             into(server, NetworkActivity.class);
             into("Żółć & Co #1 100% [4K]", NetworkActivity.class);
@@ -375,7 +375,7 @@ public class NetworkTest {
     /** They're in the list, but this user may not read them */
     @Test
     public void saysWhatIsLocked() throws Exception {
-        for (String server : new String[]{"Basement", "10.0.2.2", "Cloud"}) {
+        for (String server : new String[]{"Basement", "10.0.2.2", "Shelf", "Cloud"}) {
             start(NetworkActivity.at(app, null, null));
             into(server, NetworkActivity.class);
             into("Locked", NetworkActivity.class);
@@ -410,7 +410,7 @@ public class NetworkTest {
         try {
             shell("cmd connectivity airplane-mode enable");
             SystemClock.sleep(5000);
-            for (String server : new String[]{"Basement", "10.0.2.2", "Cloud"}) {
+            for (String server : new String[]{"Basement", "10.0.2.2", "Shelf", "Cloud"}) {
                 into(server, NetworkActivity.class);
                 // What was open before is still there. Pulling the list down asks again
                 on.runOnMainSync(() -> ((NetworkActivity) activity).read());

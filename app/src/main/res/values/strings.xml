@@ -156,7 +156,7 @@
     <string name="network_permission_about">Look through the folders of the servers in Kinopen Network and play the videos there. Other apps can\'t have it.</string>
     <string name="network_get_about">Kinopen can play videos from your own server or network drive. That needs a small add-on, because Kinopen itself has no access to the network, and never asks for it.</string>
     <string name="network_get">Get the add-on</string>
-    <string name="network_no_servers">Add the server or the network drive your videos are on. SFTP, SMB (Windows shares) and WebDAV (Nextcloud) work.</string>
+    <string name="network_no_servers">Add the server or the network drive your videos are on. SFTP, SMB (Windows shares), NFS and WebDAV (Nextcloud) work.</string>
     <string name="network_add">Add a server</string>
     <string name="network_servers">Change the servers</string>
     <string name="network_change">Change</string>

@@ -4,10 +4,11 @@
 #   2223  SFTP that asks for the password as if somebody sat there
 #    445  SMB: the share "Videos" for the user, "Open" for everybody
 #   8080  WebDAV
+#   2049  NFS (4, and 3 with 111 and another one): the videos for everybody, and /srv/closed only for ports that apps can't use
 # The user is "tester" with the password "a secret", the key is ~/id_test with the passphrase "opens it"
 set -eu
 sudo apt-get update -qq
-sudo apt-get install -y -qq openssh-server samba rclone > /dev/null
+sudo apt-get install -y -qq openssh-server samba rclone nfs-kernel-server > /dev/null
 sudo useradd -m -s /bin/bash tester && echo 'tester:a secret' | sudo chpasswd
 sudo useradd -m -s /bin/bash open && sudo passwd -d open > /dev/null
 home=/home/tester
@@ -77,5 +78,9 @@ sudo smbd -D
 
 nohup rclone serve webdav "$home/Videos" --copy-links --addr :8080 --user tester --pass 'a secret' > /tmp/webdav.log 2>&1 &
 for try in $(seq 1 20); do curl -s -o /dev/null -u 'tester:a secret' -X PROPFIND -H 'Depth: 1' http://127.0.0.1:8080/ && break; sleep 0.5; done
+sudo mkdir -p /srv/closed
+printf '/home/tester/Videos *(ro,insecure,no_subtree_check)\n/srv/closed *(ro,no_subtree_check)\n' | sudo tee /etc/exports > /dev/null
+sudo systemctl restart rpcbind nfs-server || { sudo journalctl -n 30 --no-pager; exit 1; }
+sudo exportfs -v
 ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
-sudo ss -ltnp | grep -E ':(2222|2223|445|8080) '
+sudo ss -ltnp | grep -E ':(2222|2223|445|8080|2049|111) '

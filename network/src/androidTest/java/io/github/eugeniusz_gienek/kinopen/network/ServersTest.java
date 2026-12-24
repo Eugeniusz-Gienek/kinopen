@@ -87,6 +87,14 @@ public class ServersTest {
         return s;
     }
 
+    static Server nfs(String folder) {
+        Server s = new Server();
+        s.kind = Server.NFS;
+        s.address = host();
+        s.folder = folder;
+        return s;
+    }
+
     static Server dav(String user, String password) {
         Server s = new Server();
         s.kind = Server.DAV;
@@ -374,6 +382,55 @@ public class ServersTest {
         find(c.list("odd"), "What? Really * [yes] \\o.mp4");
         c.open("odd/What? Really * [yes] \\o.mp4").close();
         c.close();
+    }
+
+    // ---- NFS
+
+    @Test
+    public void nfs() throws IOException {
+        looksAndReads("NFS", nfs("/home/tester/Videos"));
+        Connection c = Connection.to(nfs(""));
+        assertEquals("/", c.place(""));
+        assertTrue(find(c.list(""), "home").folder);
+        assertTrue(find(c.list("/home"), "tester").folder);
+        find(c.list("/home/tester/Videos/odd"), "What? Really * [yes] \\o.mp4");
+        c.probe();
+        assertTrue(c.alive());
+        c.close();
+        assertFalse(c.alive());
+    }
+
+    @Test
+    public void nfsVersion3() throws IOException {
+        Connection c = new Nfs(nfs(""), true);
+        assertTrue(find(c.list(""), "home").folder);
+        assertTrue(find(c.list("/home/tester"), "Videos").folder);
+        assertEquals(BIG, find(c.list("/home/tester/Videos"), "big.mkv").size);
+        find(c.list("/home/tester/Videos/" + ODD_FOLDER), ODD_FILE);
+        find(c.list("/home/tester/Videos/Link to clips"), "wide.mp4");
+        Connection.Source f = c.open("/home/tester/Videos/big.mkv");
+        byte[] some = new byte[300_000];
+        for (long at : new long[]{0, 40_000_000, 7}) check(some, at, full(f, at, some));
+        f.close();
+        c.close();
+    }
+
+    @Test
+    public void nfsSaysWhyNot() throws IOException {
+        fails(nfs("/srv/closed"), Problem.What.NOT_LET_IN);
+        fails(nfs("/nowhere"), Problem.What.GONE);
+        Connection c = Connection.to(nfs("/home/tester/Videos/Locked"));
+        find(c.list(""), "locked.mp4");
+        try {
+            c.open("locked.mp4").close();
+            fail("It opens what it may not");
+        } catch (IOException e) {
+            assertEquals(String.valueOf(e), Problem.What.DENIED, Problem.of(e).what);
+        }
+        c.close();
+        Server nobody = nfs("");
+        nobody.address = "no-such-name.invalid";
+        fails(nobody, Problem.What.REACH);
     }
 
     /** What this network gives at all, to compare the others with */

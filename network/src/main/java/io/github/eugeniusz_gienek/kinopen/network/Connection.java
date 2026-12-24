@@ -52,6 +52,7 @@ abstract class Connection {
     static Connection to(Server s) throws IOException {
         switch (s.kind) {
             case Server.SMB: return new Smb(s);
+            case Server.NFS: return new Nfs(s);
             case Server.DAV: return new Dav(s);
             default: return new Sftp(s);
         }

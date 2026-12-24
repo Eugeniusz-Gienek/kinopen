@@ -16,8 +16,16 @@
 package io.github.eugeniusz_gienek.kinopen.network;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
+
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 public class ServerTest {
     private static String typed(String kind, String address) {
@@ -37,6 +45,8 @@ public class ServerTest {
         assertEquals("|nas|0|Videos/Clips", typed(Server.SMB, "\\\\nas\\Videos\\Clips"));
         assertEquals("|192.168.0.10|0|Videos", typed(Server.SMB, "smb://192.168.0.10/Videos"));
         assertEquals("|nas|1445|", typed(Server.SMB, "nas:1445"));
+        assertEquals("|nas|0|/srv/videos", typed(Server.NFS, "nas:/srv/videos"));
+        assertEquals("|nas|2050|/srv/videos", typed(Server.NFS, "nfs://nas:2050/srv/videos"));
         assertEquals("|fe80::1|0|", typed(Server.SFTP, "fe80::1"));
         assertEquals("|fe80::1|22|/v", typed(Server.SFTP, "sftp://[fe80::1]:22/v"));
     }
@@ -72,5 +82,30 @@ public class ServerTest {
         assertEquals("http://nas:8080", Dav.address(" dav://nas:8080 "));
         assertEquals("https://nas", Dav.address("davs://nas"));
         assertEquals("http://nas", Dav.address("http://nas"));
+    }
+
+    @Test
+    public void oneTreeOfAllExports() {
+        Set<String> all = new LinkedHashSet<>(Arrays.asList("/volume1/video", "/volume1/music", "/srv", "/srv/deep/er"));
+        assertEquals(new LinkedHashSet<>(Arrays.asList("volume1", "srv")), Nfs.onTheWay(all, "/"));
+        assertEquals(new LinkedHashSet<>(Arrays.asList("video", "music")), Nfs.onTheWay(all, "/volume1"));
+        assertEquals(Collections.singleton("deep"), Nfs.onTheWay(all, "/srv"));
+        assertTrue(Nfs.onTheWay(all, "/volume").isEmpty());
+        assertNull(Nfs.export(all, "/volume1"));
+        assertEquals("/srv", Nfs.export(all, "/srv/deep"));
+        assertEquals("/srv/deep/er", Nfs.export(all, "/srv/deep/er/x"));
+        assertEquals("/", Nfs.export(Collections.singleton("/"), "/a"));
+        assertNull(Nfs.export(all, "/srv2"));
+    }
+
+    @Test
+    public void userIds() {
+        assertTrue(Nfs.isWho(""));
+        assertTrue(Nfs.isWho("1000"));
+        assertTrue(Nfs.isWho("1000:100"));
+        assertFalse(Nfs.isWho("me"));
+        assertEquals(1000, Nfs.number(" 1000 ", 1));
+        assertEquals(-2, Nfs.number("4294967294", 1));
+        assertEquals(7, Nfs.number("", 7));
     }
 }

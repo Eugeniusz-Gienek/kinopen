@@ -34,13 +34,15 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: actions/cache@v4
-        id: decoders
+        id: native
         with:
-          path: app/src/main/jniLibs
-          key: decoders-${{ hashFiles('native/**') }}
-      - name: Build FFmpeg's decoders
-        if: steps.decoders.outputs.cache-hit != 'true'
-        run: native/build.sh
+          path: |
+            app/src/main/jniLibs
+            network/src/main/jniLibs
+          key: native-${{ hashFiles('native/**', 'network/native/**') }}
+      - name: Build the decoders and NFS
+        if: steps.native.outputs.cache-hit != 'true'
+        run: native/build.sh && network/native/build.sh
       - uses: gradle/actions/wrapper-validation@v4
       - uses: gradle/actions/setup-gradle@v4
       - name: Build, lint, unit tests
@@ -68,13 +70,15 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
       - uses: actions/cache@v4
-        id: decoders
+        id: native
         with:
-          path: app/src/main/jniLibs
-          key: decoders-${{ hashFiles('native/**') }}
-      - name: Build FFmpeg's decoders
-        if: steps.decoders.outputs.cache-hit != 'true'
-        run: native/build.sh
+          path: |
+            app/src/main/jniLibs
+            network/src/main/jniLibs
+          key: native-${{ hashFiles('native/**', 'network/native/**') }}
+      - name: Build the decoders and NFS
+        if: steps.native.outputs.cache-hit != 'true'
+        run: native/build.sh && network/native/build.sh
       - name: Let the emulator use the processor directly
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -135,13 +139,15 @@ jobs:
         if: steps.key.outputs.there
       - uses: actions/cache@v4
         if: steps.key.outputs.there
-        id: decoders
+        id: native
         with:
-          path: app/src/main/jniLibs
-          key: decoders-${{ hashFiles('native/**') }}
-      - name: Build FFmpeg's decoders
-        if: steps.key.outputs.there && steps.decoders.outputs.cache-hit != 'true'
-        run: native/build.sh
+          path: |
+            app/src/main/jniLibs
+            network/src/main/jniLibs
+          key: native-${{ hashFiles('native/**', 'network/native/**') }}
+      - name: Build the decoders and NFS
+        if: steps.key.outputs.there && steps.native.outputs.cache-hit != 'true'
+        run: native/build.sh && network/native/build.sh
       - name: Build
         if: steps.key.outputs.there
         run: |

@@ -16,7 +16,7 @@ Some phones have a 4K screen but run it in a lower mode to save power, and most 
 - **Hardware decoders first**, software only when there's no other way. Kinopen brings some of its own (FFmpeg) for what the phone doesn't take: DTS, AC-3 and TrueHD sound, H.264 in 4:4:4 or 10 bits, old formats
 - **Sound delay per Bluetooth device** (or one for all of them), never per video. Plus one for the 4K mode, where the screen itself takes a little longer
 - **Pictures on time**: where the phone tells when a picture really was on the screen, late ones are sent earlier
-- **Plays from your own server or network drive** (SFTP, SMB, WebDAV) with a small add-on, see below
+- **Plays from your own server or network drive** (SFTP, SMB, NFS, WebDAV) with a small add-on, see below
 - **Watches the temperature**: shown next to the buttons, or all the time if you pin it, with a hint when the phone gets warm and an alert when it gets too hot. From how many degrees on is up to you
 - Double tap to jump, hold for double speed, drag down for a small window
 - Turns with the phone if you want it to
@@ -31,6 +31,7 @@ Kinopen can't go online, and that stays like this. If you want to play videos fr
 
 - **SFTP**: any computer with SSH, with a password, a key file or neither. It shows you the server's fingerprint the first time and refuses any other one from then on
 - **SMB**: Windows shares, Samba, most network drives
+- **NFS**: version 4, and 3 for older servers. NFS has no passwords: the server decides by the address. On Linux the export needs the option `insecure`, because apps on a phone can't use the ports a server expects by default
 - **WebDAV**: Nextcloud, rclone and others
 
 Previews are pictures that are next to the videos already, with the names Kodi gives them (`Song-thumb.jpg`, `Song-poster.jpg`, `folder.jpg`), or what was on the screen when you played a video. If there's an `.nfo` file next to a video, you also see its title. The server never has to make pictures itself. Kinopen keeps all of that, together with the details of the videos, so it asks for it only once. You choose how much space that may take.
@@ -43,8 +44,8 @@ Both have to come from the same place, because Android only lets them talk to ea
 
 `./gradlew assembleDebug`, or open the folder in Android Studio. `app` is Kinopen, `network` is the add-on, and `common` is what both have.
 
-That's without Kinopen's own decoders. `native/build.sh` builds them first (Linux, needs the Android NDK), and the app takes them along.
+That's without Kinopen's own decoders and without NFS. `native/build.sh` and `network/native/build.sh` build them first (Linux, need the Android NDK), and the apps take them along.
 
 ## Licence
 
-[Apache License 2.0](LICENSE.txt). The software decoders contain parts of FFmpeg under the [LGPL 2.1 or later](native/LICENSE-FFmpeg.txt). What the add-on uses is listed [here](network/src/main/res/raw/licences.txt)
+[Apache License 2.0](LICENSE.txt). The software decoders contain parts of FFmpeg under the [LGPL 2.1 or later](native/LICENSE-FFmpeg.txt). NFS in the add-on is [libnfs](https://github.com/sahlberg/libnfs), also under the [LGPL 2.1 or later](network/native/LICENSE-libnfs.txt). What else the add-on uses is listed [here](network/src/main/res/raw/licences.txt)

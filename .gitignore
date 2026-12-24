@@ -19,3 +19,8 @@ local.properties
 native/ffmpeg/
 native/build/
 app/src/main/jniLibs/
+
+# libnfs and what network/native/build.sh makes of it
+network/native/libnfs/
+network/native/build/
+network/src/main/jniLibs/
