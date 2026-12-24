@@ -71,6 +71,60 @@
     <string name="compare_normal">Normal</string>
     <string name="compare_text">can you read this? 0123456789</string>
 
+    <!-- The phone, and how hot it is -->
+    <string name="phone_name">Phone</string>
+    <string name="phone_given_name">Its own name</string>
+    <string name="phone_model">Model</string>
+    <string name="phone_code">Code name</string>
+    <string name="phone_android">Android</string>
+    <string name="phone_chip">Chip</string>
+    <string name="phone_cores">Processor</string>
+    <string name="phone_gpu">Graphics</string>
+    <string name="phone_memory">Memory</string>
+    <string name="phone_screen">Screen</string>
+    <string name="phone_ppi">%d pixels per inch</string>
+    <string name="copied">Copied</string>
+    <string name="phone_copy">Copy everything on this page</string>
+    <string name="heat">Temperature</string>
+    <string name="heat_battery">Battery</string>
+    <string name="heat_cpu">Processor</string>
+    <string name="heat_gpu">Graphics</string>
+    <string name="heat_not_told">this phone doesn\'t tell apps</string>
+    <string name="heat_android">What Android thinks of it: %s</string>
+    <string name="heat_status_0">all fine</string>
+    <string name="heat_status_1">a little warm</string>
+    <string name="heat_status_2">warm, so it slows down a bit</string>
+    <string name="heat_status_3">too hot, so it slows down a lot</string>
+    <string name="heat_status_4">much too hot</string>
+    <string name="heat_status_5">dangerously hot</string>
+    <string name="heat_status_6">so hot that it will switch off</string>
+    <string name="heat_fine">Cool</string>
+    <string name="heat_warm">Warm</string>
+    <string name="heat_hot">Hot</string>
+    <string name="heat_stays">The temperature stays on the screen</string>
+    <string name="heat_goes">The temperature goes with the buttons</string>
+    <string name="heat_warning">The phone is getting warm: %s</string>
+    <string name="heat_alert_title">The phone is too hot</string>
+    <string name="heat_alert">It\'s at %s. Give it a break: pause for a few minutes, unplug it, and take it out of the sun or its case.</string>
+    <string name="heat_software">This video is decoded by software, and that\'s hard work for the phone.</string>
+    <string name="heat_dismiss">Dismiss</string>
+    <string name="heat_warn">Hint when the phone gets warm</string>
+    <string name="heat_warn_about">Small, while a video plays, and gone after a few seconds</string>
+    <string name="heat_alert_on">Alert when the phone gets too hot</string>
+    <string name="heat_alert_about">Stays until you dismiss it, or until the phone has cooled down</string>
+    <string name="heat_warn_from">Hint from %s</string>
+    <string name="heat_alert_from">Alert from %s</string>
+    <string name="heat_from_about">The battery\'s temperature. When Android itself says it\'s too much, that counts, too</string>
+    <string name="usual">%s (usual)</string>
+
+    <!-- What's kept about videos on servers -->
+    <string name="keep">Previews and details of network videos</string>
+    <string name="keep_nothing">Keep nothing</string>
+    <string name="keep_most">At most %s</string>
+    <string name="keep_all">As much as there is</string>
+    <string name="keep_now">%1$s. Now it\'s %2$s</string>
+    <string name="keep_clear">Clear now</string>
+
     <!-- All settings in a file, and back -->
     <string name="backup">Backup</string>
     <string name="backup_save">Save the settings to a file</string>

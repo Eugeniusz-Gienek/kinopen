@@ -16,6 +16,7 @@
 package io.github.eugeniusz_gienek.kinopen.network;
 
 import android.content.Context;
+import android.net.ConnectivityManager;
 
 import androidx.annotation.Nullable;
 
@@ -59,9 +60,14 @@ final class Problem extends IOException {
         return new Problem(What.OTHER, e.getMessage() == null ? e.toString() : e.getMessage(), e);
     }
 
+    private static boolean offline(Context c) {
+        ConnectivityManager m = c.getSystemService(ConnectivityManager.class);
+        return m != null && m.getActiveNetwork() == null;
+    }
+
     String words(Context c) {
         switch (what) {
-            case REACH: return c.getString(R.string.problem_reach);
+            case REACH: return c.getString(offline(c) ? R.string.problem_offline : R.string.problem_reach);
             case LOGIN: return c.getString(R.string.problem_login);
             case KEY: return c.getString(R.string.problem_key);
             case NEW_IDENTITY: return c.getString(R.string.problem_new_identity);

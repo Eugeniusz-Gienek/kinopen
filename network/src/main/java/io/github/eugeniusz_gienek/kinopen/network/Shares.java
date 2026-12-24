@@ -81,13 +81,14 @@ public class Shares extends ContentProvider {
     @Override
     public Cursor query(@NonNull Uri uri, @Nullable String[] projection, @Nullable String selection, @Nullable String[] args, @Nullable String order) {
         if (Contract.isServers(uri)) {
-            MatrixCursor c = new MatrixCursor(new String[]{Contract.ID, Contract.NAME, Contract.ABOUT});
-            for (Server s : Servers.all(app())) c.addRow(new Object[]{s.id, s.title(), s.about()});
+            MatrixCursor c = new MatrixCursor(new String[]{Contract.ID, Contract.NAME, Contract.ABOUT, Contract.ORIGIN});
+            for (Server s : Servers.all(app())) c.addRow(new Object[]{s.id, s.title(), s.about(), s.origin()});
             return c;
         }
         if (Contract.isFile(uri)) {
-            MatrixCursor c = new MatrixCursor(new String[]{OpenableColumns.DISPLAY_NAME});
-            c.addRow(new Object[]{uri.getLastPathSegment()});
+            Server of = server(uri);
+            MatrixCursor c = new MatrixCursor(new String[]{OpenableColumns.DISPLAY_NAME, Contract.ORIGIN});
+            c.addRow(new Object[]{uri.getLastPathSegment(), of == null ? null : of.origin()});
             return c;
         }
         if (!Contract.isFolder(uri)) return null;
@@ -99,6 +100,7 @@ public class Shares extends ContentProvider {
         long begin = System.nanoTime();
         try {
             if (s == null) throw new Problem(Problem.What.GONE, null);
+            more.putString(Contract.ORIGIN, s.origin());
             more.putString(Contract.TOP_NAME, Server.SMB.equals(s.kind) ? app().getString(R.string.all_shares) : "/");
             // Also if it isn't there anymore: that's when one wants to get away from it
             more.putString(Contract.PLACE, Contract.isFromTop(uri) ? path(uri) : Contract.isServer(uri) ? s.start() : null);

@@ -72,6 +72,8 @@ import androidx.media3.ui.SubtitleView;
 
 import com.google.common.util.concurrent.ListenableFuture;
 
+import io.github.eugeniusz_gienek.kinopen.common.Contract;
+
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
@@ -93,6 +95,7 @@ public class PlayerActivity extends Activity implements Touches.Does {
     private static final float FAST = 2;
     private static final int CONNECT_TRIES = 10;
     private static final int SAVE = 1;
+    private static final int PREVIEW_FROM_MS = 15_000, PREVIEW_AGAIN_MS = 6000, PREVIEW_TRIES = 8;
     private static final int TOP = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
 
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -128,6 +131,20 @@ public class PlayerActivity extends Activity implements Touches.Does {
     private float speedBefore;
     private long hideAt;
     private String bannerSays;
+
+    private TextView heat, heatPinned, heatText;
+    private View heatAlert;
+    private Heat.Meter meter;
+    /** For the whole app: turning the phone isn't a reason to say it again */
+    private static final Heat.Watch WATCH = new Heat.Watch();
+    @Nullable private Heat.Reading reading;
+    private int level = Heat.FINE;
+
+    /** For the preview of a video from the network */
+    @Nullable private String origin;
+    private boolean previewWanted;
+    private int previewTries;
+    private long previewAt;
     private Runnable sheetNow;
     private String toSave;
     private Object backCallback;
@@ -142,6 +159,7 @@ public class PlayerActivity extends Activity implements Touches.Does {
         }
         setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
         panel = new Panel(this);
+        meter = new Heat.Meter(this, this::showHeat);
         setContentView(R.layout.activity_player);
         root = findViewById(R.id.root);
         picture = findViewById(R.id.picture);
@@ -222,12 +240,14 @@ public class PlayerActivity extends Activity implements Touches.Does {
         decidePanel();
         main.removeCallbacks(tick);
         main.post(tick);
+        meter.start();
     }
 
     @Override
     protected void onPause() {
         super.onPause();
         inFront = false;
+        meter.stop();
         if (mine == starts) PlayerService.watched = false;
         decidePanel();
         // Closed: right now, because onStop may come as late as when the next video is already playing
@@ -287,6 +307,7 @@ public class PlayerActivity extends Activity implements Touches.Does {
         boolean starts = !opened;
         opened = true;
         uri = asked;
+        preparePreview();
         bannerSays = null;
         zoom.go(Zoom.Step.WHOLE);
         highAllowed = true;
@@ -426,6 +447,9 @@ public class PlayerActivity extends Activity implements Touches.Does {
     }
 
     private String why(PlaybackException e) {
+        // The add-on knows best, and says it in words
+        String network = Contract.isFile(uri) ? Reading.why : null;
+        if (network != null && !network.isEmpty() && e.errorCode / 1000 == PlaybackException.ERROR_CODE_IO_UNSPECIFIED / 1000) return network;
         switch (e.errorCode) {
             case PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND:
             case PlaybackException.ERROR_CODE_IO_NO_PERMISSION:
@@ -613,11 +637,11 @@ public class PlayerActivity extends Activity implements Touches.Does {
             controller.setPlaybackSpeed(FAST);
             showControls(false);
             say(getString(R.string.bubble_fast), TOP);
-            bubble.animate().cancel();
-            bubble.setAlpha(1);
+            // Until the finger goes
+            main.removeCallbacks(bubbleGoes);
         } else if (speedBefore > 0) {
             controller.setPlaybackSpeed(speedBefore);
-            bubble.animate().alpha(0).setStartDelay(0).setDuration(200).start();
+            bubbleGoes.run();
             speedBefore = 0;
         }
     }
@@ -686,6 +710,10 @@ public class PlayerActivity extends Activity implements Touches.Does {
         pill4k = findViewById(R.id.pill_4k);
         pillDecoder = findViewById(R.id.pill_decoder);
         bubble = findViewById(R.id.bubble);
+        heat = findViewById(R.id.heat);
+        heatPinned = findViewById(R.id.heat_pinned);
+        heatAlert = findViewById(R.id.heat_alert);
+        heatText = findViewById(R.id.heat_text);
         play = findViewById(R.id.play);
         fill = findViewById(R.id.fill);
         bar = findViewById(R.id.bar);
@@ -708,6 +736,18 @@ public class PlayerActivity extends Activity implements Touches.Does {
             decidePanel();
             showControls(true);
         });
+        for (View h : new View[]{heat, heatPinned}) h.setOnClickListener(v -> {
+            boolean pin = !Choices.on(this, Choices.HEAT_PINNED);
+            Choices.set(this, Choices.HEAT_PINNED, pin);
+            showHeat(reading);
+            say(getString(pin ? R.string.heat_stays : R.string.heat_goes), TOP);
+        });
+        findViewById(R.id.heat_dismiss).setOnClickListener(v -> heatAlert.setVisibility(View.GONE));
+        findViewById(R.id.heat_pause).setOnClickListener(v -> {
+            heatAlert.setVisibility(View.GONE);
+            if (controller != null) controller.pause();
+        });
+        if (reading != null) showHeat(reading);
         pillDecoder.setOnClickListener(v -> openSheet(this::detailsSheet));
         findViewById(R.id.banner_details).setOnClickListener(v -> openSheet(this::detailsSheet));
         findViewById(R.id.banner_close).setOnClickListener(v -> {
@@ -768,7 +808,89 @@ public class PlayerActivity extends Activity implements Touches.Does {
         controlsShown = on;
         hideAt = SystemClock.uptimeMillis() + HIDE_MS;
         controls.setVisibility(on ? View.VISIBLE : View.GONE);
+        heatPinned.setVisibility(!on && reading != null && reading.isThere() && Choices.on(this, Choices.HEAT_PINNED) ? View.VISIBLE : View.GONE);
         update();
+    }
+
+    // ---- The temperature
+
+    private void showHeat(@Nullable Heat.Reading r) {
+        if (r == null) return;
+        reading = r;
+        int warn = Choices.warnFrom(this), alert = Choices.alertFrom(this);
+        level = Heat.level(r, warn, alert);
+        boolean pinned = Choices.on(this, Choices.HEAT_PINNED);
+        String says = Float.isNaN(r.battery) ? getString(level == Heat.HOT ? R.string.heat_hot : level == Heat.WARM ? R.string.heat_warm : R.string.heat_fine)
+                : Words.degrees(r.battery);
+        for (TextView t : new TextView[]{heat, heatPinned}) {
+            t.setText(says);
+            t.setContentDescription(getString(R.string.heat_battery) + ": " + says);
+            boolean marked = pinned && t == heat;
+            t.setSelected(marked);
+            t.setTextColor(getColor(marked ? R.color.on_accent : level == Heat.HOT ? R.color.danger : level == Heat.WARM ? R.color.software : R.color.text));
+        }
+        heat.setVisibility(r.isThere() ? View.VISIBLE : View.GONE);
+        heatPinned.setVisibility(r.isThere() && pinned && !controlsShown ? View.VISIBLE : View.GONE);
+        // It's better now
+        if (level < Heat.HOT) heatAlert.setVisibility(View.GONE);
+
+        int news = WATCH.next(r, warn, alert);
+        if (news == Heat.HOT && Choices.on(this, Choices.HEAT_ALERT)) {
+            heatText.setText(getString(R.string.heat_alert, says) + (software() ? "\n" + getString(R.string.heat_software) : ""));
+            heatAlert.setVisibility(View.VISIBLE);
+            // It's at the same place
+            main.removeCallbacks(bubbleGoes);
+            bubble.animate().cancel();
+            bubble.setAlpha(0);
+        } else if (news != Heat.FINE && Choices.on(this, Choices.HEAT_WARN)) {
+            say(getString(R.string.heat_warning, says), TOP, 4000);
+        }
+    }
+
+    private boolean software() {
+        return Boolean.FALSE.equals(Decoders.hardware(Now.INSTANCE.videoDecoder));
+    }
+
+    // ---- A preview for next time
+
+    /** Videos on the phone don't need one: Android makes those */
+    private void preparePreview() {
+        previewWanted = false;
+        previewTries = 0;
+        Uri video = uri;
+        if (!Contract.isFile(video) || Choices.keep(this) == Kept.NOTHING) return;
+        Context app = getApplicationContext();
+        new Thread(() -> {
+            String of = null;
+            // No network needed for that: the add-on knows it
+            try (Cursor c = app.getContentResolver().query(video, null, null, null, null)) {
+                int at = c == null ? -1 : c.getColumnIndex(Contract.ORIGIN);
+                if (at >= 0 && c.moveToFirst()) of = c.getString(at);
+            } catch (RuntimeException e) {
+                Now.INSTANCE.note("no preview: " + e.getClass());
+            }
+            if (of == null || Kept.hasPicture(app, of, Previews.key(video))) return;
+            String is = of;
+            main.post(() -> {
+                if (!video.equals(uri)) return;
+                origin = is;
+                previewWanted = true;
+            });
+        }, "preview").start();
+    }
+
+    private void takePreview() {
+        if (!previewWanted || controller == null || !controller.isPlaying() || inPip() || SystemClock.uptimeMillis() < previewAt) return;
+        long length = controller.getDuration(), at = controller.getCurrentPosition();
+        // Not the title at the beginning, but short ones don't have more than that
+        if (at < Math.min(PREVIEW_FROM_MS, Math.max(0, length) / 10)) return;
+        previewAt = SystemClock.uptimeMillis() + PREVIEW_AGAIN_MS;
+        if (++previewTries > PREVIEW_TRIES) previewWanted = false;
+        Uri video = uri;
+        Previews.take(stage, videoHeight == 0 ? 0 : (float) videoWidth / videoHeight, video, origin, good -> {
+            Now.INSTANCE.note(good ? "preview kept" : "no good picture for a preview");
+            if (good && video.equals(uri)) previewWanted = false;
+        });
     }
 
     private final Runnable tick = new Runnable() {
@@ -778,6 +900,7 @@ public class PlayerActivity extends Activity implements Touches.Does {
             if (controlsShown && controller != null && controller.isPlaying() && !dragging && sheetNow == null
                 && SystemClock.uptimeMillis() > hideAt) showControls(false);
             else update();
+            takePreview();
             main.postDelayed(this, TICK_MS);
         }
     };
@@ -820,14 +943,22 @@ public class PlayerActivity extends Activity implements Touches.Does {
     }
 
     private void say(String text, int gravity) {
+        say(text, gravity, 900);
+    }
+
+    private void say(String text, int gravity, int ms) {
         bubble.setText(text);
         FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) bubble.getLayoutParams();
         p.gravity = gravity;
         bubble.setLayoutParams(p);
         bubble.animate().cancel();
         bubble.setAlpha(1);
-        bubble.animate().alpha(0).setStartDelay(900).setDuration(300).start();
+        // Not as a part of the animation: with those switched off in Android it would be gone at once
+        main.removeCallbacks(bubbleGoes);
+        main.postDelayed(bubbleGoes, ms);
     }
+
+    private final Runnable bubbleGoes = () -> bubble.animate().alpha(0).setDuration(300).start();
 
     // ---- The box on the side
 

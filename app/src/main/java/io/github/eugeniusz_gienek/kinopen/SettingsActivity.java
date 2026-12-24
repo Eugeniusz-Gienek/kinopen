@@ -33,6 +33,8 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import java.util.function.IntConsumer;
+
 /** What goes for the whole app */
 public class SettingsActivity extends Page {
     private static final int ASK = 1;
@@ -89,12 +91,66 @@ public class SettingsActivity extends Page {
                 else askToSearch(null);
             });
         }
+        if (NetworkActivity.there(this)) kept();
+        heading(R.string.heat, 20, 28);
+        int warn = Choices.warnFrom(this), alert = Choices.alertFrom(this);
+        onOff(R.string.heat_warn, R.string.heat_warn_about, Choices.HEAT_WARN);
+        onOff(R.string.heat_alert_on, R.string.heat_alert_about, Choices.HEAT_ALERT);
+        if (Choices.on(this, Choices.HEAT_WARN)) setting(getString(R.string.heat_warn_from, Words.degrees(warn)), getString(R.string.heat_from_about), null,
+                () -> chooseHeat(R.string.heat_warn, Heat.LEAST, alert - 1, warn, Heat.WARN, to -> Choices.heatFrom(this, to, alert)));
+        if (Choices.on(this, Choices.HEAT_ALERT)) setting(getString(R.string.heat_alert_from, Words.degrees(alert)), getString(R.string.heat_from_about), null,
+                () -> chooseHeat(R.string.heat_alert_on, warn + 1, Heat.MOST, alert, Heat.ALERT, to -> Choices.heatFrom(this, warn, to)));
         if (BackupDialogs.possible()) {
             heading(R.string.backup, 20, 28);
             setting(getString(R.string.backup_save), getString(R.string.backup_save_short), null, backup::save);
             setting(getString(R.string.backup_load), getString(R.string.backup_load_short), null, backup::load);
         }
         version();
+    }
+
+    /** One step after the other: nobody hits 43 °C on a slider */
+    private void chooseHeat(int title, int from, int to, int now, int usual, IntConsumer then) {
+        String[] all = new String[to - from + 1];
+        for (int n = 0; n < all.length; n++) all[n] = from + n == usual ? getString(R.string.usual, Words.degrees(from + n)) : Words.degrees(from + n);
+        new AlertDialog.Builder(this).setTitle(title).setSingleChoiceItems(all, now - from, (d, which) -> {
+            then.accept(from + which);
+            d.dismiss();
+            show();
+        }).setNegativeButton(R.string.cancel, null).show();
+    }
+
+    /** What's known about videos on servers, and how much space it may take */
+    private void kept() {
+        int limit = Choices.keep(this);
+        TextView about = setting(getString(R.string.keep), keepWords(limit), null, () -> {
+            String[] all = new String[Kept.LIMITS.length];
+            int now = 0;
+            for (int n = 0; n < all.length; n++) {
+                all[n] = keepWords(Kept.LIMITS[n]);
+                if (Kept.LIMITS[n] == limit) now = n;
+            }
+            new AlertDialog.Builder(this).setTitle(R.string.keep).setSingleChoiceItems(all, now, (d, which) -> {
+                Choices.keep(this, Kept.LIMITS[which]);
+                Kept.changed(getApplicationContext(), this::showIfThere);
+                d.dismiss();
+                show();
+            }).setNeutralButton(R.string.keep_clear, (d, which) -> {
+                Previews.clear();
+                Facts.clear();
+                Kept.clear(getApplicationContext(), this::showIfThere);
+            }).setNegativeButton(R.string.cancel, null).show();
+        });
+        if (limit != Kept.NOTHING) Kept.size(getApplicationContext(), bytes ->
+                about.setText(getString(R.string.keep_now, keepWords(limit), Words.size(this, bytes))));
+    }
+
+    private void showIfThere() {
+        if (!isFinishing() && !isDestroyed()) show();
+    }
+
+    private String keepWords(int mb) {
+        return mb == Kept.NOTHING ? getString(R.string.keep_nothing) : mb == Kept.NO_LIMIT ? getString(R.string.keep_all)
+                : getString(R.string.keep_most, Words.size(this, mb * 1_000_000L));
     }
 
     private void library(boolean on) {
@@ -202,7 +258,7 @@ public class SettingsActivity extends Page {
         });
     }
 
-    private void setting(String name, @Nullable String about, @Nullable Boolean on, Runnable does) {
+    private TextView setting(String name, @Nullable String about, @Nullable Boolean on, Runnable does) {
         View row = getLayoutInflater().inflate(R.layout.setting, list, false);
         ((TextView) row.findViewById(R.id.setting_name)).setText(name);
         ((TextView) row.findViewById(R.id.setting_about)).setText(about);
@@ -211,5 +267,6 @@ public class SettingsActivity extends Page {
         s.setChecked(on != null && on);
         row.setOnClickListener(v -> does.run());
         list.addView(row);
+        return row.findViewById(R.id.setting_about);
     }
 }

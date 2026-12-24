@@ -42,8 +42,11 @@ import androidx.media3.datasource.TransferListener;
 
 import io.github.eugeniusz_gienek.kinopen.common.Contract;
 
+import java.io.ByteArrayOutputStream;
+import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InterruptedIOException;
 import java.util.HashMap;
 import java.util.Map;
@@ -114,6 +117,9 @@ final class Reading implements DataSource {
 
     private static final int REST_MS = 5000;
     private static final Map<Uri, Held> HELD = new HashMap<>();
+
+    /** Why the last video from the network couldn't be opened, in words for whoever wants to watch it. Null: it could */
+    @Nullable static volatile String why;
 
     private static Held take(ContentResolver from, Uri uri) throws FileNotFoundException {
         synchronized (HELD) {
@@ -196,8 +202,11 @@ final class Reading implements DataSource {
             transferInitializing(what);
             try {
                 held = take(from, uri);
+                why = null;
             } catch (FileNotFoundException e) {
-                throw new DataSourceException(e.getMessage(), e, PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED);
+                why = e.getMessage();
+                // The add-on has tried more than once already. As this kind of error the player doesn't start all over again
+                throw e;
             }
             long size = held.file.getStatSize();
             if (what.position > size) throw new DataSourceException(PlaybackException.ERROR_CODE_IO_READ_POSITION_OUT_OF_RANGE);
@@ -240,6 +249,24 @@ final class Reading implements DataSource {
             }
             held = null;
             uri = null;
+        }
+    }
+
+    /** A small file from a server, all of it at once. Not on the main thread */
+    static byte[] whole(Context context, Uri uri, long most) throws IOException {
+        // As above: an add-on that ends mustn't end Kinopen, too
+        try (ContentProviderClient addon = context.getContentResolver().acquireUnstableContentProviderClient(uri)) {
+            ParcelFileDescriptor f = addon == null ? null : addon.openFile(uri, "r");
+            if (f == null) throw new FileNotFoundException("There's no add-on");
+            ByteArrayOutputStream all = new ByteArrayOutputStream();
+            try (ParcelFileDescriptor file = f; InputStream in = new FileInputStream(file.getFileDescriptor())) {
+                if (file.getStatSize() > most) throw new IOException("Too big");
+                byte[] b = new byte[64 << 10];
+                for (int n; (n = in.read(b)) > 0; ) all.write(b, 0, n);
+            }
+            return all.toByteArray();
+        } catch (RemoteException e) {
+            throw new IOException(e);
         }
     }
 }

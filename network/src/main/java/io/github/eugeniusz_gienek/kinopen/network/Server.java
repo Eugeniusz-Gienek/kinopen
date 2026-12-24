@@ -21,7 +21,11 @@ import androidx.annotation.Nullable;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayDeque;
+import java.util.Locale;
 import java.util.UUID;
 
 /** How to get to a server, with everything it wants to know */
@@ -109,6 +113,18 @@ final class Server {
         // With SFTP it's from the top of the server, with SMB it starts with the share
         String path = join(rest, "");
         if (folder.isEmpty() && !path.isEmpty()) folder = SFTP.equals(kind) ? "/" + path : path;
+    }
+
+    /** Always the same for the same address and user, and nobody can tell from it which ones they are */
+    String origin() {
+        try {
+            byte[] h = MessageDigest.getInstance("SHA-256").digest((kind + "|" + address + "|" + port + "|" + user).getBytes(StandardCharsets.UTF_8));
+            StringBuilder b = new StringBuilder();
+            for (int n = 0; n < 12; n++) b.append(String.format(Locale.ROOT, "%02x", h[n]));
+            return b.toString();
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     /** The same from the top, or null if one has to ask the server for that */

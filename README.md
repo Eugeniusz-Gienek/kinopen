@@ -17,6 +17,7 @@ Some phones have a 4K screen but run it in a lower mode to save power, and most 
 - **Sound delay per Bluetooth device** (or one for all of them), never per video. Plus one for the 4K mode, where the screen itself takes a little longer
 - **Pictures on time**: where the phone tells when a picture really was on the screen, late ones are sent earlier
 - **Plays from your own server or network drive** (SFTP, SMB, WebDAV) with a small add-on, see below
+- **Watches the temperature**: shown next to the buttons, or all the time if you pin it, with a hint when the phone gets warm and an alert when it gets too hot. From how many degrees on is up to you
 - Double tap to jump, hold for double speed, drag down for a small window
 - Turns with the phone if you want it to
 - **Settings in a file** for the next phone, with your servers if you have the add-on. Encrypted with a password you choose (AES-256-GCM, PBKDF2)
@@ -31,6 +32,8 @@ Kinopen can't go online, and that stays like this. If you want to play videos fr
 - **SFTP**: any computer with SSH, with a password, a key file or neither. It shows you the server's fingerprint the first time and refuses any other one from then on
 - **SMB**: Windows shares, Samba, most network drives
 - **WebDAV**: Nextcloud, rclone and others
+
+Previews are pictures that are next to the videos already, with the names Kodi gives them (`Song-thumb.jpg`, `Song-poster.jpg`, `folder.jpg`), or what was on the screen when you played a video. If there's an `.nfo` file next to a video, you also see its title. The server never has to make pictures itself. Kinopen keeps all of that, together with the details of the videos, so it asks for it only once. You choose how much space that may take.
 
 Passwords and keys are encrypted with a key that stays in the phone's own safe (Android Keystore). It reads ahead, and gets over a Wi-Fi that's gone for a moment.
 

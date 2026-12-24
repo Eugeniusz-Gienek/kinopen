@@ -15,12 +15,19 @@
  */
 package io.github.eugeniusz_gienek.kinopen;
 
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.Display;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.OptIn;
 import androidx.media3.common.MimeTypes;
@@ -51,6 +58,17 @@ public class PhoneActivity extends Page {
         keepClear(findViewById(R.id.page));
 
         screen();
+        Handler main = new Handler(Looper.getMainLooper());
+        Context app = getApplicationContext();
+        @SuppressWarnings("deprecation") Display display = getWindowManager().getDefaultDisplay();
+        new Thread(() -> {
+            String facts = Phone.text(Phone.facts(app, display));
+            main.post(() -> {
+                if (!isDestroyed()) ((TextView) findViewById(R.id.phone_facts)).setText(facts.trim());
+            });
+        }, "phone").start();
+        findViewById(R.id.copy_all).setOnClickListener(v -> copy());
+        meter = new Heat.Meter(this, this::heat);
 
         Map<String, List<Decoders.One>> kinds = new LinkedHashMap<>();
         for (String mime : FIRST) kinds.put(mime, new ArrayList<>());
@@ -94,6 +112,49 @@ public class PhoneActivity extends Page {
         TextView about = findViewById(R.id.own_about);
         about.setVisibility(Soft.THERE ? View.VISIBLE : View.GONE);
         if (Soft.THERE) about.setText(getString(R.string.own_about, Soft.version()));
+    }
+
+    private Heat.Meter meter;
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        meter.start();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        meter.stop();
+    }
+
+    private void heat(Heat.Reading r) {
+        String unknown = getString(R.string.heat_not_told);
+        List<String> lines = new ArrayList<>();
+        lines.add(getString(R.string.heat_battery) + ": " + (Float.isNaN(r.battery) ? unknown : Words.degrees(r.battery)));
+        lines.add(getString(R.string.heat_cpu) + ": " + (Float.isNaN(r.cpu) ? unknown : Words.degrees(r.cpu)));
+        lines.add(getString(R.string.heat_gpu) + ": " + (Float.isNaN(r.gpu) ? unknown : Words.degrees(r.gpu)));
+        int[] words = {R.string.heat_status_0, R.string.heat_status_1, R.string.heat_status_2, R.string.heat_status_3, R.string.heat_status_4,
+                       R.string.heat_status_5, R.string.heat_status_6};
+        if (r.status >= 0) lines.add(getString(R.string.heat_android, getString(words[Math.min(r.status, words.length - 1)])));
+        ((TextView) findViewById(R.id.phone_heat)).setText(String.join("\n", lines));
+    }
+
+    /** All that's on this page, for a message to somebody who helps */
+    private void copy() {
+        StringBuilder b = new StringBuilder("Kinopen ").append(BuildConfig.VERSION_NAME).append('\n');
+        text(findViewById(R.id.list), b);
+        ClipboardManager board = getSystemService(ClipboardManager.class);
+        if (board == null) return;
+        board.setPrimaryClip(ClipData.newPlainText(getString(R.string.phone), b));
+        // Newer ones say so themselves
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) Toast.makeText(this, R.string.copied, Toast.LENGTH_SHORT).show();
+    }
+
+    private static void text(View v, StringBuilder b) {
+        if (v.getVisibility() != View.VISIBLE || v.isClickable() && !(v instanceof TextView && ((TextView) v).isTextSelectable())) return;
+        if (v instanceof TextView && ((TextView) v).length() > 0) b.append(((TextView) v).getText()).append('\n');
+        if (v instanceof ViewGroup) for (int n = 0; n < ((ViewGroup) v).getChildCount(); n++) text(((ViewGroup) v).getChildAt(n), b);
     }
 
     @SuppressWarnings("deprecation")

@@ -26,8 +26,23 @@ with open(sys.argv[1], 'wb') as f:
         a = array.array('Q', range(part * 131072, (part + 1) * 131072)); a.byteswap(); f.write(a.tobytes())
     f.write(b'end')
 PY
+# A picture next to a video, as Kodi has them
+sudo python3 - "$home/Videos/Clips/wide-poster.png" <<'PY'
+import struct, sys, zlib
+w, h = 600, 338
+rows = b''.join(b'\0' + bytes(v for x in range(w) for v in (255 * x // w, 160, 255 * y // h)) for y in range(h))
+part = lambda kind, data: struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data))
+open(sys.argv[1], 'wb').write(b'\x89PNG\r\n\x1a\n' + part(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0)) + part(b'IDAT', zlib.compress(rows)) + part(b'IEND', b''))
+PY
+echo '<musicvideo><title>All the colours</title><artist>The Testers</artist><year>2026</year></musicvideo>' | sudo tee "$home/Videos/Clips/wide.nfo" > /dev/null
 sudo chown -R tester: "$home"; sudo chmod -R a+rX "$home"
 sudo cp -r "$home/Videos" /home/open/; sudo chown -R open: /home/open; sudo chmod -R a+rX /home/open
+
+# One can see them, but not look into them
+sudo mkdir -p "$home/Videos/Locked/Closed"
+for clip in locked fine; do sudo cp app/src/androidTest/assets/wide.mp4 "$home/Videos/Locked/$clip.mp4"; done
+sudo chown root: "$home/Videos/Locked/locked.mp4" "$home/Videos/Locked/Closed"
+sudo chmod 000 "$home/Videos/Locked/locked.mp4" "$home/Videos/Locked/Closed"
 
 ssh-keygen -q -t ed25519 -N 'opens it' -f ~/id_test
 sudo mkdir -p "$home/.ssh" /run/sshd

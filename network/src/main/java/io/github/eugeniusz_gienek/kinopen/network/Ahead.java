@@ -25,7 +25,7 @@ import java.util.Map;
 
 /**
  * Reads on while somebody watches, so that the next part is there before it's needed, and gets over a connection that
- * breaks. At first it reads only a little ahead: whoever wants to know just what kind of video it is doesn't need the rest.
+ * breaks. At first it reads nothing ahead: whoever wants to know just what kind of video it is doesn't need the rest.
  */
 final class Ahead {
     interface Opener {
@@ -40,7 +40,7 @@ final class Ahead {
 
     static final int BLOCK = 256 << 10;
     /** In blocks: 16 MB before and 2 MB after where it's read */
-    private static final int MOST = 64, BEHIND = 8, LEAST = 2;
+    private static final int MOST = 64, BEHIND = 8, LEAST = 0;
     private static final int TRIES = 5, PATIENCE_MS = 45_000;
 
     private final Opener opener;
@@ -49,6 +49,8 @@ final class Ahead {
     private long wanted;
     private int far = LEAST;
     private boolean closed;
+    /** Fewer while somebody waits for an answer */
+    private volatile int tries = TRIES;
     @Nullable private IOException failed;
     /** Only for the one who fetches */
     @Nullable private Connection.Source source;
@@ -64,6 +66,13 @@ final class Ahead {
 
     long size() {
         return size;
+    }
+
+    /** Everybody needs the beginning first, and only then some servers say that one may not read it */
+    void check() throws IOException {
+        tries = 2;
+        if (size > 0) block(0);
+        tries = TRIES;
     }
 
     /** As much as wanted, or less at the end of the file */
@@ -83,7 +92,7 @@ final class Ahead {
     private synchronized byte[] block(long number) throws IOException {
         if (number != wanted) {
             // On and on: it's being watched. Somewhere else: maybe just a look
-            far = number == wanted + 1 ? Math.min(MOST, far * 2) : number > wanted && number <= wanted + BEHIND ? far : LEAST;
+            far = number == wanted + 1 ? Math.min(MOST, Math.max(1, far * 2)) : number > wanted && number <= wanted + BEHIND ? far : LEAST;
             wanted = number;
             failed = null;
             notifyAll();
@@ -153,7 +162,7 @@ final class Ahead {
     @Nullable
     private IOException fill(long at, byte[] b) throws InterruptedException {
         IOException last = null;
-        for (int n = 0; n < TRIES; n++) {
+        for (int n = 0; n < tries; n++) {
             synchronized (this) {
                 if (closed) return new IOException("Closed");
             }

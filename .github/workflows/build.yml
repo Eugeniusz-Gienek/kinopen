@@ -18,6 +18,11 @@ on:
 permissions:
   contents: read
 
+# A newer push to the same branch makes the older run pointless
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   build:
     name: Build, lint and tests
@@ -52,6 +57,8 @@ jobs:
 
   phone:
     name: Playing on a phone
+    # It takes long, so not for something that doesn't even build
+    needs: build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

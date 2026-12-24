@@ -49,6 +49,17 @@
             android:textSize="16sp" />
 
         <TextView
+            android:id="@+id/item_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="1dp"
+            android:ellipsize="end"
+            android:singleLine="true"
+            android:textColor="@color/text"
+            android:textSize="13sp"
+            android:visibility="gone" />
+
+        <TextView
             android:id="@+id/item_facts"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

@@ -27,6 +27,7 @@ import androidx.annotation.Nullable;
 import java.io.File;
 import java.text.DateFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -95,6 +96,13 @@ final class Words {
 
     static String when(long time) {
         return DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(new Date(time));
+    }
+
+    /** Where people think in Fahrenheit, it's that */
+    static String degrees(float celsius) {
+        if (Float.isNaN(celsius)) return "?";
+        boolean f = Arrays.asList("US", "BS", "BZ", "KY", "PW", "FM", "MH", "LR").contains(Locale.getDefault().getCountry());
+        return Math.round(f ? celsius * 9 / 5 + 32 : celsius) + (f ? " °F" : " °C");
     }
 
     static String size(Context context, long bytes) {

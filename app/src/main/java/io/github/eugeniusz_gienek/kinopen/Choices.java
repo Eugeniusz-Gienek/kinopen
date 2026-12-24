@@ -28,19 +28,43 @@ import java.io.File;
 /** What's set for the whole app. All of it is off at first */
 final class Choices {
     private static final String FILE = "player";
-    static final String SOUND_WHEN_LOCKED = "sound_when_locked", TURNS = "turns_with_phone", PHONES_PICKER = "phones_picker", LIBRARY = "library";
+    static final String SOUND_WHEN_LOCKED = "sound_when_locked", TURNS = "turns_with_phone", PHONES_PICKER = "phones_picker", LIBRARY = "library",
+            HEAT_PINNED = "heat_pinned", HEAT_WARN = "heat_warn", HEAT_ALERT = "heat_alert";
     /** Android never offers "Always" for Kinopen (see MakeDefault) */
     static final String STUCK = "opens_videos_stuck";
-    private static final String SORT = "sort", FOLDER = "folder", WHERE = "where";
+    private static final String SORT = "sort", KEEP = "keep_network", WARN_FROM = "heat_warn_from", ALERT_FROM = "heat_alert_from", FOLDER = "folder", WHERE = "where";
 
     private Choices() { }
 
     static boolean on(Context context, String what) {
-        return prefs(context).getBoolean(what, false);
+        // These two are for those who don't know there's such a setting
+        return prefs(context).getBoolean(what, what.equals(HEAT_WARN) || what.equals(HEAT_ALERT));
     }
 
     static void set(Context context, String what, boolean on) {
         prefs(context).edit().putBoolean(what, on).apply();
+    }
+
+    /** From how many °C of the battery on. The second one is always above the first */
+    static int warnFrom(Context context) {
+        return Math.max(Heat.LEAST, Math.min(Heat.MOST - 1, prefs(context).getInt(WARN_FROM, Heat.WARN)));
+    }
+
+    static int alertFrom(Context context) {
+        return Math.max(warnFrom(context) + 1, Math.min(Heat.MOST, prefs(context).getInt(ALERT_FROM, Heat.ALERT)));
+    }
+
+    static void heatFrom(Context context, int warn, int alert) {
+        prefs(context).edit().putInt(WARN_FROM, warn).putInt(ALERT_FROM, alert).apply();
+    }
+
+    /** How much there may be of what's known about videos on servers, in MB (see Kept) */
+    static int keep(Context context) {
+        return prefs(context).getInt(KEEP, Kept.USUAL);
+    }
+
+    static void keep(Context context, int mb) {
+        prefs(context).edit().putInt(KEEP, mb).apply();
     }
 
     static int sort(Context context) {
@@ -74,15 +98,17 @@ final class Choices {
 
     // ---- For a backup. Where the phone's folders were left, or what Android does on this phone, doesn't belong in there
 
-    private static final String[] TO_KEEP = {SOUND_WHEN_LOCKED, TURNS, PHONES_PICKER, LIBRARY};
+    private static final String[] TO_KEEP = {SOUND_WHEN_LOCKED, TURNS, PHONES_PICKER, LIBRARY, HEAT_PINNED, HEAT_WARN, HEAT_ALERT};
 
     static JSONObject save(Context context) throws JSONException {
         JSONObject o = new JSONObject();
         for (String what : TO_KEEP) o.put(what, on(context, what));
-        return o.put(SORT, sort(context)).put(WHERE, where(context).save());
+        return o.put(WARN_FROM, warnFrom(context)).put(ALERT_FROM, alertFrom(context)).put(KEEP, keep(context)).put(SORT, sort(context)).put(WHERE, where(context).save());
     }
 
     static void load(Context context, JSONObject from) {
+        heatFrom(context, from.optInt(WARN_FROM, Heat.WARN), from.optInt(ALERT_FROM, Heat.ALERT));
+        keep(context, from.optInt(KEEP, Kept.USUAL));
         boolean list = on(context, LIBRARY);
         for (String what : TO_KEEP) if (from.has(what)) set(context, what, from.optBoolean(what));
         // The list of all videos needs to see them, and nobody has been asked here yet

@@ -28,6 +28,7 @@ import androidx.media3.common.C;
 import androidx.media3.common.Format;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.MimeTypes;
+import androidx.media3.common.ParserException;
 import androidx.media3.common.util.UnstableApi;
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
 import androidx.media3.exoplayer.source.TrackGroupArray;
@@ -38,6 +39,7 @@ import com.google.common.util.concurrent.ListenableFuture;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -46,6 +48,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.function.Predicate;
 
 /**
  * What kind of video a file is, without playing it. It's read by the player's own means, so it's right about who will
@@ -62,16 +65,30 @@ final class Facts {
     @Nullable final String sound;
     final int pixels, decodedBy;
     final long ms;
+    /** What it's called, from a file next to it, or null */
+    @Nullable final String title;
+    /** It couldn't be read this time. Another time it may work, so nobody should remember it */
+    final boolean notNow;
 
     private Facts(@Nullable String picture, @Nullable String sound, int pixels, int decodedBy, long ms) {
+        this(picture, sound, pixels, decodedBy, ms, null, false);
+    }
+
+    private Facts(@Nullable String picture, @Nullable String sound, int pixels, int decodedBy, long ms, @Nullable String title, boolean notNow) {
         this.picture = picture;
         this.sound = sound;
         this.pixels = pixels;
         this.decodedBy = decodedBy;
         this.ms = ms;
+        this.title = title;
+        this.notNow = notNow;
     }
 
-    private static final Facts UNREADABLE = new Facts(null, null, 0, NOBODY, 0);
+    private Facts with(@Nullable String title, boolean notNow) {
+        return new Facts(picture, sound, pixels, decodedBy, ms, title, notNow || this.notNow);
+    }
+
+    private static final Facts UNREADABLE = new Facts(null, null, 0, NOBODY, 0), NOT_NOW = new Facts(null, null, 0, NOBODY, 0, null, true);
 
     boolean unreadable() {
         return picture == null && sound == null;
@@ -86,12 +103,25 @@ final class Facts {
             ListenableFuture<TrackGroupArray> tracks = r.retrieveTrackGroups();
             ListenableFuture<Long> length = r.retrieveDurationUs();
             return of(context, tracks.get(WAIT_S, TimeUnit.SECONDS), length.get(WAIT_S, TimeUnit.SECONDS));
-        } catch (ExecutionException | TimeoutException | RuntimeException e) {
+        } catch (ExecutionException e) {
+            return isTheFile(e) ? UNREADABLE : NOT_NOW;
+        } catch (TimeoutException e) {
+            return NOT_NOW;
+        } catch (RuntimeException e) {
             return UNREADABLE;
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            return UNREADABLE;
+            return NOT_NOW;
         }
+    }
+
+    /** The file itself is the problem, and not the way to it: a server that's away, or one that doesn't let this user read it */
+    private static boolean isTheFile(Throwable e) {
+        for (Throwable c = e; c != null; c = c.getCause()) {
+            if (c instanceof ParserException) return true;
+            if (c instanceof IOException) return false;
+        }
+        return true;
     }
 
     private static Facts of(Context context, TrackGroupArray tracks, long lengthUs) {
@@ -114,19 +144,27 @@ final class Facts {
 
     String save() {
         try {
-            return new JSONObject().put("p", picture).put("s", sound).put("n", pixels).put("d", decodedBy).put("ms", ms).toString();
+            return new JSONObject().put("p", picture).put("s", sound).put("n", pixels).put("d", decodedBy).put("ms", ms).put("t", title).toString();
         } catch (JSONException e) {
             return "{}";
         }
     }
 
     static Facts load(String saved) {
+        Facts f = loadOrNull(saved);
+        return f == null ? UNREADABLE : f;
+    }
+
+    /** Null: that's not what somebody has saved */
+    @Nullable
+    static Facts loadOrNull(String saved) {
         try {
             JSONObject o = new JSONObject(saved);
+            if (!o.has("n")) return null;
             return new Facts(o.isNull("p") ? null : o.getString("p"), o.isNull("s") ? null : o.getString("s"),
-                             o.optInt("n"), o.optInt("d"), o.optLong("ms"));
+                             o.optInt("n"), o.optInt("d"), o.optLong("ms"), o.isNull("t") ? null : o.getString("t"), false);
         } catch (JSONException e) {
-            return UNREADABLE;
+            return null;
         }
     }
 
@@ -148,12 +186,52 @@ final class Facts {
         return KNOWN.get(key);
     }
 
+    /** They have to be asked again */
+    static void clear() {
+        KNOWN.evictAll();
+    }
+
     static void remember(String key, Facts facts) {
-        KNOWN.put(key, facts);
+        if (!facts.notNow) KNOWN.put(key, facts);
     }
 
     /** On the main thread, as is the answer */
     static void ask(Context context, String key, Uri uri, Then then) {
+        ask(context, key, app -> read(app, uri), then);
+    }
+
+    /**
+     * For a video on a server: what's kept from another time, or else from there, if it may be asked now. Still: whether
+     * somebody still wants to know about this address when it's its turn. If not, there's no answer. Nfo: what's next to it
+     */
+    static void ask(Context context, String origin, String key, Uri uri, @Nullable Uri nfo, boolean mayAsk, Predicate<String> still, Then then) {
+        ask(context, origin + key, app -> {
+            Facts f = Kept.facts(app, origin, key);
+            if (f != null) return f;
+            if (!mayAsk || !still.test(uri.toString())) return null;
+            f = read(app, uri);
+            if (nfo != null) f = titled(app, f, nfo, String.valueOf(uri.getLastPathSegment()));
+            Kept.facts(app, origin, key, f);
+            return f;
+        }, then);
+    }
+
+    private static Facts titled(Context app, Facts f, Uri nfo, String name) {
+        try {
+            return f.with(Nfo.title(Reading.whole(app, nfo, Nfo.MOST_BYTES), name), false);
+        } catch (IOException | RuntimeException e) {
+            // Maybe the next time
+            return f.with(null, true);
+        }
+    }
+
+    private interface Finder {
+        /** Null: nobody will get an answer */
+        @Nullable
+        Facts find(Context app);
+    }
+
+    private static void ask(Context context, String key, Finder finder, Then then) {
         Facts known = known(key);
         if (known != null) {
             then.ready(known);
@@ -169,11 +247,11 @@ final class Facts {
         ASKED.put(key, all);
         Context app = context.getApplicationContext();
         READERS.execute(() -> {
-            Facts f = read(app, uri);
-            remember(key, f);
+            Facts f = finder.find(app);
+            if (f != null) remember(key, f);
             MAIN.post(() -> {
                 List<Then> waiting = ASKED.remove(key);
-                if (waiting != null) for (Then t : waiting) t.ready(f);
+                if (waiting != null && f != null) for (Then t : waiting) t.ready(f);
             });
         });
     }

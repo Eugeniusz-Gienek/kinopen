@@ -88,7 +88,7 @@ public class NetworkTest {
             if (main(happens)) return;
             Thread.sleep(200);
         }
-        picture("failed-network");
+        picture("failed-" + what.replaceAll("[^a-z]", "-"));
         // It writes down what each of its threads is doing (see .github/play-on-phone.sh)
         String addon = io.github.eugeniusz_gienek.kinopen.common.Contract.ADDON;
         shell("run-as " + addon + " kill -3 " + shell("pidof " + addon).trim());
@@ -324,6 +324,121 @@ public class NetworkTest {
         assertEquals(io.github.eugeniusz_gienek.kinopen.common.Contract.ADDON, String.valueOf(form.getPackageName()));
         on.getUiAutomation().performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK);
         SystemClock.sleep(1000);
+    }
+
+    private boolean hasPicture(String name) {
+        ListView list = activity.findViewById(R.id.videos);
+        for (int n = 0; n < list.getChildCount(); n++) {
+            android.widget.ImageView p = list.getChildAt(n).findViewById(R.id.item_picture);
+            if (p != null && texts(list.getChildAt(n)).contains(name + "\n")) return p.getScaleType() == android.widget.ImageView.ScaleType.CENTER_CROP;
+        }
+        return false;
+    }
+
+    /** One that's next to the video, and one from the video itself after it was played. Both are there without the server the next time */
+    @Test
+    public void hasPreviews() throws Exception {
+        java.util.concurrent.CountDownLatch empty = new java.util.concurrent.CountDownLatch(1);
+        Previews.clear();
+        Facts.clear();
+        Kept.clear(app, empty::countDown);
+        empty.await();
+        start(NetworkActivity.at(app, null, null));
+        into("Basement", NetworkActivity.class);
+        into("Clips", NetworkActivity.class);
+        until("the picture next to it", () -> hasPicture("wide.mp4"));
+        until("details", () -> texts(activity.findViewById(R.id.videos)).contains("1280×536"));
+        until("the title next to it", () -> texts(activity.findViewById(R.id.videos)).contains("The Testers – All the colours (2026)"));
+        assertFalse(main(() -> hasPicture("444.mp4")));
+        picture("60-preview");
+        finish();
+        open.clear();
+
+        start(NetworkActivity.at(app, null, null));
+        into("Basement", NetworkActivity.class);
+        into("Żółć & Co #1 100% [4K]", NetworkActivity.class);
+        Activity folder = activity;
+        String name = "Ünï + çödé; 50%20 it's.mp4";
+        until("the video", () -> texts(activity.findViewById(R.id.videos)).contains(name + "\n"));
+        assertFalse(main(() -> hasPicture(name)));
+        into(name, PlayerActivity.class);
+        plays();
+        // Past the beginning: the emulator takes its time to get there
+        on.runOnMainSync(() -> ((PlayerActivity) activity).jump(true, 1));
+        until("a picture for next time", () -> String.join("\n", Now.INSTANCE.events()).contains("preview kept"));
+        on.runOnMainSync(activity::finish);
+        activity = folder;
+        until("the picture from the video", () -> hasPicture(name));
+        picture("61-preview-played");
+    }
+
+    /** They're in the list, but this user may not read them */
+    @Test
+    public void saysWhatIsLocked() throws Exception {
+        for (String server : new String[]{"Basement", "10.0.2.2", "Cloud"}) {
+            start(NetworkActivity.at(app, null, null));
+            into(server, NetworkActivity.class);
+            into("Locked", NetworkActivity.class);
+            Activity folder = activity;
+            until("what can be read, and what can't", () -> {
+                String all = texts(activity.findViewById(R.id.videos));
+                return all.contains("1280×536") && all.contains(app.getString(R.string.facts_unreadable));
+            });
+            if (server.equals("Basement")) picture("62-locked");
+            into("locked.mp4", PlayerActivity.class);
+            until("the reason", () -> activity.findViewById(R.id.problem_text).isShown());
+            String why = main(() -> texts(activity.findViewById(R.id.problem_text)));
+            android.util.Log.i("KinopenNetwork", server + " says about a locked video: " + why.trim());
+            assertTrue(why, why.trim().length() > 10);
+            if (server.equals("Basement")) picture("63-locked");
+            assertFalse("It's not the connection", why.contains(app.getString(R.string.problem_network)));
+            on.runOnMainSync(activity::finish);
+            activity = folder;
+            until("the folder again", () -> activity.hasWindowFocus());
+            into("Closed", NetworkActivity.class);
+            until("the reason", () -> activity.findViewById(R.id.message).isShown());
+            finish();
+            open.clear();
+        }
+    }
+
+    /** Servers on the phone itself work without any network, so nothing is switched off. The others can't be reached */
+    @Test
+    public void withoutANetwork() throws Exception {
+        start(NetworkActivity.at(app, null, null));
+        Activity servers = activity;
+        try {
+            shell("cmd connectivity airplane-mode enable");
+            SystemClock.sleep(5000);
+            for (String server : new String[]{"Basement", "10.0.2.2", "Cloud"}) {
+                into(server, NetworkActivity.class);
+                // What was open before is still there. Pulling the list down asks again
+                on.runOnMainSync(() -> ((NetworkActivity) activity).read());
+                until("the reason", () -> texts(activity.findViewById(R.id.message_part)).contains("airplane mode"));
+                if (server.equals("Basement")) picture("64-no-network");
+                on.runOnMainSync(activity::finish);
+                activity = servers;
+                until("the servers", () -> activity.hasWindowFocus());
+            }
+        } finally {
+            shell("cmd connectivity airplane-mode disable");
+        }
+        into("Basement", NetworkActivity.class);
+        for (int n = 0; n < 30 && !main(() -> texts(activity.findViewById(R.id.videos)).contains("Clips\n")); n++) {
+            on.runOnMainSync(() -> ((NetworkActivity) activity).read());
+            SystemClock.sleep(2000);
+        }
+        until("the folder again", () -> texts(activity.findViewById(R.id.videos)).contains("Clips\n"));
+        // First it's the phone network, and that costs money. The others go on with the Wi-Fi
+        shell("svc wifi enable");
+        boolean costs = true;
+        for (int n = 0; n < 40 && costs; n++) {
+            SystemClock.sleep(1500);
+            try (android.database.Cursor c = app.getContentResolver().query(activity.getIntent().getData(), null, null, null, null)) {
+                costs = c == null || c.getExtras().getBoolean(io.github.eugeniusz_gienek.kinopen.common.Contract.METERED);
+            }
+        }
+        assertFalse("Still not in the Wi-Fi", costs);
     }
 
     @Test

@@ -26,6 +26,7 @@ import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.AbsListView;
 import android.widget.BaseAdapter;
 import android.widget.Button;
 import android.widget.ImageView;
@@ -41,8 +42,11 @@ import io.github.eugeniusz_gienek.kinopen.common.Contract;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -66,6 +70,10 @@ public class NetworkActivity extends Page {
         final String name, about;
         final boolean folder;
         final long size, changed;
+        /** A picture that's next to it on the server */
+        @Nullable Uri art;
+        /** And what says how it's called */
+        @Nullable Item nfo;
 
         Item(Uri uri, String name, @Nullable String about, boolean folder, long size, long changed) {
             this.uri = uri;
@@ -76,14 +84,16 @@ public class NetworkActivity extends Page {
             this.changed = changed;
         }
 
+        /** With the size and the time: another version of a file is another one */
         String key() {
-            return uri + "|" + size + "|" + changed;
+            return Previews.key(uri) + "|" + size + "|" + changed + (nfo == null ? "" : "|" + nfo.size + "|" + nfo.changed);
         }
     }
 
     private static final class Found {
         final List<Item> items = new ArrayList<>();
         @Nullable String problem, place, top;
+        String origin = "";
         boolean metered;
     }
 
@@ -96,6 +106,10 @@ public class NetworkActivity extends Page {
     @Nullable private Uri folder;
     @Nullable private Found found;
     private boolean reading;
+    /** The list isn't moving */
+    private boolean still = true;
+    /** What's on the screen since then. The threads that ask the server look at it, too */
+    private final Set<String> looking = ConcurrentHashMap.newKeySet();
     private List<Item> shown = Collections.emptyList();
     private final Rows rows = new Rows();
     private SwipeRefreshLayout pull;
@@ -120,7 +134,28 @@ public class NetworkActivity extends Page {
             if (i == null) up();
             else open(i);
         });
+        list.setOnScrollListener(new AbsListView.OnScrollListener() {
+            @Override
+            public void onScrollStateChanged(AbsListView l, int state) {
+                boolean stands = state == SCROLL_STATE_IDLE;
+                if (stands == still) return;
+                still = stands;
+                // Whoever scrolls past hundreds of videos doesn't want to know something about each of them
+                if (still) rows.notifyDataSetChanged();
+                else looking.clear();
+            }
+
+            @Override
+            public void onScroll(AbsListView l, int first, int count, int all) { }
+        });
         list.setOnItemLongClickListener((l, v, at, id) -> more(v, rows.getItem(at)));
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        // The video that's played now needs the connection more
+        looking.clear();
     }
 
     @Override
@@ -132,7 +167,7 @@ public class NetworkActivity extends Page {
         show();
     }
 
-    private void read() {
+    void read() {
         if (reading) return;
         reading = true;
         // Only if it takes a moment: no flicker
@@ -140,7 +175,8 @@ public class NetworkActivity extends Page {
         Context app = getApplicationContext();
         new Thread(() -> {
             Found f = folder == null ? servers(app) : inside(app, folder);
-            if (folder != null && f.problem == null) OPENED.put(folder, f);
+            // On a connection that costs money there are no details. That can be another one by the next time
+            if (folder != null && f.problem == null && !f.metered) OPENED.put(folder, f);
             runOnUiThread(() -> {
                 reading = false;
                 pull.setRefreshing(false);
@@ -173,13 +209,25 @@ public class NetworkActivity extends Page {
             f.metered = c.getExtras().getBoolean(Contract.METERED);
             f.place = c.getExtras().getString(Contract.PLACE);
             f.top = c.getExtras().getString(Contract.TOP_NAME);
+            f.origin = c.getExtras().getString(Contract.ORIGIN, Contract.id(folder));
             int name = c.getColumnIndexOrThrow(Contract.NAME), is = c.getColumnIndexOrThrow(Contract.IS_FOLDER);
             int size = c.getColumnIndexOrThrow(Contract.SIZE), changed = c.getColumnIndexOrThrow(Contract.CHANGED);
+            Map<String, Uri> art = new HashMap<>();
+            Map<String, Item> nfo = new HashMap<>();
+            int videos = 0;
             while (c.moveToNext()) {
                 String n = c.getString(name);
-                boolean inside = c.getInt(is) != 0;
-                if (inside || Folders.isVideo(n))
-                    f.items.add(new Item(Contract.inside(folder, f.place, n, inside), n, null, inside, c.getLong(size), c.getLong(changed)));
+                boolean inside = c.getInt(is) != 0, video = !inside && Folders.isVideo(n);
+                if (video) videos++;
+                if (inside || video) f.items.add(new Item(Contract.inside(folder, f.place, n, inside), n, null, inside, c.getLong(size), c.getLong(changed)));
+                else if (Art.is(n) && c.getLong(size) <= Art.MOST_BYTES) art.put(n.toLowerCase(Locale.ROOT), Contract.inside(folder, f.place, n, false));
+                else if (Nfo.is(n) && c.getLong(size) <= Nfo.MOST_BYTES)
+                    nfo.put(n.toLowerCase(Locale.ROOT), new Item(Contract.inside(folder, f.place, n, false), n, null, false, c.getLong(size), c.getLong(changed)));
+            }
+            for (Item i : f.items) {
+                if (i.folder) continue;
+                i.art = Art.find(i.name, art, videos);
+                i.nfo = Nfo.find(i.name, nfo, videos);
             }
         } catch (RuntimeException e) {
             f.problem = app.getString(R.string.network_stranger);
@@ -198,7 +246,8 @@ public class NetworkActivity extends Page {
 
         TextView where = findViewById(R.id.folder_path);
         where.setText(found == null ? null : found.place);
-        where.setVisibility(found == null || found.place == null ? View.GONE : View.VISIBLE);
+        boolean same = found == null || found.place == null || found.place.contentEquals(((TextView) findViewById(R.id.folder_name)).getText());
+        where.setVisibility(same ? View.GONE : View.VISIBLE);
 
         boolean empty = there && found != null && now.isEmpty() && found.problem == null;
         String says = !there ? getString(R.string.network_get_about) : found == null ? null : found.problem != null ? found.problem
@@ -371,15 +420,16 @@ public class NetworkActivity extends Page {
                 about.setVisibility(i == null || i.about == null ? View.GONE : View.VISIBLE);
                 return row;
             }
-            ImageView picture = row.findViewById(R.id.item_picture);
-            picture.setScaleType(ImageView.ScaleType.CENTER);
-            picture.setImageResource(R.drawable.ic_movie);
-            String key = i.key();
+            Found from = found;
+            if (from == null) return row;
+            if (still) looking.add(i.uri.toString());
+            // It takes a piece of each video to find out. Not where that may cost money
+            Previews.show(row.findViewById(R.id.item_picture), from.origin, i.uri, from.metered ? null : i.art, looking::contains);
+            String key = from.origin + i.key();
             row.setTag(key);
             Facts known = Facts.known(key);
             facts(row, i, known);
-            // It takes a piece of each video to find out. Not where that may cost money
-            if (known == null && found != null && !found.metered) Facts.ask(NetworkActivity.this, key, i.uri, f -> {
+            if (known == null) Facts.ask(NetworkActivity.this, from.origin, i.key(), i.uri, i.nfo == null ? null : i.nfo.uri, !from.metered, looking::contains, f -> {
                 // It may show another one by now
                 if (key.equals(row.getTag())) facts(row, i, f);
             });
@@ -390,6 +440,9 @@ public class NetworkActivity extends Page {
             TextView time = row.findViewById(R.id.item_time);
             time.setVisibility(f != null && f.ms > 0 ? View.VISIBLE : View.GONE);
             if (f != null) time.setText(Words.time(f.ms));
+            TextView title = row.findViewById(R.id.item_title);
+            title.setText(f == null ? null : f.title);
+            title.setVisibility(f == null || f.title == null ? View.GONE : View.VISIBLE);
             ((TextView) row.findViewById(R.id.item_facts)).setText(f == null ? Words.size(NetworkActivity.this, i.size)
                                                                               : Words.facts(NetworkActivity.this, f, i.size));
         }

@@ -180,6 +180,48 @@ public class PlayingTest {
         }
     }
 
+    /** The emulator's battery gets as hot as somebody says */
+    @Test
+    public void saysWhenThePhoneGetsHot() throws Exception {
+        Choices.set(app, Choices.HEAT_PINNED, false);
+        try {
+            shell("dumpsys battery set temp 300");
+            play("wide.mp4");
+            until("a picture", () -> happened("first picture shown") && !happened("stopped"));
+            showControls();
+            until("the temperature", () -> visible(R.id.heat) && texts(activity.findViewById(R.id.heat)).startsWith("30") || texts(activity.findViewById(R.id.heat)).startsWith("86"));
+            assertTrue(main(() -> !visible(R.id.heat_alert)));
+            // Pinned, it's there without the buttons, too
+            click(R.id.heat);
+            on.runOnMainSync(() -> ((PlayerActivity) activity).tap());
+            until("the pinned one", () -> visible(R.id.heat_pinned) && !visible(R.id.heat));
+            picture("70-pinned");
+
+            shell("dumpsys battery set temp 430");
+            until("the hint", () -> texts(activity.findViewById(R.id.bubble)).startsWith(app.getString(R.string.heat_warning, "")));
+            Thread.sleep(1500);
+            assertTrue("Long enough to read it", main(() -> activity.findViewById(R.id.bubble).getAlpha() > 0.9f));
+            picture("71-warm");
+            assertTrue(main(() -> !visible(R.id.heat_alert)));
+            shell("dumpsys battery set temp 480");
+            until("the alert", () -> visible(R.id.heat_alert));
+            picture("72-hot");
+            click(R.id.heat_dismiss);
+            Thread.sleep(4000);
+            assertTrue("It's gone for good", main(() -> !visible(R.id.heat_alert)));
+            // Cooler, and hot again: that's new
+            shell("dumpsys battery set temp 380");
+            until("cooler", () -> texts(activity.findViewById(R.id.heat_pinned)).startsWith("38") || texts(activity.findViewById(R.id.heat_pinned)).startsWith("100"));
+            shell("dumpsys battery set temp 480");
+            until("the alert again", () -> visible(R.id.heat_alert));
+            click(R.id.heat_pause);
+            until("a break", () -> happened("paused") || !visible(R.id.heat_alert));
+        } finally {
+            shell("dumpsys battery reset");
+            Choices.set(app, Choices.HEAT_PINNED, false);
+        }
+    }
+
     /** What happens when a phone turns its panel to 4K and back in the middle of a video */
     @Test
     public void goesOnWhenTheScreenGetsMorePixels() throws Exception {
@@ -543,7 +585,10 @@ public class PlayingTest {
         picture("1-start");
         close();
         activity = on.startActivitySync(new Intent(app, PhoneActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        until("which phone it is", () -> texts(activity.findViewById(R.id.phone_facts)).contains("OpenGL ES"));
+        until("how hot it is", () -> texts(activity.findViewById(R.id.phone_heat)).contains(app.getString(R.string.heat_battery) + ": "));
         picture("8-decoders");
+        on.runOnMainSync(() -> activity.findViewById(R.id.copy_all).performClick());
         assertTrue(main(() -> texts(activity.findViewById(R.id.list))).contains("H.264"));
         assertTrue(main(() -> texts(activity.findViewById(R.id.list))).contains("2400×1080: 60 Hz"));
         close();

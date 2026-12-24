@@ -257,6 +257,7 @@ final class Library {
             done = 0;
             total = there.size();
             long told = 0;
+            boolean saved = true;
             for (Folders.Item i : there) {
                 // Not while somebody watches: the disk and the processor belong to the video
                 while (PlayerService.watched && !stop) Thread.sleep(500);
@@ -266,7 +267,7 @@ final class Library {
                     Facts f = Facts.known(i.key());
                     if (f == null) f = Facts.read(app, i.uri());
                     Facts.remember(i.key(), f);
-                    store.put(i, f);
+                    saved &= store.put(i, f);
                 }
                 done++;
                 if (System.currentTimeMillis() - told < TELL_EVERY_MS) continue;
@@ -274,8 +275,9 @@ final class Library {
                 main.post(this::tell);
             }
             boolean all = !stop;
-            if (all) store.keepOnly(paths, in);
-            List<Folders.Item> now = store.all();
+            if (all && saved) store.keepOnly(paths, in);
+            // No space left on the phone: then it's only for as long as the app runs
+            List<Folders.Item> now = saved ? store.all() : there;
             main.post(() -> {
                 searching = false;
                 // Switched off in the middle of it
@@ -362,22 +364,43 @@ final class Library {
             return all;
         }
 
-        synchronized void put(Folders.Item i, Facts f) {
+        /** False: it can't be written, most likely because the phone is full. That's no reason to end, here and below */
+        synchronized boolean put(Folders.Item i, Facts f) {
             ContentValues v = new ContentValues();
             v.put("path", i.file.getPath());
             v.put("size", i.size);
             v.put("changed", i.changed);
             v.put("facts", f.save());
-            getWritableDatabase().insertWithOnConflict("videos", null, v, SQLiteDatabase.CONFLICT_REPLACE);
+            try {
+                return getWritableDatabase().insertWithOnConflict("videos", null, v, SQLiteDatabase.CONFLICT_REPLACE) >= 0;
+            } catch (SQLiteException e) {
+                return failed(e);
+            }
         }
 
         synchronized void remove(String path) {
-            getWritableDatabase().delete("videos", "path=?", new String[]{path});
+            try {
+                getWritableDatabase().delete("videos", "path=?", new String[]{path});
+            } catch (SQLiteException e) {
+                failed(e);
+            }
         }
 
         /** And those in folders that weren't searched, if there's a choice of folders */
         synchronized void keepOnly(Set<String> paths, @Nullable Where searched) {
-            SQLiteDatabase db = getWritableDatabase();
+            try {
+                leave(getWritableDatabase(), paths, searched);
+            } catch (SQLiteException e) {
+                failed(e);
+            }
+        }
+
+        private static boolean failed(SQLiteException e) {
+            Now.INSTANCE.note("the list can't be written: " + e.getClass().getSimpleName());
+            return false;
+        }
+
+        private static void leave(SQLiteDatabase db, Set<String> paths, @Nullable Where searched) {
             List<String> gone = new ArrayList<>();
             try (Cursor c = db.query("videos", new String[]{"path"}, null, null, null, null, null)) {
                 while (c.moveToNext()) {

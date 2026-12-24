@@ -173,18 +173,26 @@ final class Connections {
             }
         };
         o.use(1);
+        Ahead a;
         try {
             try {
-                return new Ahead(opener);
+                a = new Ahead(opener);
             } catch (IOException | RuntimeException e) {
                 Problem p = Problem.of(e);
                 if (!p.passing()) throw p;
                 opener.broken();
-                return new Ahead(opener);
+                a = new Ahead(opener);
             }
         } catch (IOException | RuntimeException e) {
             o.use(-1);
             throw Problem.of(e);
         }
+        try {
+            a.check();
+        } catch (IOException e) {
+            a.close();
+            throw Problem.of(e);
+        }
+        return a;
     }
 }

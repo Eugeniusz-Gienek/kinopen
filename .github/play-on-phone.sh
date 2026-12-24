@@ -73,9 +73,30 @@ if [ -n "$playing" ]; then
     echo "The release build plays"
     # The command from the settings, as somebody would run it
     adb shell 'CLASSPATH=$(pm path io.github.eugeniusz_gienek.kinopen | head -n 1 | cut -d: -f2) app_process / io.github.eugeniusz_gienek.kinopen.MakeDefault' | tee default.txt
-    grep -q "Kinopen opens videos now" default.txt && exit 0
-    echo "::error::It can't become the default player with adb"
-    exit 1
+    if ! grep -q "Kinopen opens videos now" default.txt; then echo "::error::It can't become the default player with adb"; exit 1; fi
+
+    # A phone without any space left. Nothing works well then, but nothing may end because of it either
+    adb root > /dev/null; sleep 3; adb wait-for-device
+    adb shell "rm -rf /data/data/$app/cache/network"
+    adb shell 'fallocate -l $(($(df -k /data | tail -n 1 | awk "{print \$4}") - 1024))k /data/local/tmp/full; dd if=/dev/zero of=/data/local/tmp/fuller bs=4k 2> /dev/null; df -k /data'
+    adb logcat -c
+    video=$(head -n 1 network-videos.txt)
+    folder=$(sed 's#/file/\([^/]*\)/.*#/folder/\1#' <<< "$video")
+    for page in "SettingsActivity" "PhoneActivity" "VideosActivity" "WhereActivity" "NetworkActivity" "NetworkActivity -d $folder" "PlayerActivity -d $video" "StartActivity"; do
+        adb shell am start -W -n $app/.$page | grep -E 'Error|Status'
+        sleep 6
+        adb exec-out screencap -p > "pictures/90-full-$(tr -cd 'A-Za-z' <<< "${page%%content*}").png"
+    done
+    # And somebody who taps everything
+    adb shell monkey -p $app -p $app.network -s 7 --throttle 150 --pct-syskeys 0 --pct-anyevent 0 --ignore-security-exceptions 600 | grep -vE '^ *// *(Rej|Allow)' | tail -n 5
+    adb shell rm -f /data/local/tmp/full /data/local/tmp/fuller
+    adb logcat -d -v time AndroidRuntime:E KinopenNetwork:V Kinopen:V '*:S' > pictures/full-errors.txt
+    if grep -q "FATAL EXCEPTION" pictures/full-errors.txt; then
+        echo "::error::It ends when the phone is full"; tail -n 200 pictures/full-errors.txt
+        exit 1
+    fi
+    echo "It lives with a full phone"
+    exit 0
 fi
 echo "::error::The release build doesn't play $clip.mp4"
 adb shell dumpsys media_session | head -60

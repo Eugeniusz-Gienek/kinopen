@@ -41,6 +41,11 @@ public final class Contract {
      * if one can't go any further up than where the server starts
      */
     public static final String PLACE = "place", TOP_NAME = "top_name";
+    /**
+     * Also with it: the same for the same server and user, however often somebody adds and removes them, and nothing one could
+     * read them from. For what's kept about a video
+     */
+    public static final String ORIGIN = "origin";
     /** To change with an update of the server: the place where it starts */
     public static final String STARTS = "starts";
 

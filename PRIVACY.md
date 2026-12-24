@@ -7,6 +7,7 @@ Kinopen plays videos that are on your phone. It doesn't collect anything about y
 - The videos you played last and where you stopped, so you can go on from there. You can remove them from the list.
 - Sound delays you set, with the names of the headphones or speakers they're for.
 - A few settings.
+- Details and small previews of videos on servers, if you use the add-on. They're in Android's cache folder, you set how much there may be, and you can delete all of it in the settings.
 - If you switch on the list of all videos: where they are on the phone and what kind of video each one is. Switching it off deletes that.
 
 None of it goes into Android's cloud backup.
@@ -18,6 +19,8 @@ You can save the settings to a file, and bring them back from there. With the ad
 ## The report
 
 If a video doesn't play right, you can make a report about it. It has the file's name, technical details of the file, your phone's model, Android version and decoders. Nothing happens with it until you copy, save or share it yourself.
+
+The page "What this phone can do" shows your phone's name, model and chips, and its temperature. You can copy that, too, and it goes nowhere by itself.
 
 ## Permissions
 

@@ -4,11 +4,13 @@
     <color name="on_accent">#FF06201E</color>
     <color name="hardware">#FF7CDC8C</color>
     <color name="software">#FFFFB74D</color>
+    <color name="danger">#FFFF8A7A</color>
     <color name="background">#FF10151B</color>
     <color name="card">#FF1B232C</color>
     <color name="menu">#FF26313C</color>
     <color name="text">#FFF2F5F7</color>
     <color name="text_dim">#FFA9B4BD</color>
     <color name="shade">#E6101317</color>
+    <color name="shade_dense">#F7101317</color>
     <color name="icon_background">#FF0E2A33</color>
 </resources>
