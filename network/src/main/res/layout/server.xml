@@ -11,6 +11,7 @@
         android:id="@+id/server_name"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:textAlignment="viewStart"
         android:textColor="@color/text"
         android:textSize="17sp" />
 
@@ -19,6 +20,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="2dp"
+        android:textAlignment="viewStart"
         android:textColor="@color/text_dim"
         android:textSize="14sp"
         android:ellipsize="middle"

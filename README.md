@@ -19,7 +19,8 @@ Some phones have a 4K screen but run it in a lower mode to save power, and most 
 - **Plays from your own server or network drive** (SFTP, SMB, NFS, WebDAV) with a small add-on, see below
 - **Watches the temperature**: shown next to the buttons, or all the time if you pin it, with a hint when the phone gets warm and an alert when it gets too hot. From how many degrees on is up to you
 - Double tap to jump, hold for double speed, drag down for a small window
-- Turns with the phone if you want it to
+- Turns with the phone if you want it to, or with a button
+- **Speaks 37 languages**, and not necessarily the phone's: you can choose another one in the settings. Something sounds odd in yours? Corrections are welcome
 - **Settings in a file** for the next phone, with your servers if you have the add-on. Encrypted with a password you choose (AES-256-GCM, PBKDF2)
 - Says it when a part of a video can't be played, with a report you can copy
 

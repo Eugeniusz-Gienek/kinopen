@@ -32,6 +32,8 @@ import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 
+import io.github.eugeniusz_gienek.kinopen.common.Language;
+
 import org.json.JSONException;
 
 import java.io.ByteArrayOutputStream;
@@ -141,7 +143,12 @@ final class BackupDialogs {
             }
             changed.run();
             say(R.string.backup_loaded, back.servers > 0 ? page.getString(R.string.backup_loaded_servers, back.servers)
-                    : back.servers < 0 ? page.getString(R.string.backup_loaded_no_addon) : page.getString(R.string.backup_loaded_about));
+                    : back.servers < 0 ? page.getString(R.string.backup_loaded_no_addon) : page.getString(R.string.backup_loaded_about), () -> {
+                if (back.language == null || back.language.equals(Language.now(page))) return;
+                Language.set(page, back.language);
+                NetworkActivity.speak(page);
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) page.recreate();
+            });
         }));
     }
 
@@ -207,7 +214,11 @@ final class BackupDialogs {
     }
 
     private void say(int title, String what) {
-        new AlertDialog.Builder(page).setTitle(title).setMessage(what).setPositiveButton(R.string.close, null).show();
+        say(title, what, () -> { });
+    }
+
+    private void say(int title, String what, Runnable then) {
+        new AlertDialog.Builder(page).setTitle(title).setMessage(what).setPositiveButton(R.string.close, null).setOnDismissListener(d -> then.run()).show();
     }
 
     /** Twice for a new one: a slip of the finger, and nobody could ever open it */

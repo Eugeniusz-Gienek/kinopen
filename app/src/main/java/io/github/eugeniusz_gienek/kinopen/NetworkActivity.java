@@ -39,6 +39,7 @@ import androidx.annotation.Nullable;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import io.github.eugeniusz_gienek.kinopen.common.Contract;
+import io.github.eugeniusz_gienek.kinopen.common.Language;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -63,6 +64,21 @@ public class NetworkActivity extends Page {
 
     static boolean there(Context context) {
         return context.getPackageManager().resolveContentProvider(Contract.ADDON, 0) != null;
+    }
+
+    /** The add-on has no choice of its own: it speaks as Kinopen does */
+    static void speak(Context context) {
+        Context app = context.getApplicationContext();
+        String language = Language.now(app);
+        if (language.equals(spoken) || !there(app)) return;
+        spoken = language;
+        new Thread(() -> {
+            try {
+                app.getContentResolver().call(Contract.servers(), Contract.SPEAK, language, null);
+            } catch (RuntimeException e) {
+                Now.INSTANCE.note("the add-on doesn't listen: " + e.getClass());
+            }
+        }, "language").start();
     }
 
     private static final class Item {
@@ -101,6 +117,9 @@ public class NetworkActivity extends Page {
     private static final Map<Uri, Found> OPENED = new ConcurrentHashMap<>();
     /** What the servers looked like then. After a change there's something else in them */
     private static final Map<String, String> SERVERS = new ConcurrentHashMap<>();
+
+    /** What the add-on was told last */
+    @Nullable private static String spoken;
 
     /** Null: the servers */
     @Nullable private Uri folder;
@@ -161,6 +180,7 @@ public class NetworkActivity extends Page {
     @Override
     protected void onResume() {
         super.onResume();
+        speak(this);
         // The servers can have changed while the add-on was in front
         found = folder == null ? null : OPENED.get(folder);
         if (found == null && there(this)) read();

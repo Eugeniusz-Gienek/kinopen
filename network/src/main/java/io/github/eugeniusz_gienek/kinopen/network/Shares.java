@@ -38,6 +38,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import io.github.eugeniusz_gienek.kinopen.common.Contract;
+import io.github.eugeniusz_gienek.kinopen.common.Language;
 
 import org.json.JSONException;
 
@@ -233,6 +234,7 @@ public class Shares extends ContentProvider {
         try {
             if (method.equals(Contract.GIVE_ALL)) b.putString(Contract.ALL, Servers.save(app()));
             else if (method.equals(Contract.TAKE_ALL) && extras != null) b.putInt(Contract.COUNT, Servers.add(app(), extras.getString(Contract.ALL, "[]")));
+            else if (method.equals(Contract.SPEAK)) Language.set(app(), arg == null ? Language.PHONE : arg);
             else return null;
         } catch (IOException | JSONException e) {
             // Not the message: it can have a piece of what's in there

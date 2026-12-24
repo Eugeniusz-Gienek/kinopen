@@ -34,6 +34,7 @@
                 android:layout_height="wrap_content"
                 android:lineSpacingExtra="3dp"
                 android:text="@string/backup_moment"
+                android:textAlignment="viewStart"
                 android:textColor="@color/text"
                 android:textIsSelectable="true"
                 android:textSize="15sp" />
@@ -63,6 +64,7 @@
             android:lineSpacingExtra="3dp"
             android:padding="16dp"
             android:text="@string/backup_moment"
+            android:textAlignment="viewStart"
             android:textColor="@color/text"
             android:textSize="15sp" />
 
@@ -88,6 +90,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:lineSpacingExtra="3dp"
+                android:textAlignment="viewStart"
                 android:textColor="@color/text"
                 android:textSize="15sp" />
 
@@ -120,6 +123,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
+            android:textAlignment="viewStart"
             android:textColor="@color/text_dim"
             android:textSize="15sp" />
     </LinearLayout>

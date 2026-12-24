@@ -24,7 +24,7 @@
     <string name="kind_dav">WebDAV: Nextcloud and others</string>
     <string name="address">Address</string>
     <string name="address_hint">192.168.0.10 or a name</string>
-    <string name="address_hint_dav">https://cloud.example.com/remote.php/dav/files/me</string>
+    <string name="address_hint_dav" translatable="false">https://cloud.example.com/remote.php/dav/files/me</string>
     <string name="address_open">Without https the password goes through the network readable. At home that may be fine, over the internet it isn\'t.</string>
     <string name="address_missing">The address is missing.</string>
     <string name="port">Port</string>

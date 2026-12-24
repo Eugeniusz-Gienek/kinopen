@@ -15,7 +15,6 @@
  */
 package io.github.eugeniusz_gienek.kinopen;
 
-import android.app.Activity;
 import android.content.res.Configuration;
 import android.graphics.Canvas;
 import android.os.Bundle;
@@ -30,8 +29,10 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 
+import io.github.eugeniusz_gienek.kinopen.common.Speaks;
+
 /** The same picture in 4K and in the normal mode, to see what the difference is on this screen. A tap switches */
-public class CompareActivity extends Activity {
+public class CompareActivity extends Speaks {
     private static final int LOOK_MS = 150, PATIENCE_MS = 4000;
 
     private final Handler main = new Handler(Looper.getMainLooper());

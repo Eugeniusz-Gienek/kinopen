@@ -23,6 +23,7 @@ import android.os.Bundle;
 import androidx.annotation.Nullable;
 
 import io.github.eugeniusz_gienek.kinopen.common.Contract;
+import io.github.eugeniusz_gienek.kinopen.common.Language;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -31,18 +32,21 @@ import java.nio.charset.StandardCharsets;
 
 /** All settings in one piece, with the servers of the add-on if there's one. It only leaves the phone sealed with a password */
 final class Backup {
-    private static final String VERSION = "version", CHOICES = "choices", DELAYS = "sound_delays", SERVERS = "servers";
+    private static final String VERSION = "version", CHOICES = "choices", DELAYS = "sound_delays", SERVERS = "servers", LANGUAGE = "language";
 
     /** What came back */
     static final class Back {
         /** -1: there are servers in it, but nobody to take them */
         int servers;
+        /** Not set yet: that makes the pages anew. Null: the file is from before there was a choice */
+        @Nullable String language;
     }
 
     private Backup() { }
 
     static byte[] all(Context context) throws JSONException {
-        JSONObject o = new JSONObject().put(VERSION, 1).put(CHOICES, Choices.save(context)).put(DELAYS, SoundDelay.save(context));
+        JSONObject o = new JSONObject().put(VERSION, 1).put(CHOICES, Choices.save(context)).put(DELAYS, SoundDelay.save(context))
+                .put(LANGUAGE, Language.now(context));
         String servers = servers(context, Contract.GIVE_ALL, null).getString(Contract.ALL);
         if (servers != null) o.put(SERVERS, servers);
         return o.toString().getBytes(StandardCharsets.UTF_8);
@@ -53,6 +57,7 @@ final class Backup {
         Choices.load(context, o.getJSONObject(CHOICES));
         SoundDelay.load(context, o.getJSONObject(DELAYS));
         Back b = new Back();
+        b.language = o.has(LANGUAGE) ? o.getString(LANGUAGE) : null;
         String servers = o.optString(SERVERS);
         if (!servers.isEmpty()) {
             Bundle more = new Bundle();

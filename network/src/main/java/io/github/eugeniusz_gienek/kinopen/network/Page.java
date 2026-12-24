@@ -15,7 +15,6 @@
  */
 package io.github.eugeniusz_gienek.kinopen.network;
 
-import android.app.Activity;
 import android.graphics.Insets;
 import android.os.Build;
 import android.os.Bundle;
@@ -24,8 +23,10 @@ import android.view.WindowInsets;
 
 import androidx.annotation.Nullable;
 
+import io.github.eugeniusz_gienek.kinopen.common.Speaks;
+
 /** A page that scrolls behind the system's bars, with its content clear of them */
-abstract class Page extends Activity {
+abstract class Page extends Speaks {
     @Override
     protected void onCreate(@Nullable Bundle state) {
         super.onCreate(state);

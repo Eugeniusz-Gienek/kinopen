@@ -20,6 +20,7 @@ import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.util.TypedValue;
@@ -33,6 +34,12 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import io.github.eugeniusz_gienek.kinopen.common.Language;
+
+import java.text.Collator;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.function.IntConsumer;
 
 /** What goes for the whole app */
@@ -62,7 +69,7 @@ public class SettingsActivity extends Page {
             Choices.set(this, Choices.STUCK, true);
             stuck();
         }
-        else askWhoOpensVideos(R.string.opens_videos_once_title, R.string.opens_videos_once);
+        else askWhoOpensVideos(R.string.opens_videos_once_title, getString(R.string.opens_videos_once, PhoneWords.always(this)));
     }
 
     @Override
@@ -74,6 +81,7 @@ public class SettingsActivity extends Page {
     private void show() {
         list.removeAllViews();
         heading(R.string.settings, 30, 0);
+        language();
         heading(R.string.settings_player, 20, 20);
         onOff(R.string.turns, R.string.turns_about, Choices.TURNS);
         onOff(R.string.sound_when_locked, R.string.sound_when_locked_about, Choices.SOUND_WHEN_LOCKED);
@@ -96,9 +104,9 @@ public class SettingsActivity extends Page {
         int warn = Choices.warnFrom(this), alert = Choices.alertFrom(this);
         onOff(R.string.heat_warn, R.string.heat_warn_about, Choices.HEAT_WARN);
         onOff(R.string.heat_alert_on, R.string.heat_alert_about, Choices.HEAT_ALERT);
-        if (Choices.on(this, Choices.HEAT_WARN)) setting(getString(R.string.heat_warn_from, Words.degrees(warn)), getString(R.string.heat_from_about), null,
+        if (Choices.on(this, Choices.HEAT_WARN)) setting(getString(R.string.heat_warn_from, Words.degrees(this, warn)), getString(R.string.heat_from_about), null,
                 () -> chooseHeat(R.string.heat_warn, Heat.LEAST, alert - 1, warn, Heat.WARN, to -> Choices.heatFrom(this, to, alert)));
-        if (Choices.on(this, Choices.HEAT_ALERT)) setting(getString(R.string.heat_alert_from, Words.degrees(alert)), getString(R.string.heat_from_about), null,
+        if (Choices.on(this, Choices.HEAT_ALERT)) setting(getString(R.string.heat_alert_from, Words.degrees(this, alert)), getString(R.string.heat_from_about), null,
                 () -> chooseHeat(R.string.heat_alert_on, warn + 1, Heat.MOST, alert, Heat.ALERT, to -> Choices.heatFrom(this, warn, to)));
         if (BackupDialogs.possible()) {
             heading(R.string.backup, 20, 28);
@@ -108,10 +116,30 @@ public class SettingsActivity extends Page {
         version();
     }
 
+    /** Its name is there in English, too: whoever has chosen the wrong one has to find the way back */
+    private void language() {
+        String now = Language.now(this), name = getString(R.string.language);
+        setting(name.equals("Language") ? name : name + " (Language)", now.isEmpty() ? getString(R.string.language_phone) : Language.name(now), null, () -> {
+            List<String> all = new ArrayList<>(Arrays.asList(getResources().getStringArray(R.array.languages)));
+            Collator c = Collator.getInstance();
+            all.sort((a, b) -> c.compare(Language.name(a), Language.name(b)));
+            all.add(0, Language.PHONE);
+            String[] names = new String[all.size()];
+            for (int n = 0; n < names.length; n++) names[n] = n == 0 ? getString(R.string.language_phone) : Language.name(all.get(n));
+            new AlertDialog.Builder(this).setTitle(R.string.language).setSingleChoiceItems(names, all.indexOf(now), (d, which) -> {
+                d.dismiss();
+                Language.set(this, all.get(which));
+                NetworkActivity.speak(this);
+                // From Android 13 on it does that itself
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) recreate();
+            }).setNegativeButton(R.string.cancel, null).show();
+        });
+    }
+
     /** One step after the other: nobody hits 43 °C on a slider */
     private void chooseHeat(int title, int from, int to, int now, int usual, IntConsumer then) {
         String[] all = new String[to - from + 1];
-        for (int n = 0; n < all.length; n++) all[n] = from + n == usual ? getString(R.string.usual, Words.degrees(from + n)) : Words.degrees(from + n);
+        for (int n = 0; n < all.length; n++) all[n] = from + n == usual ? getString(R.string.usual, Words.degrees(this, from + n)) : Words.degrees(this, from + n);
         new AlertDialog.Builder(this).setTitle(title).setSingleChoiceItems(all, now - from, (d, which) -> {
             then.accept(from + which);
             d.dismiss();
@@ -206,11 +234,11 @@ public class SettingsActivity extends Page {
                 : another != null ? getString(R.string.opens_videos_another, another) : getString(R.string.opens_videos_asks), null, () -> {
             // No use in tapping through the question again
             if (!kinopen && Choices.on(this, Choices.STUCK)) stuck();
-            else if (!kinopen) askWhoOpensVideos(R.string.opens_videos_title, R.string.opens_videos_how);
+            else if (!kinopen) askWhoOpensVideos(R.string.opens_videos_title, getString(R.string.opens_videos_how, PhoneWords.always(this)));
         });
     }
 
-    private void askWhoOpensVideos(int title, int how) {
+    private void askWhoOpensVideos(int title, String how) {
         new AlertDialog.Builder(this)
                 .setTitle(title)
                 .setMessage(how)
@@ -222,7 +250,7 @@ public class SettingsActivity extends Page {
     private void stuck() {
         new AlertDialog.Builder(this)
                 .setTitle(R.string.opens_videos_stuck_title)
-                .setMessage(R.string.opens_videos_stuck)
+                .setMessage(getString(R.string.opens_videos_stuck, PhoneWords.always(this), PhoneWords.resetApps(this)))
                 .setPositiveButton(R.string.opens_videos_copy, (d, which) -> {
                     ClipboardManager board = getSystemService(ClipboardManager.class);
                     if (board != null) board.setPrimaryClip(ClipData.newPlainText("adb", MakeDefault.COMMAND));

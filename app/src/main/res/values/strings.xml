@@ -47,7 +47,7 @@
     <string name="access_picker">Use the phone\'s file picker instead</string>
     <string name="access_some">Only the videos you\'ve picked for Kinopen are here. Tap to change that</string>
     <string name="look_for">Name, folder, 4:4:4, SW…</string>
-    <string name="search_looking">Going through the folders, %d videos so far. Tap to stop</string>
+    <string name="search_looking">Going through the folders. Videos so far: %d. Tap to stop</string>
     <string name="search_running">Reading the videos: %1$d of %2$d. Tap to stop</string>
     <string name="search_last">%1$s, searched %2$s. Tap to search again</string>
     <string name="search_not_finished">%s, the search wasn\'t finished. Tap to go on</string>
@@ -69,14 +69,14 @@
     <string name="compare_one">This screen has just one size, so there\'s nothing to compare.</string>
     <string name="compare_switch">Switch between 4K and normal</string>
     <string name="compare_normal">Normal</string>
-    <string name="compare_text">can you read this? 0123456789</string>
+    <string name="compare_text" translatable="false">can you read this? 0123456789</string>
 
     <!-- The phone, and how hot it is -->
     <string name="phone_name">Phone</string>
     <string name="phone_given_name">Its own name</string>
     <string name="phone_model">Model</string>
     <string name="phone_code">Code name</string>
-    <string name="phone_android">Android</string>
+    <string name="phone_android" translatable="false">Android</string>
     <string name="phone_chip">Chip</string>
     <string name="phone_cores">Processor</string>
     <string name="phone_gpu">Graphics</string>
@@ -173,16 +173,21 @@
     <string name="network_stranger">This add-on isn\'t from the same place as Kinopen, so Android doesn\'t let the two talk to each other. Install both from the same source.</string>
 
     <!-- Settings of the app -->
+    <string name="language">Language</string>
+    <string name="language_phone">The same as the phone</string>
+    <!-- On buttons of Android itself. Only used when the phone doesn't say what it calls them -->
+    <string name="always">Always</string>
+    <string name="reset_apps">Reset app preferences</string>
     <string name="opens_videos">Open videos with Kinopen</string>
     <string name="opens_videos_on">Yes, also those from other apps</string>
     <string name="opens_videos_another">%s opens them now. Tap to change that</string>
     <string name="opens_videos_asks">Android asks each time. Tap to change that</string>
     <string name="opens_videos_title">Always open videos with Kinopen?</string>
-    <string name="opens_videos_how">Android will show you a list of apps. Tap Kinopen there.\n\nThen tap “Always”. If another app is at the top, Android offers that only for this one at first. That\'s fine: tap Kinopen all the same, and Kinopen will ask Android once more.\n\nYou can choose another app at any time in the phone\'s settings.</string>
+    <string name="opens_videos_how">Android will show you a list of apps. Tap Kinopen there.\n\nThen tap “%1$s”. If another app is at the top, Android offers that only for this one at first. That\'s fine: tap Kinopen all the same, and Kinopen will ask Android once more.\n\nYou can choose another app at any time in the phone\'s settings.</string>
     <string name="opens_videos_once_title">Almost there</string>
-    <string name="opens_videos_once">That was just for this one time, so Android will ask once more now. If Kinopen is at the top, tap “Always”. If another app is still there, tap Kinopen all the same, and you\'ll get to a way that works.</string>
+    <string name="opens_videos_once">That was just for this one time, so Android will ask once more now. If Kinopen is at the top, tap “%1$s”. If another app is still there, tap Kinopen all the same, and you\'ll get to a way that works.</string>
     <string name="opens_videos_stuck_title">Android holds on to the other app</string>
-    <string name="opens_videos_stuck">Newer Android versions have a bug: the first app that ever opened a video stays at the top of the list forever, and “Always” is only offered for that one. Tapping Kinopen more often doesn\'t help. This does:\n\n• With a computer and adb: copy the command and run it there. It only changes who opens videos.\n\n• Without a computer: in the settings for all apps, open the menu and choose “Reset app preferences”, then come back and try again. Android forgets other choices then, too: which apps are switched off, which ones may send notifications, and which permissions you\'ve taken away.</string>
+    <string name="opens_videos_stuck">Newer Android versions have a bug: the first app that ever opened a video stays at the top of the list forever, and “%1$s” is only offered for that one. Tapping Kinopen more often doesn\'t help. This does:\n\n• With a computer and adb: copy the command and run it there. It only changes who opens videos.\n\n• Without a computer: in the settings for all apps, open the menu and choose “%2$s”, then come back and try again. Android forgets other choices then, too: which apps are switched off, which ones may send notifications, and which permissions you\'ve taken away.</string>
     <string name="opens_videos_copy">Copy the command</string>
     <string name="opens_videos_apps">Settings for all apps</string>
     <string name="opens_videos_no_settings">Please open the phone\'s settings yourself</string>
@@ -190,7 +195,7 @@
     <string name="settings_player">Player</string>
     <string name="settings_files">Finding videos</string>
     <string name="turns">Turn the video with the phone</string>
-    <string name="turns_about">Off: wide videos always play in landscape, tall ones in portrait</string>
+    <string name="turns_about">Off: wide videos play in landscape, tall ones in portrait. The player has a button to turn them</string>
     <string name="sound_when_locked_about">Off: locking the phone pauses the video</string>
     <string name="phones_picker">Use the phone\'s file picker</string>
     <string name="phones_picker_about">Instead of Kinopen\'s own. It can\'t show what kind of video a file is</string>
@@ -244,23 +249,24 @@
     <string name="pause">Pause</string>
     <string name="play_again">Play again</string>
     <string name="settings">Settings</string>
+    <string name="turn_video">Turn the video</string>
     <string name="fill_screen">Fill the screen</string>
     <string name="whole_picture">Show the whole picture</string>
     <string name="position">Position in the video</string>
-    <string name="time_of">%1$s / %2$s</string>
-    <string name="pill_4k_on">4K</string>
-    <string name="pill_4k_waiting">4K…</string>
+    <string name="time_of" translatable="false">%1$s / %2$s</string>
+    <string name="pill_4k_on" translatable="false">4K</string>
+    <string name="pill_4k_waiting" translatable="false">4K…</string>
     <string name="pill_4k_off">4K off</string>
     <string name="pill_4k_about">4K screen mode, tap to switch it</string>
     <string name="pill_hardware" translatable="false">HW</string>
     <string name="pill_software" translatable="false">SW</string>
-    <string name="bubble_back">«  %d s</string>
-    <string name="bubble_ahead">%d s  »</string>
-    <string name="bubble_fast">2×</string>
+    <string name="bubble_back" translatable="false">«  %d s</string>
+    <string name="bubble_ahead" translatable="false">%d s  »</string>
+    <string name="bubble_fast" translatable="false">2×</string>
     <string name="bubble_fills">Fills the screen</string>
     <string name="bubble_fills_lost">Fills the screen, %d%% of the picture is cut off</string>
     <!-- How many times bigger than the whole picture -->
-    <string name="bubble_zoom">%.1f×</string>
+    <string name="bubble_zoom" translatable="false">%.1f×</string>
     <string name="bubble_whole">The whole picture</string>
 
     <!-- Player settings -->
@@ -281,8 +287,10 @@
     <string name="back">Back</string>
 
     <!-- Sound delay -->
-    <string name="delay_value">%+d ms</string>
+    <string name="delay_value" translatable="false">%+d ms</string>
     <string name="delay_none">No delay</string>
+    <!-- In the middle of a line -->
+    <string name="delay_none_inside">no delay</string>
     <string name="delay_about">If you hear things too late, go up: the picture waits for the sound. If you hear them too early, go down. It works right away, so try it while someone\'s talking.</string>
     <string name="delay_for_this">Only for %s</string>
     <string name="delay_for_all">Off: the value is used for all Bluetooth devices without their own</string>

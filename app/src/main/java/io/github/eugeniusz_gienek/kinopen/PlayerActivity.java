@@ -16,7 +16,6 @@
 package io.github.eugeniusz_gienek.kinopen;
 
 import android.annotation.SuppressLint;
-import android.app.Activity;
 import android.app.PictureInPictureParams;
 import android.content.ClipData;
 import android.content.ClipboardManager;
@@ -73,6 +72,7 @@ import androidx.media3.ui.SubtitleView;
 import com.google.common.util.concurrent.ListenableFuture;
 
 import io.github.eugeniusz_gienek.kinopen.common.Contract;
+import io.github.eugeniusz_gienek.kinopen.common.Speaks;
 
 import java.io.IOException;
 import java.io.OutputStream;
@@ -89,12 +89,19 @@ import java.util.Locale;
  * Dragging down: a small window (picture in picture).
  */
 @OptIn(markerClass = UnstableApi.class)
-public class PlayerActivity extends Activity implements Touches.Does {
+public class PlayerActivity extends Speaks implements Touches.Does {
     static final long JUMP_MS = 10_000;
     private static final long HIDE_MS = 3500, TICK_MS = 250;
     private static final float FAST = 2;
     private static final int CONNECT_TRIES = 10;
     private static final int SAVE = 1;
+    /**
+     * The small window and the screen's size at once is too much for Android: it may lose the window, or never tell that it's
+     * back. So the screen's size stays as it is until the window has got to its place, on the way there and on the way back
+     */
+    private static final long CALM_SMALL_MS = 2000, CALM_BACK_MS = 1200;
+    /** With the button it's the screen that goes first, but nobody waits for it longer than this */
+    private static final long SHRINK_MS = 1500;
     private static final int PREVIEW_FROM_MS = 15_000, PREVIEW_AGAIN_MS = 6000, PREVIEW_TRIES = 8;
     private static final int TOP = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
 
@@ -108,7 +115,7 @@ public class PlayerActivity extends Activity implements Touches.Does {
     // From player_over.xml, new ones each time it's made again
     private View controls, busy, banner, problem, sheet, sheetBack;
     private TextView title, time, pill4k, pillDecoder, bubble, bannerText, problemText, sheetTitle;
-    private ImageButton play, fill;
+    private ImageButton play, fill, turn;
     private SeekBar bar;
     private LinearLayout sheetRows;
     private int density;
@@ -126,7 +133,13 @@ public class PlayerActivity extends Activity implements Touches.Does {
 
     private int videoWidth, videoHeight;
     private final Zoom zoom = new Zoom();
+    /** Turned with the button, for as long as this video is open (null: it lies or stands as the video does) */
+    @Nullable private Boolean lying;
     private boolean inFront, own, highAllowed = true, controlsShown = true, dragging;
+    /** In the small window, as far as this screen is set up for it, and about to go there */
+    private boolean small, goingSmall;
+    private long calmUntil;
+    private String screenSize = "";
     /** While holding: the speed to go back to (0: not holding) */
     private float speedBefore;
     private long hideAt;
@@ -237,6 +250,7 @@ public class PlayerActivity extends Activity implements Touches.Does {
         super.onResume();
         inFront = PlayerService.watched = true;
         fullScreen();
+        smallOrNot();
         decidePanel();
         main.removeCallbacks(tick);
         main.post(tick);
@@ -246,9 +260,10 @@ public class PlayerActivity extends Activity implements Touches.Does {
     @Override
     protected void onPause() {
         super.onPause();
-        inFront = false;
+        inFront = goingSmall = false;
         meter.stop();
         if (mine == starts) PlayerService.watched = false;
+        smallOrNot();
         decidePanel();
         // Closed: right now, because onStop may come as late as when the next video is already playing
         if (isFinishing()) letGo();
@@ -258,6 +273,7 @@ public class PlayerActivity extends Activity implements Touches.Does {
     protected void onStop() {
         super.onStop();
         letGo();
+        panel.ask(false);
     }
 
     private void letGo() {
@@ -312,6 +328,7 @@ public class PlayerActivity extends Activity implements Touches.Does {
         zoom.go(Zoom.Step.WHOLE);
         highAllowed = true;
         own = false;
+        lying = null;
         videoWidth = videoHeight = 0;
         new Thread(() -> {
             String found = nameOf(asked);
@@ -391,9 +408,19 @@ public class PlayerActivity extends Activity implements Touches.Does {
     /** Lying for a wide video and standing for a tall one, or however the phone is held */
     private void turn() {
         if (videoWidth <= 0 || inPip()) return;
-        setRequestedOrientation(Choices.on(this, Choices.TURNS) ? ActivityInfo.SCREEN_ORIENTATION_SENSOR
-                                : videoWidth >= videoHeight ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-                                                            : ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT);
+        boolean byItself = Choices.on(this, Choices.TURNS);
+        if (byItself) lying = null;
+        setRequestedOrientation(byItself ? ActivityInfo.SCREEN_ORIENTATION_SENSOR
+                                : (lying == null ? videoWidth >= videoHeight : lying) ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                                : ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT);
+        turn.setVisibility(byItself ? View.GONE : View.VISIBLE);
+    }
+
+    /** The other way round from how it is now */
+    private void turnOver() {
+        lying = root.getHeight() > root.getWidth();
+        turn();
+        showControls(true);
     }
 
     private void showAll() {
@@ -475,7 +502,10 @@ public class PlayerActivity extends Activity implements Touches.Does {
     // ---- The picture
 
     private void decidePanel() {
-        panel.ask(inFront && !inPip() && highAllowed && videoWidth > 0 && panel.worthIt(videoWidth, videoHeight));
+        boolean full = inFront && !goingSmall && highAllowed && videoWidth > 0 && panel.worthIt(videoWidth, videoHeight);
+        // Not yet: the tick comes back to it
+        if ((full || small) && SystemClock.uptimeMillis() < calmUntil) return;
+        panel.ask(full);
     }
 
     /** As big as the screen lets it be, and from there as the fingers want it (see Zoom) */
@@ -544,8 +574,29 @@ public class PlayerActivity extends Activity implements Touches.Does {
                && getPackageManager().hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE);
     }
 
+    /**
+     * Android's own answer isn't enough: when the screen changes its size while the window shrinks or grows, it may never
+     * tell that this is over, and says yes forever. But what's in front is never the small window
+     */
     private boolean inPip() {
-        return isInPictureInPictureMode();
+        return isInPictureInPictureMode() && !inFront;
+    }
+
+    /** Whoever hears of it first: Android doesn't always call onPictureInPictureModeChanged */
+    private void smallOrNot() {
+        if (small == inPip()) return;
+        small = !small;
+        Now.INSTANCE.note(small ? "small window" : "back from the small window");
+        holder.setVisibility(small ? View.GONE : View.VISIBLE);
+        if (small) closeSheet();
+        calmUntil = SystemClock.uptimeMillis() + (small ? CALM_SMALL_MS : CALM_BACK_MS);
+        picture.animate().cancel();
+        picture.setTranslationY(0);
+        turn();
+        decidePanel();
+        place();
+        showBanner();
+        showProblem();
     }
 
     private boolean playingVideo() {
@@ -579,6 +630,35 @@ public class PlayerActivity extends Activity implements Touches.Does {
         }
     }
 
+    /** With the button or a finger. The screen goes back to its normal size first (see CALM_SMALL_MS) */
+    private void goSmall(Runnable orElse) {
+        if (goingSmall) return;
+        if (!canPip() || videoWidth <= 0) {
+            orElse.run();
+            return;
+        }
+        goingSmall = true;
+        decidePanel();
+        goSmall(orElse, SystemClock.uptimeMillis() + SHRINK_MS, panel.isHigh());
+    }
+
+    private void goSmall(Runnable orElse, long until, boolean wait) {
+        main.postDelayed(() -> {
+            // Left some other way meanwhile
+            if (!goingSmall || isFinishing()) return;
+            boolean high = panel.isHigh();
+            if (wait && SystemClock.uptimeMillis() < until) {
+                // Once more when it's done, for everything to be in its place
+                goSmall(orElse, until, high);
+                return;
+            }
+            if (enterPip(false)) return;
+            goingSmall = false;
+            decidePanel();
+            orElse.run();
+        }, wait ? 120 : 0);
+    }
+
     private boolean enterPip(boolean onlyPlaying) {
         if (!canPip() || videoWidth <= 0 || (onlyPlaying && !playingVideo()) || Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false;
         try {
@@ -598,13 +678,7 @@ public class PlayerActivity extends Activity implements Touches.Does {
     @Override
     public void onPictureInPictureModeChanged(boolean on, @NonNull Configuration config) {
         super.onPictureInPictureModeChanged(on, config);
-        holder.setVisibility(on ? View.GONE : View.VISIBLE);
-        if (on) closeSheet();
-        picture.setTranslationY(0);
-        decidePanel();
-        place();
-        showBanner();
-        showProblem();
+        smallOrNot();
     }
 
     // ---- Fingers (see Touches)
@@ -685,7 +759,7 @@ public class PlayerActivity extends Activity implements Touches.Does {
 
     @Override
     public void drop(boolean far) {
-        if (far && !enterPip(false)) finish();
+        if (far) goSmall(this::finish);
         picture.animate().translationY(0).setDuration(150).start();
     }
 
@@ -716,13 +790,16 @@ public class PlayerActivity extends Activity implements Touches.Does {
         heatText = findViewById(R.id.heat_text);
         play = findViewById(R.id.play);
         fill = findViewById(R.id.fill);
+        turn = findViewById(R.id.turn);
+        turn.setVisibility(Choices.on(this, Choices.TURNS) ? View.GONE : View.VISIBLE);
+        turn.setOnClickListener(v -> turnOver());
         bar = findViewById(R.id.bar);
         dragging = false;
 
         View small = findViewById(R.id.small_window);
         small.setVisibility(canPip() ? View.VISIBLE : View.GONE);
         small.setOnClickListener(v -> {
-            if (!enterPip(false)) say(getString(R.string.small_window_off), TOP);
+            goSmall(() -> say(getString(R.string.small_window_off), TOP));
         });
         findViewById(R.id.close).setOnClickListener(v -> finish());
         findViewById(R.id.settings).setOnClickListener(v -> openSheet(this::mainSheet));
@@ -821,7 +898,7 @@ public class PlayerActivity extends Activity implements Touches.Does {
         level = Heat.level(r, warn, alert);
         boolean pinned = Choices.on(this, Choices.HEAT_PINNED);
         String says = Float.isNaN(r.battery) ? getString(level == Heat.HOT ? R.string.heat_hot : level == Heat.WARM ? R.string.heat_warm : R.string.heat_fine)
-                : Words.degrees(r.battery);
+                : Words.degrees(this, r.battery);
         for (TextView t : new TextView[]{heat, heatPinned}) {
             t.setText(says);
             t.setContentDescription(getString(R.string.heat_battery) + ": " + says);
@@ -897,6 +974,9 @@ public class PlayerActivity extends Activity implements Touches.Does {
         @Override
         public void run() {
             SoundDelay.screen(PlayerActivity.this, panel.isHigh());
+            decidePanel();
+            panel.insist();
+            if (!panel.now().equals(screenSize)) Now.INSTANCE.note("screen " + (screenSize = panel.now()));
             if (controlsShown && controller != null && controller.isPlaying() && !dragging && sheetNow == null
                 && SystemClock.uptimeMillis() > hideAt) showControls(false);
             else update();
@@ -1179,6 +1259,7 @@ public class PlayerActivity extends Activity implements Touches.Does {
         text.setLineSpacing(0, 1.15f);
         text.setText(details());
         text.setTextIsSelectable(true);
+        text.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         sheetRows.addView(text);
         String mime = Now.INSTANCE.videoFormat == null ? null : Now.INSTANCE.videoFormat.sampleMimeType;
         boolean phones = Now.INSTANCE.videoDecoder != null && !Now.INSTANCE.videoDecoder.startsWith(Soft.NAME);
@@ -1219,7 +1300,7 @@ public class PlayerActivity extends Activity implements Touches.Does {
                   : getString(R.string.info_timing_corrected, Math.round(said.lateMs), Math.round(said.soonerMs)));
         lines.add(getString(R.string.info_sound, now.audioFormat == null ? getString(R.string.unknown) : Tech.audio(now.audioFormat)));
         SoundDelay.Output to = SoundDelay.output(this);
-        lines.add(getString(R.string.info_output, outputName(to), Words.delay(this, SoundDelay.now()).toLowerCase(Locale.getDefault())));
+        lines.add(getString(R.string.info_output, outputName(to), SoundDelay.now() == 0 ? getString(R.string.delay_none_inside) : Words.delay(this, SoundDelay.now())));
         return String.join("\n", lines);
     }
 

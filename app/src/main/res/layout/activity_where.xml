@@ -33,6 +33,7 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="middle"
                 android:singleLine="true"
+                android:textAlignment="viewStart"
                 android:textColor="@color/text"
                 android:textSize="20sp"
                 android:textStyle="bold" />
@@ -43,6 +44,7 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="start"
                 android:singleLine="true"
+                android:textAlignment="viewStart"
                 android:textColor="@color/text_dim"
                 android:textSize="13sp" />
         </LinearLayout>
@@ -56,6 +58,7 @@
         android:paddingEnd="16dp"
         android:paddingBottom="8dp"
         android:text="@string/where_about"
+        android:textAlignment="viewStart"
         android:textColor="@color/text_dim"
         android:textSize="14sp" />
 

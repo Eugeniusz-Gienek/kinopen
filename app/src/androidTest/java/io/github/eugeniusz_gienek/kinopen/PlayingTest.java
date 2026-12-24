@@ -57,6 +57,7 @@ public class PlayingTest {
     public void clean() {
         app.getSharedPreferences("recent", Context.MODE_PRIVATE).edit().clear().commit();
         app.getSharedPreferences("sound_delay", Context.MODE_PRIVATE).edit().clear().commit();
+        Choices.set(app, Choices.TURNS, false);
     }
 
     @After
@@ -329,7 +330,7 @@ public class PlayingTest {
         float x = root.getWidth() / 2f, y = root.getHeight() / 2f, before = main(() -> stage().getTranslationX());
         float after = before;
         // When the emulator takes a break in between, that's a finger that stays where it is, and means something else
-        for (int tries = 0; tries < 4 && after == before; tries++) {
+        for (int tries = 0; tries < 10 && after == before; tries++) {
             long down = SystemClock.uptimeMillis();
             send(down, MotionEvent.ACTION_DOWN, new float[]{x, y});
             for (int n = 1; n <= 10; n++) send(down, MotionEvent.ACTION_MOVE, new float[]{x + 30 * n, y + 10 * n});
@@ -358,7 +359,13 @@ public class PlayingTest {
             until("the small window", () -> android.os.Build.VERSION.SDK_INT < 24 || activity.isInPictureInPictureMode());
             Thread.sleep(1500);
             picture("4d-small");
-            assertTrue(main(() -> !happened("stopped") && !activity.isFinishing()));
+            assertTrue(main(() -> !happened("stopped") && !activity.isFinishing() && !visible(R.id.controls)));
+            // And back, the way the notification does it
+            app.startActivity(new Intent(app, PlayerActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            until("the whole screen", () -> happened("back from the small window") && activity.hasWindowFocus());
+            showControls();
+            until("landscape", () -> activity.findViewById(R.id.root).getWidth() > activity.findViewById(R.id.root).getHeight());
+            assertTrue(main(() -> !happened("stopped") && visible(R.id.small_window) && visible(R.id.turn)));
             close();
             play("wide.mp4");
             until("a picture", () -> happened("first picture shown") && !happened("stopped"));
@@ -366,6 +373,30 @@ public class PlayingTest {
         }
         click(R.id.close);
         assertTrue(main(() -> activity.isFinishing()));
+    }
+
+    @Test
+    public void turnsWithTheButton() throws Exception {
+        play("wide.mp4");
+        View root = activity.findViewById(R.id.root);
+        until("a picture", () -> happened("first picture shown") && !happened("stopped"));
+        until("lying", () -> root.getWidth() > root.getHeight());
+        showControls();
+        picture("4e-lying");
+        click(R.id.turn);
+        until("standing", () -> root.getWidth() < root.getHeight() && stage().getWidth() == root.getWidth());
+        showControls();
+        picture("4f-standing");
+        click(R.id.turn);
+        until("lying again", () -> root.getWidth() > root.getHeight());
+
+        // It turns by itself: there's no button then
+        on.runOnMainSync(() -> Choices.set(app, Choices.TURNS, true));
+        close();
+        play("wide.mp4");
+        until("a picture", () -> happened("first picture shown") && !happened("stopped"));
+        showControls();
+        assertTrue(main(() -> !visible(R.id.turn)));
     }
 
     /** PCM sound in an MP4, which phones don't understand by themselves, and subtitles that claim to go on for much longer */

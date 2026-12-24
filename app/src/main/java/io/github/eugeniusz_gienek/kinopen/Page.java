@@ -15,7 +15,6 @@
  */
 package io.github.eugeniusz_gienek.kinopen;
 
-import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
@@ -31,8 +30,10 @@ import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 
+import io.github.eugeniusz_gienek.kinopen.common.Speaks;
+
 /** A page that scrolls behind the system's bars, with its content clear of them. And what several of them do */
-abstract class Page extends Activity {
+abstract class Page extends Speaks {
     private static final int PICK = 1;
 
     @Override

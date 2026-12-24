@@ -24,6 +24,8 @@ import android.text.style.StyleSpan;
 
 import androidx.annotation.Nullable;
 
+import io.github.eugeniusz_gienek.kinopen.common.Language;
+
 import java.io.File;
 import java.text.DateFormat;
 import java.util.ArrayList;
@@ -59,7 +61,7 @@ final class Words {
         if (!l.loaded()) return null;
         String count = context.getResources().getQuantityString(R.plurals.count, l.videos().size(), l.videos().size());
         if (l.searchedAt() == 0) return l.known() == 0 ? context.getString(R.string.search_never) : context.getString(R.string.search_not_finished, count);
-        return l.wider() ? context.getString(R.string.search_wider, count) : context.getString(R.string.search_last, count, when(l.searchedAt()));
+        return l.wider() ? context.getString(R.string.search_wider, count) : context.getString(R.string.search_last, count, when(context, l.searchedAt()));
     }
 
     /** "The whole phone except DCIM", "Only Music videos" */
@@ -94,14 +96,16 @@ final class Words {
                 : context.getString(R.string.folder_none);
     }
 
-    static String when(long time) {
-        return DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(new Date(time));
+    /** With 24 hours or 12, as the phone is set */
+    static String when(Context context, long time) {
+        Date d = new Date(time);
+        return DateFormat.getDateInstance(DateFormat.MEDIUM).format(d) + ", " + android.text.format.DateFormat.getTimeFormat(context).format(d);
     }
 
     /** Where people think in Fahrenheit, it's that */
-    static String degrees(float celsius) {
+    static String degrees(Context context, float celsius) {
         if (Float.isNaN(celsius)) return "?";
-        boolean f = Arrays.asList("US", "BS", "BZ", "KY", "PW", "FM", "MH", "LR").contains(Locale.getDefault().getCountry());
+        boolean f = Arrays.asList("US", "BS", "BZ", "KY", "PW", "FM", "MH", "LR").contains(Language.phones(context).get(0).getCountry());
         return Math.round(f ? celsius * 9 / 5 + 32 : celsius) + (f ? " °F" : " °C");
     }
 

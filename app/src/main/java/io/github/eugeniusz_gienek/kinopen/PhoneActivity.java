@@ -131,9 +131,9 @@ public class PhoneActivity extends Page {
     private void heat(Heat.Reading r) {
         String unknown = getString(R.string.heat_not_told);
         List<String> lines = new ArrayList<>();
-        lines.add(getString(R.string.heat_battery) + ": " + (Float.isNaN(r.battery) ? unknown : Words.degrees(r.battery)));
-        lines.add(getString(R.string.heat_cpu) + ": " + (Float.isNaN(r.cpu) ? unknown : Words.degrees(r.cpu)));
-        lines.add(getString(R.string.heat_gpu) + ": " + (Float.isNaN(r.gpu) ? unknown : Words.degrees(r.gpu)));
+        lines.add(getString(R.string.heat_battery) + ": " + (Float.isNaN(r.battery) ? unknown : Words.degrees(this, r.battery)));
+        lines.add(getString(R.string.heat_cpu) + ": " + (Float.isNaN(r.cpu) ? unknown : Words.degrees(this, r.cpu)));
+        lines.add(getString(R.string.heat_gpu) + ": " + (Float.isNaN(r.gpu) ? unknown : Words.degrees(this, r.gpu)));
         int[] words = {R.string.heat_status_0, R.string.heat_status_1, R.string.heat_status_2, R.string.heat_status_3, R.string.heat_status_4,
                        R.string.heat_status_5, R.string.heat_status_6};
         if (r.status >= 0) lines.add(getString(R.string.heat_android, getString(words[Math.min(r.status, words.length - 1)])));

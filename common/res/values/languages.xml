@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Those one can choose. The same as in xml/languages.xml, which is for Android's own settings -->
+    <string-array name="languages" translatable="false">
+        <item>en</item>
+        <item>ar</item>
+        <item>bg</item>
+        <item>ca</item>
+        <item>cs</item>
+        <item>da</item>
+        <item>de</item>
+        <item>el</item>
+        <item>es</item>
+        <item>et</item>
+        <item>fi</item>
+        <item>fr</item>
+        <item>hi</item>
+        <item>hr</item>
+        <item>hu</item>
+        <item>id</item>
+        <item>it</item>
+        <item>ja</item>
+        <item>ko</item>
+        <item>lt</item>
+        <item>lv</item>
+        <item>nb</item>
+        <item>nl</item>
+        <item>pl</item>
+        <item>pt-BR</item>
+        <item>pt-PT</item>
+        <item>ro</item>
+        <item>sk</item>
+        <item>sl</item>
+        <item>sr</item>
+        <item>sr-Latn</item>
+        <item>sv</item>
+        <item>tr</item>
+        <item>uk</item>
+        <item>vi</item>
+        <item>zh-Hans</item>
+        <item>zh-Hant</item>
+    </string-array>
+</resources>

@@ -6,7 +6,8 @@
     <FrameLayout
         android:id="@+id/controls"
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:layoutDirection="ltr">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -85,10 +86,15 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:autoSizeMaxTextSize="14sp"
+                    android:autoSizeMinTextSize="9sp"
+                    android:autoSizeTextType="uniform"
+                    android:maxLines="1"
                     android:paddingStart="16dp"
-                    android:paddingEnd="16dp"
+                    android:paddingEnd="4dp"
                     android:textColor="@android:color/white"
-                    android:textSize="14sp" />
+                    android:textSize="14sp"
+                    tools:targetApi="o" />
 
                 <TextView
                     android:id="@+id/pill_4k"
@@ -107,6 +113,13 @@
                     android:layout_marginStart="4dp"
                     android:contentDescription="@string/fill_screen"
                     android:src="@drawable/ic_fill" />
+
+                <!-- Only if it doesn't turn with the phone by itself -->
+                <ImageButton
+                    android:id="@+id/turn"
+                    style="@style/BarButton"
+                    android:contentDescription="@string/turn_video"
+                    android:src="@drawable/ic_turn" />
 
                 <ImageButton
                     android:id="@+id/settings"

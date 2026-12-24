@@ -30,6 +30,7 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="2"
+            android:textAlignment="viewStart"
             android:textColor="@color/text"
             android:textSize="16sp" />
 
@@ -37,6 +38,7 @@
             android:id="@+id/item_count"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:textAlignment="viewStart"
             android:textColor="@color/text_dim"
             android:textSize="14sp" />
     </LinearLayout>

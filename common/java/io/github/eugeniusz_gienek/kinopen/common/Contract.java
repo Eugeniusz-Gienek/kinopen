@@ -27,6 +27,8 @@ public final class Contract {
 
     /** Calls for a backup: all servers with everything that's known of them, and back again. The answer to that is how many */
     public static final String GIVE_ALL = "give_all", TAKE_ALL = "take_all", ALL = "all", COUNT = "count";
+    /** Another call: the language Kinopen speaks, or nothing for the phone's */
+    public static final String SPEAK = "speak";
     /** Only for apps with the same signature */
     public static final String PERMISSION = KINOPEN + ".NETWORK";
 

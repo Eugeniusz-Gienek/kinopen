@@ -17,6 +17,7 @@ package io.github.eugeniusz_gienek.kinopen;
 
 import android.app.Activity;
 import android.os.Build;
+import android.os.SystemClock;
 import android.view.Display;
 import android.view.WindowManager;
 
@@ -36,6 +37,10 @@ final class Panel {
     private final Activity activity;
     /** The size it runs at normally and the biggest one it has (null: there's just one) */
     private Display.Mode normal, high;
+    private static final long TRY_AGAIN_MS = 3000;
+    private static final int TRIES = 3;
+    private long askedAt;
+    private int tries;
 
     Panel(Activity activity) {
         this.activity = activity;
@@ -123,6 +128,21 @@ final class Panel {
         if (p.preferredDisplayModeId == id) return;
         p.preferredDisplayModeId = id;
         activity.getWindow().setAttributes(p);
+        askedAt = SystemClock.uptimeMillis();
+    }
+
+    /**
+     * Asked for the full size, but it isn't there: Android was busy with something else at that moment, or has dropped it
+     * since. Taken back, so that the next ask() is a new one. Not forever, there may be a reason (like saving power)
+     */
+    void insist() {
+        if (isHigh()) tries = 0;
+        else if (activity.getWindow().getAttributes().preferredDisplayModeId != 0 && tries < TRIES
+                 && SystemClock.uptimeMillis() - askedAt > TRY_AGAIN_MS) {
+            tries++;
+            Now.INSTANCE.note("asking for the screen's full size again");
+            ask(false);
+        }
     }
 
     /** What it really runs at now, not what was asked for */
