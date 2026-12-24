@@ -1,7 +1,9 @@
 [![Build](https://github.com/Eugeniusz-Gienek/kinopen/actions/workflows/build.yml/badge.svg)](https://github.com/Eugeniusz-Gienek/kinopen/actions/workflows/build.yml)
-# Kinopen – open 4K video player
+# [WIP] Kinopen – open 4K video player
 
 A video player for Android that shows 4K videos in real 4K.
+
+> **Work in progress.** It plays videos already, but things still change from day to day, some parts are missing and there's no release yet.
 
 Some phones have a 4K screen but run it in a lower mode to save power, and most players never ask for the full one. Your 4K video gets shrunk on the way to the screen and you'd never know. Kinopen asks for it when a video has more detail than the normal mode can show, and goes back afterwards.
 
