@@ -259,6 +259,27 @@ public class PagesTest {
         }
     }
 
+    /** For whoever doesn't find the "i" */
+    @Test
+    public void settingsLeadToThePhone() throws Exception {
+        start(new Intent(app, SettingsActivity.class));
+        on.runOnMainSync(() -> {
+            android.widget.ScrollView s = front().findViewById(R.id.scroll);
+            s.scrollTo(0, s.getChildAt(0).getHeight());
+        });
+        until("it's the last one", () -> {
+            ViewGroup list = front().findViewById(R.id.list);
+            View phone = list.findViewById(R.id.phone);
+            return phone.getGlobalVisibleRect(new android.graphics.Rect()) && list.indexOfChild(phone) == list.getChildCount() - 2
+                   && texts(phone).startsWith(app.getString(R.string.phone) + "\n") && texts(list.getChildAt(list.getChildCount() - 1)).contains(BuildConfig.VERSION_NAME);
+        });
+        picture("c6-settings-end");
+        click(R.id.phone);
+        until("the page", () -> is(PhoneActivity.class));
+        click(R.id.back);
+        until("the settings again", () -> is(SettingsActivity.class));
+    }
+
     /** The small window goes on playing, whatever is tapped behind it */
     @Test
     public void rowLeavesTheSmallWindowAlone() throws Exception {

@@ -3,4 +3,5 @@
     <item name="password" type="id" />
     <item name="password_again" type="id" />
     <item name="playlist_name" type="id" />
+    <item name="phone" type="id" />
 </resources>

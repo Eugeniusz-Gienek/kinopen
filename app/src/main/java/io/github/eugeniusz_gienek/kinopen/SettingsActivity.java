@@ -122,6 +122,11 @@ public class SettingsActivity extends Page {
             setting(getString(R.string.backup_save), getString(R.string.backup_save_short), null, backup::save);
             setting(getString(R.string.backup_load), getString(R.string.backup_load_short), null, backup::load);
         }
+        // Also behind the "i" on the start page, but not everybody taps that. It says what's on that page, and isn't a part of what's above it
+        View phone = (View) setting(getString(R.string.phone), String.join(" · ", getString(R.string.screen), getString(R.string.heat), getString(R.string.decoders)), null,
+                () -> startActivity(new Intent(this, PhoneActivity.class))).getParent().getParent();
+        phone.setId(R.id.phone);
+        ((LinearLayout.LayoutParams) phone.getLayoutParams()).topMargin = Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 28, getResources().getDisplayMetrics()));
         version();
     }
 
