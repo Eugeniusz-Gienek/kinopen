@@ -18,6 +18,22 @@
         android:orientation="horizontal">
 
         <LinearLayout
+            android:id="@+id/nav_home"
+            style="@style/Nav"
+            android:layout_height="48dp"
+            android:orientation="horizontal">
+
+            <ImageView
+                style="@style/NavIcon"
+                android:layout_width="44dp"
+                android:src="@drawable/ic_home" />
+
+            <TextView
+                style="@style/NavTextBeside"
+                android:text="@string/nav_home" />
+        </LinearLayout>
+
+        <LinearLayout
             android:id="@+id/nav_settings"
             style="@style/Nav"
             android:layout_height="48dp"
@@ -25,6 +41,7 @@
 
             <ImageView
                 style="@style/NavIcon"
+                android:layout_width="44dp"
                 android:src="@drawable/ic_settings" />
 
             <TextView
@@ -40,6 +57,7 @@
 
             <ImageView
                 style="@style/NavIcon"
+                android:layout_width="44dp"
                 android:src="@drawable/ic_network" />
 
             <TextView
@@ -55,6 +73,7 @@
 
             <ImageView
                 style="@style/NavIcon"
+                android:layout_width="44dp"
                 android:src="@drawable/ic_playlist" />
 
             <TextView
@@ -70,6 +89,7 @@
 
             <ImageView
                 style="@style/NavIcon"
+                android:layout_width="44dp"
                 android:src="@drawable/ic_library" />
 
             <TextView
@@ -85,6 +105,7 @@
 
             <ImageView
                 style="@style/NavIcon"
+                android:layout_width="44dp"
                 android:src="@drawable/ic_folder" />
 
             <TextView

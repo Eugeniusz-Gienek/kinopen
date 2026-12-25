@@ -10,6 +10,7 @@
     <string name="panel_4k">Šis telefonas turi 4K ekrano režimą. Kinopen jį naudoja vaizdo įrašams, kurių detalių įprastas režimas parodyti negali.</string>
     <string name="no_picker">Šiame telefone nėra programos failams pasirinkti. Naudokite „Atidaryti naudojant“ failų tvarkyklėje.</string>
     <string name="version">Versija %s</string>
+    <string name="nav_home">Pradžia</string>
     <string name="nav_open">Atidaryti</string>
     <string name="library">Biblioteka</string>
     <string name="nav_playlists">Grojaraščiai</string>

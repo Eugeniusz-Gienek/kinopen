@@ -11,8 +11,8 @@ android {
         // From there on an app can hand over a file that it only fetches while it's read
         minSdk 26
         targetSdk 36
-        versionCode 21
-        versionName "0.15.0"
+        versionCode 22
+        versionName "0.15.1"
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
 

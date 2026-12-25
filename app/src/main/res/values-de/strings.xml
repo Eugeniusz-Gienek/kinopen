@@ -10,6 +10,7 @@
     <string name="panel_4k">Dieses Handy hat einen 4K-Bildschirmmodus. Kinopen nutzt ihn für Videos, die mehr Details haben, als der normale Modus zeigen kann.</string>
     <string name="no_picker">Auf diesem Handy gibt es keine App, um Dateien auszuwählen. Nimm stattdessen „Öffnen mit“ in einem Dateimanager.</string>
     <string name="version">Version %s</string>
+    <string name="nav_home">Start</string>
     <string name="nav_open">Öffnen</string>
     <string name="library">Bibliothek</string>
     <string name="nav_playlists">Playlists</string>

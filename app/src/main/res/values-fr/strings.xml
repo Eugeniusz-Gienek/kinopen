@@ -10,6 +10,7 @@
     <string name="panel_4k">Ce téléphone a un mode d\'écran 4K. Kinopen l\'utilise pour les vidéos qui ont plus de détails que le mode normal ne peut en montrer.</string>
     <string name="no_picker">Aucune application de ce téléphone ne permet de choisir des fichiers. Utilisez « Ouvrir avec » dans un gestionnaire de fichiers.</string>
     <string name="version">Version %s</string>
+    <string name="nav_home">Accueil</string>
     <string name="nav_open">Ouvrir</string>
     <string name="library">Bibliothèque</string>
     <string name="nav_playlists">Playlists</string>

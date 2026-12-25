@@ -10,6 +10,7 @@
     <string name="panel_4k">Tässä puhelimessa on 4K-näyttötila. Kinopen käyttää sitä videoihin, joissa on enemmän yksityiskohtia kuin tavallinen tila voi näyttää.</string>
     <string name="no_picker">Tässä puhelimessa ei ole sovellusta tiedostojen valitsemiseen. Käytä sen sijaan tiedostonhallinnan toimintoa ”Avaa sovelluksessa”.</string>
     <string name="version">Versio %s</string>
+    <string name="nav_home">Etusivu</string>
     <string name="nav_open">Avaa</string>
     <string name="library">Kirjasto</string>
     <string name="nav_playlists">Soittolistat</string>

@@ -10,6 +10,7 @@
     <string name="panel_4k">Tento telefon má režim obrazovky 4K. Kinopen ho používá pro videa s více detaily, než dokáže ukázat běžný režim.</string>
     <string name="no_picker">V tomto telefonu není aplikace pro výběr souborů. Použijte „Otevřít v aplikaci“ ve správci souborů.</string>
     <string name="version">Verze %s</string>
+    <string name="nav_home">Domů</string>
     <string name="nav_open">Otevřít</string>
     <string name="library">Knihovna</string>
     <string name="nav_playlists">Playlisty</string>

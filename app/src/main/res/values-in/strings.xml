@@ -10,6 +10,7 @@
     <string name="panel_4k">Ponsel ini punya mode layar 4K. Kinopen memakainya untuk video yang detailnya lebih banyak daripada yang bisa ditampilkan mode normal.</string>
     <string name="no_picker">Tidak ada aplikasi pemilih file di ponsel ini. Gunakan “Buka dengan” di pengelola file.</string>
     <string name="version">Versi %s</string>
+    <string name="nav_home">Beranda</string>
     <string name="nav_open">Buka</string>
     <string name="library">Koleksi</string>
     <string name="nav_playlists">Playlist</string>

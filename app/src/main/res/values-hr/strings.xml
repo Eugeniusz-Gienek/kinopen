@@ -10,6 +10,7 @@
     <string name="panel_4k">Ovaj telefon ima 4K način zaslona. Kinopen ga koristi za videozapise s više detalja nego što ih obični način može prikazati.</string>
     <string name="no_picker">Na ovom telefonu nema aplikacije za odabir datoteka. Upotrijebite „Otvori s” u upravitelju datoteka.</string>
     <string name="version">Verzija %s</string>
+    <string name="nav_home">Početna</string>
     <string name="nav_open">Otvori</string>
     <string name="library">Biblioteka</string>
     <string name="nav_playlists">Popisi</string>

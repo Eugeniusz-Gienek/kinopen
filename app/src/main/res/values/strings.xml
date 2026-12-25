@@ -15,6 +15,7 @@
     <string name="version">Version %s</string>
 
     <!-- The bottom row, and the start page. They have to be short -->
+    <string name="nav_home">Home</string>
     <string name="nav_open">Open</string>
     <string name="library">Library</string>
     <string name="nav_playlists">Playlists</string>

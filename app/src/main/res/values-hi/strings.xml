@@ -10,6 +10,7 @@
     <string name="panel_4k">इस फ़ोन में 4K स्क्रीन मोड है। Kinopen इसे उन वीडियो के लिए इस्तेमाल करता है जिनमें सामान्य मोड की क्षमता से ज़्यादा बारीकी होती है।</string>
     <string name="no_picker">इस फ़ोन में फ़ाइलें चुनने वाला कोई ऐप नहीं है। इसके बजाय फ़ाइल मैनेजर में “इससे खोलें” इस्तेमाल करें।</string>
     <string name="version">वर्शन %s</string>
+    <string name="nav_home">होम</string>
     <string name="nav_open">खोलें</string>
     <string name="library">लाइब्रेरी</string>
     <string name="nav_playlists">प्लेलिस्ट</string>

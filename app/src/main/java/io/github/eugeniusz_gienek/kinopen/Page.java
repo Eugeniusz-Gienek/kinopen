@@ -133,6 +133,7 @@ abstract class Page extends Speaks {
             View bar = findViewById(id);
             if (bar != null) bar.setPreferKeepClear(true);
         }
+        button(R.id.nav_home, null);
         button(R.id.nav_settings, () -> new Intent(this, SettingsActivity.class));
         button(R.id.nav_network, () -> NetworkActivity.at(this, null, null));
         button(R.id.nav_playlists, () -> new Intent(this, PlaylistsActivity.class));
@@ -140,21 +141,22 @@ abstract class Page extends Speaks {
         button(R.id.nav_open, () -> VideosActivity.at(this, Choices.folder(this)));
     }
 
-    private void button(int id, Supplier<Intent> to) {
+    /** To: null for the start page */
+    private void button(int id, @Nullable Supplier<Intent> to) {
         View b = findViewById(id);
         b.setSelected(id == place());
         b.setOnClickListener(v -> {
             if (id == R.id.nav_open && Choices.on(this, Choices.PHONES_PICKER)) pick();
-            else if (id != place()) go(to.get());
+            else if (id != place()) go(to == null ? null : to.get());
             else if (first() != null) go(first());
             else toTop();
         });
     }
 
-    /** To another place. The start page is right behind it, however many pages there were: "back" always leads there */
-    void go(Intent to) {
-        startActivities(new Intent[]{new Intent(this, StartActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP), to},
-                        ActivityOptions.makeCustomAnimation(this, 0, 0).toBundle());
+    /** To another place. The start page is right behind it, however many pages there were: "back" always leads there. Null: just to the start page */
+    void go(@Nullable Intent to) {
+        Intent start = new Intent(this, StartActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        startActivities(to == null ? new Intent[]{start} : new Intent[]{start, to}, ActivityOptions.makeCustomAnimation(this, 0, 0).toBundle());
     }
 
     /** Whoever taps the button of the page they're on */

@@ -10,6 +10,7 @@
     <string name="panel_4k">Sellel telefonil on 4K ekraanirežiim. Kinopen kasutab seda videote jaoks, milles on rohkem detaile, kui tavarežiim näidata suudab.</string>
     <string name="no_picker">Selles telefonis pole rakendust failide valimiseks. Kasuta failihalduri käsku „Ava rakendusega“.</string>
     <string name="version">Versioon %s</string>
+    <string name="nav_home">Avaleht</string>
     <string name="nav_open">Ava</string>
     <string name="library">Teek</string>
     <string name="nav_playlists">Loendid</string>

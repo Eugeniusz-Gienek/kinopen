@@ -10,6 +10,7 @@
     <string name="panel_4k">Este celular tem um modo de tela 4K. O Kinopen usa esse modo para vídeos com mais detalhes do que o modo normal consegue mostrar.</string>
     <string name="no_picker">Não há neste celular um app para escolher arquivos. Use “Abrir com” em um gerenciador de arquivos.</string>
     <string name="version">Versão %s</string>
+    <string name="nav_home">Início</string>
     <string name="nav_open">Abrir</string>
     <string name="library">Biblioteca</string>
     <string name="nav_playlists">Playlists</string>

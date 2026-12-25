@@ -18,6 +18,19 @@
         android:orientation="horizontal">
 
         <LinearLayout
+            android:id="@+id/nav_home"
+            style="@style/Nav">
+
+            <ImageView
+                style="@style/NavIcon"
+                android:src="@drawable/ic_home" />
+
+            <TextView
+                style="@style/NavText"
+                android:text="@string/nav_home" />
+        </LinearLayout>
+
+        <LinearLayout
             android:id="@+id/nav_settings"
             style="@style/Nav">
 

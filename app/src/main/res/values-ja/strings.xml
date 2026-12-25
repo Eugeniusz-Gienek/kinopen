@@ -10,6 +10,7 @@
     <string name="panel_4k">このスマートフォンには4K画面モードがあります。Kinopenは、通常モードで表示しきれない細かさの動画に使います。</string>
     <string name="no_picker">このスマートフォンにはファイルを選ぶアプリがありません。代わりにファイルマネージャーの「アプリで開く」を使ってください。</string>
     <string name="version">バージョン %s</string>
+    <string name="nav_home">ホーム</string>
     <string name="nav_open">開く</string>
     <string name="library">ライブラリ</string>
     <string name="nav_playlists">リスト</string>

@@ -47,6 +47,11 @@ public class StartActivity extends Page {
     private boolean more;
 
     @Override
+    int place() {
+        return R.id.nav_home;
+    }
+
+    @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         setContentView(R.layout.activity_start);

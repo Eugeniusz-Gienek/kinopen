@@ -10,6 +10,7 @@
     <string name="panel_4k">Ten telefon ma tryb ekranu 4K. Kinopen używa go do filmów, które mają więcej szczegółów, niż pokaże zwykły tryb.</string>
     <string name="no_picker">Na tym telefonie nie ma aplikacji do wybierania plików. Użyj zamiast tego „Otwórz za pomocą” w menedżerze plików.</string>
     <string name="version">Wersja %s</string>
+    <string name="nav_home">Start</string>
     <string name="nav_open">Otwórz</string>
     <string name="library">Biblioteka</string>
     <string name="nav_playlists">Playlisty</string>

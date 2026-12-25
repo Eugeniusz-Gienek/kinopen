@@ -10,6 +10,7 @@
     <string name="panel_4k">Ennek a telefonnak van 4K-s képernyőmódja. A Kinopen azokhoz a videókhoz használja, amelyek részletesebbek, mint amit a normál mód meg tud mutatni.</string>
     <string name="no_picker">Ezen a telefonon nincs fájlválasztó alkalmazás. Használd helyette egy fájlkezelő „Megnyitás ezzel” menüpontját.</string>
     <string name="version">Verzió: %s</string>
+    <string name="nav_home">Kezdőlap</string>
     <string name="nav_open">Megnyitás</string>
     <string name="library">Médiatár</string>
     <string name="nav_playlists">Listák</string>

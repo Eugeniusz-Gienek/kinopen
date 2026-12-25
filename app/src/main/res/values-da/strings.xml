@@ -10,6 +10,7 @@
     <string name="panel_4k">Denne telefon har en 4K-skærmtilstand. Kinopen bruger den til videoer med flere detaljer, end den normale tilstand kan vise.</string>
     <string name="no_picker">Der er ingen app på telefonen til at vælge filer. Brug „Åbn med“ i en filhåndtering i stedet.</string>
     <string name="version">Version %s</string>
+    <string name="nav_home">Hjem</string>
     <string name="nav_open">Åbn</string>
     <string name="library">Bibliotek</string>
     <string name="nav_playlists">Playlister</string>

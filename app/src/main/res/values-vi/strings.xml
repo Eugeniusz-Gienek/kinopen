@@ -10,6 +10,7 @@
     <string name="panel_4k">Điện thoại này có chế độ màn hình 4K. Kinopen dùng chế độ đó cho video có nhiều chi tiết hơn mức chế độ thường hiển thị được.</string>
     <string name="no_picker">Điện thoại này không có ứng dụng để chọn tệp. Hãy dùng “Mở bằng” trong trình quản lý tệp.</string>
     <string name="version">Phiên bản %s</string>
+    <string name="nav_home">Trang chủ</string>
     <string name="nav_open">Mở</string>
     <string name="library">Thư viện</string>
     <string name="nav_playlists">Danh sách</string>

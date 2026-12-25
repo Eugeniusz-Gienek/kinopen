@@ -10,6 +10,7 @@
     <string name="panel_4k">이 휴대전화에는 4K 화면 모드가 있습니다. Kinopen은 일반 모드로 다 보여줄 수 없을 만큼 세밀한 동영상에 이 모드를 사용합니다.</string>
     <string name="no_picker">이 휴대전화에는 파일을 고를 앱이 없습니다. 파일 관리자의 “연결 프로그램”을 사용하세요.</string>
     <string name="version">버전 %s</string>
+    <string name="nav_home">홈</string>
     <string name="nav_open">열기</string>
     <string name="library">보관함</string>
     <string name="nav_playlists">재생목록</string>

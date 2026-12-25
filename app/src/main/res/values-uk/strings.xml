@@ -10,6 +10,7 @@
     <string name="panel_4k">Цей телефон має режим екрана 4K. Kinopen вмикає його для відео, у яких більше деталей, ніж може показати звичайний режим.</string>
     <string name="no_picker">На цьому телефоні немає застосунку для вибору файлів. Скористайтеся «Відкрити за допомогою» у файловому менеджері.</string>
     <string name="version">Версія %s</string>
+    <string name="nav_home">Головна</string>
     <string name="nav_open">Відкрити</string>
     <string name="library">Бібліотека</string>
     <string name="nav_playlists">Плейлисти</string>

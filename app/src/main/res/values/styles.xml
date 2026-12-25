@@ -11,7 +11,7 @@
     </style>
 
     <style name="NavIcon">
-        <item name="android:layout_width">56dp</item>
+        <item name="android:layout_width">52dp</item>
         <item name="android:layout_height">30dp</item>
         <item name="android:background">@drawable/nav_pill</item>
         <item name="android:importantForAccessibility">no</item>
@@ -42,7 +42,7 @@
         <item name="android:ellipsize">end</item>
         <item name="android:maxLines">1</item>
         <item name="android:textColor">@color/nav_text</item>
-        <item name="android:textSize">13sp</item>
+        <item name="android:textSize">12sp</item>
     </style>
 
     <!-- One of two buttons next to each other. Alone it has the whole width -->

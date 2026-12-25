@@ -203,10 +203,10 @@ public class PagesTest {
         // One place, and only one, is where one is
         assertEquals(1, (int) main(() -> {
             int n = 0;
-            for (int id : new int[]{R.id.nav_settings, R.id.nav_network, R.id.nav_playlists, R.id.nav_library, R.id.nav_open}) if (front().findViewById(id).isSelected()) n++;
+            for (int id : new int[]{R.id.nav_home, R.id.nav_settings, R.id.nav_network, R.id.nav_playlists, R.id.nav_library, R.id.nav_open}) if (front().findViewById(id).isSelected()) n++;
             return n;
         }));
-        until("only the start page behind it", () -> pages() == 2);
+        until("only the start page behind it", () -> pages() == (button == R.id.nav_home ? 1 : 2));
     }
 
     /** From each place to each other one, and always back to the start page */
@@ -214,15 +214,16 @@ public class PagesTest {
     public void rowLeadsEverywhere() throws Exception {
         start(new Intent(app, StartActivity.class));
         Activity first = main(this::front);
-        int[] at = new int[2], x = new int[5];
-        int[] row = {R.id.nav_settings, R.id.nav_network, R.id.nav_playlists, R.id.nav_library, R.id.nav_open};
+        int[] at = new int[2], x = new int[6];
+        int[] row = {R.id.nav_home, R.id.nav_settings, R.id.nav_network, R.id.nav_playlists, R.id.nav_library, R.id.nav_open};
         on.runOnMainSync(() -> {
             for (int n = 0; n < row.length; n++) {
                 front().findViewById(row[n]).getLocationInWindow(at);
                 x[n] = at[0];
             }
         });
-        assertTrue("From left to right " + Arrays.toString(x), x[0] < x[1] && x[1] < x[2] && x[2] < x[3] && x[3] < x[4]);
+        assertTrue("From left to right " + Arrays.toString(x), x[0] < x[1] && x[1] < x[2] && x[2] < x[3] && x[3] < x[4] && x[4] < x[5]);
+        assertTrue("This is where one is", main(() -> front().findViewById(R.id.nav_home).isSelected()));
 
         goes(R.id.nav_library, VideosActivity.class);
         picture("c2-no-library");
@@ -235,6 +236,12 @@ public class PagesTest {
         // Once more: to the top of this place
         goes(R.id.nav_open, VideosActivity.class);
         until("the top folder", () -> said(R.id.videos).contains("Movies\n") && !said(R.id.videos).contains("wide.mp4\n"));
+        // Home, also from further inside
+        on.runOnMainSync(() -> front().startActivity(VideosActivity.at(app, CLIPS)));
+        until("the folder again", () -> said(R.id.folder_name).equals("Clips\n") && pages() == 3);
+        goes(R.id.nav_home, StartActivity.class);
+        assertSame("The one from the beginning", first, main(this::front));
+        goes(R.id.nav_home, StartActivity.class);
         goes(R.id.nav_settings, SettingsActivity.class);
         on.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);
         until("the start page", () -> is(StartActivity.class));
@@ -309,7 +316,7 @@ public class PagesTest {
         });
         until("how far it was watched", () -> said(R.id.recent).contains("0:23 of 1:00\n"));
         picture("c1-start");
-        for (String l : new String[]{"pl", "de", "es", "ar"}) {
+        for (String l : new String[]{"pl", "de", "el", "tr", "ar"}) {
             on.runOnMainSync(() -> Language.set(app, l));
             Thread.sleep(1500);
             until("the page in " + l, () -> is(StartActivity.class) && front().findViewById(R.id.nav).isShown());

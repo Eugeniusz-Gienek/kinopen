@@ -10,6 +10,7 @@
     <string name="panel_4k">Este telemóvel tem um modo de ecrã 4K. O Kinopen usa-o para vídeos com mais detalhe do que o modo normal consegue mostrar.</string>
     <string name="no_picker">Não há neste telemóvel uma aplicação para escolher ficheiros. Use “Abrir com” num gestor de ficheiros.</string>
     <string name="version">Versão %s</string>
+    <string name="nav_home">Início</string>
     <string name="nav_open">Abrir</string>
     <string name="library">Biblioteca</string>
     <string name="nav_playlists">Playlists</string>

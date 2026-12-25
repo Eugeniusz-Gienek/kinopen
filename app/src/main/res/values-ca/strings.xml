@@ -10,6 +10,7 @@
     <string name="panel_4k">Aquest telèfon té un mode de pantalla 4K. El Kinopen el fa servir per als vídeos amb més detall del que pot mostrar el mode normal.</string>
     <string name="no_picker">En aquest telèfon no hi ha cap aplicació per triar fitxers. Fes servir «Obre amb» en un gestor de fitxers.</string>
     <string name="version">Versió %s</string>
+    <string name="nav_home">Inici</string>
     <string name="nav_open">Obre</string>
     <string name="library">Biblioteca</string>
     <string name="nav_playlists">Llistes</string>

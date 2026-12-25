@@ -10,6 +10,7 @@
     <string name="panel_4k">這支手機有 4K 螢幕模式。當影片的細節超出普通模式的顯示能力時，Kinopen 會使用它。</string>
     <string name="no_picker">這支手機上沒有可選擇檔案的應用程式。請改用檔案管理器中的「開啟方式」。</string>
     <string name="version">版本 %s</string>
+    <string name="nav_home">首頁</string>
     <string name="nav_open">開啟</string>
     <string name="library">媒體庫</string>
     <string name="nav_playlists">清單</string>

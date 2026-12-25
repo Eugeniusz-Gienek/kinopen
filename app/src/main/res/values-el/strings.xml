@@ -10,6 +10,7 @@
     <string name="panel_4k">Αυτό το τηλέφωνο έχει λειτουργία οθόνης 4K. Το Kinopen τη χρησιμοποιεί για βίντεο με περισσότερη λεπτομέρεια απ\' όση δείχνει η κανονική λειτουργία.</string>
     <string name="no_picker">Δεν υπάρχει εφαρμογή επιλογής αρχείων σε αυτό το τηλέφωνο. Χρησιμοποίησε το «Άνοιγμα με» σε μια διαχείριση αρχείων.</string>
     <string name="version">Έκδοση %s</string>
+    <string name="nav_home">Αρχική</string>
     <string name="nav_open">Άνοιγμα</string>
     <string name="library">Βιβλιοθήκη</string>
     <string name="nav_playlists">Λίστες</string>

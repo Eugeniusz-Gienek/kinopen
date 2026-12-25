@@ -10,6 +10,7 @@
     <string name="panel_4k">Bu telefonun 4K ekran modu var. Kinopen bunu, normal modun gösterebildiğinden daha ayrıntılı videolar için kullanır.</string>
     <string name="no_picker">Bu telefonda dosya seçmek için bir uygulama yok. Bunun yerine bir dosya yöneticisinde “Birlikte aç” seçeneğini kullan.</string>
     <string name="version">Sürüm %s</string>
+    <string name="nav_home">Ana sayfa</string>
     <string name="nav_open">Aç</string>
     <string name="library">Kitaplık</string>
     <string name="nav_playlists">Listeler</string>

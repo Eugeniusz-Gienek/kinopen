@@ -10,6 +10,7 @@
     <string name="panel_4k">Šim tālrunim ir 4K ekrāna režīms. Kinopen to izmanto video, kuros ir vairāk detaļu, nekā spēj parādīt parastais režīms.</string>
     <string name="no_picker">Šajā tālrunī nav lietotnes failu izvēlei. Izmantojiet „Atvērt ar” failu pārvaldniekā.</string>
     <string name="version">Versija %s</string>
+    <string name="nav_home">Sākums</string>
     <string name="nav_open">Atvērt</string>
     <string name="library">Bibliotēka</string>
     <string name="nav_playlists">Saraksti</string>
