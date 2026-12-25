@@ -2,7 +2,7 @@
 <resources>
     <string name="open_video">Ava video</string>
     <string name="continue_watching">Viimati vaadatud</string>
-    <string name="nothing_yet">Siia ilmuvad selle nupuga avatud videod, et saaksid jätkata sealt, kus pooleli jäi. Töötab ka failihalduri „Ava rakendusega“.</string>
+    <string name="nothing_yet">Siia ilmuvad vaadatud videod, et saaksid jätkata sealt, kus pooleli jäi. Töötab ka failihalduri „Ava rakendusega“.</string>
     <string name="show_more">Näita veel %d</string>
     <string name="show_fewer">Näita vähem</string>
     <string name="watched_of">%1$s / %2$s</string>
@@ -10,9 +10,15 @@
     <string name="panel_4k">Sellel telefonil on 4K ekraanirežiim. Kinopen kasutab seda videote jaoks, milles on rohkem detaile, kui tavarežiim näidata suudab.</string>
     <string name="no_picker">Selles telefonis pole rakendust failide valimiseks. Kasuta failihalduri käsku „Ava rakendusega“.</string>
     <string name="version">Versioon %s</string>
+    <string name="nav_open">Ava</string>
+    <string name="library">Teek</string>
+    <string name="nav_playlists">Loendid</string>
+    <string name="nav_network">Võrk</string>
+    <plurals name="files">
+        <item quantity="one">%d fail</item>
+        <item quantity="other">%d faili</item>
+    </plurals>
     <string name="videos">Videod</string>
-    <string name="all_videos">Kõik videod</string>
-    <string name="all_videos_count">Kõik videod · %s</string>
     <string name="storages">Selles telefonis</string>
     <string name="up_to">Üles: „%s“</string>
     <string name="more">Järjestus ja muu</string>
@@ -184,13 +190,25 @@
     <string name="save">Salvesta</string>
     <string name="playlist">Esitusloend</string>
     <string name="playlists">Esitusloendid</string>
-    <string name="playlists_none">Esitusloendeid veel pole. Täida järjekord: hoia sõrme videol ja vali „Lisa järjekorda“. Siis salvesta see loendina.</string>
+    <string name="playlists_none">Esitusloendeid veel pole. Loo see siin või hoia sõrme videol ja vali „Lisa esitusloendisse“.</string>
     <string name="playlist_open_file">Ava esitusloendi fail (M3U)…</string>
     <string name="playlist_save_file">Salvesta failina (M3U)</string>
     <string name="playlist_name">Nimi</string>
     <string name="playlist_replace">„%s“ on juba olemas. Kas asendada?</string>
     <string name="playlist_remove_about">Selles olevate videotega ei juhtu midagi.</string>
     <string name="playlist_empty">Selles loendis pole midagi.</string>
+    <string name="playlist_own_empty">Selles loendis pole veel midagi. Puuduta „Lisa videoid“ ja märgi need, mida soovid.</string>
+    <string name="playlist_create">Loo esitusloend</string>
+    <string name="playlist_add_videos">Lisa videoid</string>
+    <string name="playlist_from_phone">Selle telefoni kaustad</string>
+    <string name="playlist_add">Lisa esitusloendisse</string>
+    <string name="playlist_added">Lisatud: „%s“</string>
+    <string name="playlist_already">Juba olemas: „%s“</string>
+    <string name="playlist_rename">Muuda nime</string>
+    <string name="playlist_removed">Eemaldatud: %s</string>
+    <string name="undo">Võta tagasi</string>
+    <string name="done">Valmis</string>
+    <string name="tick_all">Märgi kõik</string>
     <string name="playlist_bad">See pole esitusloend või seda ei saa lugeda.</string>
     <string name="entry_missing">Pole olemas</string>
     <string name="entry_elsewhere">Aadress, kuhu Kinopen ei lähe</string>
@@ -233,7 +251,6 @@
     <string name="letters_about">Pikkade nime järgi järjestatud loendite kõrval</string>
     <string name="phones_picker">Kasuta telefoni failivalijat</string>
     <string name="phones_picker_about">Kinopeni enda oma asemel. See ei näita, mis laadi video failis on</string>
-    <string name="library">Kõigi videote loend</string>
     <string name="library_about">Otsib telefoni või ainult valitud kaustad korra läbi, mis võtab veidi aega. Uued videod jõuavad loendisse alles siis, kui uuesti otsid</string>
     <string name="search_again">Otsi uuesti</string>
     <string name="where">Läbiotsitavad kaustad</string>

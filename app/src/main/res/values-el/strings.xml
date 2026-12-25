@@ -2,7 +2,7 @@
 <resources>
     <string name="open_video">Άνοιγμα βίντεο</string>
     <string name="continue_watching">Πρόσφατα</string>
-    <string name="nothing_yet">Εδώ εμφανίζονται τα βίντεο που ανοίγεις με αυτό το κουμπί, για να συνεχίσεις από εκεί που σταμάτησες. Λειτουργεί και το «Άνοιγμα με» σε μια διαχείριση αρχείων.</string>
+    <string name="nothing_yet">Εδώ εμφανίζονται τα βίντεο που είδες, για να συνεχίσεις από εκεί που σταμάτησες. Λειτουργεί και το «Άνοιγμα με» σε μια διαχείριση αρχείων.</string>
     <string name="show_more">Εμφάνιση άλλων %d</string>
     <string name="show_fewer">Εμφάνιση λιγότερων</string>
     <string name="watched_of">%1$s από %2$s</string>
@@ -10,9 +10,15 @@
     <string name="panel_4k">Αυτό το τηλέφωνο έχει λειτουργία οθόνης 4K. Το Kinopen τη χρησιμοποιεί για βίντεο με περισσότερη λεπτομέρεια απ\' όση δείχνει η κανονική λειτουργία.</string>
     <string name="no_picker">Δεν υπάρχει εφαρμογή επιλογής αρχείων σε αυτό το τηλέφωνο. Χρησιμοποίησε το «Άνοιγμα με» σε μια διαχείριση αρχείων.</string>
     <string name="version">Έκδοση %s</string>
+    <string name="nav_open">Άνοιγμα</string>
+    <string name="library">Βιβλιοθήκη</string>
+    <string name="nav_playlists">Λίστες</string>
+    <string name="nav_network">Δίκτυο</string>
+    <plurals name="files">
+        <item quantity="one">%d αρχείο</item>
+        <item quantity="other">%d αρχεία</item>
+    </plurals>
     <string name="videos">Βίντεο</string>
-    <string name="all_videos">Όλα τα βίντεο</string>
-    <string name="all_videos_count">Όλα τα βίντεο · %s</string>
     <string name="storages">Σε αυτό το τηλέφωνο</string>
     <string name="up_to">Πάνω στο «%s»</string>
     <string name="more">Σειρά και άλλα</string>
@@ -184,13 +190,25 @@
     <string name="save">Αποθήκευση</string>
     <string name="playlist">Λίστα αναπαραγωγής</string>
     <string name="playlists">Λίστες αναπαραγωγής</string>
-    <string name="playlists_none">Δεν υπάρχουν λίστες ακόμα. Γέμισε την ουρά: πάτησε παρατεταμένα ένα βίντεο και διάλεξε «Προσθήκη στην ουρά». Μετά αποθήκευσέ την ως λίστα.</string>
+    <string name="playlists_none">Δεν υπάρχουν λίστες ακόμα. Φτιάξε μία εδώ, ή πάτησε παρατεταμένα ένα βίντεο και διάλεξε «Προσθήκη σε λίστα».</string>
     <string name="playlist_open_file">Άνοιγμα αρχείου λίστας (M3U)…</string>
     <string name="playlist_save_file">Αποθήκευση ως αρχείο (M3U)</string>
     <string name="playlist_name">Όνομα</string>
     <string name="playlist_replace">Το «%s» υπάρχει ήδη. Αντικατάσταση;</string>
     <string name="playlist_remove_about">Τα βίντεο που περιέχει δεν παθαίνουν τίποτα.</string>
     <string name="playlist_empty">Αυτή η λίστα είναι άδεια.</string>
+    <string name="playlist_own_empty">Αυτή η λίστα είναι ακόμα άδεια. Πάτησε «Προσθήκη βίντεο» και τσέκαρε όσα θέλεις.</string>
+    <string name="playlist_create">Δημιουργία λίστας</string>
+    <string name="playlist_add_videos">Προσθήκη βίντεο</string>
+    <string name="playlist_from_phone">Φάκελοι σε αυτό το τηλέφωνο</string>
+    <string name="playlist_add">Προσθήκη σε λίστα</string>
+    <string name="playlist_added">Προστέθηκε: «%s»</string>
+    <string name="playlist_already">Υπάρχει ήδη: «%s»</string>
+    <string name="playlist_rename">Μετονομασία</string>
+    <string name="playlist_removed">Αφαιρέθηκε: %s</string>
+    <string name="undo">Αναίρεση</string>
+    <string name="done">Τέλος</string>
+    <string name="tick_all">Επιλογή όλων</string>
     <string name="playlist_bad">Αυτό δεν είναι λίστα αναπαραγωγής ή δεν διαβάζεται.</string>
     <string name="entry_missing">Δεν υπάρχει εκεί</string>
     <string name="entry_elsewhere">Διεύθυνση όπου το Kinopen δεν πηγαίνει</string>
@@ -233,7 +251,6 @@
     <string name="letters_about">Δίπλα σε μεγάλες λίστες ταξινομημένες κατά όνομα</string>
     <string name="phones_picker">Χρήση της επιλογής αρχείων του τηλεφώνου</string>
     <string name="phones_picker_about">Αντί για αυτή του Kinopen. Δεν δείχνει τι είδους βίντεο είναι ένα αρχείο</string>
-    <string name="library">Λίστα όλων των βίντεο</string>
     <string name="library_about">Ψάχνει μία φορά το τηλέφωνο ή μόνο τους φακέλους που διαλέγεις, και αυτό θέλει λίγη ώρα. Τα νέα βίντεο μπαίνουν στη λίστα μόνο με νέα αναζήτηση</string>
     <string name="search_again">Νέα αναζήτηση</string>
     <string name="where">Φάκελοι για αναζήτηση</string>

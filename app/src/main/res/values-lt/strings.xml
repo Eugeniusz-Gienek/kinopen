@@ -2,7 +2,7 @@
 <resources>
     <string name="open_video">Atidaryti vaizdo įrašą</string>
     <string name="continue_watching">Neseniai žiūrėti</string>
-    <string name="nothing_yet">Čia atsiranda šiuo mygtuku atidaryti vaizdo įrašai, kad galėtumėte tęsti ten, kur baigėte. Tinka ir „Atidaryti naudojant“ failų tvarkyklėje.</string>
+    <string name="nothing_yet">Čia atsiranda žiūrėti vaizdo įrašai, kad galėtumėte tęsti ten, kur baigėte. Tinka ir „Atidaryti naudojant“ failų tvarkyklėje.</string>
     <string name="show_more">Rodyti dar %d</string>
     <string name="show_fewer">Rodyti mažiau</string>
     <string name="watched_of">%1$s iš %2$s</string>
@@ -10,9 +10,17 @@
     <string name="panel_4k">Šis telefonas turi 4K ekrano režimą. Kinopen jį naudoja vaizdo įrašams, kurių detalių įprastas režimas parodyti negali.</string>
     <string name="no_picker">Šiame telefone nėra programos failams pasirinkti. Naudokite „Atidaryti naudojant“ failų tvarkyklėje.</string>
     <string name="version">Versija %s</string>
+    <string name="nav_open">Atidaryti</string>
+    <string name="library">Biblioteka</string>
+    <string name="nav_playlists">Grojaraščiai</string>
+    <string name="nav_network">Tinklas</string>
+    <plurals name="files">
+        <item quantity="one">%d failas</item>
+        <item quantity="few">%d failai</item>
+        <item quantity="many">%d failo</item>
+        <item quantity="other">%d failų</item>
+    </plurals>
     <string name="videos">Vaizdo įrašai</string>
-    <string name="all_videos">Visi vaizdo įrašai</string>
-    <string name="all_videos_count">Visi vaizdo įrašai · %s</string>
     <string name="storages">Šiame telefone</string>
     <string name="up_to">Aukštyn į „%s“</string>
     <string name="more">Tvarka ir kita</string>
@@ -188,13 +196,25 @@
     <string name="save">Įrašyti</string>
     <string name="playlist">Grojaraštis</string>
     <string name="playlists">Grojaraščiai</string>
-    <string name="playlists_none">Grojaraščių dar nėra. Užpildykite eilę: palaikykite vaizdo įrašą ir pasirinkite „Pridėti į eilę“. Tada įrašykite ją kaip grojaraštį.</string>
+    <string name="playlists_none">Grojaraščių dar nėra. Sukurkite čia arba palaikykite vaizdo įrašą ir pasirinkite „Pridėti į grojaraštį“.</string>
     <string name="playlist_open_file">Atidaryti grojaraščio failą (M3U)…</string>
     <string name="playlist_save_file">Įrašyti kaip failą (M3U)</string>
     <string name="playlist_name">Pavadinimas</string>
     <string name="playlist_replace">„%s“ jau yra. Pakeisti?</string>
     <string name="playlist_remove_about">Jame esantiems vaizdo įrašams nieko nenutinka.</string>
     <string name="playlist_empty">Šis grojaraštis tuščias.</string>
+    <string name="playlist_own_empty">Šiame grojaraštyje dar nieko nėra. Palieskite „Pridėti vaizdo įrašų“ ir pažymėkite norimus.</string>
+    <string name="playlist_create">Sukurti grojaraštį</string>
+    <string name="playlist_add_videos">Pridėti vaizdo įrašų</string>
+    <string name="playlist_from_phone">Šio telefono aplankai</string>
+    <string name="playlist_add">Pridėti į grojaraštį</string>
+    <string name="playlist_added">Pridėta į „%s“</string>
+    <string name="playlist_already">Jau yra „%s“</string>
+    <string name="playlist_rename">Pervadinti</string>
+    <string name="playlist_removed">Pašalinta: %s</string>
+    <string name="undo">Anuliuoti</string>
+    <string name="done">Baigta</string>
+    <string name="tick_all">Pažymėti visus</string>
     <string name="playlist_bad">Tai ne grojaraštis arba jo nepavyksta perskaityti.</string>
     <string name="entry_missing">Nėra</string>
     <string name="entry_elsewhere">Adresas, į kurį Kinopen neina</string>
@@ -237,7 +257,6 @@
     <string name="letters_about">Šalia ilgų sąrašų, rikiuojamų pagal pavadinimą</string>
     <string name="phones_picker">Naudoti telefono failų parinkiklį</string>
     <string name="phones_picker_about">Vietoj Kinopen savojo. Jis nerodo, koks vaizdo įrašas yra faile</string>
-    <string name="library">Visų vaizdo įrašų sąrašas</string>
     <string name="library_about">Vieną kartą apieško telefoną arba tik pasirinktus aplankus, tai šiek tiek trunka. Nauji vaizdo įrašai į sąrašą patenka tik ieškant iš naujo</string>
     <string name="search_again">Ieškoti iš naujo</string>
     <string name="where">Aplankai, kuriuose ieškoma</string>

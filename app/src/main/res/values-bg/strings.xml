@@ -2,7 +2,7 @@
 <resources>
     <string name="open_video">Отваряне на видео</string>
     <string name="continue_watching">Последно гледани</string>
-    <string name="nothing_yet">Видеоклиповете, отворени с този бутон, се появяват тук, за да продължите оттам, където сте спрели. Работи и „Отваряне с“ във файлов мениджър.</string>
+    <string name="nothing_yet">Гледаните видеоклипове се появяват тук, за да продължите оттам, където сте спрели. Работи и „Отваряне с“ във файлов мениджър.</string>
     <string name="show_more">Показване на още %d</string>
     <string name="show_fewer">Показване на по-малко</string>
     <string name="watched_of">%1$s от %2$s</string>
@@ -10,9 +10,15 @@
     <string name="panel_4k">Този телефон има режим на екрана 4K. Kinopen го използва за видео с повече детайли, отколкото показва обикновеният режим.</string>
     <string name="no_picker">На този телефон няма приложение за избор на файлове. Използвайте „Отваряне с“ във файлов мениджър.</string>
     <string name="version">Версия %s</string>
+    <string name="nav_open">Отваряне</string>
+    <string name="library">Библиотека</string>
+    <string name="nav_playlists">Плейлисти</string>
+    <string name="nav_network">Мрежа</string>
+    <plurals name="files">
+        <item quantity="one">%d файл</item>
+        <item quantity="other">%d файла</item>
+    </plurals>
     <string name="videos">Видеоклипове</string>
-    <string name="all_videos">Всички видеоклипове</string>
-    <string name="all_videos_count">Всички видеоклипове · %s</string>
     <string name="storages">На този телефон</string>
     <string name="up_to">Нагоре към „%s“</string>
     <string name="more">Подредба и още</string>
@@ -184,13 +190,25 @@
     <string name="save">Запазване</string>
     <string name="playlist">Плейлист</string>
     <string name="playlists">Плейлисти</string>
-    <string name="playlists_none">Още няма плейлисти. Напълнете опашката: задръжте върху видео и изберете „Добавяне в опашката“. После я запазете като плейлист.</string>
+    <string name="playlists_none">Още няма плейлисти. Създайте тук или задръжте върху видео и изберете „Добавяне в плейлист“.</string>
     <string name="playlist_open_file">Отваряне на файл с плейлист (M3U)…</string>
     <string name="playlist_save_file">Запазване като файл (M3U)</string>
     <string name="playlist_name">Име</string>
     <string name="playlist_replace">„%s“ вече съществува. Да се замени ли?</string>
     <string name="playlist_remove_about">С видеоклиповете в него нищо не се случва.</string>
     <string name="playlist_empty">В този плейлист няма нищо.</string>
+    <string name="playlist_own_empty">В този плейлист още няма нищо. Докоснете „Добавяне на видео“ и отметнете каквото искате.</string>
+    <string name="playlist_create">Създаване на плейлист</string>
+    <string name="playlist_add_videos">Добавяне на видео</string>
+    <string name="playlist_from_phone">Папки на този телефон</string>
+    <string name="playlist_add">Добавяне в плейлист</string>
+    <string name="playlist_added">Добавено в „%s“</string>
+    <string name="playlist_already">Вече е в „%s“</string>
+    <string name="playlist_rename">Преименуване</string>
+    <string name="playlist_removed">Премахнато: %s</string>
+    <string name="undo">Отмяна</string>
+    <string name="done">Готово</string>
+    <string name="tick_all">Отмятане на всички</string>
     <string name="playlist_bad">Това не е плейлист или не може да се прочете.</string>
     <string name="entry_missing">Няма го</string>
     <string name="entry_elsewhere">Адрес, до който Kinopen не ходи</string>
@@ -233,7 +251,6 @@
     <string name="letters_about">До дългите списъци, подредени по име</string>
     <string name="phones_picker">Използване на файловия избор на телефона</string>
     <string name="phones_picker_about">Вместо този на Kinopen. Той не показва какво видео е даден файл</string>
-    <string name="library">Списък с всички видеоклипове</string>
     <string name="library_about">Претърсва веднъж телефона или само избраните папки, което отнема време. Новите видеоклипове влизат в списъка чак при ново търсене</string>
     <string name="search_again">Ново търсене</string>
     <string name="where">Папки за търсене</string>

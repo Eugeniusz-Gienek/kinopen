@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What's chosen in the bottom row, and behind the icons of the start page -->
+    <color name="accent_dark">#FF17393F</color>
+    <color name="nav">#FF171E26</color>
+    <color name="nav_edge">#14FFFFFF</color>
+    <color name="hero_start">#FF1B5A62</color>
+    <color name="hero_middle">#FF103038</color>
+    <color name="hero_end">#FF174A4D</color>
+    <color name="hero_edge">#FF2F7575</color>
+    <color name="not_watched">#66FFFFFF</color>
+</resources>

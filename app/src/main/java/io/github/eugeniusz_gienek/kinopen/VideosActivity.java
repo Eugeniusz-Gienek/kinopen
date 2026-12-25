@@ -27,6 +27,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.ListView;
 import android.widget.PopupMenu;
 import android.widget.TextView;
@@ -59,6 +60,17 @@ public class VideosActivity extends Page {
         return new Intent(from, VideosActivity.class).putExtra(ALL, true);
     }
 
+    @Override
+    int place() {
+        return getIntent().getBooleanExtra(ALL, false) ? R.id.nav_library : R.id.nav_open;
+    }
+
+    @Nullable
+    @Override
+    Intent first() {
+        return hasUp() ? at(this, null) : null;
+    }
+
     private boolean all, reading;
     /** Null: the storages to choose from, if there are several */
     @Nullable private File folder;
@@ -83,20 +95,29 @@ public class VideosActivity extends Page {
             if (roots.size() == 1) folder = roots.get(0);
         }
 
-        ((TextView) findViewById(R.id.folder_name)).setText(all ? getString(R.string.all_videos)
+        ((TextView) findViewById(R.id.folder_name)).setText(all ? getString(R.string.library)
                 : folder == null ? getString(R.string.storages) : Folders.name(this, folder));
         TextView where = findViewById(R.id.folder_path);
         where.setText(folder == null ? null : folder.getParent());
         where.setVisibility(folder == null || Folders.isRoot(this, folder) ? View.GONE : View.VISIBLE);
         findViewById(R.id.back).setOnClickListener(v -> finish());
         findViewById(R.id.more).setOnClickListener(this::more);
-        findViewById(R.id.play_all).setOnClickListener(v -> queueUp(entries(), 0, null));
+        ImageButton every = findViewById(R.id.play_all);
+        every.setOnClickListener(v -> {
+            if (choosing == null) queueUp(entries(), 0, null);
+            else if (choosing.hasAll(entries())) choosing.remove(entries());
+            else choosing.add(entries());
+        });
+        if (choosing != null) {
+            every.setImageResource(R.drawable.ic_tick_all);
+            every.setContentDescription(getString(R.string.tick_all));
+        }
+        findViewById(R.id.search_first).setOnClickListener(v -> askToSearch(null));
         findViewById(R.id.pick_instead).setOnClickListener(v -> pick());
 
         empty = findViewById(R.id.empty);
         status = findViewById(R.id.status);
         look = findViewById(R.id.look_for);
-        look.setVisibility(all ? View.VISIBLE : View.GONE);
         look.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
@@ -144,9 +165,10 @@ public class VideosActivity extends Page {
             });
             return;
         }
+        if (choosing != null) choosing.resume(this::show);
         if (all) {
             Library.of(this).listen(listed, true);
-            Library.of(this).open();
+            if (Choices.on(this, Choices.LIBRARY)) Library.of(this).open();
         } else {
             if (folder != null) Choices.folder(this, folder);
             items = Folders.remembered(folder);
@@ -199,7 +221,11 @@ public class VideosActivity extends Page {
         if (all) {
             String[] words = look.getText().toString().toLowerCase(Locale.getDefault()).trim().split("\\s+");
             for (Folders.Item i : Library.of(this).videos()) if (matches(i, words)) now.add(i);
-        } else if (items != null) now.addAll(items);
+        } else if (items != null) for (Folders.Item i : items) if (choosing == null || !i.list) now.add(i);
+        boolean none = all && !Choices.on(this, Choices.LIBRARY);
+        findViewById(R.id.no_library).setVisibility(none ? View.VISIBLE : View.GONE);
+        look.setVisibility(all && !none ? View.VISIBLE : View.GONE);
+        if (Access.now(this) != Access.NONE) findViewById(R.id.more).setVisibility(none ? View.GONE : View.VISIBLE);
         int by = Choices.sort(this);
         now.sort(Folders.order(by == Folders.MOST_DETAIL && !all ? Folders.BY_NAME : by));
         shown = now;
@@ -228,13 +254,17 @@ public class VideosActivity extends Page {
         if (i == null) return false;
         PopupMenu menu = new PopupMenu(this, row, Gravity.END);
         Context app = getApplicationContext();
-        if (i.folder) forQueue(menu.getMenu(), i.name, () -> {
+        All within = () -> {
             List<Folders.Item> in = Folders.within(i.file, Folders.isRoot(app, i.file));
             int by = Choices.sort(app);
             in.sort(Folders.order(by == Folders.MOST_DETAIL ? Folders.BY_NAME : by));
             Folders.announce(app, in);
             return entries(in);
-        });
+        };
+        if (choosing != null) {
+            if (!i.folder) return false;
+            forChoosing(menu.getMenu(), within);
+        } else if (i.folder) forQueue(menu.getMenu(), i.name, within);
         else if (i.list) forQueue(menu.getMenu(), i.name, () -> all(app, i.uri()));
         else {
             forQueue(menu.getMenu(), Entry.of(i));
@@ -258,7 +288,7 @@ public class VideosActivity extends Page {
 
     private void showStatus() {
         Library l = Library.of(this);
-        String says = all ? Words.library(this, l) : Access.now(this) == Access.SOME ? getString(R.string.access_some) : null;
+        String says = all ? Choices.on(this, Choices.LIBRARY) ? Words.library(this, l) : null : Access.now(this) == Access.SOME ? getString(R.string.access_some) : null;
         status.setText(says);
         status.setVisibility(says == null ? View.GONE : View.VISIBLE);
         status.setOnClickListener(v -> {
@@ -312,7 +342,8 @@ public class VideosActivity extends Page {
         }
         if (at >= shown.size()) return;
         Folders.Item i = shown.get(at);
-        if (i.folder) startActivity(at(this, i.file).putExtra(FROM_PARENT, true));
+        if (i.folder) startActivity(choosing(at(this, i.file).putExtra(FROM_PARENT, true)));
+        else if (choosing != null) choosing.turn(Entry.of(i));
         else if (i.list) startActivity(PlaylistActivity.at(this, i.uri(), i.name));
         else if (i.file.canRead()) tapped(i.uri(), i.name, Words.facts(this, Facts.known(i.key()), i.size));
         else {
@@ -324,7 +355,7 @@ public class VideosActivity extends Page {
 
     private void up() {
         if (!getIntent().getBooleanExtra(FROM_PARENT, false))
-            startActivity(at(this, folder == null || Folders.isRoot(this, folder) ? null : folder.getParentFile()));
+            startActivity(choosing(at(this, folder == null || Folders.isRoot(this, folder) ? null : folder.getParentFile())));
         finish();
     }
 
@@ -372,6 +403,8 @@ public class VideosActivity extends Page {
             View row = old != null ? old : getLayoutInflater().inflate(folder ? R.layout.folder : R.layout.video, in, false);
             if (folder) folder(row, i);
             else video(row, i);
+            if (!folder && choosing != null) choosing.show(row, Entry.of(i));
+            if (!folder && old == null) round(row.findViewById(R.id.item_picture));
             return row;
         }
 

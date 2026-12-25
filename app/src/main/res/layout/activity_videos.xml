@@ -148,6 +148,43 @@
             android:textSize="16sp"
             android:visibility="gone" />
 
+        <!-- Nobody has searched yet, and nothing does it by itself -->
+        <ScrollView
+            android:id="@+id/no_library"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/background"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/library_about"
+                    android:textAlignment="viewStart"
+                    android:textColor="@color/text_dim"
+                    android:textSize="16sp" />
+
+                <Button
+                    android:id="@+id/search_first"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:layout_marginTop="20dp"
+                    android:background="@drawable/main_button"
+                    android:stateListAnimator="@null"
+                    android:text="@string/search"
+                    android:textAllCaps="false"
+                    android:textColor="@color/on_accent"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </ScrollView>
+
         <ScrollView
             android:id="@+id/no_access"
             android:layout_width="match_parent"
@@ -207,4 +244,8 @@
         android:layout_marginTop="4dp"
         android:layout_marginEnd="8dp"
         android:layout_marginBottom="8dp" />
+
+    <include layout="@layout/choose_bar" />
+
+    <include layout="@layout/nav" />
 </LinearLayout>

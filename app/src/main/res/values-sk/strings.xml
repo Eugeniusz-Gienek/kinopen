@@ -2,7 +2,7 @@
 <resources>
     <string name="open_video">Otvoriť video</string>
     <string name="continue_watching">Naposledy sledované</string>
-    <string name="nothing_yet">Videá otvorené týmto tlačidlom sa objavia tu, takže môžete pokračovať tam, kde ste skončili. Funguje aj „Otvoriť v aplikácii“ v správcovi súborov.</string>
+    <string name="nothing_yet">Pozreté videá sa objavia tu, takže môžete pokračovať tam, kde ste skončili. Funguje aj „Otvoriť v aplikácii“ v správcovi súborov.</string>
     <string name="show_more">Zobraziť ďalších %d</string>
     <string name="show_fewer">Zobraziť menej</string>
     <string name="watched_of">%1$s z %2$s</string>
@@ -10,9 +10,17 @@
     <string name="panel_4k">Tento telefón má režim obrazovky 4K. Kinopen ho používa pre videá s viac detailmi, než dokáže ukázať bežný režim.</string>
     <string name="no_picker">V tomto telefóne nie je aplikácia na výber súborov. Použite „Otvoriť v aplikácii“ v správcovi súborov.</string>
     <string name="version">Verzia %s</string>
+    <string name="nav_open">Otvoriť</string>
+    <string name="library">Knižnica</string>
+    <string name="nav_playlists">Playlisty</string>
+    <string name="nav_network">Sieť</string>
+    <plurals name="files">
+        <item quantity="one">%d súbor</item>
+        <item quantity="few">%d súbory</item>
+        <item quantity="many">%d súboru</item>
+        <item quantity="other">%d súborov</item>
+    </plurals>
     <string name="videos">Videá</string>
-    <string name="all_videos">Všetky videá</string>
-    <string name="all_videos_count">Všetky videá · %s</string>
     <string name="storages">V tomto telefóne</string>
     <string name="up_to">Vyššie: „%s“</string>
     <string name="more">Poradie a ďalšie</string>
@@ -188,13 +196,25 @@
     <string name="save">Uložiť</string>
     <string name="playlist">Playlist</string>
     <string name="playlists">Playlisty</string>
-    <string name="playlists_none">Zatiaľ žiadne playlisty. Naplňte rad: podržte video a zvoľte „Pridať do radu“. Potom ho uložte ako playlist.</string>
+    <string name="playlists_none">Zatiaľ žiadne playlisty. Vytvorte ho tu, alebo podržte video a zvoľte „Pridať do playlistu“.</string>
     <string name="playlist_open_file">Otvoriť súbor s playlistom (M3U)…</string>
     <string name="playlist_save_file">Uložiť ako súbor (M3U)</string>
     <string name="playlist_name">Názov</string>
     <string name="playlist_replace">„%s“ už existuje. Nahradiť?</string>
     <string name="playlist_remove_about">S videami v ňom sa nič nestane.</string>
     <string name="playlist_empty">V tomto playliste nič nie je.</string>
+    <string name="playlist_own_empty">V tomto playliste zatiaľ nič nie je. Klepnite na „Pridať videá“ a začiarknite, čo chcete.</string>
+    <string name="playlist_create">Vytvoriť playlist</string>
+    <string name="playlist_add_videos">Pridať videá</string>
+    <string name="playlist_from_phone">Priečinky v tomto telefóne</string>
+    <string name="playlist_add">Pridať do playlistu</string>
+    <string name="playlist_added">Pridané do „%s“</string>
+    <string name="playlist_already">Už je v „%s“</string>
+    <string name="playlist_rename">Premenovať</string>
+    <string name="playlist_removed">Odstránené: %s</string>
+    <string name="undo">Vrátiť späť</string>
+    <string name="done">Hotovo</string>
+    <string name="tick_all">Začiarknuť všetko</string>
     <string name="playlist_bad">Toto nie je playlist, alebo sa nedá prečítať.</string>
     <string name="entry_missing">Nie je tam</string>
     <string name="entry_elsewhere">Adresa, kam Kinopen nechodí</string>
@@ -237,7 +257,6 @@
     <string name="letters_about">Vedľa dlhých zoznamov zoradených podľa názvu</string>
     <string name="phones_picker">Používať systémový výber súborov</string>
     <string name="phones_picker_about">Namiesto vlastného v Kinopen. Neukáže, aké video v súbore je</string>
-    <string name="library">Zoznam všetkých videí</string>
     <string name="library_about">Raz prehľadá telefón, alebo len vybrané priečinky, čo chvíľu trvá. Nové videá sa do zoznamu dostanú až po ďalšom hľadaní</string>
     <string name="search_again">Hľadať znova</string>
     <string name="where">Prehľadávané priečinky</string>

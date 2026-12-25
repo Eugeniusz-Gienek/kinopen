@@ -2,7 +2,7 @@
 <resources>
     <string name="open_video">Otvori video</string>
     <string name="continue_watching">Poslednje gledano</string>
-    <string name="nothing_yet">Ovde se pojavljuju videi otvoreni ovim dugmetom, pa možete da nastavite tamo gde ste stali. Radi i „Otvori pomoću“ u menadžeru datoteka.</string>
+    <string name="nothing_yet">Ovde se pojavljuju odgledani videi, pa možete da nastavite tamo gde ste stali. Radi i „Otvori pomoću“ u menadžeru datoteka.</string>
     <string name="show_more">Prikaži još %d</string>
     <string name="show_fewer">Prikaži manje</string>
     <string name="watched_of">%1$s od %2$s</string>
@@ -10,9 +10,16 @@
     <string name="panel_4k">Ovaj telefon ima 4K režim ekrana. Kinopen ga koristi za videe sa više detalja nego što običan režim može da prikaže.</string>
     <string name="no_picker">Na ovom telefonu nema aplikacije za izbor datoteka. Upotrebite „Otvori pomoću“ u menadžeru datoteka.</string>
     <string name="version">Verzija %s</string>
+    <string name="nav_open">Otvori</string>
+    <string name="library">Biblioteka</string>
+    <string name="nav_playlists">Plejliste</string>
+    <string name="nav_network">Mreža</string>
+    <plurals name="files">
+        <item quantity="one">%d datoteka</item>
+        <item quantity="few">%d datoteke</item>
+        <item quantity="other">%d datoteka</item>
+    </plurals>
     <string name="videos">Videi</string>
-    <string name="all_videos">Svi videi</string>
-    <string name="all_videos_count">Svi videi · %s</string>
     <string name="storages">Na ovom telefonu</string>
     <string name="up_to">Gore do „%s“</string>
     <string name="more">Redosled i ostalo</string>
@@ -186,13 +193,25 @@
     <string name="save">Sačuvaj</string>
     <string name="playlist">Plejlista</string>
     <string name="playlists">Plejliste</string>
-    <string name="playlists_none">Još nema plejlista. Napunite red: dugo pritisnite video i izaberite „Dodaj u red“. Zatim ga sačuvajte kao plejlistu.</string>
+    <string name="playlists_none">Još nema plejlista. Napravite je ovde ili dugo pritisnite video i izaberite „Dodaj na plejlistu“.</string>
     <string name="playlist_open_file">Otvori datoteku plejliste (M3U)…</string>
     <string name="playlist_save_file">Sačuvaj kao datoteku (M3U)</string>
     <string name="playlist_name">Naziv</string>
     <string name="playlist_replace">„%s“ već postoji. Zameniti?</string>
     <string name="playlist_remove_about">Videima na njoj se ništa ne dešava.</string>
     <string name="playlist_empty">Na ovoj plejlisti nema ničega.</string>
+    <string name="playlist_own_empty">Na ovoj plejlisti još nema ničega. Dodirnite „Dodaj videe“ i označite one koje želite.</string>
+    <string name="playlist_create">Napravi plejlistu</string>
+    <string name="playlist_add_videos">Dodaj videe</string>
+    <string name="playlist_from_phone">Fascikle na ovom telefonu</string>
+    <string name="playlist_add">Dodaj na plejlistu</string>
+    <string name="playlist_added">Dodato na „%s“</string>
+    <string name="playlist_already">Već je na „%s“</string>
+    <string name="playlist_rename">Preimenuj</string>
+    <string name="playlist_removed">Uklonjeno: %s</string>
+    <string name="undo">Opozovi</string>
+    <string name="done">Gotovo</string>
+    <string name="tick_all">Označi sve</string>
     <string name="playlist_bad">Ovo nije plejlista ili ne može da se pročita.</string>
     <string name="entry_missing">Nema ga</string>
     <string name="entry_elsewhere">Adresa na koju Kinopen ne ide</string>
@@ -235,7 +254,6 @@
     <string name="letters_about">Pored dugih lista poređanih po imenu</string>
     <string name="phones_picker">Koristi izbor datoteka telefona</string>
     <string name="phones_picker_about">Umesto onog u Kinopen-u. Ne pokazuje kakav je video u datoteci</string>
-    <string name="library">Lista svih videa</string>
     <string name="library_about">Jednom pretražuje telefon ili samo izabrane fascikle, što malo potraje. Novi videi dolaze na listu tek kad ponovo tražite</string>
     <string name="search_again">Traži ponovo</string>
     <string name="where">Fascikle za pretragu</string>

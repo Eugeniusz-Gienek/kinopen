@@ -2,7 +2,7 @@
 <resources>
     <string name="open_video">動画を開く</string>
     <string name="continue_watching">最近見た動画</string>
-    <string name="nothing_yet">このボタンで開いた動画がここに表示され、中断したところから続けられます。ファイルマネージャーの「アプリで開く」も使えます。</string>
+    <string name="nothing_yet">視聴した動画がここに表示され、中断したところから続けられます。ファイルマネージャーの「アプリで開く」も使えます。</string>
     <string name="show_more">さらに%d件を表示</string>
     <string name="show_fewer">表示を減らす</string>
     <string name="watched_of">%1$s / %2$s</string>
@@ -10,9 +10,14 @@
     <string name="panel_4k">このスマートフォンには4K画面モードがあります。Kinopenは、通常モードで表示しきれない細かさの動画に使います。</string>
     <string name="no_picker">このスマートフォンにはファイルを選ぶアプリがありません。代わりにファイルマネージャーの「アプリで開く」を使ってください。</string>
     <string name="version">バージョン %s</string>
+    <string name="nav_open">開く</string>
+    <string name="library">ライブラリ</string>
+    <string name="nav_playlists">リスト</string>
+    <string name="nav_network">ネットワーク</string>
+    <plurals name="files">
+        <item quantity="other">%d 個のファイル</item>
+    </plurals>
     <string name="videos">動画</string>
-    <string name="all_videos">すべての動画</string>
-    <string name="all_videos_count">すべての動画 · %s</string>
     <string name="storages">このスマートフォン</string>
     <string name="up_to">「%s」へ上がる</string>
     <string name="more">並べ替えとその他</string>
@@ -182,13 +187,25 @@
     <string name="save">保存</string>
     <string name="playlist">プレイリスト</string>
     <string name="playlists">プレイリスト</string>
-    <string name="playlists_none">プレイリストはまだありません。動画を長押しして「キューに追加」を選び、キューを作ってからプレイリストとして保存してください。</string>
+    <string name="playlists_none">プレイリストはまだありません。ここで作成するか、動画を長押しして「プレイリストに追加」を選んでください。</string>
     <string name="playlist_open_file">プレイリストファイルを開く (M3U)…</string>
     <string name="playlist_save_file">ファイルに保存 (M3U)</string>
     <string name="playlist_name">名前</string>
     <string name="playlist_replace">「%s」はすでにあります。置き換えますか?</string>
     <string name="playlist_remove_about">中の動画には何も起こりません。</string>
     <string name="playlist_empty">このプレイリストは空です。</string>
+    <string name="playlist_own_empty">このプレイリストはまだ空です。「動画を追加」をタップして、入れたい動画にチェックを付けてください。</string>
+    <string name="playlist_create">プレイリストを作成</string>
+    <string name="playlist_add_videos">動画を追加</string>
+    <string name="playlist_from_phone">このスマートフォンのフォルダ</string>
+    <string name="playlist_add">プレイリストに追加</string>
+    <string name="playlist_added">「%s」に追加しました</string>
+    <string name="playlist_already">すでに「%s」にあります</string>
+    <string name="playlist_rename">名前を変更</string>
+    <string name="playlist_removed">削除しました: %s</string>
+    <string name="undo">元に戻す</string>
+    <string name="done">完了</string>
+    <string name="tick_all">すべて選択</string>
     <string name="playlist_bad">プレイリストではないか、読み取れません。</string>
     <string name="entry_missing">見つかりません</string>
     <string name="entry_elsewhere">Kinopenが接続しないアドレスです</string>
@@ -231,7 +248,6 @@
     <string name="letters_about">名前順の長いリストの横に表示</string>
     <string name="phones_picker">スマートフォンのファイル選択を使う</string>
     <string name="phones_picker_about">Kinopen自身のものの代わりです。ファイルがどんな動画かは表示できません</string>
-    <string name="library">すべての動画のリスト</string>
     <string name="library_about">スマートフォン全体、または選んだフォルダだけを一度検索します。少し時間がかかります。新しい動画は再検索したときにだけ加わります</string>
     <string name="search_again">もう一度検索</string>
     <string name="where">検索するフォルダ</string>

@@ -2,7 +2,7 @@
 <resources>
     <string name="open_video">Avaa video</string>
     <string name="continue_watching">Viimeksi katsotut</string>
-    <string name="nothing_yet">Tällä painikkeella avaamasi videot tulevat tänne, joten voit jatkaa siitä mihin jäit. Myös tiedostonhallinnan ”Avaa sovelluksessa” toimii.</string>
+    <string name="nothing_yet">Katsomasi videot tulevat tänne, joten voit jatkaa siitä mihin jäit. Myös tiedostonhallinnan ”Avaa sovelluksessa” toimii.</string>
     <string name="show_more">Näytä vielä %d</string>
     <string name="show_fewer">Näytä vähemmän</string>
     <string name="watched_of">%1$s / %2$s</string>
@@ -10,9 +10,15 @@
     <string name="panel_4k">Tässä puhelimessa on 4K-näyttötila. Kinopen käyttää sitä videoihin, joissa on enemmän yksityiskohtia kuin tavallinen tila voi näyttää.</string>
     <string name="no_picker">Tässä puhelimessa ei ole sovellusta tiedostojen valitsemiseen. Käytä sen sijaan tiedostonhallinnan toimintoa ”Avaa sovelluksessa”.</string>
     <string name="version">Versio %s</string>
+    <string name="nav_open">Avaa</string>
+    <string name="library">Kirjasto</string>
+    <string name="nav_playlists">Soittolistat</string>
+    <string name="nav_network">Verkko</string>
+    <plurals name="files">
+        <item quantity="one">%d tiedosto</item>
+        <item quantity="other">%d tiedostoa</item>
+    </plurals>
     <string name="videos">Videot</string>
-    <string name="all_videos">Kaikki videot</string>
-    <string name="all_videos_count">Kaikki videot · %s</string>
     <string name="storages">Tässä puhelimessa</string>
     <string name="up_to">Ylös: ”%s”</string>
     <string name="more">Järjestys ja muuta</string>
@@ -184,13 +190,25 @@
     <string name="save">Tallenna</string>
     <string name="playlist">Soittolista</string>
     <string name="playlists">Soittolistat</string>
-    <string name="playlists_none">Ei vielä soittolistoja. Täytä jono: pidä videota painettuna ja valitse ”Lisää jonoon”. Tallenna se sitten soittolistaksi.</string>
+    <string name="playlists_none">Ei vielä soittolistoja. Luo sellainen tässä tai pidä videota painettuna ja valitse ”Lisää soittolistaan”.</string>
     <string name="playlist_open_file">Avaa soittolistatiedosto (M3U)…</string>
     <string name="playlist_save_file">Tallenna tiedostoksi (M3U)</string>
     <string name="playlist_name">Nimi</string>
     <string name="playlist_replace">”%s” on jo olemassa. Korvataanko?</string>
     <string name="playlist_remove_about">Listan videoille ei tapahdu mitään.</string>
     <string name="playlist_empty">Tässä soittolistassa ei ole mitään.</string>
+    <string name="playlist_own_empty">Tässä soittolistassa ei ole vielä mitään. Napauta ”Lisää videoita” ja merkitse haluamasi.</string>
+    <string name="playlist_create">Luo soittolista</string>
+    <string name="playlist_add_videos">Lisää videoita</string>
+    <string name="playlist_from_phone">Tämän puhelimen kansiot</string>
+    <string name="playlist_add">Lisää soittolistaan</string>
+    <string name="playlist_added">Lisätty: ”%s”</string>
+    <string name="playlist_already">On jo listassa ”%s”</string>
+    <string name="playlist_rename">Nimeä uudelleen</string>
+    <string name="playlist_removed">Poistettu: %s</string>
+    <string name="undo">Kumoa</string>
+    <string name="done">Valmis</string>
+    <string name="tick_all">Valitse kaikki</string>
     <string name="playlist_bad">Tämä ei ole soittolista, tai sitä ei voi lukea.</string>
     <string name="entry_missing">Ei löydy</string>
     <string name="entry_elsewhere">Osoite, johon Kinopen ei mene</string>
@@ -233,7 +251,6 @@
     <string name="letters_about">Pitkien nimen mukaan järjestettyjen luetteloiden vieressä</string>
     <string name="phones_picker">Käytä puhelimen tiedostonvalitsinta</string>
     <string name="phones_picker_about">Kinopenin oman sijaan. Se ei näytä, millainen video tiedosto on</string>
-    <string name="library">Luettelo kaikista videoista</string>
     <string name="library_about">Käy läpi puhelimen kerran tai vain valitsemasi kansiot, mikä kestää hetken. Uudet videot tulevat luetteloon vasta, kun haet uudelleen</string>
     <string name="search_again">Hae uudelleen</string>
     <string name="where">Haettavat kansiot</string>

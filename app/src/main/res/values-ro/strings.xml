@@ -2,7 +2,7 @@
 <resources>
     <string name="open_video">Deschide un videoclip</string>
     <string name="continue_watching">Văzute recent</string>
-    <string name="nothing_yet">Videoclipurile deschise cu acest buton apar aici, ca să poți continua de unde ai rămas. Merge și „Deschide cu” dintr-un manager de fișiere.</string>
+    <string name="nothing_yet">Videoclipurile vizionate apar aici, ca să poți continua de unde ai rămas. Merge și „Deschide cu” dintr-un manager de fișiere.</string>
     <string name="show_more">Arată încă %d</string>
     <string name="show_fewer">Arată mai puține</string>
     <string name="watched_of">%1$s din %2$s</string>
@@ -10,9 +10,16 @@
     <string name="panel_4k">Acest telefon are un mod de ecran 4K. Kinopen îl folosește pentru videoclipurile cu mai multe detalii decât poate arăta modul normal.</string>
     <string name="no_picker">Pe acest telefon nu există o aplicație pentru alegerea fișierelor. Folosește „Deschide cu” dintr-un manager de fișiere.</string>
     <string name="version">Versiunea %s</string>
+    <string name="nav_open">Deschide</string>
+    <string name="library">Bibliotecă</string>
+    <string name="nav_playlists">Playlisturi</string>
+    <string name="nav_network">Rețea</string>
+    <plurals name="files">
+        <item quantity="one">%d fișier</item>
+        <item quantity="few">%d fișiere</item>
+        <item quantity="other">%d de fișiere</item>
+    </plurals>
     <string name="videos">Videoclipuri</string>
-    <string name="all_videos">Toate videoclipurile</string>
-    <string name="all_videos_count">Toate videoclipurile · %s</string>
     <string name="storages">Pe acest telefon</string>
     <string name="up_to">Sus la „%s”</string>
     <string name="more">Ordine și altele</string>
@@ -186,13 +193,25 @@
     <string name="save">Salvează</string>
     <string name="playlist">Playlist</string>
     <string name="playlists">Playlisturi</string>
-    <string name="playlists_none">Încă nu există playlisturi. Umple coada: ține apăsat pe un videoclip și alege „Adaugă în coadă”. Apoi salveaz-o ca playlist.</string>
+    <string name="playlists_none">Încă nu există playlisturi. Creează unul aici sau ține apăsat pe un videoclip și alege „Adaugă într-un playlist”.</string>
     <string name="playlist_open_file">Deschide un fișier playlist (M3U)…</string>
     <string name="playlist_save_file">Salvează ca fișier (M3U)</string>
     <string name="playlist_name">Nume</string>
     <string name="playlist_replace">„%s” există deja. Îl înlocuiești?</string>
     <string name="playlist_remove_about">Videoclipurile din el nu pățesc nimic.</string>
     <string name="playlist_empty">Nu e nimic în acest playlist.</string>
+    <string name="playlist_own_empty">Încă nu e nimic în acest playlist. Atinge „Adaugă videoclipuri” și bifează ce vrei.</string>
+    <string name="playlist_create">Creează un playlist</string>
+    <string name="playlist_add_videos">Adaugă videoclipuri</string>
+    <string name="playlist_from_phone">Dosarele din acest telefon</string>
+    <string name="playlist_add">Adaugă într-un playlist</string>
+    <string name="playlist_added">Adăugat în „%s”</string>
+    <string name="playlist_already">E deja în „%s”</string>
+    <string name="playlist_rename">Redenumește</string>
+    <string name="playlist_removed">Eliminat: %s</string>
+    <string name="undo">Anulează</string>
+    <string name="done">Gata</string>
+    <string name="tick_all">Bifează tot</string>
     <string name="playlist_bad">Acesta nu e un playlist sau nu poate fi citit.</string>
     <string name="entry_missing">Nu e acolo</string>
     <string name="entry_elsewhere">O adresă la care Kinopen nu merge</string>
@@ -235,7 +254,6 @@
     <string name="letters_about">Lângă listele lungi sortate după nume</string>
     <string name="phones_picker">Folosește selectorul de fișiere al telefonului</string>
     <string name="phones_picker_about">În locul celui din Kinopen. Nu arată ce fel de videoclip e un fișier</string>
-    <string name="library">Lista tuturor videoclipurilor</string>
     <string name="library_about">Caută o dată în telefon sau doar în dosarele alese, ceea ce durează puțin. Videoclipurile noi intră în listă doar când cauți din nou</string>
     <string name="search_again">Caută din nou</string>
     <string name="where">Dosare în care se caută</string>

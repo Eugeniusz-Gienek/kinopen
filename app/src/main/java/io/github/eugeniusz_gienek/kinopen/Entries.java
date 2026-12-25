@@ -29,6 +29,8 @@ import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import io.github.eugeniusz_gienek.kinopen.common.Contract;
+
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
@@ -72,6 +74,7 @@ final class Entries extends RecyclerView.Adapter<Entries.Holder> {
             picture = row.findViewById(R.id.entry_picture);
             handle = row.findViewById(R.id.entry_handle);
             plays = row.findViewById(R.id.entry_plays);
+            Page.round(picture);
         }
     }
 
@@ -155,17 +158,18 @@ final class Entries extends RecyclerView.Adapter<Entries.Holder> {
         h.plays.setVisibility(plays ? View.VISIBLE : View.GONE);
         h.time.setVisibility(r.entry != null && r.entry.ms > 0 ? View.VISIBLE : View.GONE);
         if (r.entry != null) h.time.setText(Words.time(r.entry.ms));
-        picture(h.picture, r);
+        picture(h.picture, r.entry, r.why == null);
     }
 
-    private static void picture(ImageView in, Row r) {
-        Entry e = r.entry;
+    /** Can: it can be played, so there's something to make a picture from */
+    static void picture(ImageView in, @Nullable Entry e, boolean can) {
         File f = e == null ? null : e.file();
         if (e != null && e.isSound()) {
             in.setTag(null);
             in.setScaleType(ImageView.ScaleType.CENTER);
             in.setImageResource(R.drawable.ic_music);
-        } else if (f != null && r.why == null) Thumbnails.show(in, Folders.Item.video(f, 0, 0));
+        } else if (f != null && can) Thumbnails.show(in, Folders.Item.video(f, f.length(), f.lastModified() / 1000));
+        else if (e != null && f == null && !Contract.isOurs(e.uri)) Thumbnails.show(in, e.uri);
         else if (e != null) Previews.kept(in, e.uri);
         else {
             in.setTag(null);

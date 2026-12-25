@@ -2,7 +2,7 @@
 <resources>
     <string name="open_video">Video öffnen</string>
     <string name="continue_watching">Zuletzt angesehen</string>
-    <string name="nothing_yet">Hier erscheinen Videos, die du mit diesem Knopf öffnest. So kannst du dort weitermachen, wo du aufgehört hast. „Öffnen mit“ in einem Dateimanager geht auch.</string>
+    <string name="nothing_yet">Hier erscheinen die Videos, die du angesehen hast. So kannst du dort weitermachen, wo du aufgehört hast. „Öffnen mit“ in einem Dateimanager geht auch.</string>
     <string name="show_more">%d weitere anzeigen</string>
     <string name="show_fewer">Weniger anzeigen</string>
     <string name="watched_of">%1$s von %2$s</string>
@@ -10,9 +10,15 @@
     <string name="panel_4k">Dieses Handy hat einen 4K-Bildschirmmodus. Kinopen nutzt ihn für Videos, die mehr Details haben, als der normale Modus zeigen kann.</string>
     <string name="no_picker">Auf diesem Handy gibt es keine App, um Dateien auszuwählen. Nimm stattdessen „Öffnen mit“ in einem Dateimanager.</string>
     <string name="version">Version %s</string>
+    <string name="nav_open">Öffnen</string>
+    <string name="library">Bibliothek</string>
+    <string name="nav_playlists">Playlists</string>
+    <string name="nav_network">Netzwerk</string>
+    <plurals name="files">
+        <item quantity="one">%d Datei</item>
+        <item quantity="other">%d Dateien</item>
+    </plurals>
     <string name="videos">Videos</string>
-    <string name="all_videos">Alle Videos</string>
-    <string name="all_videos_count">Alle Videos · %s</string>
     <string name="storages">Auf diesem Handy</string>
     <string name="up_to">Hoch zu „%s“</string>
     <string name="more">Reihenfolge und mehr</string>
@@ -184,13 +190,25 @@
     <string name="save">Speichern</string>
     <string name="playlist">Playlist</string>
     <string name="playlists">Playlists</string>
-    <string name="playlists_none">Noch keine Playlists. Fülle die Warteschlange: Halte ein Video gedrückt und wähle „Zur Warteschlange“. Dann speichere sie als Playlist.</string>
+    <string name="playlists_none">Noch keine Playlists. Erstelle hier eine, oder halte ein Video gedrückt und wähle „Zu einer Playlist“.</string>
     <string name="playlist_open_file">Playlist-Datei öffnen (M3U)…</string>
     <string name="playlist_save_file">Als Datei speichern (M3U)</string>
     <string name="playlist_name">Name</string>
     <string name="playlist_replace">„%s“ gibt es schon. Ersetzen?</string>
     <string name="playlist_remove_about">Mit den Videos darin passiert nichts.</string>
     <string name="playlist_empty">In dieser Playlist ist nichts.</string>
+    <string name="playlist_own_empty">In dieser Playlist ist noch nichts. Tippe auf „Videos hinzufügen“ und hake an, was hinein soll.</string>
+    <string name="playlist_create">Playlist erstellen</string>
+    <string name="playlist_add_videos">Videos hinzufügen</string>
+    <string name="playlist_from_phone">Ordner auf diesem Handy</string>
+    <string name="playlist_add">Zu einer Playlist</string>
+    <string name="playlist_added">Jetzt in „%s“</string>
+    <string name="playlist_already">Schon in „%s“</string>
+    <string name="playlist_rename">Umbenennen</string>
+    <string name="playlist_removed">Entfernt: %s</string>
+    <string name="undo">Rückgängig</string>
+    <string name="done">Fertig</string>
+    <string name="tick_all">Alle anhaken</string>
     <string name="playlist_bad">Das ist keine Playlist, oder sie lässt sich nicht lesen.</string>
     <string name="entry_missing">Nicht da</string>
     <string name="entry_elsewhere">Eine Adresse, zu der Kinopen nicht geht</string>
@@ -233,7 +251,6 @@
     <string name="letters_about">Neben langen Listen, die nach Namen sortiert sind</string>
     <string name="phones_picker">Dateiauswahl des Handys benutzen</string>
     <string name="phones_picker_about">Statt Kinopens eigener. Sie kann nicht zeigen, was für ein Video eine Datei ist</string>
-    <string name="library">Liste aller Videos</string>
     <string name="library_about">Durchsucht einmal das Handy oder nur die Ordner, die du auswählst. Das dauert etwas. Neue Videos kommen erst in die Liste, wenn du noch einmal suchst</string>
     <string name="search_again">Noch einmal suchen</string>
     <string name="where">Ordner zum Durchsuchen</string>

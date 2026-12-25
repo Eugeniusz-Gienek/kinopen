@@ -2,7 +2,7 @@
 <resources>
     <string name="open_video">Otwórz film</string>
     <string name="continue_watching">Ostatnio oglądane</string>
-    <string name="nothing_yet">Tu pojawią się filmy otwarte tym przyciskiem, więc możesz wrócić do miejsca, w którym skończyło się oglądanie. Działa też „Otwórz za pomocą” w menedżerze plików.</string>
+    <string name="nothing_yet">Tu pojawiają się obejrzane filmy, więc możesz wrócić do miejsca, w którym skończyło się oglądanie. Działa też „Otwórz za pomocą” w menedżerze plików.</string>
     <string name="show_more">Pokaż jeszcze %d</string>
     <string name="show_fewer">Pokaż mniej</string>
     <string name="watched_of">%1$s z %2$s</string>
@@ -10,9 +10,17 @@
     <string name="panel_4k">Ten telefon ma tryb ekranu 4K. Kinopen używa go do filmów, które mają więcej szczegółów, niż pokaże zwykły tryb.</string>
     <string name="no_picker">Na tym telefonie nie ma aplikacji do wybierania plików. Użyj zamiast tego „Otwórz za pomocą” w menedżerze plików.</string>
     <string name="version">Wersja %s</string>
+    <string name="nav_open">Otwórz</string>
+    <string name="library">Biblioteka</string>
+    <string name="nav_playlists">Playlisty</string>
+    <string name="nav_network">Sieć</string>
+    <plurals name="files">
+        <item quantity="one">%d plik</item>
+        <item quantity="few">%d pliki</item>
+        <item quantity="many">%d plików</item>
+        <item quantity="other">%d pliku</item>
+    </plurals>
     <string name="videos">Filmy</string>
-    <string name="all_videos">Wszystkie filmy</string>
-    <string name="all_videos_count">Wszystkie filmy · %s</string>
     <string name="storages">Na tym telefonie</string>
     <string name="up_to">Wyżej: „%s”</string>
     <string name="more">Kolejność i więcej</string>
@@ -188,13 +196,25 @@
     <string name="save">Zapisz</string>
     <string name="playlist">Playlista</string>
     <string name="playlists">Playlisty</string>
-    <string name="playlists_none">Nie ma jeszcze playlist. Zapełnij kolejkę: przytrzymaj film i wybierz „Dodaj do kolejki”. Potem zapisz ją jako playlistę.</string>
+    <string name="playlists_none">Nie ma jeszcze playlist. Utwórz ją tutaj albo przytrzymaj film i wybierz „Dodaj do playlisty”.</string>
     <string name="playlist_open_file">Otwórz plik playlisty (M3U)…</string>
     <string name="playlist_save_file">Zapisz do pliku (M3U)</string>
     <string name="playlist_name">Nazwa</string>
     <string name="playlist_replace">„%s” już istnieje. Zastąpić?</string>
     <string name="playlist_remove_about">Z filmami na niej nic się nie stanie.</string>
     <string name="playlist_empty">Na tej playliście nic nie ma.</string>
+    <string name="playlist_own_empty">Na tej playliście jeszcze nic nie ma. Dotknij „Dodaj filmy” i zaznacz te, które chcesz.</string>
+    <string name="playlist_create">Utwórz playlistę</string>
+    <string name="playlist_add_videos">Dodaj filmy</string>
+    <string name="playlist_from_phone">Foldery w tym telefonie</string>
+    <string name="playlist_add">Dodaj do playlisty</string>
+    <string name="playlist_added">Dodano do „%s”</string>
+    <string name="playlist_already">Już jest na „%s”</string>
+    <string name="playlist_rename">Zmień nazwę</string>
+    <string name="playlist_removed">Usunięto: %s</string>
+    <string name="undo">Cofnij</string>
+    <string name="done">Gotowe</string>
+    <string name="tick_all">Zaznacz wszystkie</string>
     <string name="playlist_bad">To nie jest playlista albo nie da się jej odczytać.</string>
     <string name="entry_missing">Nie ma go tam</string>
     <string name="entry_elsewhere">Adres, pod który Kinopen nie zagląda</string>
@@ -237,7 +257,6 @@
     <string name="letters_about">Obok długich list posortowanych według nazwy</string>
     <string name="phones_picker">Używaj systemowego wyboru plików</string>
     <string name="phones_picker_about">Zamiast tego z Kinopen. Nie pokazuje, jaki to rodzaj filmu</string>
-    <string name="library">Lista wszystkich filmów</string>
     <string name="library_about">Raz przeszukuje cały telefon albo tylko wybrane foldery, co chwilę trwa. Nowe filmy trafiają na listę dopiero po ponownym wyszukaniu</string>
     <string name="search_again">Wyszukaj ponownie</string>
     <string name="where">Przeszukiwane foldery</string>

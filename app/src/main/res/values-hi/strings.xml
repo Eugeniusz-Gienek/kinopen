@@ -2,7 +2,7 @@
 <resources>
     <string name="open_video">वीडियो खोलें</string>
     <string name="continue_watching">हाल में देखे गए</string>
-    <string name="nothing_yet">इस बटन से खोले गए वीडियो यहाँ दिखते हैं, ताकि आप वहीं से आगे देख सकें जहाँ रुके थे। फ़ाइल मैनेजर का “इससे खोलें” भी काम करता है।</string>
+    <string name="nothing_yet">आपके देखे हुए वीडियो यहाँ दिखते हैं, ताकि आप वहीं से आगे देख सकें जहाँ रुके थे। फ़ाइल मैनेजर का “इससे खोलें” भी काम करता है।</string>
     <string name="show_more">%d और दिखाएँ</string>
     <string name="show_fewer">कम दिखाएँ</string>
     <string name="watched_of">%2$s में से %1$s</string>
@@ -10,9 +10,15 @@
     <string name="panel_4k">इस फ़ोन में 4K स्क्रीन मोड है। Kinopen इसे उन वीडियो के लिए इस्तेमाल करता है जिनमें सामान्य मोड की क्षमता से ज़्यादा बारीकी होती है।</string>
     <string name="no_picker">इस फ़ोन में फ़ाइलें चुनने वाला कोई ऐप नहीं है। इसके बजाय फ़ाइल मैनेजर में “इससे खोलें” इस्तेमाल करें।</string>
     <string name="version">वर्शन %s</string>
+    <string name="nav_open">खोलें</string>
+    <string name="library">लाइब्रेरी</string>
+    <string name="nav_playlists">प्लेलिस्ट</string>
+    <string name="nav_network">नेटवर्क</string>
+    <plurals name="files">
+        <item quantity="one">%d फ़ाइल</item>
+        <item quantity="other">%d फ़ाइलें</item>
+    </plurals>
     <string name="videos">वीडियो</string>
-    <string name="all_videos">सभी वीडियो</string>
-    <string name="all_videos_count">सभी वीडियो · %s</string>
     <string name="storages">इस फ़ोन पर</string>
     <string name="up_to">ऊपर “%s” में</string>
     <string name="more">क्रम और अन्य</string>
@@ -184,13 +190,25 @@
     <string name="save">सहेजें</string>
     <string name="playlist">प्लेलिस्ट</string>
     <string name="playlists">प्लेलिस्ट</string>
-    <string name="playlists_none">अभी कोई प्लेलिस्ट नहीं है। कतार भरें: किसी वीडियो को देर तक दबाकर “कतार में जोड़ें” चुनें। फिर उसे प्लेलिस्ट के रूप में सहेजें।</string>
+    <string name="playlists_none">अभी कोई प्लेलिस्ट नहीं है। यहाँ बनाएँ, या किसी वीडियो को देर तक दबाकर “प्लेलिस्ट में जोड़ें” चुनें।</string>
     <string name="playlist_open_file">प्लेलिस्ट फ़ाइल खोलें (M3U)…</string>
     <string name="playlist_save_file">फ़ाइल में सहेजें (M3U)</string>
     <string name="playlist_name">नाम</string>
     <string name="playlist_replace">“%s” पहले से है। उसे बदलें?</string>
     <string name="playlist_remove_about">इसके वीडियो को कुछ नहीं होता।</string>
     <string name="playlist_empty">इस प्लेलिस्ट में कुछ नहीं है।</string>
+    <string name="playlist_own_empty">इस प्लेलिस्ट में अभी कुछ नहीं है। “वीडियो जोड़ें” पर टैप करें और जो चाहिए उन पर निशान लगाएँ।</string>
+    <string name="playlist_create">प्लेलिस्ट बनाएँ</string>
+    <string name="playlist_add_videos">वीडियो जोड़ें</string>
+    <string name="playlist_from_phone">इस फ़ोन के फ़ोल्डर</string>
+    <string name="playlist_add">प्लेलिस्ट में जोड़ें</string>
+    <string name="playlist_added">“%s” में जोड़ा गया</string>
+    <string name="playlist_already">“%s” में पहले से है</string>
+    <string name="playlist_rename">नाम बदलें</string>
+    <string name="playlist_removed">हटाया गया: %s</string>
+    <string name="undo">वापस लाएँ</string>
+    <string name="done">हो गया</string>
+    <string name="tick_all">सब चुनें</string>
     <string name="playlist_bad">यह प्लेलिस्ट नहीं है, या पढ़ी नहीं जा सकती।</string>
     <string name="entry_missing">वहाँ नहीं है</string>
     <string name="entry_elsewhere">ऐसा पता जहाँ Kinopen नहीं जाता</string>
@@ -233,7 +251,6 @@
     <string name="letters_about">नाम के क्रम वाली लंबी सूचियों के बगल में</string>
     <string name="phones_picker">फ़ोन का फ़ाइल पिकर इस्तेमाल करें</string>
     <string name="phones_picker_about">Kinopen के अपने पिकर की जगह। यह नहीं दिखा सकता कि फ़ाइल किस तरह का वीडियो है</string>
-    <string name="library">सभी वीडियो की सूची</string>
     <string name="library_about">एक बार पूरे फ़ोन में या सिर्फ़ आपके चुने फ़ोल्डरों में खोजता है, जिसमें थोड़ा समय लगता है। नए वीडियो फिर से खोजने पर ही सूची में आते हैं</string>
     <string name="search_again">फिर से खोजें</string>
     <string name="where">खोजे जाने वाले फ़ोल्डर</string>

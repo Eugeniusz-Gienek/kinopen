@@ -165,4 +165,8 @@
         android:layout_marginTop="4dp"
         android:layout_marginEnd="8dp"
         android:layout_marginBottom="8dp" />
+
+    <include layout="@layout/choose_bar" />
+
+    <include layout="@layout/nav" />
 </LinearLayout>

@@ -53,6 +53,16 @@ public class WhereActivity extends Page {
     private final Runnable listed = this::show;
 
     @Override
+    int place() {
+        return R.id.nav_library;
+    }
+
+    @Override
+    Intent first() {
+        return VideosActivity.all(this);
+    }
+
+    @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         setContentView(R.layout.activity_where);

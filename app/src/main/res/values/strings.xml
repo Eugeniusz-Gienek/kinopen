@@ -5,7 +5,7 @@
     <!-- Start screen -->
     <string name="open_video">Open a video</string>
     <string name="continue_watching">Watched last</string>
-    <string name="nothing_yet">Videos you open with this button appear here, so you can go on where you stopped. “Open with” in a file manager works, too.</string>
+    <string name="nothing_yet">Videos you\'ve watched appear here, so you can go on where you stopped. “Open with” in a file manager works, too.</string>
     <string name="show_more">Show %d more</string>
     <string name="show_fewer">Show fewer</string>
     <string name="watched_of">%1$s of %2$s</string>
@@ -14,10 +14,18 @@
     <string name="no_picker">There\'s no app on this phone to pick files with. Use “Open with” in a file manager instead.</string>
     <string name="version">Version %s</string>
 
+    <!-- The bottom row, and the start page. They have to be short -->
+    <string name="nav_open">Open</string>
+    <string name="library">Library</string>
+    <string name="nav_playlists">Playlists</string>
+    <string name="nav_network">Network</string>
+    <plurals name="files">
+        <item quantity="one">%d file</item>
+        <item quantity="other">%d files</item>
+    </plurals>
+
     <!-- Videos on the phone -->
     <string name="videos">Videos</string>
-    <string name="all_videos">All videos</string>
-    <string name="all_videos_count">All videos · %s</string>
     <string name="storages">On this phone</string>
     <string name="up_to">Up to “%s”</string>
     <string name="more">Order and more</string>
@@ -204,13 +212,25 @@
     <string name="save">Save</string>
     <string name="playlist">Playlist</string>
     <string name="playlists">Playlists</string>
-    <string name="playlists_none">No playlists yet. Fill the queue: long-press a video and choose “Add to the queue”. Then save it as a playlist.</string>
+    <string name="playlists_none">No playlists yet. Create one here, or long-press a video and choose “Add to a playlist”.</string>
     <string name="playlist_open_file">Open a playlist file (M3U)…</string>
     <string name="playlist_save_file">Save as a file (M3U)</string>
     <string name="playlist_name">Name</string>
     <string name="playlist_replace">“%s” exists already. Replace it?</string>
     <string name="playlist_remove_about">Nothing happens to the videos in it.</string>
     <string name="playlist_empty">There\'s nothing in this playlist.</string>
+    <string name="playlist_own_empty">There\'s nothing in this playlist yet. Tap “Add videos” and tick the ones you want.</string>
+    <string name="playlist_create">Create a playlist</string>
+    <string name="playlist_add_videos">Add videos</string>
+    <string name="playlist_from_phone">Folders on this phone</string>
+    <string name="playlist_add">Add to a playlist</string>
+    <string name="playlist_added">Added to “%s”</string>
+    <string name="playlist_already">Already in “%s”</string>
+    <string name="playlist_rename">Rename</string>
+    <string name="playlist_removed">Removed: %s</string>
+    <string name="undo">Undo</string>
+    <string name="done">Done</string>
+    <string name="tick_all">Tick all</string>
     <string name="playlist_bad">This isn\'t a playlist, or it can\'t be read.</string>
     <string name="entry_missing">Not there</string>
     <string name="entry_elsewhere">An address Kinopen doesn\'t go to</string>
@@ -256,7 +276,6 @@
     <string name="letters_about">Next to long lists that are sorted by name</string>
     <string name="phones_picker">Use the phone\'s file picker</string>
     <string name="phones_picker_about">Instead of Kinopen\'s own. It can\'t show what kind of video a file is</string>
-    <string name="library">List of all videos</string>
     <string name="library_about">Searches the phone once, or just the folders you choose, which takes a while. New videos only get into the list when you search again</string>
     <string name="search_again">Search again</string>
 

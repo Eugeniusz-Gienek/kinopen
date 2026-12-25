@@ -261,7 +261,7 @@ public class BrowsingTest {
 
         // Kept, also without the memory of this run
         start(new Intent(app, StartActivity.class));
-        until("the number", () -> texts(activity.findViewById(R.id.all_videos)).contains("6"));
+        until("the number", () -> texts(activity.findViewById(R.id.library)).contains("Library\n6 files"));
         picture("1b-start");
         // Off: nothing stays
         Choices.set(app, Choices.LIBRARY, false);

@@ -2,7 +2,7 @@
 <resources>
     <string name="open_video">Mở video</string>
     <string name="continue_watching">Xem gần đây</string>
-    <string name="nothing_yet">Video bạn mở bằng nút này sẽ hiện ở đây để bạn xem tiếp từ chỗ đã dừng. “Mở bằng” trong trình quản lý tệp cũng dùng được.</string>
+    <string name="nothing_yet">Video bạn đã xem sẽ hiện ở đây để bạn xem tiếp từ chỗ đã dừng. “Mở bằng” trong trình quản lý tệp cũng dùng được.</string>
     <string name="show_more">Hiện thêm %d</string>
     <string name="show_fewer">Hiện ít hơn</string>
     <string name="watched_of">%1$s / %2$s</string>
@@ -10,9 +10,14 @@
     <string name="panel_4k">Điện thoại này có chế độ màn hình 4K. Kinopen dùng chế độ đó cho video có nhiều chi tiết hơn mức chế độ thường hiển thị được.</string>
     <string name="no_picker">Điện thoại này không có ứng dụng để chọn tệp. Hãy dùng “Mở bằng” trong trình quản lý tệp.</string>
     <string name="version">Phiên bản %s</string>
+    <string name="nav_open">Mở</string>
+    <string name="library">Thư viện</string>
+    <string name="nav_playlists">Danh sách</string>
+    <string name="nav_network">Mạng</string>
+    <plurals name="files">
+        <item quantity="other">%d tệp</item>
+    </plurals>
     <string name="videos">Video</string>
-    <string name="all_videos">Tất cả video</string>
-    <string name="all_videos_count">Tất cả video · %s</string>
     <string name="storages">Trên điện thoại này</string>
     <string name="up_to">Lên “%s”</string>
     <string name="more">Thứ tự và khác</string>
@@ -182,13 +187,25 @@
     <string name="save">Lưu</string>
     <string name="playlist">Danh sách phát</string>
     <string name="playlists">Danh sách phát</string>
-    <string name="playlists_none">Chưa có danh sách phát. Hãy thêm vào hàng đợi: nhấn giữ một video rồi chọn “Thêm vào hàng đợi”. Sau đó lưu thành danh sách phát.</string>
+    <string name="playlists_none">Chưa có danh sách phát. Hãy tạo ở đây, hoặc nhấn giữ một video rồi chọn “Thêm vào danh sách phát”.</string>
     <string name="playlist_open_file">Mở tệp danh sách phát (M3U)…</string>
     <string name="playlist_save_file">Lưu thành tệp (M3U)</string>
     <string name="playlist_name">Tên</string>
     <string name="playlist_replace">“%s” đã có. Thay thế?</string>
     <string name="playlist_remove_about">Các video trong đó không bị ảnh hưởng gì.</string>
     <string name="playlist_empty">Danh sách phát này trống.</string>
+    <string name="playlist_own_empty">Danh sách phát này chưa có gì. Chạm vào “Thêm video” rồi đánh dấu những video bạn muốn.</string>
+    <string name="playlist_create">Tạo danh sách phát</string>
+    <string name="playlist_add_videos">Thêm video</string>
+    <string name="playlist_from_phone">Thư mục trên điện thoại này</string>
+    <string name="playlist_add">Thêm vào danh sách phát</string>
+    <string name="playlist_added">Đã thêm vào “%s”</string>
+    <string name="playlist_already">Đã có trong “%s”</string>
+    <string name="playlist_rename">Đổi tên</string>
+    <string name="playlist_removed">Đã xóa: %s</string>
+    <string name="undo">Hoàn tác</string>
+    <string name="done">Xong</string>
+    <string name="tick_all">Chọn tất cả</string>
     <string name="playlist_bad">Đây không phải danh sách phát, hoặc không đọc được.</string>
     <string name="entry_missing">Không có ở đó</string>
     <string name="entry_elsewhere">Địa chỉ mà Kinopen không truy cập</string>
@@ -231,7 +248,6 @@
     <string name="letters_about">Cạnh các danh sách dài được sắp xếp theo tên</string>
     <string name="phones_picker">Dùng trình chọn tệp của điện thoại</string>
     <string name="phones_picker_about">Thay cho trình chọn của Kinopen. Nó không cho biết tệp là loại video nào</string>
-    <string name="library">Danh sách tất cả video</string>
     <string name="library_about">Tìm một lần trên điện thoại hoặc chỉ trong các thư mục bạn chọn, việc này mất một lúc. Video mới chỉ vào danh sách khi bạn tìm lại</string>
     <string name="search_again">Tìm lại</string>
     <string name="where">Thư mục cần tìm</string>

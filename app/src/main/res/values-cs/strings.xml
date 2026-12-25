@@ -2,7 +2,7 @@
 <resources>
     <string name="open_video">Otevřít video</string>
     <string name="continue_watching">Naposledy sledované</string>
-    <string name="nothing_yet">Videa otevřená tímto tlačítkem se objeví zde, takže můžete pokračovat tam, kde jste skončili. Funguje i „Otevřít v aplikaci“ ve správci souborů.</string>
+    <string name="nothing_yet">Zhlédnutá videa se objeví zde, takže můžete pokračovat tam, kde jste skončili. Funguje i „Otevřít v aplikaci“ ve správci souborů.</string>
     <string name="show_more">Zobrazit dalších %d</string>
     <string name="show_fewer">Zobrazit méně</string>
     <string name="watched_of">%1$s z %2$s</string>
@@ -10,9 +10,17 @@
     <string name="panel_4k">Tento telefon má režim obrazovky 4K. Kinopen ho používá pro videa s více detaily, než dokáže ukázat běžný režim.</string>
     <string name="no_picker">V tomto telefonu není aplikace pro výběr souborů. Použijte „Otevřít v aplikaci“ ve správci souborů.</string>
     <string name="version">Verze %s</string>
+    <string name="nav_open">Otevřít</string>
+    <string name="library">Knihovna</string>
+    <string name="nav_playlists">Playlisty</string>
+    <string name="nav_network">Síť</string>
+    <plurals name="files">
+        <item quantity="one">%d soubor</item>
+        <item quantity="few">%d soubory</item>
+        <item quantity="many">%d souboru</item>
+        <item quantity="other">%d souborů</item>
+    </plurals>
     <string name="videos">Videa</string>
-    <string name="all_videos">Všechna videa</string>
-    <string name="all_videos_count">Všechna videa · %s</string>
     <string name="storages">V tomto telefonu</string>
     <string name="up_to">Výš: „%s“</string>
     <string name="more">Řazení a další</string>
@@ -188,13 +196,25 @@
     <string name="save">Uložit</string>
     <string name="playlist">Playlist</string>
     <string name="playlists">Playlisty</string>
-    <string name="playlists_none">Zatím žádné playlisty. Naplňte frontu: podržte video a zvolte „Přidat do fronty“. Pak ji uložte jako playlist.</string>
+    <string name="playlists_none">Zatím žádné playlisty. Vytvořte ho zde, nebo podržte video a zvolte „Přidat do playlistu“.</string>
     <string name="playlist_open_file">Otevřít soubor s playlistem (M3U)…</string>
     <string name="playlist_save_file">Uložit jako soubor (M3U)</string>
     <string name="playlist_name">Název</string>
     <string name="playlist_replace">„%s“ už existuje. Nahradit?</string>
     <string name="playlist_remove_about">S videi v něm se nic nestane.</string>
     <string name="playlist_empty">V tomto playlistu nic není.</string>
+    <string name="playlist_own_empty">V tomto playlistu zatím nic není. Klepněte na „Přidat videa“ a zaškrtněte, co chcete.</string>
+    <string name="playlist_create">Vytvořit playlist</string>
+    <string name="playlist_add_videos">Přidat videa</string>
+    <string name="playlist_from_phone">Složky v tomto telefonu</string>
+    <string name="playlist_add">Přidat do playlistu</string>
+    <string name="playlist_added">Přidáno do „%s“</string>
+    <string name="playlist_already">Už je v „%s“</string>
+    <string name="playlist_rename">Přejmenovat</string>
+    <string name="playlist_removed">Odebráno: %s</string>
+    <string name="undo">Vrátit zpět</string>
+    <string name="done">Hotovo</string>
+    <string name="tick_all">Zaškrtnout vše</string>
     <string name="playlist_bad">Tohle není playlist, nebo ho nelze přečíst.</string>
     <string name="entry_missing">Není tam</string>
     <string name="entry_elsewhere">Adresa, kam Kinopen nechodí</string>
@@ -237,7 +257,6 @@
     <string name="letters_about">Vedle dlouhých seznamů seřazených podle názvu</string>
     <string name="phones_picker">Používat systémový výběr souborů</string>
     <string name="phones_picker_about">Místo vlastního v Kinopen. Neukáže, jaké video v souboru je</string>
-    <string name="library">Seznam všech videí</string>
     <string name="library_about">Jednou prohledá telefon, nebo jen vybrané složky, což chvíli trvá. Nová videa se do seznamu dostanou až po dalším hledání</string>
     <string name="search_again">Hledat znovu</string>
     <string name="where">Prohledávané složky</string>

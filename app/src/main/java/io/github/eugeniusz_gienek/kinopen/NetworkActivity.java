@@ -33,6 +33,7 @@ import android.view.ViewGroup;
 import android.widget.AbsListView;
 import android.widget.BaseAdapter;
 import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.ListView;
 import android.widget.PopupMenu;
@@ -160,6 +161,17 @@ public class NetworkActivity extends Page {
     /** What the add-on was told last */
     @Nullable private static String spoken;
 
+    @Override
+    int place() {
+        return R.id.nav_network;
+    }
+
+    @Nullable
+    @Override
+    Intent first() {
+        return folder == null ? null : at(this, null, null);
+    }
+
     /** Null: the servers */
     @Nullable private Uri folder;
     @Nullable private Found found;
@@ -188,7 +200,17 @@ public class NetworkActivity extends Page {
         ((TextView) findViewById(R.id.folder_name)).setText(title == null ? getString(R.string.network) : title);
         findViewById(R.id.back).setOnClickListener(v -> finish());
         findViewById(R.id.more).setOnClickListener(this::order);
-        findViewById(R.id.play_all).setOnClickListener(v -> queueUp(entries(shown, found), 0, null));
+        ImageButton every = findViewById(R.id.play_all);
+        every.setOnClickListener(v -> {
+            List<Entry> these = entries(shown, found);
+            if (choosing == null) queueUp(these, 0, null);
+            else if (choosing.hasAll(these)) choosing.remove(these);
+            else choosing.add(these);
+        });
+        if (choosing != null) {
+            every.setImageResource(R.drawable.ic_tick_all);
+            every.setContentDescription(getString(R.string.tick_all));
+        }
         pull = findViewById(R.id.pull);
         pull.setColorSchemeResources(R.color.accent);
         pull.setProgressBackgroundColorSchemeResource(R.color.card);
@@ -236,6 +258,7 @@ public class NetworkActivity extends Page {
     protected void onResume() {
         super.onResume();
         speak(this);
+        if (choosing != null) choosing.resume(rows::notifyDataSetChanged);
         Making.listen(made, true);
         // The servers can have changed while the add-on was in front
         found = folder == null ? null : OPENED.get(folder);
@@ -362,6 +385,7 @@ public class NetworkActivity extends Page {
         boolean there = there(this);
         int by = Choices.sort(this);
         List<Item> now = found == null ? new ArrayList<>() : new ArrayList<>(found.items);
+        if (choosing != null) now.removeIf(i -> i.list);
         if (folder != null) now.sort(order(by));
         shown = now;
         rows.notifyDataSetChanged();
@@ -386,7 +410,7 @@ public class NetworkActivity extends Page {
             else read();
         });
         View servers = findViewById(R.id.servers);
-        servers.setVisibility(there && folder == null && !now.isEmpty() ? View.VISIBLE : View.GONE);
+        servers.setVisibility(there && folder == null && !now.isEmpty() && choosing == null ? View.VISIBLE : View.GONE);
         servers.setOnClickListener(v -> addon(Contract.START));
         pull.setEnabled(there);
         findViewById(R.id.play_all).setVisibility(folder != null && entries(now, found).size() > 1 ? View.VISIBLE : View.GONE);
@@ -540,7 +564,8 @@ public class NetworkActivity extends Page {
     // ---- Going somewhere
 
     private void open(Item i) {
-        if (i.folder) startActivity(at(this, i.uri, i.name).putExtra(FROM_PARENT, folder != null));
+        if (i.folder) startActivity(choosing(at(this, i.uri, i.name).putExtra(FROM_PARENT, folder != null)));
+        else if (choosing != null) choosing.turn(entry(i, found));
         else if (i.list) startActivity(PlaylistActivity.at(this, i.uri, i.name));
         else tapped(i.uri, i.name, Words.facts(this, found == null ? null : Facts.known(found.origin + i.key()), i.size));
     }
@@ -560,7 +585,7 @@ public class NetworkActivity extends Page {
     private void up() {
         Uri to = above();
         if (to == null) return;
-        if (!getIntent().getBooleanExtra(FROM_PARENT, false)) startActivity(at(this, to, aboveName()));
+        if (!getIntent().getBooleanExtra(FROM_PARENT, false)) startActivity(choosing(at(this, to, aboveName())));
         finish();
     }
 
@@ -570,7 +595,16 @@ public class NetworkActivity extends Page {
         if (i == null) return false;
         PopupMenu menu = new PopupMenu(this, row, Gravity.END);
         Context app = getApplicationContext();
-        if (i.list) forQueue(menu.getMenu(), i.name, () -> all(app, i.uri));
+        int by = Choices.sort(this);
+        All within = () -> {
+            Found in = inside(app, i.uri);
+            in.items.sort(order(by));
+            return entries(in.items, in);
+        };
+        if (choosing != null) {
+            if (!i.folder || folder == null) return false;
+            forChoosing(menu.getMenu(), within);
+        } else if (i.list) forQueue(menu.getMenu(), i.name, () -> all(app, i.uri));
         else if (!i.folder) {
             forQueue(menu.getMenu(), entry(i, found));
             List<Item> videos = new ArrayList<>();
@@ -595,12 +629,7 @@ public class NetworkActivity extends Page {
                 return true;
             });
         } else {
-            int by = Choices.sort(this);
-            forQueue(menu.getMenu(), i.name, () -> {
-                Found in = inside(app, i.uri);
-                in.items.sort(order(by));
-                return entries(in.items, in);
-            });
+            forQueue(menu.getMenu(), i.name, within);
             if (found == null || found.place == null) {
                 menu.show();
                 return true;
@@ -726,8 +755,10 @@ public class NetworkActivity extends Page {
                 about.setVisibility(says == null ? View.GONE : View.VISIBLE);
                 return row;
             }
+            if (old == null) round(row.findViewById(R.id.item_picture));
             Found from = found;
             if (from == null) return row;
+            if (choosing != null) choosing.show(row, entry(i, from));
             if (still) looking.add(i.uri.toString());
             // It takes a piece of each video to find out. Not where that may cost money
             Item art = from.metered ? null : i.art;

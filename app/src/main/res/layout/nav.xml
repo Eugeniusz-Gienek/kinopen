@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same everywhere but in the player. The one that's needed most is on the right, next to the thumb -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/nav"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/nav"
+    android:orientation="vertical">
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/nav_edge" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/nav_settings"
+            style="@style/Nav">
+
+            <ImageView
+                style="@style/NavIcon"
+                android:src="@drawable/ic_settings" />
+
+            <TextView
+                style="@style/NavText"
+                android:text="@string/settings" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/nav_network"
+            style="@style/Nav">
+
+            <ImageView
+                style="@style/NavIcon"
+                android:src="@drawable/ic_network" />
+
+            <TextView
+                style="@style/NavText"
+                android:text="@string/nav_network" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/nav_playlists"
+            style="@style/Nav">
+
+            <ImageView
+                style="@style/NavIcon"
+                android:src="@drawable/ic_playlist" />
+
+            <TextView
+                style="@style/NavText"
+                android:text="@string/nav_playlists" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/nav_library"
+            style="@style/Nav">
+
+            <ImageView
+                style="@style/NavIcon"
+                android:src="@drawable/ic_library" />
+
+            <TextView
+                style="@style/NavText"
+                android:text="@string/library" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/nav_open"
+            style="@style/Nav">
+
+            <ImageView
+                style="@style/NavIcon"
+                android:src="@drawable/ic_folder" />
+
+            <TextView
+                style="@style/NavText"
+                android:text="@string/nav_open" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

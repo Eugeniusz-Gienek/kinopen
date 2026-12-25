@@ -2,7 +2,7 @@
 <resources>
     <string name="open_video">Abrir um vídeo</string>
     <string name="continue_watching">Vistos por último</string>
-    <string name="nothing_yet">Os vídeos que você abrir com este botão aparecem aqui, para continuar de onde parou. “Abrir com” em um gerenciador de arquivos também funciona.</string>
+    <string name="nothing_yet">Os vídeos que você assistiu aparecem aqui, para continuar de onde parou. “Abrir com” em um gerenciador de arquivos também funciona.</string>
     <string name="show_more">Mostrar mais %d</string>
     <string name="show_fewer">Mostrar menos</string>
     <string name="watched_of">%1$s de %2$s</string>
@@ -10,9 +10,16 @@
     <string name="panel_4k">Este celular tem um modo de tela 4K. O Kinopen usa esse modo para vídeos com mais detalhes do que o modo normal consegue mostrar.</string>
     <string name="no_picker">Não há neste celular um app para escolher arquivos. Use “Abrir com” em um gerenciador de arquivos.</string>
     <string name="version">Versão %s</string>
+    <string name="nav_open">Abrir</string>
+    <string name="library">Biblioteca</string>
+    <string name="nav_playlists">Playlists</string>
+    <string name="nav_network">Rede</string>
+    <plurals name="files">
+        <item quantity="one">%d arquivo</item>
+        <item quantity="many">%d de arquivos</item>
+        <item quantity="other">%d arquivos</item>
+    </plurals>
     <string name="videos">Vídeos</string>
-    <string name="all_videos">Todos os vídeos</string>
-    <string name="all_videos_count">Todos os vídeos · %s</string>
     <string name="storages">Neste celular</string>
     <string name="up_to">Subir para “%s”</string>
     <string name="more">Ordem e mais</string>
@@ -186,13 +193,25 @@
     <string name="save">Salvar</string>
     <string name="playlist">Playlist</string>
     <string name="playlists">Playlists</string>
-    <string name="playlists_none">Ainda não há playlists. Encha a fila: mantenha um vídeo pressionado e escolha “Adicionar à fila”. Depois salve-a como playlist.</string>
+    <string name="playlists_none">Ainda não há playlists. Crie uma aqui ou mantenha um vídeo pressionado e escolha “Adicionar a uma playlist”.</string>
     <string name="playlist_open_file">Abrir um arquivo de playlist (M3U)…</string>
     <string name="playlist_save_file">Salvar como arquivo (M3U)</string>
     <string name="playlist_name">Nome</string>
     <string name="playlist_replace">“%s” já existe. Substituir?</string>
     <string name="playlist_remove_about">Nada acontece com os vídeos dela.</string>
     <string name="playlist_empty">Não há nada nesta playlist.</string>
+    <string name="playlist_own_empty">Ainda não há nada nesta playlist. Toque em “Adicionar vídeos” e marque os que quiser.</string>
+    <string name="playlist_create">Criar uma playlist</string>
+    <string name="playlist_add_videos">Adicionar vídeos</string>
+    <string name="playlist_from_phone">Pastas deste celular</string>
+    <string name="playlist_add">Adicionar a uma playlist</string>
+    <string name="playlist_added">Adicionado a “%s”</string>
+    <string name="playlist_already">Já está em “%s”</string>
+    <string name="playlist_rename">Renomear</string>
+    <string name="playlist_removed">Removido: %s</string>
+    <string name="undo">Desfazer</string>
+    <string name="done">Concluído</string>
+    <string name="tick_all">Marcar tudo</string>
     <string name="playlist_bad">Isto não é uma playlist, ou não dá para ler.</string>
     <string name="entry_missing">Não está lá</string>
     <string name="entry_elsewhere">Um endereço aonde o Kinopen não vai</string>
@@ -235,7 +254,6 @@
     <string name="letters_about">Ao lado de listas longas ordenadas por nome</string>
     <string name="phones_picker">Usar o seletor de arquivos do celular</string>
     <string name="phones_picker_about">Em vez do seletor do Kinopen. Ele não mostra que tipo de vídeo é um arquivo</string>
-    <string name="library">Lista de todos os vídeos</string>
     <string name="library_about">Busca uma vez no celular, ou só nas pastas que você escolher, o que leva um tempo. Vídeos novos só entram na lista quando você busca de novo</string>
     <string name="search_again">Buscar de novo</string>
     <string name="where">Pastas para buscar</string>

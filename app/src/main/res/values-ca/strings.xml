@@ -2,7 +2,7 @@
 <resources>
     <string name="open_video">Obre un vídeo</string>
     <string name="continue_watching">Vistos darrerament</string>
-    <string name="nothing_yet">Els vídeos que obris amb aquest botó apareixen aquí, perquè puguis continuar on ho vas deixar. «Obre amb» en un gestor de fitxers també funciona.</string>
+    <string name="nothing_yet">Els vídeos que has mirat apareixen aquí, perquè puguis continuar on ho vas deixar. «Obre amb» en un gestor de fitxers també funciona.</string>
     <string name="show_more">Mostra\'n %d més</string>
     <string name="show_fewer">Mostra\'n menys</string>
     <string name="watched_of">%1$s de %2$s</string>
@@ -10,9 +10,16 @@
     <string name="panel_4k">Aquest telèfon té un mode de pantalla 4K. El Kinopen el fa servir per als vídeos amb més detall del que pot mostrar el mode normal.</string>
     <string name="no_picker">En aquest telèfon no hi ha cap aplicació per triar fitxers. Fes servir «Obre amb» en un gestor de fitxers.</string>
     <string name="version">Versió %s</string>
+    <string name="nav_open">Obre</string>
+    <string name="library">Biblioteca</string>
+    <string name="nav_playlists">Llistes</string>
+    <string name="nav_network">Xarxa</string>
+    <plurals name="files">
+        <item quantity="one">%d fitxer</item>
+        <item quantity="many">%d de fitxers</item>
+        <item quantity="other">%d fitxers</item>
+    </plurals>
     <string name="videos">Vídeos</string>
-    <string name="all_videos">Tots els vídeos</string>
-    <string name="all_videos_count">Tots els vídeos · %s</string>
     <string name="storages">En aquest telèfon</string>
     <string name="up_to">Puja a «%s»</string>
     <string name="more">Ordre i més</string>
@@ -186,13 +193,25 @@
     <string name="save">Desa</string>
     <string name="playlist">Llista de reproducció</string>
     <string name="playlists">Llistes de reproducció</string>
-    <string name="playlists_none">Encara no hi ha llistes. Omple la cua: mantén premut un vídeo i tria «Afegeix a la cua». Després desa-la com a llista.</string>
+    <string name="playlists_none">Encara no hi ha llistes. Crea\'n una aquí, o mantén premut un vídeo i tria «Afegeix a una llista».</string>
     <string name="playlist_open_file">Obre un fitxer de llista (M3U)…</string>
     <string name="playlist_save_file">Desa com a fitxer (M3U)</string>
     <string name="playlist_name">Nom</string>
     <string name="playlist_replace">«%s» ja existeix. Vols substituir-la?</string>
     <string name="playlist_remove_about">Als vídeos que conté no els passa res.</string>
     <string name="playlist_empty">No hi ha res en aquesta llista.</string>
+    <string name="playlist_own_empty">Encara no hi ha res en aquesta llista. Toca «Afegeix vídeos» i marca els que vulguis.</string>
+    <string name="playlist_create">Crea una llista</string>
+    <string name="playlist_add_videos">Afegeix vídeos</string>
+    <string name="playlist_from_phone">Carpetes d\'aquest telèfon</string>
+    <string name="playlist_add">Afegeix a una llista</string>
+    <string name="playlist_added">Afegit a «%s»</string>
+    <string name="playlist_already">Ja és a «%s»</string>
+    <string name="playlist_rename">Canvia el nom</string>
+    <string name="playlist_removed">Tret: %s</string>
+    <string name="undo">Desfés</string>
+    <string name="done">Fet</string>
+    <string name="tick_all">Marca-ho tot</string>
     <string name="playlist_bad">Això no és una llista de reproducció, o no es pot llegir.</string>
     <string name="entry_missing">No hi és</string>
     <string name="entry_elsewhere">Una adreça on Kinopen no va</string>
@@ -235,7 +254,6 @@
     <string name="letters_about">Al costat de les llistes llargues ordenades per nom</string>
     <string name="phones_picker">Fes servir el selector de fitxers del telèfon</string>
     <string name="phones_picker_about">En comptes del del Kinopen. No mostra quina mena de vídeo és un fitxer</string>
-    <string name="library">Llista de tots els vídeos</string>
     <string name="library_about">Cerca un cop al telèfon, o només a les carpetes que triïs, i això triga una mica. Els vídeos nous només entren a la llista quan tornes a cercar</string>
     <string name="search_again">Torna a cercar</string>
     <string name="where">Carpetes on cercar</string>

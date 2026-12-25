@@ -67,22 +67,38 @@
         android:textSize="14sp"
         android:visibility="gone" />
 
-    <Button
-        android:id="@+id/play_all"
+    <LinearLayout
+        android:id="@+id/buttons"
         android:layout_width="match_parent"
-        android:layout_height="52dp"
+        android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
         android:layout_marginTop="4dp"
         android:layout_marginEnd="16dp"
         android:layout_marginBottom="8dp"
-        android:background="@drawable/main_button"
-        android:stateListAnimator="@null"
-        android:text="@string/play_all"
-        android:textAllCaps="false"
-        android:textColor="@color/on_accent"
-        android:textSize="17sp"
-        android:textStyle="bold"
-        android:visibility="gone" />
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/play_all"
+            style="@style/Wide"
+            android:background="@drawable/main_button"
+            android:text="@string/play_all"
+            android:textColor="@color/on_accent"
+            android:visibility="gone" />
+
+        <Space
+            android:id="@+id/between"
+            android:layout_width="10dp"
+            android:layout_height="1dp" />
+
+        <Button
+            android:id="@+id/add_videos"
+            style="@style/Wide"
+            android:background="@drawable/second_button"
+            android:text="@string/playlist_add_videos"
+            android:textColor="@color/accent"
+            android:visibility="gone" />
+    </LinearLayout>
 
     <TextView
         android:id="@+id/message"
@@ -113,4 +129,43 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:scrollbars="vertical" />
+
+    <!-- For a moment, after one was swiped away -->
+    <LinearLayout
+        android:id="@+id/undo_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginEnd="8dp"
+        android:layout_marginBottom="8dp"
+        android:background="@drawable/menu"
+        android:gravity="center_vertical"
+        android:minHeight="56dp"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/undo_what"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="middle"
+            android:singleLine="true"
+            android:textAlignment="viewStart"
+            android:textColor="@color/text"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/undo"
+            style="@style/TextAction"
+            android:background="?android:attr/selectableItemBackground"
+            android:minWidth="72dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:text="@string/undo" />
+    </LinearLayout>
+
+    <include layout="@layout/nav" />
 </LinearLayout>

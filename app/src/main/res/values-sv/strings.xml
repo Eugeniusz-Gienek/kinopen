@@ -2,7 +2,7 @@
 <resources>
     <string name="open_video">Öppna en video</string>
     <string name="continue_watching">Senast sedda</string>
-    <string name="nothing_yet">Videor du öppnar med den här knappen hamnar här, så att du kan fortsätta där du slutade. ”Öppna med” i en filhanterare fungerar också.</string>
+    <string name="nothing_yet">Videor du har sett hamnar här, så att du kan fortsätta där du slutade. ”Öppna med” i en filhanterare fungerar också.</string>
     <string name="show_more">Visa %d till</string>
     <string name="show_fewer">Visa färre</string>
     <string name="watched_of">%1$s av %2$s</string>
@@ -10,9 +10,15 @@
     <string name="panel_4k">Den här telefonen har ett 4K-skärmläge. Kinopen använder det för videor med fler detaljer än normalläget kan visa.</string>
     <string name="no_picker">Det finns ingen app på telefonen för att välja filer. Använd ”Öppna med” i en filhanterare i stället.</string>
     <string name="version">Version %s</string>
+    <string name="nav_open">Öppna</string>
+    <string name="library">Bibliotek</string>
+    <string name="nav_playlists">Spellistor</string>
+    <string name="nav_network">Nätverk</string>
+    <plurals name="files">
+        <item quantity="one">%d fil</item>
+        <item quantity="other">%d filer</item>
+    </plurals>
     <string name="videos">Videor</string>
-    <string name="all_videos">Alla videor</string>
-    <string name="all_videos_count">Alla videor · %s</string>
     <string name="storages">På den här telefonen</string>
     <string name="up_to">Upp till ”%s”</string>
     <string name="more">Ordning med mera</string>
@@ -184,13 +190,25 @@
     <string name="save">Spara</string>
     <string name="playlist">Spellista</string>
     <string name="playlists">Spellistor</string>
-    <string name="playlists_none">Inga spellistor än. Fyll kön: håll på en video och välj ”Lägg till i kön”. Spara den sedan som spellista.</string>
+    <string name="playlists_none">Inga spellistor än. Skapa en här, eller håll på en video och välj ”Lägg till i en spellista”.</string>
     <string name="playlist_open_file">Öppna en spellistefil (M3U)…</string>
     <string name="playlist_save_file">Spara som fil (M3U)</string>
     <string name="playlist_name">Namn</string>
     <string name="playlist_replace">”%s” finns redan. Ersätta den?</string>
     <string name="playlist_remove_about">Inget händer med videorna i den.</string>
     <string name="playlist_empty">Det finns inget i den här spellistan.</string>
+    <string name="playlist_own_empty">Det finns inget i den här spellistan än. Tryck på ”Lägg till videor” och bocka för dem du vill ha.</string>
+    <string name="playlist_create">Skapa en spellista</string>
+    <string name="playlist_add_videos">Lägg till videor</string>
+    <string name="playlist_from_phone">Mappar på den här telefonen</string>
+    <string name="playlist_add">Lägg till i en spellista</string>
+    <string name="playlist_added">Tillagd i ”%s”</string>
+    <string name="playlist_already">Finns redan i ”%s”</string>
+    <string name="playlist_rename">Byt namn</string>
+    <string name="playlist_removed">Borttagen: %s</string>
+    <string name="undo">Ångra</string>
+    <string name="done">Klar</string>
+    <string name="tick_all">Bocka för alla</string>
     <string name="playlist_bad">Det här är ingen spellista, eller så går den inte att läsa.</string>
     <string name="entry_missing">Finns inte där</string>
     <string name="entry_elsewhere">En adress som Kinopen inte går till</string>
@@ -233,7 +251,6 @@
     <string name="letters_about">Bredvid långa listor som är sorterade efter namn</string>
     <string name="phones_picker">Använd telefonens filväljare</string>
     <string name="phones_picker_about">I stället för Kinopens egen. Den kan inte visa vilken sorts video en fil är</string>
-    <string name="library">Lista över alla videor</string>
     <string name="library_about">Söker igenom telefonen en gång, eller bara mapparna du väljer, vilket tar en stund. Nya videor kommer med i listan först när du söker igen</string>
     <string name="search_again">Sök igen</string>
     <string name="where">Mappar att söka i</string>

@@ -16,6 +16,9 @@
 package io.github.eugeniusz_gienek.kinopen;
 
 import android.content.Context;
+import android.net.Uri;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 
 import androidx.annotation.Nullable;
@@ -36,8 +39,13 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.function.Consumer;
 
 /** The playlists somebody has made in Kinopen. Each one is a file like any other playlist, in Kinopen's own folder */
 final class Playlists {
@@ -47,13 +55,20 @@ final class Playlists {
         final File file;
         final String name;
         final int count;
+        /** The first one stands for all of them */
+        @Nullable final Entry first;
 
-        Saved(File file, String name, int count) {
+        Saved(File file, String name, int count, @Nullable Entry first) {
             this.file = file;
             this.name = name;
             this.count = count;
+            this.first = first;
         }
     }
+
+    /** One after the other: whoever reads one after changing it gets it with the change */
+    private static final ExecutorService ONE = Executors.newSingleThreadExecutor(r -> new Thread(r, "playlists"));
+    private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     private Playlists() { }
 
@@ -88,7 +103,7 @@ final class Playlists {
             if (!f.getName().endsWith(END)) continue;
             try {
                 M3u m = M3u.read(read(f), StandardCharsets.UTF_8);
-                if (m.name != null) all.add(new Saved(f, m.name, m.lines.size()));
+                if (m.name != null) all.add(new Saved(f, m.name, m.lines.size(), m.lines.isEmpty() ? null : entry(m.lines.get(0))));
             } catch (IOException e) {
                 Log.w("Kinopen", "A playlist can't be read: " + e);
             }
@@ -100,6 +115,109 @@ final class Playlists {
     static void save(Context context, String name, List<Entry> entries) throws IOException {
         write(context, name, M3u.write(name, Playlist.lines(entries)));
     }
+
+    /** As it was written by save() */
+    private static Entry entry(M3u.Line l) {
+        Uri where = l.own != null ? Uri.parse(l.own) : Uri.fromFile(new File(l.path));
+        String path = where.getLastPathSegment() == null ? l.path : where.getLastPathSegment();
+        return new Entry(where, path.substring(path.lastIndexOf('/') + 1), l.title, l.ms);
+    }
+
+    // ---- Changing them. What's done is on the disk a moment later, in the same order
+
+    static void later(Runnable what) {
+        ONE.execute(what);
+    }
+
+    interface Change {
+        /** Changes the lines as they are by then. False: there's nothing to do */
+        boolean of(List<M3u.Line> lines);
+    }
+
+    /** Then: on the main thread, with what's in it now. Null if it can't be read or written */
+    static void change(Context context, File f, Change what, @Nullable Consumer<List<M3u.Line>> then) {
+        Context app = context.getApplicationContext();
+        later(() -> {
+            List<M3u.Line> now = null;
+            try {
+                M3u m = M3u.read(read(f), StandardCharsets.UTF_8);
+                List<M3u.Line> lines = new ArrayList<>(m.lines);
+                if (m.name != null && what.of(lines)) write(app, m.name, M3u.write(m.name, lines));
+                now = lines;
+            } catch (IOException | RuntimeException e) {
+                Log.w("Kinopen", "A playlist isn't changed: " + e);
+            }
+            List<M3u.Line> is = now;
+            if (then != null) MAIN.post(() -> then.accept(is));
+        });
+    }
+
+    /** Then: how many of them are new in it, or -1 if it didn't work. What's in there already isn't there twice */
+    static void add(Context context, File f, List<Entry> these, Consumer<Integer> then) {
+        int[] fresh = {0};
+        change(context, f, lines -> (fresh[0] = append(lines, these)) > 0, now -> then.accept(now == null ? -1 : fresh[0]));
+    }
+
+    /** How many of them weren't there */
+    static int append(List<M3u.Line> lines, List<Entry> these) {
+        Set<String> there = keys(lines);
+        List<Entry> missing = new ArrayList<>();
+        for (Entry e : these) if (lines.size() + missing.size() < M3u.MOST && there.add(key(e))) missing.add(e);
+        lines.addAll(Playlist.lines(missing));
+        return missing.size();
+    }
+
+    /** A new one, or instead of the one that's called like that. Then: on the main thread, null if it didn't work */
+    static void create(Context context, String name, List<Entry> with, Consumer<File> then) {
+        Context app = context.getApplicationContext();
+        later(() -> {
+            File f = null;
+            try {
+                save(app, name, with);
+                f = file(app, name);
+            } catch (IOException | RuntimeException e) {
+                Log.w("Kinopen", "The playlist isn't saved: " + e);
+            }
+            File is = f;
+            MAIN.post(() -> then.accept(is));
+        });
+    }
+
+    /** Then: where it is now, on the main thread. Null if it didn't work */
+    static void rename(Context context, File f, String name, Consumer<File> then) {
+        Context app = context.getApplicationContext();
+        later(() -> {
+            File to = null;
+            try {
+                M3u m = M3u.read(read(f), StandardCharsets.UTF_8);
+                write(app, name, M3u.write(name, m.lines));
+                to = file(app, name);
+                if (!to.equals(f) && !f.delete()) Log.w("Kinopen", "The old one is still there");
+            } catch (IOException | RuntimeException e) {
+                Log.w("Kinopen", "The playlist has its old name: " + e);
+            }
+            File is = to;
+            MAIN.post(() -> then.accept(is));
+        });
+    }
+
+    /** Which video or song it is. The same as a line in a playlist, and as an entry that comes from somewhere else */
+    static String key(M3u.Line l) {
+        return l.own != null ? l.own : "file:" + l.path;
+    }
+
+    static String key(Entry e) {
+        File f = e.file();
+        return f != null ? "file:" + f.getPath() : e.uri.toString();
+    }
+
+    static Set<String> keys(List<M3u.Line> lines) {
+        Set<String> all = new HashSet<>();
+        for (M3u.Line l : lines) all.add(key(l));
+        return all;
+    }
+
+    // ----
 
     private static void write(Context context, String name, byte[] content) throws IOException {
         File f = file(context, name), dir = folder(context), fresh = new File(f.getPath() + ".new");

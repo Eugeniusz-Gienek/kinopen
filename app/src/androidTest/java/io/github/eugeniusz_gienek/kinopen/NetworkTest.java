@@ -572,6 +572,39 @@ public class NetworkTest {
         on.runOnMainSync(() -> Queue.of(app).clear());
     }
 
+    /** For a playlist made in Kinopen: what gets a tick there is in it, and can be played from it */
+    @Test
+    public void choosesOnAServer() throws Exception {
+        Playlists.save(app, "From afar", new ArrayList<>());
+        File list = null;
+        for (Playlists.Saved s : Playlists.all(app)) if (s.name.equals("From afar")) list = s.file;
+        assertTrue(list != null);
+        start(Choosing.on(NetworkActivity.at(app, null, null), list, "From afar"));
+        into("Basement", NetworkActivity.class);
+        into("Clips", NetworkActivity.class);
+        until("the videos, and none in it yet", () -> texts(activity.findViewById(R.id.videos)).contains("wide.mp4\n")
+                                                       && texts(activity.findViewById(R.id.choose_bar)).startsWith("From afar\nNo videos\n"));
+        assertTrue(main(() -> {
+            ListView all = activity.findViewById(R.id.videos);
+            for (int n = 0; n < all.getChildCount(); n++)
+                if (texts(all.getChildAt(n)).contains("wide.mp4\n")) return all.performItemClick(all.getChildAt(n), all.getFirstVisiblePosition() + n, 0);
+            return false;
+        }));
+        until("one in it", () -> texts(activity.findViewById(R.id.choose_count)).equals("1 video\n"));
+        picture("7e-choosing");
+        List<Entry> in = Playlist.read(app, android.net.Uri.fromFile(list)).entries();
+        assertEquals(1, in.size());
+        assertTrue(in.get(0).uri.toString(), io.github.eugeniusz_gienek.kinopen.common.Contract.isFile(in.get(0).uri));
+        Instrumentation.ActivityMonitor next = on.addMonitor(PlaylistActivity.class.getName(), null, false);
+        on.runOnMainSync(() -> activity.findViewById(R.id.choose_done).performClick());
+        activity = on.waitForMonitorWithTimeout(next, 15_000);
+        on.removeMonitor(next);
+        open.add(activity);
+        // With the title that's next to it on the server
+        until("the playlist", () -> texts(activity.findViewById(R.id.entries)).contains("The Testers – All the colours (2026)\n"));
+        assertTrue(list.delete());
+    }
+
     /** All of a folder from its menu, and only after a question if there's something waiting already */
     @Test
     public void playsAFolder() throws Exception {

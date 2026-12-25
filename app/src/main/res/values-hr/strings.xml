@@ -2,7 +2,7 @@
 <resources>
     <string name="open_video">Otvori videozapis</string>
     <string name="continue_watching">Zadnje gledano</string>
-    <string name="nothing_yet">Ovdje se pojavljuju videozapisi otvoreni ovim gumbom, pa možete nastaviti gdje ste stali. Radi i „Otvori s” u upravitelju datoteka.</string>
+    <string name="nothing_yet">Ovdje se pojavljuju pogledani videozapisi, pa možete nastaviti gdje ste stali. Radi i „Otvori s” u upravitelju datoteka.</string>
     <string name="show_more">Prikaži još %d</string>
     <string name="show_fewer">Prikaži manje</string>
     <string name="watched_of">%1$s od %2$s</string>
@@ -10,9 +10,16 @@
     <string name="panel_4k">Ovaj telefon ima 4K način zaslona. Kinopen ga koristi za videozapise s više detalja nego što ih obični način može prikazati.</string>
     <string name="no_picker">Na ovom telefonu nema aplikacije za odabir datoteka. Upotrijebite „Otvori s” u upravitelju datoteka.</string>
     <string name="version">Verzija %s</string>
+    <string name="nav_open">Otvori</string>
+    <string name="library">Biblioteka</string>
+    <string name="nav_playlists">Popisi</string>
+    <string name="nav_network">Mreža</string>
+    <plurals name="files">
+        <item quantity="one">%d datoteka</item>
+        <item quantity="few">%d datoteke</item>
+        <item quantity="other">%d datoteka</item>
+    </plurals>
     <string name="videos">Videozapisi</string>
-    <string name="all_videos">Svi videozapisi</string>
-    <string name="all_videos_count">Svi videozapisi · %s</string>
     <string name="storages">Na ovom telefonu</string>
     <string name="up_to">Gore do „%s”</string>
     <string name="more">Redoslijed i ostalo</string>
@@ -186,13 +193,25 @@
     <string name="save">Spremi</string>
     <string name="playlist">Popis za reprodukciju</string>
     <string name="playlists">Popisi za reprodukciju</string>
-    <string name="playlists_none">Još nema popisa. Napunite red: dugo pritisnite videozapis i odaberite „Dodaj u red”. Zatim ga spremite kao popis.</string>
+    <string name="playlists_none">Još nema popisa. Izradite ga ovdje ili dugo pritisnite videozapis i odaberite „Dodaj na popis”.</string>
     <string name="playlist_open_file">Otvori datoteku s popisom (M3U)…</string>
     <string name="playlist_save_file">Spremi kao datoteku (M3U)</string>
     <string name="playlist_name">Naziv</string>
     <string name="playlist_replace">„%s” već postoji. Zamijeniti?</string>
     <string name="playlist_remove_about">Videozapisima u njemu ništa se ne događa.</string>
     <string name="playlist_empty">Na ovom popisu nema ničega.</string>
+    <string name="playlist_own_empty">Na ovom popisu još nema ničega. Dodirnite „Dodaj videozapise” i označite one koje želite.</string>
+    <string name="playlist_create">Izradi popis</string>
+    <string name="playlist_add_videos">Dodaj videozapise</string>
+    <string name="playlist_from_phone">Mape na ovom telefonu</string>
+    <string name="playlist_add">Dodaj na popis</string>
+    <string name="playlist_added">Dodano na „%s”</string>
+    <string name="playlist_already">Već je na popisu „%s”</string>
+    <string name="playlist_rename">Preimenuj</string>
+    <string name="playlist_removed">Uklonjeno: %s</string>
+    <string name="undo">Poništi</string>
+    <string name="done">Gotovo</string>
+    <string name="tick_all">Označi sve</string>
     <string name="playlist_bad">Ovo nije popis za reprodukciju ili se ne može pročitati.</string>
     <string name="entry_missing">Nema ga</string>
     <string name="entry_elsewhere">Adresa na koju Kinopen ne ide</string>
@@ -235,7 +254,6 @@
     <string name="letters_about">Uz duge popise poredane po nazivu</string>
     <string name="phones_picker">Koristi odabir datoteka telefona</string>
     <string name="phones_picker_about">Umjesto Kinopenova. Ne pokazuje kakav je videozapis u datoteci</string>
-    <string name="library">Popis svih videozapisa</string>
     <string name="library_about">Jednom pretražuje telefon ili samo odabrane mape, što malo potraje. Novi videozapisi dolaze na popis tek kad ponovno tražite</string>
     <string name="search_again">Traži ponovno</string>
     <string name="where">Mape za pretraživanje</string>

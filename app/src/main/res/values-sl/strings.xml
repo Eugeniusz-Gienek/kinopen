@@ -2,7 +2,7 @@
 <resources>
     <string name="open_video">Odpri videoposnetek</string>
     <string name="continue_watching">Nazadnje gledano</string>
-    <string name="nothing_yet">Tu se pojavijo videoposnetki, odprti s tem gumbom, da lahko nadaljujete, kjer ste končali. Deluje tudi »Odpri z« v upravitelju datotek.</string>
+    <string name="nothing_yet">Tu se pojavijo ogledani videoposnetki, da lahko nadaljujete, kjer ste končali. Deluje tudi »Odpri z« v upravitelju datotek.</string>
     <string name="show_more">Pokaži še %d</string>
     <string name="show_fewer">Pokaži manj</string>
     <string name="watched_of">%1$s od %2$s</string>
@@ -10,9 +10,17 @@
     <string name="panel_4k">Ta telefon ima način zaslona 4K. Kinopen ga uporablja za videoposnetke z več podrobnostmi, kot jih pokaže običajni način.</string>
     <string name="no_picker">V tem telefonu ni aplikacije za izbiro datotek. Uporabite »Odpri z« v upravitelju datotek.</string>
     <string name="version">Različica %s</string>
+    <string name="nav_open">Odpri</string>
+    <string name="library">Knjižnica</string>
+    <string name="nav_playlists">Seznami</string>
+    <string name="nav_network">Omrežje</string>
+    <plurals name="files">
+        <item quantity="one">%d datoteka</item>
+        <item quantity="two">%d datoteki</item>
+        <item quantity="few">%d datoteke</item>
+        <item quantity="other">%d datotek</item>
+    </plurals>
     <string name="videos">Videoposnetki</string>
-    <string name="all_videos">Vsi videoposnetki</string>
-    <string name="all_videos_count">Vsi videoposnetki · %s</string>
     <string name="storages">V tem telefonu</string>
     <string name="up_to">Gor do »%s«</string>
     <string name="more">Vrstni red in drugo</string>
@@ -188,13 +196,25 @@
     <string name="save">Shrani</string>
     <string name="playlist">Seznam predvajanja</string>
     <string name="playlists">Seznami predvajanja</string>
-    <string name="playlists_none">Seznamov še ni. Napolnite vrsto: pridržite videoposnetek in izberite »Dodaj v vrsto«. Nato jo shranite kot seznam.</string>
+    <string name="playlists_none">Seznamov še ni. Ustvarite ga tukaj ali pridržite videoposnetek in izberite »Dodaj na seznam«.</string>
     <string name="playlist_open_file">Odpri datoteko s seznamom (M3U)…</string>
     <string name="playlist_save_file">Shrani kot datoteko (M3U)</string>
     <string name="playlist_name">Ime</string>
     <string name="playlist_replace">»%s« že obstaja. Zamenjam?</string>
     <string name="playlist_remove_about">Z videoposnetki v njem se nič ne zgodi.</string>
     <string name="playlist_empty">Na tem seznamu ni ničesar.</string>
+    <string name="playlist_own_empty">Na tem seznamu še ni ničesar. Tapnite »Dodaj videoposnetke« in označite želene.</string>
+    <string name="playlist_create">Ustvari seznam</string>
+    <string name="playlist_add_videos">Dodaj videoposnetke</string>
+    <string name="playlist_from_phone">Mape v tem telefonu</string>
+    <string name="playlist_add">Dodaj na seznam</string>
+    <string name="playlist_added">Dodano na »%s«</string>
+    <string name="playlist_already">Že je na »%s«</string>
+    <string name="playlist_rename">Preimenuj</string>
+    <string name="playlist_removed">Odstranjeno: %s</string>
+    <string name="undo">Razveljavi</string>
+    <string name="done">Končano</string>
+    <string name="tick_all">Označi vse</string>
     <string name="playlist_bad">To ni seznam predvajanja ali pa ga ni mogoče prebrati.</string>
     <string name="entry_missing">Ni ga tam</string>
     <string name="entry_elsewhere">Naslov, kamor Kinopen ne gre</string>
@@ -237,7 +257,6 @@
     <string name="letters_about">Ob dolgih seznamih, razvrščenih po imenu</string>
     <string name="phones_picker">Uporabljaj izbirnik datotek telefona</string>
     <string name="phones_picker_about">Namesto tistega v Kinopen. Ne pokaže, kakšen videoposnetek je v datoteki</string>
-    <string name="library">Seznam vseh videoposnetkov</string>
     <string name="library_about">Enkrat preišče telefon ali samo izbrane mape, kar nekaj časa traja. Novi videoposnetki pridejo na seznam šele ob novem iskanju</string>
     <string name="search_again">Išči znova</string>
     <string name="where">Mape za iskanje</string>

@@ -48,11 +48,21 @@ public class PlaylistsActivity extends Page {
     private final Rows rows = new Rows();
 
     @Override
+    int place() {
+        return R.id.nav_playlists;
+    }
+
+    @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         setContentView(R.layout.activity_playlists);
         keepClear(findViewById(R.id.page));
         head(R.string.playlists);
+        findViewById(R.id.create).setOnClickListener(v -> askName(R.string.playlist_create, null, null, called ->
+                Playlists.create(this, called, Collections.emptyList(), f -> {
+                    if (f == null) Toast.makeText(this, R.string.backup_failed, Toast.LENGTH_LONG).show();
+                    else startActivity(PlaylistActivity.at(this, Uri.fromFile(f), called));
+                })));
         findViewById(R.id.open_file).setOnClickListener(v -> openFile());
         findViewById(R.id.status).setOnClickListener(v -> askForMusic(ASK));
         ListView list = findViewById(R.id.playlists);
@@ -60,8 +70,10 @@ public class PlaylistsActivity extends Page {
         list.setOnItemClickListener((l, v, at, id) -> startActivity(PlaylistActivity.at(this, Uri.fromFile(all.get(at).file), all.get(at).name)));
         list.setOnItemLongClickListener((l, v, at, id) -> {
             Playlists.Saved s = all.get(at);
+            Context app = getApplicationContext();
             PopupMenu menu = new PopupMenu(this, v, Gravity.END);
-            ownPlaylist(menu.getMenu(), s.file, s.name, this::read);
+            forQueue(menu.getMenu(), s.name, () -> all(app, Uri.fromFile(s.file)));
+            ownPlaylist(menu.getMenu(), s.file, s.name, now -> read());
             menu.show();
             return true;
         });
@@ -76,14 +88,14 @@ public class PlaylistsActivity extends Page {
 
     private void read() {
         Context app = getApplicationContext();
-        new Thread(() -> {
+        Playlists.later(() -> {
             List<Playlists.Saved> now = Playlists.all(app);
             runOnUiThread(() -> {
                 all = now;
                 read = true;
                 show();
             });
-        }, "playlists").start();
+        });
     }
 
     private void show() {
@@ -133,11 +145,14 @@ public class PlaylistsActivity extends Page {
 
         @Override
         public View getView(int at, View old, ViewGroup in) {
-            View row = old != null ? old : getLayoutInflater().inflate(R.layout.folder, in, false);
+            View row = old != null ? old : getLayoutInflater().inflate(R.layout.playlist, in, false);
             Playlists.Saved s = getItem(at);
-            ((ImageView) row.findViewById(R.id.item_icon)).setImageResource(R.drawable.ic_playlist);
+            ImageView picture = row.findViewById(R.id.item_picture);
+            if (old == null) round(picture);
+            Entries.picture(picture, s.first, true);
             ((TextView) row.findViewById(R.id.item_name)).setText(s.name);
-            ((TextView) row.findViewById(R.id.item_count)).setText(getResources().getQuantityString(R.plurals.count, s.count, s.count));
+            ((TextView) row.findViewById(R.id.item_count)).setText(s.count == 0 ? getString(R.string.folder_none)
+                    : getResources().getQuantityString(R.plurals.count, s.count, s.count));
             return row;
         }
     }

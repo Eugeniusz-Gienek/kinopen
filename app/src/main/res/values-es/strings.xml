@@ -2,7 +2,7 @@
 <resources>
     <string name="open_video">Abrir un vídeo</string>
     <string name="continue_watching">Vistos últimamente</string>
-    <string name="nothing_yet">Los vídeos que abras con este botón aparecen aquí, para que puedas seguir donde lo dejaste. «Abrir con» en un gestor de archivos también funciona.</string>
+    <string name="nothing_yet">Los vídeos que has visto aparecen aquí, para que puedas seguir donde lo dejaste. «Abrir con» en un gestor de archivos también funciona.</string>
     <string name="show_more">Mostrar %d más</string>
     <string name="show_fewer">Mostrar menos</string>
     <string name="watched_of">%1$s de %2$s</string>
@@ -10,9 +10,16 @@
     <string name="panel_4k">Este teléfono tiene un modo de pantalla 4K. Kinopen lo usa con los vídeos que tienen más detalle del que puede mostrar el modo normal.</string>
     <string name="no_picker">En este teléfono no hay ninguna aplicación para elegir archivos. Usa «Abrir con» en un gestor de archivos.</string>
     <string name="version">Versión %s</string>
+    <string name="nav_open">Abrir</string>
+    <string name="library">Biblioteca</string>
+    <string name="nav_playlists">Listas</string>
+    <string name="nav_network">Red</string>
+    <plurals name="files">
+        <item quantity="one">%d archivo</item>
+        <item quantity="many">%d de archivos</item>
+        <item quantity="other">%d archivos</item>
+    </plurals>
     <string name="videos">Vídeos</string>
-    <string name="all_videos">Todos los vídeos</string>
-    <string name="all_videos_count">Todos los vídeos · %s</string>
     <string name="storages">En este teléfono</string>
     <string name="up_to">Subir a «%s»</string>
     <string name="more">Orden y más</string>
@@ -186,13 +193,25 @@
     <string name="save">Guardar</string>
     <string name="playlist">Lista de reproducción</string>
     <string name="playlists">Listas de reproducción</string>
-    <string name="playlists_none">Aún no hay listas. Llena la cola: mantén pulsado un vídeo y elige «Añadir a la cola». Luego guárdala como lista.</string>
+    <string name="playlists_none">Aún no hay listas. Crea una aquí, o mantén pulsado un vídeo y elige «Añadir a una lista».</string>
     <string name="playlist_open_file">Abrir un archivo de lista (M3U)…</string>
     <string name="playlist_save_file">Guardar como archivo (M3U)</string>
     <string name="playlist_name">Nombre</string>
     <string name="playlist_replace">«%s» ya existe. ¿Reemplazarla?</string>
     <string name="playlist_remove_about">A los vídeos que contiene no les pasa nada.</string>
     <string name="playlist_empty">No hay nada en esta lista.</string>
+    <string name="playlist_own_empty">Aún no hay nada en esta lista. Toca «Añadir vídeos» y marca los que quieras.</string>
+    <string name="playlist_create">Crear una lista</string>
+    <string name="playlist_add_videos">Añadir vídeos</string>
+    <string name="playlist_from_phone">Carpetas de este teléfono</string>
+    <string name="playlist_add">Añadir a una lista</string>
+    <string name="playlist_added">Añadido a «%s»</string>
+    <string name="playlist_already">Ya está en «%s»</string>
+    <string name="playlist_rename">Cambiar el nombre</string>
+    <string name="playlist_removed">Quitado: %s</string>
+    <string name="undo">Deshacer</string>
+    <string name="done">Listo</string>
+    <string name="tick_all">Marcar todo</string>
     <string name="playlist_bad">Esto no es una lista de reproducción, o no se puede leer.</string>
     <string name="entry_missing">No está</string>
     <string name="entry_elsewhere">Una dirección a la que Kinopen no va</string>
@@ -235,7 +254,6 @@
     <string name="letters_about">Junto a las listas largas ordenadas por nombre</string>
     <string name="phones_picker">Usar el selector de archivos del teléfono</string>
     <string name="phones_picker_about">En vez del de Kinopen. No puede mostrar qué clase de vídeo es un archivo</string>
-    <string name="library">Lista de todos los vídeos</string>
     <string name="library_about">Busca una vez en el teléfono, o solo en las carpetas que elijas, y eso tarda un rato. Los vídeos nuevos solo entran en la lista cuando vuelves a buscar</string>
     <string name="search_again">Buscar otra vez</string>
     <string name="where">Carpetas donde buscar</string>

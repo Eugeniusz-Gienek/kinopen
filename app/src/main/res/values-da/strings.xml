@@ -2,7 +2,7 @@
 <resources>
     <string name="open_video">Åbn en video</string>
     <string name="continue_watching">Senest set</string>
-    <string name="nothing_yet">Videoer, du åbner med denne knap, dukker op her, så du kan fortsætte, hvor du slap. „Åbn med“ i en filhåndtering virker også.</string>
+    <string name="nothing_yet">Videoer, du har set, dukker op her, så du kan fortsætte, hvor du slap. „Åbn med“ i en filhåndtering virker også.</string>
     <string name="show_more">Vis %d mere</string>
     <string name="show_fewer">Vis færre</string>
     <string name="watched_of">%1$s af %2$s</string>
@@ -10,9 +10,15 @@
     <string name="panel_4k">Denne telefon har en 4K-skærmtilstand. Kinopen bruger den til videoer med flere detaljer, end den normale tilstand kan vise.</string>
     <string name="no_picker">Der er ingen app på telefonen til at vælge filer. Brug „Åbn med“ i en filhåndtering i stedet.</string>
     <string name="version">Version %s</string>
+    <string name="nav_open">Åbn</string>
+    <string name="library">Bibliotek</string>
+    <string name="nav_playlists">Playlister</string>
+    <string name="nav_network">Netværk</string>
+    <plurals name="files">
+        <item quantity="one">%d fil</item>
+        <item quantity="other">%d filer</item>
+    </plurals>
     <string name="videos">Videoer</string>
-    <string name="all_videos">Alle videoer</string>
-    <string name="all_videos_count">Alle videoer · %s</string>
     <string name="storages">På denne telefon</string>
     <string name="up_to">Op til „%s“</string>
     <string name="more">Rækkefølge og mere</string>
@@ -184,13 +190,25 @@
     <string name="save">Gem</string>
     <string name="playlist">Playliste</string>
     <string name="playlists">Playlister</string>
-    <string name="playlists_none">Ingen playlister endnu. Fyld køen: hold fingeren på en video og vælg „Føj til køen“. Gem den så som playliste.</string>
+    <string name="playlists_none">Ingen playlister endnu. Opret en her, eller hold fingeren på en video og vælg „Føj til en playliste“.</string>
     <string name="playlist_open_file">Åbn en playlistefil (M3U)…</string>
     <string name="playlist_save_file">Gem som fil (M3U)</string>
     <string name="playlist_name">Navn</string>
     <string name="playlist_replace">„%s“ findes allerede. Skal den erstattes?</string>
     <string name="playlist_remove_about">Der sker ikke noget med videoerne i den.</string>
     <string name="playlist_empty">Der er intet i denne playliste.</string>
+    <string name="playlist_own_empty">Der er intet i denne playliste endnu. Tryk på „Tilføj videoer“, og sæt flueben ved dem, du vil have.</string>
+    <string name="playlist_create">Opret en playliste</string>
+    <string name="playlist_add_videos">Tilføj videoer</string>
+    <string name="playlist_from_phone">Mapper på denne telefon</string>
+    <string name="playlist_add">Føj til en playliste</string>
+    <string name="playlist_added">Føjet til „%s“</string>
+    <string name="playlist_already">Findes allerede i „%s“</string>
+    <string name="playlist_rename">Omdøb</string>
+    <string name="playlist_removed">Fjernet: %s</string>
+    <string name="undo">Fortryd</string>
+    <string name="done">Færdig</string>
+    <string name="tick_all">Vælg alle</string>
     <string name="playlist_bad">Det er ikke en playliste, eller den kan ikke læses.</string>
     <string name="entry_missing">Findes ikke</string>
     <string name="entry_elsewhere">En adresse, Kinopen ikke går til</string>
@@ -233,7 +251,6 @@
     <string name="letters_about">Ved siden af lange lister, der er sorteret efter navn</string>
     <string name="phones_picker">Brug telefonens filvælger</string>
     <string name="phones_picker_about">I stedet for Kinopens egen. Den kan ikke vise, hvilken slags video en fil er</string>
-    <string name="library">Liste over alle videoer</string>
     <string name="library_about">Gennemsøger telefonen én gang, eller kun de mapper du vælger, hvilket tager lidt tid. Nye videoer kommer først på listen, når du søger igen</string>
     <string name="search_again">Søg igen</string>
     <string name="where">Mapper at søge i</string>

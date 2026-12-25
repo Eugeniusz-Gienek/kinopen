@@ -51,6 +51,11 @@ public class SettingsActivity extends Page {
     private final BackupDialogs backup = new BackupDialogs(this, this::show);
 
     @Override
+    int place() {
+        return R.id.nav_settings;
+    }
+
+    @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         setContentView(R.layout.activity_settings);

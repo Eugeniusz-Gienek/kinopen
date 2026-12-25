@@ -2,7 +2,7 @@
 <resources>
     <string name="open_video">동영상 열기</string>
     <string name="continue_watching">최근 본 동영상</string>
-    <string name="nothing_yet">이 버튼으로 연 동영상이 여기에 표시되어 멈춘 곳부터 이어서 볼 수 있습니다. 파일 관리자의 “연결 프로그램”도 사용할 수 있습니다.</string>
+    <string name="nothing_yet">시청한 동영상이 여기에 표시되어 멈춘 곳부터 이어서 볼 수 있습니다. 파일 관리자의 “연결 프로그램”도 사용할 수 있습니다.</string>
     <string name="show_more">%d개 더 보기</string>
     <string name="show_fewer">간단히 보기</string>
     <string name="watched_of">%1$s / %2$s</string>
@@ -10,9 +10,14 @@
     <string name="panel_4k">이 휴대전화에는 4K 화면 모드가 있습니다. Kinopen은 일반 모드로 다 보여줄 수 없을 만큼 세밀한 동영상에 이 모드를 사용합니다.</string>
     <string name="no_picker">이 휴대전화에는 파일을 고를 앱이 없습니다. 파일 관리자의 “연결 프로그램”을 사용하세요.</string>
     <string name="version">버전 %s</string>
+    <string name="nav_open">열기</string>
+    <string name="library">보관함</string>
+    <string name="nav_playlists">재생목록</string>
+    <string name="nav_network">네트워크</string>
+    <plurals name="files">
+        <item quantity="other">파일 %d개</item>
+    </plurals>
     <string name="videos">동영상</string>
-    <string name="all_videos">모든 동영상</string>
-    <string name="all_videos_count">모든 동영상 · %s</string>
     <string name="storages">이 휴대전화</string>
     <string name="up_to">“%s”(으)로 올라가기</string>
     <string name="more">정렬 및 더보기</string>
@@ -182,13 +187,25 @@
     <string name="save">저장</string>
     <string name="playlist">재생목록</string>
     <string name="playlists">재생목록</string>
-    <string name="playlists_none">아직 재생목록이 없습니다. 동영상을 길게 눌러 “대기열에 추가”를 선택해 대기열을 채운 다음 재생목록으로 저장하세요.</string>
+    <string name="playlists_none">아직 재생목록이 없습니다. 여기에서 만들거나, 동영상을 길게 눌러 “재생목록에 추가”를 선택하세요.</string>
     <string name="playlist_open_file">재생목록 파일 열기(M3U)…</string>
     <string name="playlist_save_file">파일로 저장(M3U)</string>
     <string name="playlist_name">이름</string>
     <string name="playlist_replace">“%s”이(가) 이미 있습니다. 바꿀까요?</string>
     <string name="playlist_remove_about">안에 있는 동영상에는 아무 일도 생기지 않습니다.</string>
     <string name="playlist_empty">이 재생목록은 비어 있습니다.</string>
+    <string name="playlist_own_empty">이 재생목록은 아직 비어 있습니다. “동영상 추가”를 누르고 원하는 동영상을 선택하세요.</string>
+    <string name="playlist_create">재생목록 만들기</string>
+    <string name="playlist_add_videos">동영상 추가</string>
+    <string name="playlist_from_phone">이 휴대전화의 폴더</string>
+    <string name="playlist_add">재생목록에 추가</string>
+    <string name="playlist_added">“%s”에 추가됨</string>
+    <string name="playlist_already">이미 “%s”에 있음</string>
+    <string name="playlist_rename">이름 바꾸기</string>
+    <string name="playlist_removed">제거됨: %s</string>
+    <string name="undo">실행 취소</string>
+    <string name="done">완료</string>
+    <string name="tick_all">모두 선택</string>
     <string name="playlist_bad">재생목록이 아니거나 읽을 수 없습니다.</string>
     <string name="entry_missing">없음</string>
     <string name="entry_elsewhere">Kinopen이 연결하지 않는 주소</string>
@@ -231,7 +248,6 @@
     <string name="letters_about">이름순으로 정렬된 긴 목록 옆에 표시</string>
     <string name="phones_picker">휴대전화의 파일 선택기 사용</string>
     <string name="phones_picker_about">Kinopen 자체 선택기 대신입니다. 파일이 어떤 동영상인지는 보여주지 못합니다</string>
-    <string name="library">모든 동영상 목록</string>
     <string name="library_about">휴대전화 전체 또는 선택한 폴더만 한 번 검색하며 시간이 좀 걸립니다. 새 동영상은 다시 검색해야 목록에 들어갑니다</string>
     <string name="search_again">다시 검색</string>
     <string name="where">검색할 폴더</string>

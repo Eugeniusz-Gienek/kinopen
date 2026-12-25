@@ -2,7 +2,7 @@
 <resources>
     <string name="open_video">Videó megnyitása</string>
     <string name="continue_watching">Legutóbb nézett</string>
-    <string name="nothing_yet">Itt jelennek meg az ezzel a gombbal megnyitott videók, így ott folytathatod, ahol abbahagytad. A fájlkezelők „Megnyitás ezzel” menüpontja is működik.</string>
+    <string name="nothing_yet">Itt jelennek meg a megnézett videók, így ott folytathatod, ahol abbahagytad. A fájlkezelők „Megnyitás ezzel” menüpontja is működik.</string>
     <string name="show_more">Még %d mutatása</string>
     <string name="show_fewer">Kevesebb mutatása</string>
     <string name="watched_of">%1$s / %2$s</string>
@@ -10,9 +10,15 @@
     <string name="panel_4k">Ennek a telefonnak van 4K-s képernyőmódja. A Kinopen azokhoz a videókhoz használja, amelyek részletesebbek, mint amit a normál mód meg tud mutatni.</string>
     <string name="no_picker">Ezen a telefonon nincs fájlválasztó alkalmazás. Használd helyette egy fájlkezelő „Megnyitás ezzel” menüpontját.</string>
     <string name="version">Verzió: %s</string>
+    <string name="nav_open">Megnyitás</string>
+    <string name="library">Médiatár</string>
+    <string name="nav_playlists">Listák</string>
+    <string name="nav_network">Hálózat</string>
+    <plurals name="files">
+        <item quantity="one">%d fájl</item>
+        <item quantity="other">%d fájl</item>
+    </plurals>
     <string name="videos">Videók</string>
-    <string name="all_videos">Összes videó</string>
-    <string name="all_videos_count">Összes videó · %s</string>
     <string name="storages">Ezen a telefonon</string>
     <string name="up_to">Fel ide: „%s”</string>
     <string name="more">Sorrend és egyebek</string>
@@ -184,13 +190,25 @@
     <string name="save">Mentés</string>
     <string name="playlist">Lejátszási lista</string>
     <string name="playlists">Lejátszási listák</string>
-    <string name="playlists_none">Még nincs lejátszási lista. Töltsd meg a várólistát: tarts nyomva egy videót, és válaszd ezt: „Hozzáadás a várólistához”. Utána mentsd el listaként.</string>
+    <string name="playlists_none">Még nincs lejátszási lista. Hozz létre itt egyet, vagy tarts nyomva egy videót, és válaszd ezt: „Hozzáadás egy listához”.</string>
     <string name="playlist_open_file">Listafájl megnyitása (M3U)…</string>
     <string name="playlist_save_file">Mentés fájlba (M3U)</string>
     <string name="playlist_name">Név</string>
     <string name="playlist_replace">„%s” már létezik. Lecseréled?</string>
     <string name="playlist_remove_about">A benne lévő videókkal semmi sem történik.</string>
     <string name="playlist_empty">Ez a lista üres.</string>
+    <string name="playlist_own_empty">Ebben a listában még nincs semmi. Koppints ide: „Videók hozzáadása”, és pipáld ki, amit szeretnél.</string>
+    <string name="playlist_create">Lista létrehozása</string>
+    <string name="playlist_add_videos">Videók hozzáadása</string>
+    <string name="playlist_from_phone">Mappák ezen a telefonon</string>
+    <string name="playlist_add">Hozzáadás egy listához</string>
+    <string name="playlist_added">Hozzáadva ehhez: „%s”</string>
+    <string name="playlist_already">Már benne van: „%s”</string>
+    <string name="playlist_rename">Átnevezés</string>
+    <string name="playlist_removed">Eltávolítva: %s</string>
+    <string name="undo">Visszavonás</string>
+    <string name="done">Kész</string>
+    <string name="tick_all">Összes kipipálása</string>
     <string name="playlist_bad">Ez nem lejátszási lista, vagy nem olvasható.</string>
     <string name="entry_missing">Nincs ott</string>
     <string name="entry_elsewhere">Olyan cím, ahová a Kinopen nem megy</string>
@@ -233,7 +251,6 @@
     <string name="letters_about">A név szerint rendezett hosszú listák mellett</string>
     <string name="phones_picker">A telefon fájlválasztójának használata</string>
     <string name="phones_picker_about">A Kinopen sajátja helyett. Nem mutatja, milyen videó egy fájl</string>
-    <string name="library">Az összes videó listája</string>
     <string name="library_about">Egyszer átnézi a telefont vagy csak a kiválasztott mappákat, ami eltart egy ideig. Az új videók csak új kereséskor kerülnek a listába</string>
     <string name="search_again">Új keresés</string>
     <string name="where">Átnézett mappák</string>

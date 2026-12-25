@@ -2,7 +2,7 @@
 <resources>
     <string name="open_video">Buka video</string>
     <string name="continue_watching">Terakhir ditonton</string>
-    <string name="nothing_yet">Video yang kamu buka dengan tombol ini muncul di sini, jadi kamu bisa melanjutkan dari tempat terakhir. “Buka dengan” di pengelola file juga bisa.</string>
+    <string name="nothing_yet">Video yang sudah kamu tonton muncul di sini, jadi kamu bisa melanjutkan dari tempat terakhir. “Buka dengan” di pengelola file juga bisa.</string>
     <string name="show_more">Tampilkan %d lagi</string>
     <string name="show_fewer">Tampilkan lebih sedikit</string>
     <string name="watched_of">%1$s dari %2$s</string>
@@ -10,9 +10,14 @@
     <string name="panel_4k">Ponsel ini punya mode layar 4K. Kinopen memakainya untuk video yang detailnya lebih banyak daripada yang bisa ditampilkan mode normal.</string>
     <string name="no_picker">Tidak ada aplikasi pemilih file di ponsel ini. Gunakan “Buka dengan” di pengelola file.</string>
     <string name="version">Versi %s</string>
+    <string name="nav_open">Buka</string>
+    <string name="library">Koleksi</string>
+    <string name="nav_playlists">Playlist</string>
+    <string name="nav_network">Jaringan</string>
+    <plurals name="files">
+        <item quantity="other">%d file</item>
+    </plurals>
     <string name="videos">Video</string>
-    <string name="all_videos">Semua video</string>
-    <string name="all_videos_count">Semua video · %s</string>
     <string name="storages">Di ponsel ini</string>
     <string name="up_to">Naik ke “%s”</string>
     <string name="more">Urutan dan lainnya</string>
@@ -182,13 +187,25 @@
     <string name="save">Simpan</string>
     <string name="playlist">Playlist</string>
     <string name="playlists">Playlist</string>
-    <string name="playlists_none">Belum ada playlist. Isi antrean: tekan lama sebuah video lalu pilih “Tambahkan ke antrean”. Setelah itu simpan sebagai playlist.</string>
+    <string name="playlists_none">Belum ada playlist. Buat di sini, atau tekan lama sebuah video lalu pilih “Tambahkan ke playlist”.</string>
     <string name="playlist_open_file">Buka file playlist (M3U)…</string>
     <string name="playlist_save_file">Simpan sebagai file (M3U)</string>
     <string name="playlist_name">Nama</string>
     <string name="playlist_replace">“%s” sudah ada. Ganti?</string>
     <string name="playlist_remove_about">Video di dalamnya tidak diapa-apakan.</string>
     <string name="playlist_empty">Playlist ini kosong.</string>
+    <string name="playlist_own_empty">Playlist ini masih kosong. Ketuk “Tambahkan video” lalu centang yang kamu mau.</string>
+    <string name="playlist_create">Buat playlist</string>
+    <string name="playlist_add_videos">Tambahkan video</string>
+    <string name="playlist_from_phone">Folder di ponsel ini</string>
+    <string name="playlist_add">Tambahkan ke playlist</string>
+    <string name="playlist_added">Ditambahkan ke “%s”</string>
+    <string name="playlist_already">Sudah ada di “%s”</string>
+    <string name="playlist_rename">Ganti nama</string>
+    <string name="playlist_removed">Dihapus: %s</string>
+    <string name="undo">Urungkan</string>
+    <string name="done">Selesai</string>
+    <string name="tick_all">Centang semua</string>
     <string name="playlist_bad">Ini bukan playlist, atau tidak bisa dibaca.</string>
     <string name="entry_missing">Tidak ada</string>
     <string name="entry_elsewhere">Alamat yang tidak dituju Kinopen</string>
@@ -231,7 +248,6 @@
     <string name="letters_about">Di samping daftar panjang yang diurutkan menurut nama</string>
     <string name="phones_picker">Gunakan pemilih file ponsel</string>
     <string name="phones_picker_about">Sebagai ganti milik Kinopen. Tidak bisa menunjukkan jenis video dalam file</string>
-    <string name="library">Daftar semua video</string>
     <string name="library_about">Mencari sekali di ponsel, atau hanya di folder yang kamu pilih, dan perlu waktu. Video baru hanya masuk daftar saat kamu mencari lagi</string>
     <string name="search_again">Cari lagi</string>
     <string name="where">Folder yang dicari</string>

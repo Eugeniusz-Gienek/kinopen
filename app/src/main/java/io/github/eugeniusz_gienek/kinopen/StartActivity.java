@@ -18,10 +18,15 @@ package io.github.eugeniusz_gienek.kinopen;
 import android.content.ContentResolver;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.PopupMenu;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
@@ -29,6 +34,7 @@ import io.github.eugeniusz_gienek.kinopen.common.Contract;
 
 import java.io.File;
 import java.util.List;
+import java.util.function.Supplier;
 
 /** Open a video, or go on with one of the last ones */
 public class StartActivity extends Page {
@@ -48,20 +54,34 @@ public class StartActivity extends Page {
         int high = new Panel(this).hasHigh() ? View.VISIBLE : View.GONE;
         findViewById(R.id.panel).setVisibility(high);
         findViewById(R.id.compare).setVisibility(high);
-        findViewById(R.id.compare).setOnClickListener(v -> startActivity(new Intent(this, CompareActivity.class)));
+        leads(R.id.compare, () -> new Intent(this, CompareActivity.class));
+        leads(R.id.info, () -> new Intent(this, PhoneActivity.class));
+        leads(R.id.settings, () -> new Intent(this, SettingsActivity.class));
+        leads(R.id.settings_tile, () -> new Intent(this, SettingsActivity.class));
+        leads(R.id.library, () -> VideosActivity.all(this));
+        leads(R.id.network, () -> NetworkActivity.at(this, null, null));
+        leads(R.id.playlists, () -> new Intent(this, PlaylistsActivity.class));
         findViewById(R.id.open).setOnClickListener(v -> {
             if (Choices.on(this, Choices.PHONES_PICKER)) pick();
             else startActivity(VideosActivity.at(this, Choices.folder(this)));
         });
-        findViewById(R.id.all_videos).setOnClickListener(v -> startActivity(VideosActivity.all(this)));
-        findViewById(R.id.settings).setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
-        findViewById(R.id.network).setOnClickListener(v -> startActivity(NetworkActivity.at(this, null, null)));
-        findViewById(R.id.playlists).setOnClickListener(v -> startActivity(new Intent(this, PlaylistsActivity.class)));
-        findViewById(R.id.phone).setOnClickListener(v -> startActivity(new Intent(this, PhoneActivity.class)));
+        if (getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE) {
+            // There's not much height, so the logo goes next to the words
+            LinearLayout open = findViewById(R.id.open);
+            open.setOrientation(LinearLayout.HORIZONTAL);
+            open.setMinimumHeight(0);
+            ViewGroup.LayoutParams logo = findViewById(R.id.logo).getLayoutParams();
+            logo.width = logo.height = Math.round(64 * getResources().getDisplayMetrics().density);
+            ((ViewGroup.MarginLayoutParams) logo).setMarginEnd(logo.width / 5);
+        }
         findViewById(R.id.recent_more).setOnClickListener(v -> {
             more = !more;
             showRecent();
         });
+    }
+
+    private void leads(int button, Supplier<Intent> to) {
+        findViewById(button).setOnClickListener(v -> startActivity(to.get()));
     }
 
     @Override
@@ -69,11 +89,10 @@ public class StartActivity extends Page {
         super.onResume();
         Recent.listen(this, changed, true);
         showRecent();
-        boolean library = Choices.on(this, Choices.LIBRARY);
-        findViewById(R.id.all_videos).setVisibility(library ? View.VISIBLE : View.GONE);
-        if (!library) return;
-        Library.of(this).listen(listed, true);
-        Library.of(this).open();
+        if (Choices.on(this, Choices.LIBRARY)) {
+            Library.of(this).listen(listed, true);
+            Library.of(this).open();
+        }
         showLibrary();
     }
 
@@ -84,10 +103,15 @@ public class StartActivity extends Page {
         Library.of(this).listen(listed, false);
     }
 
+    /** How many there are, as soon as somebody has let it search for them */
     private void showLibrary() {
         Library l = Library.of(this);
-        String count = l.searching() ? l.done() + (l.total() > 0 ? " / " + l.total() : "…") : l.loaded() ? String.valueOf(l.videos().size()) : null;
-        ((TextView) findViewById(R.id.all_videos)).setText(count == null ? getString(R.string.all_videos) : getString(R.string.all_videos_count, count));
+        int n = l.videos().size();
+        String count = !Choices.on(this, Choices.LIBRARY) ? null : l.searching() ? l.done() + (l.total() > 0 ? " / " + l.total() : "…")
+                : l.loaded() && (n > 0 || l.searchedAt() > 0) ? getResources().getQuantityString(R.plurals.files, n, n) : null;
+        TextView t = findViewById(R.id.library_count);
+        t.setText(count);
+        t.setVisibility(count == null ? View.GONE : View.VISIBLE);
     }
 
     private void showRecent() {
@@ -101,10 +125,18 @@ public class StartActivity extends Page {
         rest.setVisibility(all.size() > SHOWN ? View.VISIBLE : View.GONE);
         rest.setText(more ? getString(R.string.show_fewer) : getString(R.string.show_more, all.size() - SHOWN));
         for (Recent.Video v : all.subList(0, shown)) {
+            Entry e = new Entry(v.uri, v.name, null, v.duration);
             View row = getLayoutInflater().inflate(R.layout.recent_video, list, false);
             ((TextView) row.findViewById(R.id.video_name)).setText(v.name);
-            ((TextView) row.findViewById(R.id.video_time)).setText(
-                    v.position > 0 ? getString(R.string.watched_of, Words.time(v.position), Words.time(v.duration)) : Words.time(v.duration));
+            ImageView picture = row.findViewById(R.id.video_picture);
+            round(picture);
+            Entries.picture(picture, e, true);
+            TextView time = row.findViewById(R.id.video_time), left = row.findViewById(R.id.video_left);
+            time.setText(Words.time(v.duration));
+            time.setVisibility(v.duration > 0 ? View.VISIBLE : View.GONE);
+            String at = v.position > 0 ? getString(R.string.watched_of, Words.time(v.position), Words.time(v.duration)) : null;
+            left.setText(at);
+            left.setVisibility(at == null ? View.GONE : View.VISIBLE);
             TextView facts = row.findViewById(R.id.video_facts);
             facts.setVisibility(View.GONE);
             // Not each time this page opens: it takes a piece of the video
@@ -119,14 +151,26 @@ public class StartActivity extends Page {
             progress.setVisibility(v.position > 0 ? View.VISIBLE : View.GONE);
             progress.setMax((int) Math.max(1, v.duration / 1000));
             progress.setProgress((int) (v.position / 1000));
-            row.setOnClickListener(x -> tapped(v.uri, v.name, ((TextView) row.findViewById(R.id.video_time)).getText()));
-            row.findViewById(R.id.video_remove).setOnClickListener(x -> {
-                forget(v.uri);
-                Recent.remove(this, v.uri);
+            row.setOnClickListener(x -> tapped(v.uri, v.name, at == null ? Words.time(v.duration) : at));
+            row.setOnLongClickListener(x -> {
+                PopupMenu menu = new PopupMenu(this, row, Gravity.END);
+                forQueue(menu.getMenu(), e);
+                menu.getMenu().add(R.string.remove_from_list).setOnMenuItemClickListener(i -> {
+                    remove(v.uri);
+                    return true;
+                });
+                menu.show();
+                return true;
             });
+            row.findViewById(R.id.video_remove).setOnClickListener(x -> remove(v.uri));
             list.addView(row);
         }
         findViewById(R.id.nothing_yet).setVisibility(shown == 0 ? View.VISIBLE : View.GONE);
+    }
+
+    private void remove(Uri uri) {
+        forget(uri);
+        Recent.remove(this, uri);
     }
 
     private boolean mayRead(Uri uri) {

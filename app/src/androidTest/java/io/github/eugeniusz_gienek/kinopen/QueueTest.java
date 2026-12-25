@@ -422,6 +422,7 @@ public class QueueTest {
             int[] at = new int[2];
             on.runOnMainSync(() -> activity.findViewById(R.id.back).getLocationInWindow(at));
             assertTrue(page + " " + at[0], at[0] < activity.getResources().getDisplayMetrics().density * 12);
+            assertTrue("The row at the bottom of " + page, main(() -> shown(R.id.nav)));
             if (page == SettingsActivity.class) picture("b4-settings");
             if (page == PhoneActivity.class) picture("b5-phone");
             Activity a = activity;

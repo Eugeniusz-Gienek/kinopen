@@ -19,6 +19,7 @@ import android.content.ContentUris;
 import android.content.Context;
 import android.database.Cursor;
 import android.graphics.Bitmap;
+import android.media.MediaMetadataRetriever;
 import android.media.ThumbnailUtils;
 import android.net.Uri;
 import android.os.Build;
@@ -36,6 +37,7 @@ import java.io.IOException;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
+import java.util.function.Function;
 
 /** Small pictures of the videos. Android makes them, and keeps those of the videos it knows */
 final class Thumbnails {
@@ -55,7 +57,15 @@ final class Thumbnails {
     private Thumbnails() { }
 
     static void show(ImageView in, Folders.Item video) {
-        String key = video.key();
+        show(in, video.key(), app -> make(app, video.file));
+    }
+
+    /** From the phone's file picker, or from another app */
+    static void show(ImageView in, Uri video) {
+        show(in, video.toString(), app -> make(app, video));
+    }
+
+    private static void show(ImageView in, String key, Function<Context, Bitmap> maker) {
         in.setTag(key);
         Bitmap b = KEPT.get(key);
         if (b != null) in.setScaleType(ImageView.ScaleType.CENTER_CROP);
@@ -67,7 +77,7 @@ final class Thumbnails {
         MAKERS.execute(() -> {
             // Scrolled away meanwhile
             if (!key.equals(in.getTag())) return;
-            Bitmap made = make(app, video.file);
+            Bitmap made = maker.apply(app);
             if (made == null) {
                 NONE.add(key);
                 return;
@@ -95,6 +105,33 @@ final class Thumbnails {
             return ThumbnailUtils.createVideoThumbnail(file, size, null);
         } catch (IOException | RuntimeException e) {
             return null;
+        }
+    }
+
+    /** Whoever has the file mostly has a picture of it as well. Otherwise it's one from the beginning of the video */
+    @Nullable
+    private static Bitmap make(Context context, Uri video) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) try {
+            return context.getContentResolver().loadThumbnail(video, new Size(WIDTH, HEIGHT), null);
+        } catch (IOException | RuntimeException ignored) {
+            // From the video, then
+        }
+        MediaMetadataRetriever r = new MediaMetadataRetriever();
+        try {
+            r.setDataSource(context, video);
+            String length = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION);
+            long at = length == null ? 0 : Math.min(Long.parseLong(length) / 3, 10_000) * 1000;
+            Bitmap b = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1 ? r.getScaledFrameAtTime(at, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, WIDTH, HEIGHT)
+                    : r.getFrameAtTime(at, MediaMetadataRetriever.OPTION_CLOSEST_SYNC);
+            return b == null || b.getWidth() <= 2 * WIDTH ? b : Bitmap.createScaledBitmap(b, WIDTH, Math.max(1, b.getHeight() * WIDTH / b.getWidth()), true);
+        } catch (RuntimeException e) {
+            return null;
+        } finally {
+            try {
+                r.release();
+            } catch (IOException ignored) {
+                // Nothing left to do
+            }
         }
     }
 

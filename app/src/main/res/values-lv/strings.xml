@@ -2,7 +2,7 @@
 <resources>
     <string name="open_video">Atvērt video</string>
     <string name="continue_watching">Nesen skatītie</string>
-    <string name="nothing_yet">Šeit parādās ar šo pogu atvērtie video, lai varētu turpināt no vietas, kur beidzāt. Der arī „Atvērt ar” failu pārvaldniekā.</string>
+    <string name="nothing_yet">Šeit parādās noskatītie video, lai varētu turpināt no vietas, kur beidzāt. Der arī „Atvērt ar” failu pārvaldniekā.</string>
     <string name="show_more">Rādīt vēl %d</string>
     <string name="show_fewer">Rādīt mazāk</string>
     <string name="watched_of">%1$s no %2$s</string>
@@ -10,9 +10,16 @@
     <string name="panel_4k">Šim tālrunim ir 4K ekrāna režīms. Kinopen to izmanto video, kuros ir vairāk detaļu, nekā spēj parādīt parastais režīms.</string>
     <string name="no_picker">Šajā tālrunī nav lietotnes failu izvēlei. Izmantojiet „Atvērt ar” failu pārvaldniekā.</string>
     <string name="version">Versija %s</string>
+    <string name="nav_open">Atvērt</string>
+    <string name="library">Bibliotēka</string>
+    <string name="nav_playlists">Saraksti</string>
+    <string name="nav_network">Tīkls</string>
+    <plurals name="files">
+        <item quantity="zero">%d failu</item>
+        <item quantity="one">%d fails</item>
+        <item quantity="other">%d faili</item>
+    </plurals>
     <string name="videos">Video</string>
-    <string name="all_videos">Visi video</string>
-    <string name="all_videos_count">Visi video · %s</string>
     <string name="storages">Šajā tālrunī</string>
     <string name="up_to">Augšup uz „%s”</string>
     <string name="more">Secība un citas iespējas</string>
@@ -186,13 +193,25 @@
     <string name="save">Saglabāt</string>
     <string name="playlist">Atskaņošanas saraksts</string>
     <string name="playlists">Atskaņošanas saraksti</string>
-    <string name="playlists_none">Sarakstu vēl nav. Piepildiet rindu: turiet pirkstu uz video un izvēlieties „Pievienot rindai”. Tad saglabājiet to kā sarakstu.</string>
+    <string name="playlists_none">Sarakstu vēl nav. Izveidojiet to šeit vai turiet pirkstu uz video un izvēlieties „Pievienot sarakstam”.</string>
     <string name="playlist_open_file">Atvērt saraksta failu (M3U)…</string>
     <string name="playlist_save_file">Saglabāt kā failu (M3U)</string>
     <string name="playlist_name">Nosaukums</string>
     <string name="playlist_replace">„%s” jau ir. Vai aizstāt?</string>
     <string name="playlist_remove_about">Ar tajā esošajiem video nekas nenotiek.</string>
     <string name="playlist_empty">Šis saraksts ir tukšs.</string>
+    <string name="playlist_own_empty">Šajā sarakstā vēl nekā nav. Pieskarieties „Pievienot video” un atzīmējiet vajadzīgos.</string>
+    <string name="playlist_create">Izveidot sarakstu</string>
+    <string name="playlist_add_videos">Pievienot video</string>
+    <string name="playlist_from_phone">Mapes šajā tālrunī</string>
+    <string name="playlist_add">Pievienot sarakstam</string>
+    <string name="playlist_added">Pievienots sarakstam „%s”</string>
+    <string name="playlist_already">Jau ir sarakstā „%s”</string>
+    <string name="playlist_rename">Pārdēvēt</string>
+    <string name="playlist_removed">Noņemts: %s</string>
+    <string name="undo">Atsaukt</string>
+    <string name="done">Gatavs</string>
+    <string name="tick_all">Atzīmēt visus</string>
     <string name="playlist_bad">Tas nav atskaņošanas saraksts, vai arī to nevar nolasīt.</string>
     <string name="entry_missing">Nav atrodams</string>
     <string name="entry_elsewhere">Adrese, uz kuru Kinopen neiet</string>
@@ -235,7 +254,6 @@
     <string name="letters_about">Blakus gariem sarakstiem, kas kārtoti pēc nosaukuma</string>
     <string name="phones_picker">Izmantot tālruņa failu atlasītāju</string>
     <string name="phones_picker_about">Kinopen paša vietā. Tas nerāda, kāds video ir failā</string>
-    <string name="library">Visu video saraksts</string>
     <string name="library_about">Vienreiz pārmeklē tālruni vai tikai izvēlētās mapes, un tas kādu brīdi ilgst. Jauni video sarakstā nonāk tikai, kad meklējat vēlreiz</string>
     <string name="search_again">Meklēt vēlreiz</string>
     <string name="where">Mapes, kurās meklēt</string>

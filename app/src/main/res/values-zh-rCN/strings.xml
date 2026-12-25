@@ -2,7 +2,7 @@
 <resources>
     <string name="open_video">打开视频</string>
     <string name="continue_watching">最近观看</string>
-    <string name="nothing_yet">用此按钮打开的视频会显示在这里，方便您从上次停下的地方继续。文件管理器中的“打开方式”也可以用。</string>
+    <string name="nothing_yet">看过的视频会显示在这里，方便您从上次停下的地方继续。文件管理器中的“打开方式”也可以用。</string>
     <string name="show_more">再显示 %d 个</string>
     <string name="show_fewer">收起</string>
     <string name="watched_of">%1$s / %2$s</string>
@@ -10,9 +10,14 @@
     <string name="panel_4k">这部手机有 4K 屏幕模式。当视频的细节超出普通模式的显示能力时，Kinopen 会使用它。</string>
     <string name="no_picker">这部手机上没有可选择文件的应用。请改用文件管理器中的“打开方式”。</string>
     <string name="version">版本 %s</string>
+    <string name="nav_open">打开</string>
+    <string name="library">媒体库</string>
+    <string name="nav_playlists">列表</string>
+    <string name="nav_network">网络</string>
+    <plurals name="files">
+        <item quantity="other">%d 个文件</item>
+    </plurals>
     <string name="videos">视频</string>
-    <string name="all_videos">所有视频</string>
-    <string name="all_videos_count">所有视频 · %s</string>
     <string name="storages">在这部手机上</string>
     <string name="up_to">返回“%s”</string>
     <string name="more">排序及更多</string>
@@ -182,13 +187,25 @@
     <string name="save">保存</string>
     <string name="playlist">播放列表</string>
     <string name="playlists">播放列表</string>
-    <string name="playlists_none">还没有播放列表。先填充队列：长按视频并选择“加入队列”，然后将其保存为播放列表。</string>
+    <string name="playlists_none">还没有播放列表。在这里创建，或长按视频并选择“加入播放列表”。</string>
     <string name="playlist_open_file">打开播放列表文件 (M3U)…</string>
     <string name="playlist_save_file">保存为文件 (M3U)</string>
     <string name="playlist_name">名称</string>
     <string name="playlist_replace">“%s”已存在。要替换吗？</string>
     <string name="playlist_remove_about">其中的视频不会受到影响。</string>
     <string name="playlist_empty">此播放列表是空的。</string>
+    <string name="playlist_own_empty">此播放列表还是空的。点按“添加视频”，勾选想要的视频。</string>
+    <string name="playlist_create">创建播放列表</string>
+    <string name="playlist_add_videos">添加视频</string>
+    <string name="playlist_from_phone">这部手机上的文件夹</string>
+    <string name="playlist_add">加入播放列表</string>
+    <string name="playlist_added">已加入“%s”</string>
+    <string name="playlist_already">已在“%s”中</string>
+    <string name="playlist_rename">重命名</string>
+    <string name="playlist_removed">已移除：%s</string>
+    <string name="undo">撤销</string>
+    <string name="done">完成</string>
+    <string name="tick_all">全选</string>
     <string name="playlist_bad">这不是播放列表，或无法读取。</string>
     <string name="entry_missing">不存在</string>
     <string name="entry_elsewhere">Kinopen 不会访问的地址</string>
@@ -231,7 +248,6 @@
     <string name="letters_about">显示在按名称排序的长列表旁边</string>
     <string name="phones_picker">使用手机的文件选择器</string>
     <string name="phones_picker_about">代替 Kinopen 自带的。它无法显示文件是哪种视频</string>
-    <string name="library">所有视频的列表</string>
     <string name="library_about">搜索一次整部手机，或仅搜索您选择的文件夹，需要一些时间。新视频要重新搜索后才会加入列表</string>
     <string name="search_again">重新搜索</string>
     <string name="where">要搜索的文件夹</string>

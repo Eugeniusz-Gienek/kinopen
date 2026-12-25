@@ -2,7 +2,7 @@
 <resources>
     <string name="open_video">Åpne en video</string>
     <string name="continue_watching">Sist sett</string>
-    <string name="nothing_yet">Videoer du åpner med denne knappen, dukker opp her, så du kan fortsette der du slapp. «Åpne med» i en filbehandler fungerer også.</string>
+    <string name="nothing_yet">Videoer du har sett, dukker opp her, så du kan fortsette der du slapp. «Åpne med» i en filbehandler fungerer også.</string>
     <string name="show_more">Vis %d til</string>
     <string name="show_fewer">Vis færre</string>
     <string name="watched_of">%1$s av %2$s</string>
@@ -10,9 +10,15 @@
     <string name="panel_4k">Denne telefonen har en 4K-skjermmodus. Kinopen bruker den til videoer med flere detaljer enn normalmodusen kan vise.</string>
     <string name="no_picker">Det finnes ingen app på telefonen for å velge filer. Bruk «Åpne med» i en filbehandler i stedet.</string>
     <string name="version">Versjon %s</string>
+    <string name="nav_open">Åpne</string>
+    <string name="library">Bibliotek</string>
+    <string name="nav_playlists">Spillelister</string>
+    <string name="nav_network">Nettverk</string>
+    <plurals name="files">
+        <item quantity="one">%d fil</item>
+        <item quantity="other">%d filer</item>
+    </plurals>
     <string name="videos">Videoer</string>
-    <string name="all_videos">Alle videoer</string>
-    <string name="all_videos_count">Alle videoer · %s</string>
     <string name="storages">På denne telefonen</string>
     <string name="up_to">Opp til «%s»</string>
     <string name="more">Rekkefølge med mer</string>
@@ -184,13 +190,25 @@
     <string name="save">Lagre</string>
     <string name="playlist">Spilleliste</string>
     <string name="playlists">Spillelister</string>
-    <string name="playlists_none">Ingen spillelister ennå. Fyll køen: hold på en video og velg «Legg i køen». Lagre den så som spilleliste.</string>
+    <string name="playlists_none">Ingen spillelister ennå. Lag en her, eller hold på en video og velg «Legg til i en spilleliste».</string>
     <string name="playlist_open_file">Åpne en spillelistefil (M3U)…</string>
     <string name="playlist_save_file">Lagre som fil (M3U)</string>
     <string name="playlist_name">Navn</string>
     <string name="playlist_replace">«%s» finnes allerede. Erstatte den?</string>
     <string name="playlist_remove_about">Det skjer ingenting med videoene i den.</string>
     <string name="playlist_empty">Det er ingenting i denne spillelisten.</string>
+    <string name="playlist_own_empty">Det er ingenting i denne spillelisten ennå. Trykk på «Legg til videoer» og kryss av for dem du vil ha.</string>
+    <string name="playlist_create">Lag en spilleliste</string>
+    <string name="playlist_add_videos">Legg til videoer</string>
+    <string name="playlist_from_phone">Mapper på denne telefonen</string>
+    <string name="playlist_add">Legg til i en spilleliste</string>
+    <string name="playlist_added">Lagt til i «%s»</string>
+    <string name="playlist_already">Finnes allerede i «%s»</string>
+    <string name="playlist_rename">Gi nytt navn</string>
+    <string name="playlist_removed">Fjernet: %s</string>
+    <string name="undo">Angre</string>
+    <string name="done">Ferdig</string>
+    <string name="tick_all">Kryss av alle</string>
     <string name="playlist_bad">Dette er ikke en spilleliste, eller den kan ikke leses.</string>
     <string name="entry_missing">Finnes ikke</string>
     <string name="entry_elsewhere">En adresse Kinopen ikke går til</string>
@@ -233,7 +251,6 @@
     <string name="letters_about">Ved siden av lange lister som er sortert etter navn</string>
     <string name="phones_picker">Bruk telefonens filvelger</string>
     <string name="phones_picker_about">I stedet for Kinopens egen. Den kan ikke vise hva slags video en fil er</string>
-    <string name="library">Liste over alle videoer</string>
     <string name="library_about">Søker gjennom telefonen én gang, eller bare mappene du velger, og det tar litt tid. Nye videoer kommer først på listen når du søker på nytt</string>
     <string name="search_again">Søk på nytt</string>
     <string name="where">Mapper å søke i</string>

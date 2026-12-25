@@ -15,6 +15,7 @@
  */
 package io.github.eugeniusz_gienek.kinopen;
 
+import android.app.ActivityOptions;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
@@ -32,8 +33,10 @@ import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
+import android.view.WindowManager;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -50,6 +53,7 @@ import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.IntFunction;
 import java.util.function.IntPredicate;
+import java.util.function.Supplier;
 
 /** A page that scrolls behind the system's bars, with its content clear of them. And what several of them do */
 abstract class Page extends Speaks {
@@ -58,10 +62,13 @@ abstract class Page extends Speaks {
     /** The playlist that's to become a file, while somebody chooses where */
     @Nullable private String toSave;
     private final Runnable queue = this::showQueue;
+    /** Null: it's not about that */
+    @Nullable Choosing choosing;
 
     @Override
     protected void onCreate(@Nullable Bundle state) {
         super.onCreate(state);
+        choosing = Choosing.of(this);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) getWindow().setDecorFitsSystemWindows(false);
         toSave = state == null ? null : state.getString(LIST);
     }
@@ -92,9 +99,76 @@ abstract class Page extends Speaks {
         }
         page.setOnApplyWindowInsetsListener((v, all) -> {
             Insets i = all.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
-            v.setPadding(i.left, i.top, i.right, i.bottom);
+            boolean typing = all.isVisible(WindowInsets.Type.ime());
+            // What's at the bottom goes on behind the system's bar there. And whoever types needs the room
+            View last = findViewById(choosing == null ? R.id.nav : R.id.choose_bar);
+            if (last != null && choosing == null) last.setVisibility(typing ? View.GONE : View.VISIBLE);
+            if (last != null) last.setPadding(last.getPaddingLeft(), last.getPaddingTop(), last.getPaddingRight(), last.getPaddingTop() + (typing ? 0 : i.bottom));
+            v.setPadding(i.left, i.top, i.right, last != null && !typing ? 0 : i.bottom);
             return all;
         });
+    }
+
+    // ---- The bottom row
+
+    /** Which of the buttons there leads here, or 0 */
+    int place() {
+        return 0;
+    }
+
+    /** Where its button leads: the first page of this place. Null: this is it */
+    @Nullable
+    Intent first() {
+        return null;
+    }
+
+    @Override
+    public void onContentChanged() {
+        super.onContentChanged();
+        View nav = findViewById(R.id.nav);
+        if (nav == null) return;
+        nav.setVisibility(choosing == null ? View.VISIBLE : View.GONE);
+        // The small window with a video stays off it, on phones that can do that
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) for (int id : new int[]{R.id.nav, R.id.choose_bar}) {
+            View bar = findViewById(id);
+            if (bar != null) bar.setPreferKeepClear(true);
+        }
+        button(R.id.nav_settings, () -> new Intent(this, SettingsActivity.class));
+        button(R.id.nav_network, () -> NetworkActivity.at(this, null, null));
+        button(R.id.nav_playlists, () -> new Intent(this, PlaylistsActivity.class));
+        button(R.id.nav_library, () -> VideosActivity.all(this));
+        button(R.id.nav_open, () -> VideosActivity.at(this, Choices.folder(this)));
+    }
+
+    private void button(int id, Supplier<Intent> to) {
+        View b = findViewById(id);
+        b.setSelected(id == place());
+        b.setOnClickListener(v -> {
+            if (id == R.id.nav_open && Choices.on(this, Choices.PHONES_PICKER)) pick();
+            else if (id != place()) go(to.get());
+            else if (first() != null) go(first());
+            else toTop();
+        });
+    }
+
+    /** To another place. The start page is right behind it, however many pages there were: "back" always leads there */
+    void go(Intent to) {
+        startActivities(new Intent[]{new Intent(this, StartActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP), to},
+                        ActivityOptions.makeCustomAnimation(this, 0, 0).toBundle());
+    }
+
+    /** Whoever taps the button of the page they're on */
+    private void toTop() {
+        View list = findViewById(R.id.videos);
+        if (list == null) list = findViewById(R.id.playlists);
+        if (list instanceof ListView) ((ListView) list).setSelection(0);
+        View scrolls = findViewById(R.id.scroll);
+        if (scrolls != null) scrolls.scrollTo(0, 0);
+    }
+
+    /** Previews have round corners */
+    static void round(View picture) {
+        ((View) picture.getParent()).setClipToOutline(true);
     }
 
     /** The way back and the title, for pages that don't have more than that up there */
@@ -144,7 +218,7 @@ abstract class Page extends Speaks {
         View bar = findViewById(R.id.queue_bar);
         if (bar == null) return;
         Queue q = Queue.of(this);
-        Entry e = q.waits() ? q.current() : null;
+        Entry e = q.waits() && choosing == null ? q.current() : null;
         bar.setVisibility(e == null ? View.GONE : View.VISIBLE);
         if (e == null) return;
         ((TextView) findViewById(R.id.queue_count)).setText(getString(R.string.queue_count, q.at() + 1, q.size()));
@@ -190,6 +264,14 @@ abstract class Page extends Speaks {
             Queue.of(this).add(Collections.singletonList(e));
             return true;
         });
+        forPlaylist(m, e);
+    }
+
+    void forPlaylist(Menu m, Entry e) {
+        m.add(R.string.playlist_add).setOnMenuItemClickListener(i -> {
+            toPlaylist(Collections.singletonList(e));
+            return true;
+        });
     }
 
     interface All {
@@ -210,6 +292,37 @@ abstract class Page extends Speaks {
             });
             return true;
         });
+        m.add(R.string.playlist_add).setOnMenuItemClickListener(i -> {
+            find(all, this::toPlaylist);
+            return true;
+        });
+    }
+
+    /** One that's there already, or a new one */
+    void toPlaylist(List<Entry> these) {
+        if (these.isEmpty()) {
+            Toast.makeText(this, R.string.folder_none, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Context app = getApplicationContext();
+        Playlists.later(() -> {
+            List<Playlists.Saved> all = Playlists.all(app);
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                Runnable another = () -> askName(R.string.playlist_create, null, null, called -> Playlists.create(this, called, these, f ->
+                        Toast.makeText(app, f == null ? getString(R.string.backup_failed) : getString(R.string.playlist_added, called), Toast.LENGTH_LONG).show()));
+                if (all.isEmpty()) {
+                    another.run();
+                    return;
+                }
+                String[] names = new String[all.size()];
+                for (int n = 0; n < names.length; n++) names[n] = all.get(n).name;
+                new AlertDialog.Builder(this).setTitle(R.string.playlist_add).setItems(names, (d, which) -> Playlists.add(this, all.get(which).file, these, fresh ->
+                                Toast.makeText(app, fresh < 0 ? getString(R.string.backup_failed)
+                                        : getString(fresh == 0 ? R.string.playlist_already : R.string.playlist_added, names[which]), Toast.LENGTH_LONG).show()))
+                        .setNeutralButton(R.string.playlist_create, (d, which) -> another.run()).setNegativeButton(R.string.cancel, null).show();
+            });
+        });
     }
 
     /** What can be played of a playlist. Not on the main thread */
@@ -222,7 +335,23 @@ abstract class Page extends Speaks {
         }
     }
 
-    private void find(All all, Consumer<List<Entry>> then) {
+    /** While videos are chosen for a playlist: everything in a folder at once */
+    void forChoosing(Menu m, All all) {
+        m.add(R.string.tick_all).setOnMenuItemClickListener(i -> {
+            find(all, these -> {
+                if (these.isEmpty()) Toast.makeText(this, R.string.folder_none, Toast.LENGTH_SHORT).show();
+                else if (choosing != null) choosing.add(these);
+            });
+            return true;
+        });
+    }
+
+    /** The next page is about the same as this one */
+    Intent choosing(Intent next) {
+        return choosing == null ? next : choosing.on(next);
+    }
+
+    void find(All all, Consumer<List<Entry>> then) {
         new Thread(() -> {
             List<Entry> these = all.of();
             runOnUiThread(() -> {
@@ -231,8 +360,15 @@ abstract class Page extends Speaks {
         }, "all").start();
     }
 
-    /** For the menu of a playlist that was made in Kinopen */
-    void ownPlaylist(Menu m, File file, String called, Runnable gone) {
+    /** For the menu of a playlist that was made in Kinopen. Now: where it is after that, or null if it's gone */
+    void ownPlaylist(Menu m, File file, String called, Consumer<File> now) {
+        m.add(R.string.playlist_rename).setOnMenuItemClickListener(i -> {
+            askName(R.string.playlist_rename, called, file, name -> Playlists.rename(this, file, name, to -> {
+                if (to == null) Toast.makeText(this, R.string.backup_failed, Toast.LENGTH_LONG).show();
+                else now.accept(to);
+            }));
+            return true;
+        });
         m.add(R.string.playlist_save_file).setOnMenuItemClickListener(i -> {
             toSave = file.getPath();
             try {
@@ -245,17 +381,20 @@ abstract class Page extends Speaks {
         });
         m.add(R.string.network_remove).setOnMenuItemClickListener(i -> {
             new AlertDialog.Builder(this).setTitle(getString(R.string.network_remove_title, called)).setMessage(R.string.playlist_remove_about)
-                    .setPositiveButton(R.string.network_remove, (d, which) -> {
-                        if (!file.delete()) Toast.makeText(this, R.string.backup_failed, Toast.LENGTH_LONG).show();
-                        gone.run();
-                    }).setNegativeButton(R.string.cancel, null).show();
+                    .setPositiveButton(R.string.network_remove, (d, which) -> Playlists.later(() -> {
+                        boolean gone = file.delete();
+                        runOnUiThread(() -> {
+                            if (gone) now.accept(null);
+                            else Toast.makeText(this, R.string.backup_failed, Toast.LENGTH_LONG).show();
+                        });
+                    })).setNegativeButton(R.string.cancel, null).show();
             return true;
         });
     }
 
     private void saveList(Uri to, File from) {
         Context app = getApplicationContext();
-        new Thread(() -> {
+        Playlists.later(() -> {
             boolean good = false;
             try (OutputStream out = app.getContentResolver().openOutputStream(to, "wt")) {
                 if (out != null) out.write(Playlists.read(from));
@@ -265,54 +404,46 @@ abstract class Page extends Speaks {
             }
             int says = good ? R.string.backup_saved : R.string.backup_failed;
             runOnUiThread(() -> Toast.makeText(this, says, Toast.LENGTH_LONG).show());
-        }, "save").start();
+        });
     }
 
     /** The queue as a playlist, with a name */
     void saveQueue() {
         Queue q = Queue.of(this);
+        askName(R.string.queue_save, q.name(), null, called -> Playlists.create(this, called, q.all(), f -> {
+            if (f != null) q.called(called);
+            Toast.makeText(this, f != null ? R.string.backup_saved : R.string.backup_failed, Toast.LENGTH_LONG).show();
+        }));
+    }
+
+    /** For a playlist. Of: the one that's called like that now, so it isn't in the way of itself */
+    void askName(int title, @Nullable String now, @Nullable File of, Consumer<String> then) {
         EditText name = new EditText(this);
         name.setId(R.id.playlist_name);
         name.setHint(R.string.playlist_name);
         name.setSingleLine();
         name.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
-        name.setText(q.name());
+        name.setText(now);
         name.setSelection(name.length());
         FrameLayout around = new FrameLayout(this);
         int side = Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 24, getResources().getDisplayMetrics()));
         around.setPadding(side, side / 3, side, 0);
         around.addView(name);
-        AlertDialog d = new AlertDialog.Builder(this).setTitle(R.string.queue_save).setView(around).setPositiveButton(R.string.save, null)
+        AlertDialog d = new AlertDialog.Builder(this).setTitle(title).setView(around).setPositiveButton(R.string.save, null)
                 .setNegativeButton(R.string.cancel, null).create();
+        // Whoever is asked for a name wants to type it
+        if (d.getWindow() != null) d.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
         d.show();
         d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             String called = name.getText().toString().trim();
             if (called.isEmpty()) return;
             d.dismiss();
-            if (!Playlists.has(this, called)) saveQueue(called);
+            if (called.equals(now) && of != null) return;
+            if (!Playlists.has(this, called)) then.accept(called);
             else new AlertDialog.Builder(this).setTitle(getString(R.string.playlist_replace, called))
-                    .setPositiveButton(R.string.queue_replace, (x, which) -> saveQueue(called)).setNegativeButton(R.string.cancel, null).show();
+                    .setPositiveButton(R.string.queue_replace, (x, which) -> then.accept(called)).setNegativeButton(R.string.cancel, null).show();
         });
         name.requestFocus();
-    }
-
-    private void saveQueue(String called) {
-        Context app = getApplicationContext();
-        List<Entry> all = Queue.of(this).all();
-        new Thread(() -> {
-            boolean good = true;
-            try {
-                Playlists.save(app, called, all);
-            } catch (IOException | RuntimeException e) {
-                Log.w("Kinopen", "The queue isn't saved: " + e);
-                good = false;
-            }
-            boolean saved = good;
-            runOnUiThread(() -> {
-                if (saved) Queue.of(this).called(called);
-                Toast.makeText(this, saved ? R.string.backup_saved : R.string.backup_failed, Toast.LENGTH_LONG).show();
-            });
-        }, "save").start();
     }
 
     private static boolean askedForMusic;
@@ -367,7 +498,12 @@ abstract class Page extends Speaks {
         AlertDialog.Builder question = new AlertDialog.Builder(this)
                 .setTitle(again ? R.string.search_again_title : R.string.search_title)
                 .setMessage(getString(again ? R.string.search_again_about : R.string.search_about) + "\n\n" + getString(R.string.search_where, Words.where(this, l)))
-                .setPositiveButton(R.string.search, (d, which) -> l.search())
+                .setPositiveButton(R.string.search, (d, which) -> {
+                    // From now on there's one
+                    Choices.set(this, Choices.LIBRARY, true);
+                    l.open();
+                    l.search();
+                })
                 .setNegativeButton(R.string.cancel, (d, which) -> d.cancel())
                 .setOnCancelListener(d -> {
                     if (not != null) not.run();

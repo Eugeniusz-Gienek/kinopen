@@ -2,7 +2,7 @@
 <resources>
     <string name="open_video">Video aç</string>
     <string name="continue_watching">Son izlenenler</string>
-    <string name="nothing_yet">Bu düğmeyle açtığın videolar burada görünür, böylece kaldığın yerden devam edebilirsin. Bir dosya yöneticisindeki “Birlikte aç” da çalışır.</string>
+    <string name="nothing_yet">İzlediğin videolar burada görünür, böylece kaldığın yerden devam edebilirsin. Bir dosya yöneticisindeki “Birlikte aç” da çalışır.</string>
     <string name="show_more">%d tane daha göster</string>
     <string name="show_fewer">Daha az göster</string>
     <string name="watched_of">%1$s / %2$s</string>
@@ -10,9 +10,15 @@
     <string name="panel_4k">Bu telefonun 4K ekran modu var. Kinopen bunu, normal modun gösterebildiğinden daha ayrıntılı videolar için kullanır.</string>
     <string name="no_picker">Bu telefonda dosya seçmek için bir uygulama yok. Bunun yerine bir dosya yöneticisinde “Birlikte aç” seçeneğini kullan.</string>
     <string name="version">Sürüm %s</string>
+    <string name="nav_open">Aç</string>
+    <string name="library">Kitaplık</string>
+    <string name="nav_playlists">Listeler</string>
+    <string name="nav_network">Ağ</string>
+    <plurals name="files">
+        <item quantity="one">%d dosya</item>
+        <item quantity="other">%d dosya</item>
+    </plurals>
     <string name="videos">Videolar</string>
-    <string name="all_videos">Tüm videolar</string>
-    <string name="all_videos_count">Tüm videolar · %s</string>
     <string name="storages">Bu telefonda</string>
     <string name="up_to">Yukarı: “%s”</string>
     <string name="more">Sıralama ve diğerleri</string>
@@ -184,13 +190,25 @@
     <string name="save">Kaydet</string>
     <string name="playlist">Oynatma listesi</string>
     <string name="playlists">Oynatma listeleri</string>
-    <string name="playlists_none">Henüz oynatma listesi yok. Sırayı doldur: bir videoya uzun basıp “Sıraya ekle” seçeneğini seç. Sonra oynatma listesi olarak kaydet.</string>
+    <string name="playlists_none">Henüz oynatma listesi yok. Burada bir tane oluştur veya bir videoya uzun basıp “Oynatma listesine ekle” seçeneğini seç.</string>
     <string name="playlist_open_file">Liste dosyası aç (M3U)…</string>
     <string name="playlist_save_file">Dosya olarak kaydet (M3U)</string>
     <string name="playlist_name">Ad</string>
     <string name="playlist_replace">“%s” zaten var. Değiştirilsin mi?</string>
     <string name="playlist_remove_about">İçindeki videolara hiçbir şey olmaz.</string>
     <string name="playlist_empty">Bu oynatma listesi boş.</string>
+    <string name="playlist_own_empty">Bu oynatma listesinde henüz bir şey yok. “Video ekle” düğmesine dokun ve istediklerini işaretle.</string>
+    <string name="playlist_create">Oynatma listesi oluştur</string>
+    <string name="playlist_add_videos">Video ekle</string>
+    <string name="playlist_from_phone">Bu telefondaki klasörler</string>
+    <string name="playlist_add">Oynatma listesine ekle</string>
+    <string name="playlist_added">“%s” listesine eklendi</string>
+    <string name="playlist_already">Zaten “%s” listesinde</string>
+    <string name="playlist_rename">Yeniden adlandır</string>
+    <string name="playlist_removed">Kaldırıldı: %s</string>
+    <string name="undo">Geri al</string>
+    <string name="done">Bitti</string>
+    <string name="tick_all">Tümünü işaretle</string>
     <string name="playlist_bad">Bu bir oynatma listesi değil ya da okunamıyor.</string>
     <string name="entry_missing">Orada yok</string>
     <string name="entry_elsewhere">Kinopen\'in gitmediği bir adres</string>
@@ -233,7 +251,6 @@
     <string name="letters_about">Ada göre sıralanmış uzun listelerin yanında</string>
     <string name="phones_picker">Telefonun dosya seçicisini kullan</string>
     <string name="phones_picker_about">Kinopen\'inkinin yerine. Bir dosyanın ne tür video olduğunu gösteremez</string>
-    <string name="library">Tüm videoların listesi</string>
     <string name="library_about">Telefonu ya da yalnızca seçtiğin klasörleri bir kez arar, bu biraz sürer. Yeni videolar ancak yeniden aradığında listeye girer</string>
     <string name="search_again">Yeniden ara</string>
     <string name="where">Aranacak klasörler</string>

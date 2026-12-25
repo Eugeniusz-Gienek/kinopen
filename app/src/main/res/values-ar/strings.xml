@@ -2,7 +2,7 @@
 <resources>
     <string name="open_video">فتح فيديو</string>
     <string name="continue_watching">شوهد مؤخرًا</string>
-    <string name="nothing_yet">تظهر هنا الفيديوهات التي تفتحها بهذا الزر، لتتابع من حيث توقفت. وتعمل أيضًا «الفتح باستخدام» في مدير الملفات.</string>
+    <string name="nothing_yet">تظهر هنا الفيديوهات التي شاهدتها، لتتابع من حيث توقفت. وتعمل أيضًا «الفتح باستخدام» في مدير الملفات.</string>
     <string name="show_more">عرض %d أخرى</string>
     <string name="show_fewer">عرض أقل</string>
     <string name="watched_of">%1$s من %2$s</string>
@@ -10,9 +10,19 @@
     <string name="panel_4k">في هذا الهاتف وضع شاشة 4K. يستخدمه Kinopen للفيديوهات التي فيها تفاصيل أكثر مما يعرضه الوضع العادي.</string>
     <string name="no_picker">لا يوجد في هذا الهاتف تطبيق لاختيار الملفات. استخدم «الفتح باستخدام» في مدير الملفات.</string>
     <string name="version">الإصدار %s</string>
+    <string name="nav_open">فتح</string>
+    <string name="library">المكتبة</string>
+    <string name="nav_playlists">القوائم</string>
+    <string name="nav_network">الشبكة</string>
+    <plurals name="files">
+        <item quantity="zero">لا ملفات</item>
+        <item quantity="one">ملف واحد</item>
+        <item quantity="two">ملفان</item>
+        <item quantity="few">%d ملفات</item>
+        <item quantity="many">%d ملفًا</item>
+        <item quantity="other">%d ملف</item>
+    </plurals>
     <string name="videos">الفيديوهات</string>
-    <string name="all_videos">كل الفيديوهات</string>
-    <string name="all_videos_count">كل الفيديوهات · %s</string>
     <string name="storages">على هذا الهاتف</string>
     <string name="up_to">إلى الأعلى: «%s»</string>
     <string name="more">الترتيب والمزيد</string>
@@ -192,13 +202,25 @@
     <string name="save">حفظ</string>
     <string name="playlist">قائمة تشغيل</string>
     <string name="playlists">قوائم التشغيل</string>
-    <string name="playlists_none">لا قوائم تشغيل بعد. املأ قائمة الانتظار: اضغط مطولًا على فيديو واختر «إضافة إلى قائمة الانتظار». ثم احفظها كقائمة تشغيل.</string>
+    <string name="playlists_none">لا قوائم تشغيل بعد. أنشئ قائمة هنا، أو اضغط مطولًا على فيديو واختر «إضافة إلى قائمة تشغيل».</string>
     <string name="playlist_open_file">فتح ملف قائمة تشغيل (M3U)…</string>
     <string name="playlist_save_file">حفظ كملف (M3U)</string>
     <string name="playlist_name">الاسم</string>
     <string name="playlist_replace">«%s» موجودة بالفعل. هل تريد استبدالها؟</string>
     <string name="playlist_remove_about">لا يحدث شيء للفيديوهات التي فيها.</string>
     <string name="playlist_empty">لا شيء في قائمة التشغيل هذه.</string>
+    <string name="playlist_own_empty">لا شيء في قائمة التشغيل هذه بعد. اضغط «إضافة فيديوهات» وحدد ما تريده.</string>
+    <string name="playlist_create">إنشاء قائمة تشغيل</string>
+    <string name="playlist_add_videos">إضافة فيديوهات</string>
+    <string name="playlist_from_phone">مجلدات هذا الهاتف</string>
+    <string name="playlist_add">إضافة إلى قائمة تشغيل</string>
+    <string name="playlist_added">أُضيف إلى «%s»</string>
+    <string name="playlist_already">موجود بالفعل في «%s»</string>
+    <string name="playlist_rename">إعادة تسمية</string>
+    <string name="playlist_removed">تمت الإزالة: %s</string>
+    <string name="undo">تراجع</string>
+    <string name="done">تم</string>
+    <string name="tick_all">تحديد الكل</string>
     <string name="playlist_bad">هذه ليست قائمة تشغيل، أو لا يمكن قراءتها.</string>
     <string name="entry_missing">غير موجود</string>
     <string name="entry_elsewhere">عنوان لا يذهب Kinopen إليه</string>
@@ -241,7 +263,6 @@
     <string name="letters_about">بجانب القوائم الطويلة المرتبة حسب الاسم</string>
     <string name="phones_picker">استخدام منتقي الملفات في الهاتف</string>
     <string name="phones_picker_about">بدلًا من منتقي Kinopen. ولا يمكنه إظهار نوع الفيديو في الملف</string>
-    <string name="library">قائمة كل الفيديوهات</string>
     <string name="library_about">يبحث مرة في الهاتف، أو في المجلدات التي تختارها فقط، ويستغرق ذلك بعض الوقت. لا تدخل الفيديوهات الجديدة القائمة إلا عند البحث من جديد</string>
     <string name="search_again">البحث من جديد</string>
     <string name="where">المجلدات التي يُبحث فيها</string>

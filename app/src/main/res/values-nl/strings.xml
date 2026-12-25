@@ -2,7 +2,7 @@
 <resources>
     <string name="open_video">Video openen</string>
     <string name="continue_watching">Laatst bekeken</string>
-    <string name="nothing_yet">Video\'s die je met deze knop opent, verschijnen hier, zodat je verder kunt waar je gebleven was. ‘Openen met’ in een bestandsbeheerder werkt ook.</string>
+    <string name="nothing_yet">Video\'s die je hebt bekeken, verschijnen hier, zodat je verder kunt waar je gebleven was. ‘Openen met’ in een bestandsbeheerder werkt ook.</string>
     <string name="show_more">Nog %d tonen</string>
     <string name="show_fewer">Minder tonen</string>
     <string name="watched_of">%1$s van %2$s</string>
@@ -10,9 +10,15 @@
     <string name="panel_4k">Deze telefoon heeft een 4K-schermstand. Kinopen gebruikt die voor video\'s met meer detail dan de normale stand kan tonen.</string>
     <string name="no_picker">Er is geen app op deze telefoon om bestanden te kiezen. Gebruik ‘Openen met’ in een bestandsbeheerder.</string>
     <string name="version">Versie %s</string>
+    <string name="nav_open">Openen</string>
+    <string name="library">Bibliotheek</string>
+    <string name="nav_playlists">Playlists</string>
+    <string name="nav_network">Netwerk</string>
+    <plurals name="files">
+        <item quantity="one">%d bestand</item>
+        <item quantity="other">%d bestanden</item>
+    </plurals>
     <string name="videos">Video\'s</string>
-    <string name="all_videos">Alle video\'s</string>
-    <string name="all_videos_count">Alle video\'s · %s</string>
     <string name="storages">Op deze telefoon</string>
     <string name="up_to">Omhoog naar ‘%s’</string>
     <string name="more">Volgorde en meer</string>
@@ -184,13 +190,25 @@
     <string name="save">Opslaan</string>
     <string name="playlist">Playlist</string>
     <string name="playlists">Playlists</string>
-    <string name="playlists_none">Nog geen playlists. Vul de wachtrij: houd een video ingedrukt en kies ‘Aan de wachtrij toevoegen’. Sla die dan op als playlist.</string>
+    <string name="playlists_none">Nog geen playlists. Maak er hier een, of houd een video ingedrukt en kies ‘Aan een playlist toevoegen’.</string>
     <string name="playlist_open_file">Playlistbestand openen (M3U)…</string>
     <string name="playlist_save_file">Als bestand opslaan (M3U)</string>
     <string name="playlist_name">Naam</string>
     <string name="playlist_replace">‘%s’ bestaat al. Vervangen?</string>
     <string name="playlist_remove_about">Met de video\'s erin gebeurt niets.</string>
     <string name="playlist_empty">Er staat niets in deze playlist.</string>
+    <string name="playlist_own_empty">Er staat nog niets in deze playlist. Tik op ‘Video\'s toevoegen’ en vink aan wat je wilt.</string>
+    <string name="playlist_create">Playlist maken</string>
+    <string name="playlist_add_videos">Video\'s toevoegen</string>
+    <string name="playlist_from_phone">Mappen op deze telefoon</string>
+    <string name="playlist_add">Aan een playlist toevoegen</string>
+    <string name="playlist_added">Toegevoegd aan ‘%s’</string>
+    <string name="playlist_already">Staat al in ‘%s’</string>
+    <string name="playlist_rename">Naam wijzigen</string>
+    <string name="playlist_removed">Verwijderd: %s</string>
+    <string name="undo">Ongedaan maken</string>
+    <string name="done">Klaar</string>
+    <string name="tick_all">Alles aanvinken</string>
     <string name="playlist_bad">Dit is geen playlist, of hij is niet te lezen.</string>
     <string name="entry_missing">Niet gevonden</string>
     <string name="entry_elsewhere">Een adres waar Kinopen niet heen gaat</string>
@@ -233,7 +251,6 @@
     <string name="letters_about">Naast lange lijsten die op naam zijn gesorteerd</string>
     <string name="phones_picker">Bestandskiezer van de telefoon gebruiken</string>
     <string name="phones_picker_about">In plaats van die van Kinopen. Hij kan niet tonen wat voor video een bestand is</string>
-    <string name="library">Lijst van alle video\'s</string>
     <string name="library_about">Doorzoekt één keer de telefoon, of alleen de mappen die je kiest, en dat duurt even. Nieuwe video\'s komen pas in de lijst als je opnieuw zoekt</string>
     <string name="search_again">Opnieuw zoeken</string>
     <string name="where">Mappen om te doorzoeken</string>
