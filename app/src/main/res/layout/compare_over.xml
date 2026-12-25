@@ -14,8 +14,8 @@
     <ImageButton
         android:id="@+id/compare_close"
         style="@style/BarButton"
-        android:contentDescription="@string/close"
-        android:src="@drawable/ic_close" />
+        android:contentDescription="@string/back"
+        android:src="@drawable/ic_back" />
 
     <LinearLayout
         android:layout_width="0dp"

@@ -52,6 +52,20 @@
                 android:src="@drawable/ic_close" />
         </LinearLayout>
 
+        <!-- With a queue there's one before and one after it -->
+        <ImageButton
+            android:id="@+id/previous"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_gravity="center"
+            android:layout_marginEnd="92dp"
+            android:background="@drawable/round_button"
+            android:contentDescription="@string/previous"
+            android:padding="14dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_previous"
+            android:visibility="gone" />
+
         <ImageButton
             android:id="@+id/play"
             android:layout_width="76dp"
@@ -62,6 +76,19 @@
             android:padding="16dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_play_arrow" />
+
+        <ImageButton
+            android:id="@+id/next"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_gravity="center"
+            android:layout_marginStart="92dp"
+            android:background="@drawable/round_button"
+            android:contentDescription="@string/next"
+            android:padding="14dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_next"
+            android:visibility="gone" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -87,7 +114,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:autoSizeMaxTextSize="14sp"
-                    android:autoSizeMinTextSize="9sp"
+                    android:autoSizeMinTextSize="8sp"
                     android:autoSizeTextType="uniform"
                     android:maxLines="1"
                     android:paddingStart="16dp"
@@ -120,6 +147,13 @@
                     style="@style/BarButton"
                     android:contentDescription="@string/turn_video"
                     android:src="@drawable/ic_turn" />
+
+                <ImageButton
+                    android:id="@+id/queue"
+                    style="@style/BarButton"
+                    android:contentDescription="@string/queue"
+                    android:src="@drawable/ic_queue"
+                    android:visibility="gone" />
 
                 <ImageButton
                     android:id="@+id/settings"
@@ -297,6 +331,12 @@
                 android:text="@string/try_again" />
 
             <TextView
+                android:id="@+id/problem_next"
+                style="@style/TextAction"
+                android:text="@string/next"
+                android:visibility="gone" />
+
+            <TextView
                 android:id="@+id/problem_copy"
                 style="@style/TextAction"
                 android:text="@string/report_copy" />
@@ -345,11 +385,45 @@
                 android:textStyle="bold" />
 
             <ImageButton
+                android:id="@+id/shuffle"
+                style="@style/BarButton"
+                android:contentDescription="@string/queue_shuffle"
+                android:src="@drawable/ic_shuffle"
+                android:visibility="gone" />
+
+            <ImageButton
+                android:id="@+id/repeat"
+                style="@style/BarButton"
+                android:contentDescription="@string/queue_repeat"
+                android:src="@drawable/ic_repeat"
+                android:visibility="gone" />
+
+            <ImageButton
                 android:id="@+id/sheet_close"
                 style="@style/BarButton"
                 android:contentDescription="@string/close"
                 android:src="@drawable/ic_close" />
         </LinearLayout>
+
+        <TextView
+            android:id="@+id/sheet_hint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="8dp"
+            android:text="@string/queue_hint"
+            android:textColor="@color/text_dim"
+            android:textSize="13sp"
+            android:visibility="gone" />
+
+        <!-- For the queue, which can be long -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/sheet_entries"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:scrollbars="vertical"
+            android:visibility="gone" />
 
         <ScrollView
             android:layout_width="match_parent"

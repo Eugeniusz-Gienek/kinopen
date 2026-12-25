@@ -56,6 +56,7 @@ public class PhoneActivity extends Page {
         super.onCreate(state);
         setContentView(R.layout.activity_phone);
         keepClear(findViewById(R.id.page));
+        head(R.string.phone);
 
         screen();
         Handler main = new Handler(Looper.getMainLooper());

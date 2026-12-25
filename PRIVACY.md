@@ -5,6 +5,7 @@ Kinopen plays videos that are on your phone. It doesn't collect anything about y
 ## What stays on the phone
 
 - The videos you played last and where you stopped, so you can go on from there. You can remove them from the list.
+- The queue, with the place where you left it, and the playlists you save in Kinopen. The queue is there until it has been played to the end or you clear it, a playlist until you remove it.
 - Sound delays you set, with the names of the headphones or speakers they're for.
 - A few settings.
 - Whether a video you played has black bars, so Kinopen doesn't have to look again. That's kept under a number made from the video's name, length and size, not under the name itself.
@@ -15,7 +16,7 @@ None of it goes into Android's cloud backup.
 
 ## The settings in a file
 
-You can save the settings to a file, and bring them back from there. With the add-on, the servers go into it, too, with their passwords and keys. The file is encrypted with a password you choose, and it goes where you put it and nowhere else. What you've watched isn't in it.
+You can save the settings to a file, and bring them back from there. With the add-on, the servers go into it, too, with their passwords and keys. The file is encrypted with a password you choose, and it goes where you put it and nowhere else. The queue and your playlists are in it, too. The list of what you've watched isn't.
 
 ## The report
 
@@ -26,6 +27,8 @@ The page "What this phone can do" shows your phone's name, model and chips, and 
 ## Permissions
 
 - Foreground service and wake lock: playing on in a small window, and with the screen locked if you switch that on.
+
+- Music: only if you want playlists on the phone. Android counts them as music, so Kinopen can't see them without it. It's asked for when you tap the line or the menu entry about that, and otherwise not at all.
 
 - Videos: only for Kinopen's own list of them. It's asked for when you open that list for the first time. From Android 14 on you can also pick some of them only. If you say no, you can still open videos with the phone's file picker or from a file manager, and Kinopen sees only those.
 

@@ -314,6 +314,7 @@ final class Library {
             List<Folders.Item> videos = new ArrayList<>();
             boolean wanted = in.has(folder.getPath());
             for (Folders.Item i : Folders.within(folder, roots.contains(folder))) {
+                if (i.list) continue;
                 if (!i.folder) {
                     if (wanted && i.size > 0) videos.add(i);
                 } else if (in.enters(i.file.getPath())) folders.add(i.file);

@@ -39,6 +39,21 @@ final class Access {
                && has(context, Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED) ? SOME : NONE;
     }
 
+    /** The phone's music, and its playlists: Android counts them as the same */
+    static boolean music(Context context) {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU ? has(context, Manifest.permission.READ_MEDIA_AUDIO) : now(context) != NONE;
+    }
+
+    static void askMusic(Activity from, int request) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) from.requestPermissions(new String[]{Manifest.permission.READ_MEDIA_AUDIO}, request);
+        else ask(from, request);
+    }
+
+    static boolean musicOnlyInSettings(Activity from) {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU ? !from.shouldShowRequestPermissionRationale(Manifest.permission.READ_MEDIA_AUDIO)
+                                                                      : onlyInSettings(from);
+    }
+
     private static boolean has(Context context, String permission) {
         return context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED;
     }

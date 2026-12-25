@@ -76,7 +76,7 @@ public class ServerActivity extends Page {
         server = Servers.one(this, getIntent().getStringExtra(Contract.SERVER));
         fresh = server == null;
         if (fresh) server = new Server();
-        ((TextView) findViewById(R.id.title)).setText(fresh ? R.string.add_server : R.string.change_server);
+        ((TextView) findViewById(R.id.head_title)).setText(fresh ? R.string.add_server : R.string.change_server);
         if (state == null) {
             kind.check(Server.SMB.equals(server.kind) ? R.id.kind_smb : Server.NFS.equals(server.kind) ? R.id.kind_nfs : Server.DAV.equals(server.kind) ? R.id.kind_dav : R.id.kind_sftp);
             address.setText(server.address);

@@ -19,6 +19,7 @@ Some phones have a 4K screen but run it in a lower mode to save power, and most 
 - **Pictures on time**: where the phone tells when a picture really was on the screen, late ones are sent earlier
 - **Plays from your own server or network drive** (SFTP, SMB, NFS, WebDAV) with a small add-on, see below
 - **Watches the temperature**: shown next to the buttons, or all the time if you pin it, with a hint when the phone gets warm and an alert when it gets too hot. From how many degrees on is up to you
+- **A queue and playlists**: "Play all" for a folder, or a long press on a video for "Play next" and "Add to the queue". You can put it in another order while it plays, shuffle it and save it. It waits where you left it, and tapping a single video never replaces it. M3U files open from the phone and from servers. If there's music in them it plays, too, with its cover, or you switch that off
 - **Letters next to long lists**, so you get from A to Z with one finger. And it can ask before it plays something, if you often hit the wrong video
 - Double tap to jump, hold for double speed, drag down for a small window
 - Turns with the phone if you want it to, or with a button

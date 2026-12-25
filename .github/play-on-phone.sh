@@ -13,6 +13,8 @@ app=io.github.eugeniusz_gienek.kinopen
 for in in "Movies/Clips" "Movies/Clips/Odd ones"; do adb shell mkdir -p "'/sdcard/$in'"; done
 for clip in wide.mp4 dts.mkv broken.mp4; do adb push app/src/androidTest/assets/$clip "/sdcard/Movies/Clips/$clip" > /dev/null; done
 for clip in 444.mp4 422-10.mkv pcm.mp4; do adb push app/src/androidTest/assets/$clip "/sdcard/Movies/Clips/Odd ones/$clip" > /dev/null; done
+adb push app/src/androidTest/assets/song.mp3 /sdcard/Movies/Clips/song.mp3 > /dev/null
+printf '#EXTM3U\nwide.mp4\nsong.mp3\n#EXTINF:5,From the folder below\nOdd ones/444.mp4\n' > /tmp/list.m3u8; adb push /tmp/list.m3u8 /sdcard/Movies/Clips/list.m3u8 > /dev/null
 # "... isn't responding" from the start of the phone: wait, please
 for try in 1 2 3 4 5 6; do
     sleep 5

@@ -54,7 +54,7 @@ import java.util.Locale;
 final class BackupDialogs {
     /** What the page gets back from the phone's file picker */
     static final int SAVE = 20, LOAD = 21;
-    private static final int LEAST = 8, MOST_BYTES = 4 << 20;
+    private static final int LEAST = 8, MOST_BYTES = 64 << 20;
 
     private final Activity page;
     private final Runnable changed;

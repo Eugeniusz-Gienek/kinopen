@@ -40,6 +40,10 @@ public class StartActivity extends Page {
         super.onCreate(state);
         setContentView(R.layout.activity_start);
         keepClear(findViewById(R.id.page));
+        ((TextView) findViewById(R.id.head_title)).setText(R.string.app_name);
+        findViewById(R.id.back).setOnClickListener(v -> finish());
+        // Started by itself there's nothing to go back to
+        findViewById(R.id.back).setVisibility(getIntent().hasCategory(Intent.CATEGORY_LAUNCHER) ? View.GONE : View.VISIBLE);
         findViewById(R.id.add).setOnClickListener(v -> startActivity(new Intent(this, ServerActivity.class)));
         findViewById(R.id.licences).setOnClickListener(v -> licences());
         ((TextView) findViewById(R.id.version)).setText(getString(R.string.version, BuildConfig.VERSION_NAME));

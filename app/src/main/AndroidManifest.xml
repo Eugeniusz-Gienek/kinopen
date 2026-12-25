@@ -10,6 +10,8 @@
     <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
     <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <!-- For playlists on the phone and the music in them. Only asked for when somebody wants that -->
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
     <!-- Videos from the network come from an add-on that only talks to Kinopen. The same is in there, so it doesn't matter
          which one comes first. Only apps with the same signature get it -->
     <permission
@@ -86,6 +88,18 @@
             android:name=".NetworkActivity"
             android:exported="false"
             android:label="@string/network" />
+
+        <activity
+            android:name=".PlaylistsActivity"
+            android:exported="false"
+            android:label="@string/playlists"
+            android:windowSoftInputMode="stateHidden" />
+
+        <activity
+            android:name=".PlaylistActivity"
+            android:exported="false"
+            android:label="@string/playlist"
+            android:windowSoftInputMode="stateHidden" />
 
         <activity
             android:name=".WhereActivity"

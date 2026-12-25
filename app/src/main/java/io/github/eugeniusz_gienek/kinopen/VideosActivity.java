@@ -20,6 +20,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.view.Gravity;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -48,7 +49,7 @@ import java.util.Locale;
 public class VideosActivity extends Page {
     private static final String FOLDER = "folder", ALL = "all", FROM_PARENT = "from_parent";
     private static final int ASK = 2;
-    private static final int ORDER = 1, PICKER = 2, WHERE = 3;
+    private static final int ORDER = 1, PICKER = 2, WHERE = 3, ASK_MUSIC = 3;
 
     static Intent at(Context from, @Nullable File folder) {
         return new Intent(from, VideosActivity.class).putExtra(FOLDER, folder == null ? null : folder.getPath());
@@ -89,6 +90,7 @@ public class VideosActivity extends Page {
         where.setVisibility(folder == null || Folders.isRoot(this, folder) ? View.GONE : View.VISIBLE);
         findViewById(R.id.back).setOnClickListener(v -> finish());
         findViewById(R.id.more).setOnClickListener(this::more);
+        findViewById(R.id.play_all).setOnClickListener(v -> queueUp(entries(), 0, null));
         findViewById(R.id.pick_instead).setOnClickListener(v -> pick());
 
         empty = findViewById(R.id.empty);
@@ -122,6 +124,7 @@ public class VideosActivity extends Page {
         ListView list = findViewById(R.id.videos);
         list.setAdapter(rows);
         list.setOnItemClickListener((l, v, at, id) -> open(at));
+        list.setOnItemLongClickListener((l, v, at, id) -> held(v, rows.getItem(at)));
         ((Letters) findViewById(R.id.letters)).on(list, findViewById(R.id.letter), null);
     }
 
@@ -164,6 +167,7 @@ public class VideosActivity extends Page {
     @Override
     public void onRequestPermissionsResult(int request, @NonNull String[] permissions, @NonNull int[] results) {
         super.onRequestPermissionsResult(request, permissions, results);
+        if (request == ASK_MUSIC && results.length > 0) musicAnswered();
         // An empty answer: it was interrupted
         if (request != ASK || results.length == 0) return;
         asked = true;
@@ -200,11 +204,49 @@ public class VideosActivity extends Page {
         now.sort(Folders.order(by == Folders.MOST_DETAIL && !all ? Folders.BY_NAME : by));
         shown = now;
         rows.notifyDataSetChanged();
-        letters(now.size(), n -> now.get(n).name, n -> now.get(n).folder, hasUp() ? 1 : 0, by == Folders.BY_NAME || by == Folders.MOST_DETAIL && !all);
+        letters(now.size(), n -> now.get(n).name, n -> !now.get(n).video(), hasUp() ? 1 : 0, by == Folders.BY_NAME || by == Folders.MOST_DETAIL && !all);
         boolean ready = all ? Library.of(this).loaded() && !Library.of(this).searching() : items != null;
         empty.setText(all ? R.string.nothing_found : R.string.folder_empty);
         empty.setVisibility(ready && now.isEmpty() ? View.VISIBLE : View.GONE);
         showStatus();
+        findViewById(R.id.play_all).setVisibility(entries().size() > 1 ? View.VISIBLE : View.GONE);
+    }
+
+    /** The videos as they're shown now, for the queue */
+    private List<Entry> entries() {
+        return entries(shown);
+    }
+
+    private static List<Entry> entries(List<Folders.Item> of) {
+        List<Entry> all = new ArrayList<>();
+        for (Folders.Item i : of) if (i.video()) all.add(Entry.of(i));
+        return all;
+    }
+
+    /** With a long press */
+    private boolean held(View row, @Nullable Folders.Item i) {
+        if (i == null) return false;
+        PopupMenu menu = new PopupMenu(this, row, Gravity.END);
+        Context app = getApplicationContext();
+        if (i.folder) forQueue(menu.getMenu(), i.name, () -> {
+            List<Folders.Item> in = Folders.within(i.file, Folders.isRoot(app, i.file));
+            int by = Choices.sort(app);
+            in.sort(Folders.order(by == Folders.MOST_DETAIL ? Folders.BY_NAME : by));
+            Folders.announce(app, in);
+            return entries(in);
+        });
+        else if (i.list) forQueue(menu.getMenu(), i.name, () -> all(app, i.uri()));
+        else {
+            forQueue(menu.getMenu(), Entry.of(i));
+            if (entries().size() > 1) menu.getMenu().add(R.string.play_from_here).setOnMenuItemClickListener(x -> {
+                List<Folders.Item> videos = new ArrayList<>();
+                for (Folders.Item o : shown) if (o.video()) videos.add(o);
+                queueUp(entries(videos), Math.max(0, videos.indexOf(i)), null);
+                return true;
+            });
+        }
+        menu.show();
+        return true;
     }
 
     private boolean matches(Folders.Item i, String[] words) {
@@ -235,6 +277,10 @@ public class VideosActivity extends Page {
         for (int n = 0; n < orders; n++) m.add(ORDER, n, n, names[n]);
         m.setGroupCheckable(ORDER, true, true);
         m.findItem(now < orders ? now : Folders.BY_NAME).setChecked(true);
+        if (!all && !Access.music(this)) m.add(R.string.show_playlists).setOnMenuItemClickListener(i -> {
+            askForMusic(ASK_MUSIC);
+            return true;
+        });
         if (all) m.add(WHERE, names.length, names.length, R.string.where_choose);
         m.add(PICKER, names.length + 1, names.length + 1, R.string.phones_picker_once);
         menu.setOnMenuItemClickListener((MenuItem i) -> {
@@ -267,6 +313,7 @@ public class VideosActivity extends Page {
         if (at >= shown.size()) return;
         Folders.Item i = shown.get(at);
         if (i.folder) startActivity(at(this, i.file).putExtra(FROM_PARENT, true));
+        else if (i.list) startActivity(PlaylistActivity.at(this, i.uri(), i.name));
         else if (i.file.canRead()) tapped(i.uri(), i.name, Words.facts(this, Facts.known(i.key()), i.size));
         else {
             Toast.makeText(this, R.string.gone, Toast.LENGTH_SHORT).show();
@@ -315,13 +362,13 @@ public class VideosActivity extends Page {
         @Override
         public int getItemViewType(int at) {
             Folders.Item i = getItem(at);
-            return i == null || i.folder ? 0 : 1;
+            return i == null || !i.video() ? 0 : 1;
         }
 
         @Override
         public View getView(int at, View old, ViewGroup in) {
             Folders.Item i = getItem(at);
-            boolean folder = i == null || i.folder;
+            boolean folder = i == null || !i.video();
             View row = old != null ? old : getLayoutInflater().inflate(folder ? R.layout.folder : R.layout.video, in, false);
             if (folder) folder(row, i);
             else video(row, i);
@@ -330,13 +377,13 @@ public class VideosActivity extends Page {
 
         private void folder(View row, @Nullable Folders.Item i) {
             TextView name = row.findViewById(R.id.item_name), count = row.findViewById(R.id.item_count);
-            ((android.widget.ImageView) row.findViewById(R.id.item_icon)).setImageResource(i == null ? R.drawable.ic_up : R.drawable.ic_folder);
+            ((android.widget.ImageView) row.findViewById(R.id.item_icon)).setImageResource(i == null ? R.drawable.ic_up : i.list ? R.drawable.ic_playlist : R.drawable.ic_folder);
             name.setText(i == null ? getString(R.string.up_to, upName()) : i.name);
             count.setVisibility(i == null ? View.GONE : View.VISIBLE);
-            count.setText(null);
+            count.setText(i != null && i.list ? getString(R.string.playlist) : null);
             row.setAlpha(1);
             row.setTag(i);
-            if (i != null) Folders.inside(VideosActivity.this, i.file, in -> {
+            if (i != null && i.folder) Folders.inside(VideosActivity.this, i.file, in -> {
                 // It may show another one by now
                 if (row.getTag() != i) return;
                 count.setText(Words.inside(VideosActivity.this, in));

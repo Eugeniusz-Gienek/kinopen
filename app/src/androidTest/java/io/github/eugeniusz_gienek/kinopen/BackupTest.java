@@ -83,6 +83,14 @@ public class BackupTest {
         SystemClock.sleep(300);
     }
 
+    private final java.util.List<Instrumentation.ActivityMonitor> waiting = new java.util.ArrayList<>();
+
+    /** Otherwise they'd catch what other tests start, too */
+    @org.junit.After
+    public void wantNoMore() {
+        waiting.forEach(on::removeMonitor);
+    }
+
     @Test
     public void goesToAFileAndComesBack() throws Exception {
         android.accessibilityservice.AccessibilityServiceInfo i = on.getUiAutomation().getServiceInfo();
@@ -94,11 +102,14 @@ public class BackupTest {
             IntentFilter f = new IntentFilter(action);
             f.addCategory(Intent.CATEGORY_OPENABLE);
             f.addDataType("*/*");
-            on.addMonitor(f, there, true);
+            waiting.add(on.addMonitor(f, there, true));
         }
         Choices.set(app, Choices.TURNS, true);
         app.getSharedPreferences("sound_delay", Context.MODE_PRIVATE).edit().putInt(HEADPHONES, 120).putInt("full_size", -15).commit();
         int servers = servers();
+        java.util.List<Entry> list = java.util.Arrays.asList(new Entry(Uri.parse("file:///a.mp4"), "a.mp4", "A, or b", 61_000), new Entry(Uri.parse("file:///b.mp3"), "b.mp3", null, 0));
+        Playlists.save(app, "In the backup", list);
+        on.runOnMainSync(() -> Queue.of(app).put(list, 1, "In the backup"));
 
         Activity settings = on.startActivitySync(new Intent(app, SettingsActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         SystemClock.sleep(1000);
@@ -125,6 +136,8 @@ public class BackupTest {
         // Everything's different afterwards
         Choices.set(app, Choices.TURNS, false);
         app.getSharedPreferences("sound_delay", Context.MODE_PRIVATE).edit().clear().putInt("bluetooth", 40).commit();
+        for (Playlists.Saved s : Playlists.all(app)) assertTrue(s.file.delete());
+        on.runOnMainSync(() -> Queue.of(app).clear());
         if (servers > 0) {
             String id;
             try (Cursor c = app.getContentResolver().query(Contract.servers(), null, null, null, null)) {
@@ -144,6 +157,15 @@ public class BackupTest {
         tap(R.string.go_on);
         find(servers > 0 ? app.getString(R.string.backup_loaded_servers, servers) : app.getString(R.string.backup_loaded_about));
         assertTrue(Choices.on(app, Choices.TURNS));
+        Playlists.Saved back = Playlists.all(app).get(0);
+        assertEquals("In the backup 2", back.name + " " + back.count);
+        assertTrue(back.file.delete());
+        on.runOnMainSync(() -> {
+            Queue q = Queue.of(app);
+            assertEquals("b.mp3 of 2", q.current().name + " of " + q.size());
+            assertEquals("A, or b", q.all().get(0).title);
+            q.clear();
+        });
         assertEquals(120, delay(HEADPHONES));
         assertEquals(-15, delay("full_size"));
         assertEquals(0, delay("bluetooth"));

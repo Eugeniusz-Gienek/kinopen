@@ -78,6 +78,18 @@ final class Recent {
         write(context, all);
     }
 
+    /** Only if it's there already: what's in a queue doesn't push the others out */
+    static void update(Context context, Uri uri, long position, long duration) {
+        List<Video> all = all(context);
+        for (int n = 0; n < all.size(); n++) {
+            Video v = all.get(n);
+            if (!v.uri.equals(uri)) continue;
+            all.set(n, new Video(uri, v.name, worthKeeping(position, duration), duration > 0 ? duration : v.duration));
+            write(context, all);
+            return;
+        }
+    }
+
     static long worthKeeping(long position, long duration) {
         return position < START_MS || (duration > 0 && position > duration - END_MS) ? 0 : position;
     }

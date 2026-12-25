@@ -21,6 +21,8 @@ import android.util.Base64;
 import androidx.annotation.Nullable;
 
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 
 /** What Kinopen and its add-on for network videos agree on. Both are built with it */
 public final class Contract {
@@ -81,6 +83,41 @@ public final class Contract {
         Uri.Builder b = new Uri.Builder().scheme("content").authority(AUTHORITY).appendPath(isFolder ? FOLDER : FILE);
         for (String s : folder.getPathSegments().subList(1, folder.getPathSegments().size())) b.appendPath(s);
         return b.appendPath(name).build();
+    }
+
+    /** As a line in a playlist on a server has it: from the playlist's folder, or from the top. Null: it leads to nowhere */
+    @Nullable
+    public static Uri near(Uri file, String path) {
+        boolean top = isFromTop(file);
+        // Where the top is can only be told if the playlist itself is by its place
+        if (path.startsWith("/") && !top) return null;
+        List<String> way = new ArrayList<>(file.getPathSegments().subList(2, path.startsWith("/") ? 2 : file.getPathSegments().size() - 1));
+        for (String s : path.split("/")) {
+            if (s.isEmpty() || s.equals(".")) continue;
+            if (!s.equals("..")) way.add(s);
+            else if (way.isEmpty()) return null;
+            else way.remove(way.size() - 1);
+        }
+        if (way.isEmpty()) return null;
+        Uri.Builder b = new Uri.Builder().scheme("content").authority(AUTHORITY).appendPath(FILE).appendPath(id(file));
+        for (String s : way) b.appendPath(s);
+        return (top ? b.appendQueryParameter(TOP, "1") : b).build();
+    }
+
+    /** The folder a file is in */
+    @Nullable
+    public static Uri folderOf(Uri file) {
+        List<String> all = file.getPathSegments();
+        if (!isFile(file) || isLink(file)) return null;
+        Uri.Builder b = new Uri.Builder().scheme("content").authority(AUTHORITY).appendPath(FOLDER);
+        for (String s : all.subList(1, all.size() - 1)) b.appendPath(s);
+        return (isFromTop(file) ? b.appendQueryParameter(TOP, "1") : b).build();
+    }
+
+    /** Where a file is on its server */
+    public static String path(Uri file) {
+        List<String> all = file.getPathSegments();
+        return (isFromTop(file) ? "/" : "") + String.join("/", all.subList(Math.min(2, all.size()), all.size()));
     }
 
     /** The folder this one is in, or null at the top */

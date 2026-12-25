@@ -45,6 +45,7 @@ import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
+import android.widget.PopupMenu;
 import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -94,6 +95,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
     private static final long HIDE_MS = 3500, TICK_MS = 250, STEP_MS = 220;
     private static final float FAST = 2;
     private static final int CONNECT_TRIES = 10;
+    private static final String QUEUE = "queue";
     private static final int SAVE = 1;
     /**
      * The small window and the screen's size at once is too much for Android: it may lose the window, or never tell that it's
@@ -115,7 +117,9 @@ public class PlayerActivity extends Speaks implements Touches.Does {
     // From player_over.xml, new ones each time it's made again
     private View controls, busy, banner, problem, sheet, sheetBack;
     private TextView title, time, pill4k, pillDecoder, bubble, bannerText, problemText, sheetTitle;
-    private ImageButton play, fill, turn;
+    private ImageButton play, fill, turn, previous, next;
+    private View problemNext, queueButton;
+    private Entries entries;
     private SeekBar bar;
     private LinearLayout sheetRows;
     private int density;
@@ -129,7 +133,12 @@ public class PlayerActivity extends Speaks implements Touches.Does {
     /** The intent's video was handed to the player: from then on it goes on where it was instead of starting */
     private boolean opened;
     private Uri uri;
+    /** What the file is called. What a playlist calls it is only for showing */
     private String name = "";
+    @Nullable private String called;
+    /** Instead of a picture, for music */
+    private Cover cover;
+    private final Runnable queueChanged = this::queueChanged;
 
     private int videoWidth, videoHeight;
     private final Zoom zoom = new Zoom(), inSmall = new Zoom();
@@ -163,6 +172,12 @@ public class PlayerActivity extends Speaks implements Touches.Does {
     private String toSave;
     private Object backCallback;
 
+    /** What's waiting there. If the player has it already, this only leads back to it */
+    static Intent queue(Context from) {
+        Intent i = new Intent(from, PlayerActivity.class);
+        return Queue.of(from).playing() ? i.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP) : i.putExtra(QUEUE, true);
+    }
+
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -180,6 +195,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         holder = findViewById(R.id.holder);
         stage = findViewById(R.id.stage);
         subtitles = findViewById(R.id.subtitles);
+        cover = new Cover(this);
         bars = new BlackBars(this, stage, this::cut);
         bars.on(Choices.on(this, Choices.CUT_BARS));
         subtitles.setUserDefaultStyle();
@@ -210,7 +226,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         // The notification only brings the player back
-        if (intent.getData() == null || OpensVideos.isQuestion(intent)) return;
+        if (intent.getData() == null && !intent.hasExtra(QUEUE) || OpensVideos.isQuestion(intent)) return;
         setIntent(intent);
         opened = false;
         if (controller != null) open();
@@ -220,6 +236,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
     protected void onStart() {
         super.onStart();
         mine = ++starts;
+        Queue.listen(queueChanged, true);
         connect(CONNECT_TRIES);
     }
 
@@ -243,6 +260,8 @@ public class PlayerActivity extends Speaks implements Touches.Does {
             }
             controller.addListener(listener);
             controller.setVideoSurfaceView(stage);
+            // Without a video of its own it's the way back to what's playing
+            if (getIntent().getData() == null && !getIntent().hasExtra(QUEUE) && controller.getMediaItemCount() > 0) opened = true;
             if (!opened || controller.getMediaItemCount() == 0) open();
             else showAll();
         }, main::post);
@@ -276,6 +295,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
     @Override
     protected void onStop() {
         super.onStop();
+        Queue.listen(queueChanged, false);
         letGo();
         panel.ask(false);
     }
@@ -319,23 +339,31 @@ public class PlayerActivity extends Speaks implements Touches.Does {
     // ---- The video
 
     private void open() {
-        Uri asked = getIntent().getData();
+        Queue q = Queue.of(this);
+        Entry first = getIntent().getBooleanExtra(QUEUE, false) ? q.current() : null;
+        Uri asked = first != null ? first.uri : getIntent().getData();
         if (asked == null) {
             finish();
             return;
         }
         boolean starts = !opened;
         opened = true;
-        uri = asked;
-        preparePreview();
-        bannerSays = null;
-        zoom.go(Zoom.Step.WHOLE);
-        bars.forget();
-        zoom.cut(Bars.NONE);
+        fresh(asked);
         highAllowed = true;
-        own = false;
         lying = null;
         videoWidth = videoHeight = 0;
+        cover.hide();
+        if (first != null) {
+            name = first.name;
+            called = first.title;
+            // The way through the controller takes a moment longer, but it will say the same
+            if (!PlayerService.playQueue(starts)) finish();
+            showTitle();
+            showControls(true);
+            return;
+        }
+        called = null;
+        PlayerService.leaveQueue();
         new Thread(() -> {
             String found = nameOf(asked);
             long at = Recent.position(this, asked);
@@ -353,6 +381,57 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         }, "open").start();
     }
 
+    /** Another video: nothing of what was chosen or found out for the one before is right for it */
+    private void fresh(Uri now) {
+        uri = now;
+        preparePreview();
+        bannerSays = null;
+        zoom.go(Zoom.Step.WHOLE);
+        bars.forget();
+        zoom.cut(Bars.NONE);
+        own = false;
+    }
+
+    /**
+     * The next one of the queue, or one somebody has chosen there. The screen stays as it is until it's known how big this
+     * one is: in between it would only flicker
+     */
+    private void isNow(MediaItem item) {
+        Uri now = item.requestMetadata.mediaUri;
+        if (now == null) return;
+        name = PlayerService.fileName(item);
+        Entry e = Queue.of(this).playing() ? Queue.of(this).current() : null;
+        called = e == null || !e.uri.equals(now) ? null : e.title;
+        if (!now.equals(uri)) {
+            fresh(now);
+            showBanner();
+            place();
+            if (cover.on()) showCover();
+        }
+        showTitle();
+        String skipped = PlayerService.skipped();
+        if (skipped != null) say(getString(R.string.queue_skipped, skipped), TOP, 3000);
+        update();
+    }
+
+    private void showTitle() {
+        Queue q = Queue.of(this);
+        String shown = called != null ? called : name;
+        title.setText(q.playing() && q.size() > 1 ? (q.at() + 1) + "/" + q.size() + "   " + shown : shown);
+    }
+
+    private void queueChanged() {
+        showTitle();
+        update();
+        if (sheetNow != null && entries != null) sheetNow.run();
+    }
+
+    private void showCover() {
+        if (controller == null || uri == null) return;
+        cover.show(uri, name, called, controller.getMediaMetadata());
+        cover.place(root.getWidth(), root.getHeight());
+    }
+
     private String nameOf(Uri u) {
         try (Cursor c = getContentResolver().query(u, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
             if (c != null && c.moveToFirst() && c.getString(0) != null) return c.getString(0);
@@ -363,6 +442,16 @@ public class PlayerActivity extends Speaks implements Touches.Does {
     }
 
     private final Player.Listener listener = new Player.Listener() {
+        @Override
+        public void onMediaItemTransition(@Nullable MediaItem item, int reason) {
+            if (item != null) isNow(item);
+        }
+
+        @Override
+        public void onMediaMetadataChanged(@NonNull MediaMetadata about) {
+            if (cover.on()) showCover();
+        }
+
         @Override
         public void onVideoSizeChanged(@NonNull VideoSize size) {
             sized(size);
@@ -375,6 +464,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
 
         @Override
         public void onTracksChanged(@NonNull Tracks tracks) {
+            sounds(tracks);
             checkTracks(tracks);
             if (sheetNow != null) sheetNow.run();
         }
@@ -401,6 +491,22 @@ public class PlayerActivity extends Speaks implements Touches.Does {
             update();
         }
     };
+
+    /** Whether there's nothing to see in it. As long as nobody knows, it stays as it is */
+    private void sounds(Tracks tracks) {
+        if (tracks.isEmpty()) return;
+        boolean only = !tracks.containsType(C.TRACK_TYPE_VIDEO) && tracks.containsType(C.TRACK_TYPE_AUDIO);
+        if (only) {
+            videoWidth = videoHeight = 0;
+            showCover();
+        } else if (cover.on()) {
+            cover.hide();
+            if (controller != null) sized(controller.getVideoSize());
+        } else return;
+        turn.setVisibility(only || Choices.on(this, Choices.TURNS) ? View.GONE : View.VISIBLE);
+        updatePip();
+        update();
+    }
 
     private void sized(VideoSize size) {
         if (size.width <= 0 || size.height <= 0) return;
@@ -454,10 +560,11 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         if (controller == null) return;
         MediaItem item = controller.getCurrentMediaItem();
         if (item != null) {
-            if (item.mediaMetadata.title != null) name = item.mediaMetadata.title.toString();
             if (item.requestMetadata.mediaUri != null) uri = item.requestMetadata.mediaUri;
+            isNow(item);
         }
-        title.setText(name);
+        showTitle();
+        sounds(controller.getCurrentTracks());
         sized(controller.getVideoSize());
         subtitles.setCues(controller.getCurrentCues().cues);
         checkTracks(controller.getCurrentTracks());
@@ -529,7 +636,8 @@ public class PlayerActivity extends Speaks implements Touches.Does {
     // ---- The picture
 
     private void decidePanel() {
-        boolean full = inFront && !goingSmall && highAllowed && videoWidth > 0 && panel.worthIt(videoWidth, videoHeight);
+        // With music it stays as it was: switching to and fro takes a moment each time, and one sees it
+        boolean full = inFront && !goingSmall && highAllowed && (cover.on() ? panel.isHigh() : videoWidth > 0 && panel.worthIt(videoWidth, videoHeight));
         // Not yet: the tick comes back to it
         if ((full || small) && SystemClock.uptimeMillis() < calmUntil) return;
         panel.ask(full);
@@ -542,6 +650,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
 
     private void place(boolean smoothly) {
         int w = root.getWidth(), h = root.getHeight();
+        if (cover.on() && w > 0 && h > 0) cover.place(w, h);
         if (w <= 0 || h <= 0 || videoWidth <= 0) return;
         if (!inPip()) {
             zoom.sizes(videoWidth, videoHeight, w, h);
@@ -643,7 +752,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
     }
 
     private boolean playingVideo() {
-        return controller != null && controller.isPlaying() && videoWidth > 0;
+        return controller != null && controller.isPlaying() && (videoWidth > 0 || cover.on());
     }
 
     @androidx.annotation.RequiresApi(Build.VERSION_CODES.O)
@@ -659,7 +768,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
                 at.set(p[0], p[1], p[2], p[3]);
                 b.setSourceRectHint(at);
             } else if (stage.getGlobalVisibleRect(at)) b.setSourceRectHint(at);
-        }
+        } else if (cover.on()) b.setAspectRatio(new Rational(16, 9));
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             b.setAutoEnterEnabled(playingVideo());
             b.setSeamlessResizeEnabled(true);
@@ -837,6 +946,20 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         heatAlert = findViewById(R.id.heat_alert);
         heatText = findViewById(R.id.heat_text);
         play = findViewById(R.id.play);
+        previous = findViewById(R.id.previous);
+        next = findViewById(R.id.next);
+        previous.setOnClickListener(v -> {
+            if (controller != null) controller.seekToPrevious();
+            showControls(true);
+        });
+        next.setOnClickListener(v -> goNext());
+        problemNext = findViewById(R.id.problem_next);
+        problemNext.setOnClickListener(v -> goNext());
+        queueButton = findViewById(R.id.queue);
+        queueButton.setOnClickListener(v -> openSheet(this::queueSheet));
+        findViewById(R.id.shuffle).setOnClickListener(v -> Queue.of(this).shuffle());
+        findViewById(R.id.repeat).setOnClickListener(v -> Queue.of(this).repeat(!Queue.of(this).repeats()));
+        entries = null;
         fill = findViewById(R.id.fill);
         turn = findViewById(R.id.turn);
         turn.setVisibility(Choices.on(this, Choices.TURNS) ? View.GONE : View.VISIBLE);
@@ -910,7 +1033,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
             }
         });
 
-        title.setText(name);
+        showTitle();
         controls.setVisibility(controlsShown ? View.VISIBLE : View.GONE);
         showBanner();
         showProblem();
@@ -918,11 +1041,20 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         update();
     }
 
+    private void goNext() {
+        if (controller == null || !controller.hasNextMediaItem()) return;
+        controller.seekToNextMediaItem();
+        if (controller.getPlaybackState() == Player.STATE_IDLE) controller.prepare();
+        controller.play();
+        showControls(true);
+    }
+
     private void playOrPause() {
         if (controller == null) return;
         if (controller.isPlaying()) controller.pause();
         else {
-            if (controller.getPlaybackState() == Player.STATE_ENDED) controller.seekTo(0);
+            // The queue from its beginning, or the video if there's just that
+            if (controller.getPlaybackState() == Player.STATE_ENDED) controller.seekTo(0, 0);
             if (controller.getPlaybackState() == Player.STATE_IDLE) controller.prepare();
             controller.play();
         }
@@ -1005,7 +1137,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
     }
 
     private void takePreview() {
-        if (!previewWanted || controller == null || !controller.isPlaying() || inPip() || SystemClock.uptimeMillis() < previewAt) return;
+        if (!previewWanted || controller == null || videoWidth <= 0 || !controller.isPlaying() || inPip() || SystemClock.uptimeMillis() < previewAt) return;
         long length = controller.getDuration(), at = controller.getCurrentPosition();
         // Not the title at the beginning, but short ones don't have more than that
         if (at < Math.min(PREVIEW_FROM_MS, Math.max(0, length) / 10)) return;
@@ -1031,7 +1163,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
             takePreview();
             whichVideo();
             // Not while it's on its way to the small window or back
-            if (controller != null && controller.isPlaying() && !dragging && !inPip() && SystemClock.uptimeMillis() > calmUntil)
+            if (controller != null && videoWidth > 0 && controller.isPlaying() && !dragging && !inPip() && SystemClock.uptimeMillis() > calmUntil)
                 bars.look(controller.getCurrentPosition(), controller.getDuration(), SystemClock.uptimeMillis());
             main.postDelayed(this, TICK_MS);
         }
@@ -1045,7 +1177,15 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         boolean ended = controller != null && controller.getPlaybackState() == Player.STATE_ENDED;
         play.setImageResource(ended ? R.drawable.ic_replay : playing ? R.drawable.ic_pause : R.drawable.ic_play_arrow);
         play.setContentDescription(getString(ended ? R.string.play_again : playing ? R.string.pause : R.string.play));
-        play.setVisibility(waiting && !dragging || problem.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE);
+        boolean stuck = problem.getVisibility() == View.VISIBLE, many = controller != null && controller.getMediaItemCount() > 1;
+        play.setVisibility(waiting && !dragging || stuck ? View.GONE : View.VISIBLE);
+        previous.setVisibility(many && !stuck ? View.VISIBLE : View.GONE);
+        next.setVisibility(many && !stuck ? View.VISIBLE : View.GONE);
+        next.setEnabled(many && controller.hasNextMediaItem());
+        next.setAlpha(next.isEnabled() ? 1 : 0.4f);
+        problemNext.setVisibility(many && controller.hasNextMediaItem() ? View.VISIBLE : View.GONE);
+        queueButton.setVisibility(Queue.of(this).playing() ? View.VISIBLE : View.GONE);
+        fill.setVisibility(cover.on() ? View.GONE : View.VISIBLE);
         Zoom.Step next = zoom.next();
         fill.setImageResource(next == Zoom.Step.FILLS || zoom.step() == Zoom.Step.BARS ? R.drawable.ic_fill : R.drawable.ic_fit);
         fill.setContentDescription(getString(next == Zoom.Step.FILLS ? R.string.fill_screen : next == Zoom.Step.BARS ? R.string.bubble_bars : R.string.whole_picture));
@@ -1132,6 +1272,48 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         sheetTitle.setText(titleId);
         sheetBack.setVisibility(isMain ? View.GONE : View.VISIBLE);
         sheetRows.removeAllViews();
+        for (int id : new int[]{R.id.sheet_entries, R.id.sheet_hint, R.id.shuffle, R.id.repeat}) findViewById(id).setVisibility(View.GONE);
+        entries = null;
+    }
+
+    /** What comes next. It's the same list as on the page for it */
+    private void queueSheet() {
+        Queue q = Queue.of(this);
+        if (!q.playing()) {
+            // Cleared meanwhile
+            closeSheet();
+            return;
+        }
+        if (entries == null) {
+            sheet(R.string.queue, true);
+            for (int id : new int[]{R.id.sheet_entries, R.id.sheet_hint, R.id.shuffle, R.id.repeat}) findViewById(id).setVisibility(View.VISIBLE);
+            entries = new Entries(findViewById(R.id.sheet_entries), true, new Entries.Does() {
+                @Override
+                public void tapped(int at) {
+                    PlayerService.goTo(at);
+                }
+
+                @Override
+                public void menu(View row, int at) {
+                    PopupMenu menu = new PopupMenu(PlayerActivity.this, row, Gravity.END);
+                    PlaylistActivity.ofQueue(menu.getMenu(), at, Queue.of(PlayerActivity.this));
+                    menu.show();
+                }
+
+                @Override
+                public void moved(int from, int to) {
+                    Queue.of(PlayerActivity.this).move(from, to);
+                }
+
+                @Override
+                public void removed(int at) {
+                    Queue.of(PlayerActivity.this).remove(at);
+                }
+            });
+        }
+        sheetTitle.setText(getString(R.string.queue_count, q.at() + 1, q.size()));
+        PlaylistActivity.paint(findViewById(R.id.repeat), q.repeats());
+        entries.show(Entries.of(q), q.at());
     }
 
     private void row(String text, @Nullable String detail, boolean checked, @Nullable Runnable does) {

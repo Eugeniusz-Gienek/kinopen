@@ -48,6 +48,7 @@ import io.github.eugeniusz_gienek.kinopen.common.Language;
 import java.io.FileNotFoundException;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -92,6 +93,8 @@ public class NetworkActivity extends Page {
         final Uri uri;
         final String name, about;
         final boolean folder;
+        /** A playlist */
+        final boolean list;
         final long size, changed;
         /** A picture that's next to it on the server */
         @Nullable Item art;
@@ -103,8 +106,13 @@ public class NetworkActivity extends Page {
             this.name = name;
             this.about = about;
             this.folder = folder;
+            list = !folder && Folders.isList(name);
             this.size = size;
             this.changed = changed;
+        }
+
+        boolean video() {
+            return !folder && !list;
         }
 
         /** Which file it is, and in which state */
@@ -179,6 +187,8 @@ public class NetworkActivity extends Page {
         String title = getIntent().getStringExtra(TITLE);
         ((TextView) findViewById(R.id.folder_name)).setText(title == null ? getString(R.string.network) : title);
         findViewById(R.id.back).setOnClickListener(v -> finish());
+        findViewById(R.id.more).setOnClickListener(this::order);
+        findViewById(R.id.play_all).setOnClickListener(v -> queueUp(entries(shown, found), 0, null));
         pull = findViewById(R.id.pull);
         pull.setColorSchemeResources(R.color.accent);
         pull.setProgressBackgroundColorSchemeResource(R.color.card);
@@ -199,7 +209,7 @@ public class NetworkActivity extends Page {
             @Override
             public void onScroll(AbsListView l, int first, int count, int all) { }
         });
-        list.setOnItemLongClickListener((l, v, at, id) -> more(v, rows.getItem(at)));
+        list.setOnItemLongClickListener((l, v, at, id) -> held(v, rows.getItem(at)));
         ((Letters) findViewById(R.id.letters)).on(list, findViewById(R.id.letter), moving -> stands(!moving));
     }
 
@@ -276,7 +286,10 @@ public class NetworkActivity extends Page {
             while (c != null && c.moveToNext()) {
                 String id = c.getString(c.getColumnIndexOrThrow(Contract.ID)), about = c.getString(c.getColumnIndexOrThrow(Contract.ABOUT));
                 f.items.add(new Item(Contract.server(id), c.getString(c.getColumnIndexOrThrow(Contract.NAME)), about, true, 0, 0));
-                if (!about.equals(SERVERS.put(id, about))) OPENED.keySet().removeIf(u -> Contract.id(u).equals(id));
+                if (!about.equals(SERVERS.put(id, about))) {
+                    OPENED.keySet().removeIf(u -> Contract.id(u).equals(id));
+                    Previews.otherServer(id);
+                }
             }
         } catch (RuntimeException e) {
             // An add-on with another signature: Android lets nobody in
@@ -303,14 +316,14 @@ public class NetworkActivity extends Page {
                 String n = c.getString(name);
                 boolean inside = c.getInt(is) != 0, video = !inside && Folders.isVideo(n);
                 if (video) videos++;
-                if (inside || video) f.items.add(new Item(Contract.inside(folder, f.place, n, inside), n, null, inside, c.getLong(size), c.getLong(changed)));
+                if (inside || video || Folders.isList(n) && c.getLong(size) <= M3u.MOST_BYTES) f.items.add(new Item(Contract.inside(folder, f.place, n, inside), n, null, inside, c.getLong(size), c.getLong(changed)));
                 else if (Art.is(n) && c.getLong(size) <= Art.MOST_BYTES)
                     art.put(n.toLowerCase(Locale.ROOT), new Item(Contract.inside(folder, f.place, n, false), n, null, false, c.getLong(size), c.getLong(changed)));
                 else if (Nfo.is(n) && c.getLong(size) <= Nfo.MOST_BYTES)
                     nfo.put(n.toLowerCase(Locale.ROOT), new Item(Contract.inside(folder, f.place, n, false), n, null, false, c.getLong(size), c.getLong(changed)));
             }
             for (Item i : f.items) {
-                if (i.folder) continue;
+                if (!i.video()) continue;
                 i.art = Art.find(i.name, art, videos);
                 i.nfo = Nfo.find(i.name, nfo, videos);
             }
@@ -347,8 +360,9 @@ public class NetworkActivity extends Page {
 
     private void show() {
         boolean there = there(this);
+        int by = Choices.sort(this);
         List<Item> now = found == null ? new ArrayList<>() : new ArrayList<>(found.items);
-        if (folder != null) now.sort((a, b) -> a.folder != b.folder ? (a.folder ? -1 : 1) : order(a, b));
+        if (folder != null) now.sort(order(by));
         shown = now;
         rows.notifyDataSetChanged();
 
@@ -375,8 +389,9 @@ public class NetworkActivity extends Page {
         servers.setVisibility(there && folder == null && !now.isEmpty() ? View.VISIBLE : View.GONE);
         servers.setOnClickListener(v -> addon(Contract.START));
         pull.setEnabled(there);
-        int by = Choices.sort(this);
-        letters(folder == null ? 0 : now.size(), n -> now.get(n).name, n -> now.get(n).folder, above() == null ? 0 : 1, by != Folders.NEWEST && by != Folders.BIGGEST);
+        findViewById(R.id.play_all).setVisibility(folder != null && entries(now, found).size() > 1 ? View.VISIBLE : View.GONE);
+        findViewById(R.id.more).setVisibility(folder != null && now.size() > 1 ? View.VISIBLE : View.GONE);
+        letters(folder == null ? 0 : now.size(), n -> now.get(n).name, n -> !now.get(n).video(), above() == null ? 0 : 1, by != Folders.NEWEST && by != Folders.BIGGEST);
         lookForMissing();
     }
 
@@ -387,7 +402,7 @@ public class NetworkActivity extends Page {
         List<Making.Video> none = new ArrayList<>();
         if (in.problem != null || in.metered || Choices.keep(app) == Kept.NOTHING) return none;
         for (Item i : in.items)
-            if (!i.folder && i.art == null && !Making.tried(in.origin, i.key()) && !Kept.hasPicture(app, in.origin, Previews.key(i.uri)))
+            if (i.video() && i.art == null && !Making.tried(in.origin, i.key()) && !Kept.hasPicture(app, in.origin, Previews.key(i.uri)))
                 none.add(new Making.Video(i.uri, i.name, i.key()));
         none.sort((a, b) -> Folders.compare(a.name, b.name));
         return none;
@@ -464,10 +479,41 @@ public class NetworkActivity extends Page {
                 }).show();
     }
 
-    private int order(Item a, Item b) {
-        int by = Choices.sort(this);
-        int c = a.folder ? 0 : by == Folders.NEWEST ? Long.compare(b.changed, a.changed) : by == Folders.BIGGEST ? Long.compare(b.size, a.size) : 0;
-        return c != 0 ? c : Folders.compare(a.name, b.name);
+    private static Comparator<Item> order(int by) {
+        return (a, b) -> {
+            if (a.video() != b.video()) return a.video() ? 1 : -1;
+            int c = !a.video() ? 0 : by == Folders.NEWEST ? Long.compare(b.changed, a.changed) : by == Folders.BIGGEST ? Long.compare(b.size, a.size) : 0;
+            return c != 0 ? c : Folders.compare(a.name, b.name);
+        };
+    }
+
+    /** The same order as in the phone's folders, and what one can do with all of them */
+    private void order(View from) {
+        PopupMenu menu = new PopupMenu(this, from);
+        int[] names = {R.string.by_name, R.string.newest_first, R.string.biggest_first};
+        int now = Choices.sort(this);
+        for (int n = 0; n < names.length; n++) menu.getMenu().add(1, n, n, names[n]);
+        menu.getMenu().setGroupCheckable(1, true, true);
+        menu.getMenu().findItem(now < names.length ? now : Folders.BY_NAME).setChecked(true);
+        menu.setOnMenuItemClickListener(i -> {
+            if (i.getGroupId() != 1) return false;
+            Choices.sort(this, i.getItemId());
+            show();
+            return true;
+        });
+        menu.show();
+    }
+
+    /** The videos of these, for the queue */
+    private static List<Entry> entries(List<Item> of, @Nullable Found in) {
+        List<Entry> all = new ArrayList<>();
+        for (Item i : of) if (i.video()) all.add(entry(i, in));
+        return all;
+    }
+
+    private static Entry entry(Item i, @Nullable Found in) {
+        Facts f = in == null ? null : Facts.known(in.origin + i.key());
+        return new Entry(i.uri, i.name, f == null ? null : f.title, f == null ? 0 : f.ms);
     }
 
     /** Kinopen itself has no way to the internet, so the browser goes there */
@@ -495,6 +541,7 @@ public class NetworkActivity extends Page {
 
     private void open(Item i) {
         if (i.folder) startActivity(at(this, i.uri, i.name).putExtra(FROM_PARENT, folder != null));
+        else if (i.list) startActivity(PlaylistActivity.at(this, i.uri, i.name));
         else tapped(i.uri, i.name, Words.facts(this, found == null ? null : Facts.known(found.origin + i.key()), i.size));
     }
 
@@ -519,10 +566,19 @@ public class NetworkActivity extends Page {
 
     // ---- With a long press
 
-    private boolean more(View row, @Nullable Item i) {
+    private boolean held(View row, @Nullable Item i) {
         if (i == null) return false;
         PopupMenu menu = new PopupMenu(this, row, Gravity.END);
-        if (!i.folder) {
+        Context app = getApplicationContext();
+        if (i.list) forQueue(menu.getMenu(), i.name, () -> all(app, i.uri));
+        else if (!i.folder) {
+            forQueue(menu.getMenu(), entry(i, found));
+            List<Item> videos = new ArrayList<>();
+            for (Item o : shown) if (o.video()) videos.add(o);
+            if (videos.size() > 1) menu.getMenu().add(R.string.play_from_here).setOnMenuItemClickListener(x -> {
+                queueUp(entries(videos, found), Math.max(0, videos.indexOf(i)), null);
+                return true;
+            });
             menu.getMenu().add(R.string.refresh_video).setOnMenuItemClickListener(x -> {
                 again(i);
                 return true;
@@ -539,7 +595,16 @@ public class NetworkActivity extends Page {
                 return true;
             });
         } else {
-            if (found == null || found.place == null) return false;
+            int by = Choices.sort(this);
+            forQueue(menu.getMenu(), i.name, () -> {
+                Found in = inside(app, i.uri);
+                in.items.sort(order(by));
+                return entries(in.items, in);
+            });
+            if (found == null || found.place == null) {
+                menu.show();
+                return true;
+            }
             String to = (found.place.equals("/") ? "" : found.place) + "/" + i.name;
             menu.getMenu().add(R.string.network_start_here).setOnMenuItemClickListener(x -> {
                 change(Contract.server(Contract.id(folder)), to, getString(R.string.network_starts, to));
@@ -643,21 +708,22 @@ public class NetworkActivity extends Page {
         @Override
         public int getItemViewType(int at) {
             Item i = getItem(at);
-            return i == null || i.folder ? 0 : 1;
+            return i == null || !i.video() ? 0 : 1;
         }
 
         @Override
         public View getView(int at, View old, ViewGroup in) {
             Item i = getItem(at);
-            boolean inside = i == null || i.folder;
+            boolean inside = i == null || !i.video();
             View row = old != null ? old : getLayoutInflater().inflate(inside ? R.layout.folder : R.layout.video, in, false);
             ((TextView) row.findViewById(R.id.item_name)).setText(i == null ? getString(R.string.up_to, aboveName()) : i.name);
             if (inside) {
                 ((ImageView) row.findViewById(R.id.item_icon)).setImageResource(i == null ? R.drawable.ic_up : folder == null ? R.drawable.ic_network
-                                                                                                                             : R.drawable.ic_folder);
+                                                                                          : i.list ? R.drawable.ic_playlist : R.drawable.ic_folder);
                 TextView about = row.findViewById(R.id.item_count);
-                about.setText(i == null ? null : i.about);
-                about.setVisibility(i == null || i.about == null ? View.GONE : View.VISIBLE);
+                String says = i == null ? null : i.list ? getString(R.string.playlist) : i.about;
+                about.setText(says);
+                about.setVisibility(says == null ? View.GONE : View.VISIBLE);
                 return row;
             }
             Found from = found;

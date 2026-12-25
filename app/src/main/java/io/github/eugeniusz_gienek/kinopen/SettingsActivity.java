@@ -55,6 +55,7 @@ public class SettingsActivity extends Page {
         super.onCreate(state);
         setContentView(R.layout.activity_settings);
         keepClear(findViewById(R.id.page));
+        head(R.string.settings);
         list = findViewById(R.id.list);
     }
 
@@ -80,7 +81,6 @@ public class SettingsActivity extends Page {
 
     private void show() {
         list.removeAllViews();
-        heading(R.string.settings, 30, 0);
         language();
         heading(R.string.settings_player, 20, 20);
         onOff(R.string.turns, R.string.turns_about, Choices.TURNS);
@@ -90,6 +90,7 @@ public class SettingsActivity extends Page {
         opensVideos();
         onOff(R.string.ask_play, R.string.ask_play_about, Choices.ASK_PLAY);
         onOff(R.string.letters, R.string.letters_about, Choices.LETTERS);
+        onOff(R.string.skip_music, R.string.skip_music_about, Choices.SKIP_MUSIC);
         onOff(R.string.phones_picker, R.string.phones_picker_about, Choices.PHONES_PICKER);
 
         boolean on = Choices.on(this, Choices.LIBRARY);

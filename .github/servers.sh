@@ -39,6 +39,22 @@ PY
 echo '<musicvideo><title>All the colours</title><artist>The Testers</artist><year>2026</year></musicvideo>' | sudo tee "$home/Videos/Clips/wide.nfo" > /dev/null
 sudo mkdir -p "$home/Videos/odd/Later/More"
 sudo cp app/src/androidTest/assets/wide.mp4 "$home/Videos/odd/Later/late.mp4"
+# A playlist, with music that has its picture next to it
+sudo mkdir -p "$home/Videos/odd/Lists"
+sudo cp app/src/androidTest/assets/plain.ogg "$home/Videos/odd/Lists/"
+sudo cp "$home/Videos/Clips/wide-poster.png" "$home/Videos/odd/Lists/cover.png"
+sudo tee "$home/Videos/odd/Lists/mix.m3u8" > /dev/null <<'M3U'
+#EXTM3U
+#PLAYLIST:Mixed one
+#EXTINF:60,First one
+../../Clips/wide.mp4
+plain.ogg
+/home/tester/Videos/odd/What? Really * [yes] \o.mp4
+not-here.mp4
+http://example.org/somewhere.mp4
+../../notes.txt
+../../Clips/444.mp4
+M3U
 # A long list, with one that nobody can get a picture out of
 sudo mkdir -p "$home/Videos/odd/Many/Album" "$home/Videos/odd/Many/Zoo"
 for name in {A..Z}" clip" "2 fast" "Łódź"; do sudo cp app/src/androidTest/assets/wide.mp4 "$home/Videos/odd/Many/$name.mp4"; done

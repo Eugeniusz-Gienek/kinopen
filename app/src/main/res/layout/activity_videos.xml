@@ -50,6 +50,13 @@
         </LinearLayout>
 
         <ImageButton
+            android:id="@+id/play_all"
+            style="@style/BarButton"
+            android:contentDescription="@string/play_all"
+            android:src="@drawable/ic_play_all"
+            android:visibility="gone" />
+
+        <ImageButton
             android:id="@+id/more"
             style="@style/BarButton"
             android:contentDescription="@string/more"
@@ -191,4 +198,13 @@
             </LinearLayout>
         </ScrollView>
     </FrameLayout>
+
+    <include
+        layout="@layout/queue_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginEnd="8dp"
+        android:layout_marginBottom="8dp" />
 </LinearLayout>

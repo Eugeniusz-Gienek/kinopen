@@ -56,6 +56,7 @@ public class StartActivity extends Page {
         findViewById(R.id.all_videos).setOnClickListener(v -> startActivity(VideosActivity.all(this)));
         findViewById(R.id.settings).setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
         findViewById(R.id.network).setOnClickListener(v -> startActivity(NetworkActivity.at(this, null, null)));
+        findViewById(R.id.playlists).setOnClickListener(v -> startActivity(new Intent(this, PlaylistsActivity.class)));
         findViewById(R.id.phone).setOnClickListener(v -> startActivity(new Intent(this, PhoneActivity.class)));
         findViewById(R.id.recent_more).setOnClickListener(v -> {
             more = !more;

@@ -10,8 +10,8 @@ android {
         applicationId "io.github.eugeniusz_gienek.kinopen"
         minSdk 24
         targetSdk 36
-        versionCode 19
-        versionName "0.13.0"
+        versionCode 20
+        versionName "0.14.0"
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
 
@@ -79,6 +79,8 @@ dependencies {
     // What's in a file, without playing it
     implementation "androidx.media3:media3-inspector:$media3"
     implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
+    // For the queue, which can be long and put in another order with a finger
+    implementation 'androidx.recyclerview:recyclerview:1.4.0'
 
     testImplementation 'junit:junit:4.13.2'
 

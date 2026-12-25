@@ -60,6 +60,21 @@ final class Now implements AnalyticsListener {
         note("opening");
     }
 
+    /** It came right after another one, so the decoders began with it before it was its turn. What they said is about this one */
+    void nextVideo(@Nullable Format video, @Nullable Format audio) {
+        newVideo();
+        if (video != null) {
+            videoFormat = video;
+            videoDecoder = videoHeld;
+            note("video decoder " + videoHeld + ", went on with the next one: " + Format.toLogString(video));
+        }
+        if (audio != null) {
+            audioFormat = audio;
+            audioDecoder = audioHeld;
+            note("sound decoder " + audioHeld + ", went on with the next one: " + Format.toLogString(audio));
+        }
+    }
+
     /** From another thread */
     void later(String what) {
         new Handler(Looper.getMainLooper()).post(() -> note(what));

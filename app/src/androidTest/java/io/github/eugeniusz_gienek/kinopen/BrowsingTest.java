@@ -187,6 +187,28 @@ public class BrowsingTest {
         assertEquals(new File(CLIPS, "Odd ones"), Choices.folder(app));
     }
 
+    /** Android counts playlists as music. They're there once somebody has allowed that, and so are the songs in them */
+    @Test
+    public void playlistsOnThePhone() throws Exception {
+        if (!Access.music(app)) {
+            start(VideosActivity.at(app, CLIPS));
+            until("the videos", () -> !row("wide.mp4").isEmpty());
+            assertTrue(main(() -> row("list.m3u8")).isEmpty());
+            finish();
+            on.getUiAutomation().grantRuntimePermission(app.getPackageName(), Manifest.permission.READ_MEDIA_AUDIO);
+            Folders.forgetAll();
+        }
+        start(VideosActivity.at(app, CLIPS));
+        until("the playlist", () -> row("list.m3u8").contains(app.getString(R.string.playlist)));
+        assertTrue(main(() -> activity.findViewById(R.id.play_all).isShown()));
+        tap("list.m3u8");
+        until("what's in it", () -> texts(activity.findViewById(R.id.entries)).contains("From the folder below\n"));
+        String all = main(() -> texts(activity.findViewById(R.id.entries)));
+        assertFalse(all, all.contains(app.getString(R.string.entry_missing)) || all.contains(app.getString(R.string.entry_not_allowed)));
+        assertTrue(all, all.contains("song.mp3\n") && all.contains("wide.mp4\n"));
+        picture("13b-playlist");
+    }
+
     /** Remembered while the app runs, and read again when it's pulled down */
     @Test
     public void readsAFolderOnlyOnce() throws Exception {

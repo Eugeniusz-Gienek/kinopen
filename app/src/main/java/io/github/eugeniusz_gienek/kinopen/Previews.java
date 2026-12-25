@@ -17,6 +17,7 @@ package io.github.eugeniusz_gienek.kinopen;
 
 import android.content.ContentProviderClient;
 import android.content.Context;
+import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
@@ -130,6 +131,55 @@ final class Previews {
     private static boolean isBroken(String key, @Nullable String which) {
         Long when = BROKEN.get(key + which);
         return when != null && SystemClock.elapsedRealtime() - when < AGAIN_MS;
+    }
+
+    /** Which server is which, for lists that don't come from it */
+    private static final Map<String, String> ORIGINS = new ConcurrentHashMap<>();
+
+    /** The one that's there already, for videos in a queue or a playlist */
+    static void kept(ImageView in, Uri video) {
+        String tag = video.toString();
+        in.setTag(tag);
+        if (!Contract.isFile(video) || Contract.isLink(video)) {
+            set(in, null);
+            return;
+        }
+        String known = ORIGINS.get(Contract.id(video));
+        Bitmap b = known == null ? null : SHOWN.get(known + key(video));
+        set(in, b);
+        if (b != null) return;
+        Context app = in.getContext().getApplicationContext();
+        LOADERS.execute(() -> {
+            if (!tag.equals(in.getTag())) return;
+            String origin = origin(app, video);
+            Kept.Picture p = origin == null ? null : Kept.picture(app, origin, key(video));
+            if (p == null) return;
+            SHOWN.put(origin + key(video), p.picture);
+            if (p.from != null) FROM.put(origin + key(video), p.from);
+            MAIN.post(() -> {
+                if (tag.equals(in.getTag())) set(in, p.picture);
+            });
+        });
+    }
+
+    /** Somebody has changed where this entry leads to */
+    static void otherServer(String id) {
+        ORIGINS.remove(id);
+    }
+
+    /** The add-on knows it without asking the server. Not on the main thread */
+    @Nullable
+    static String origin(Context app, Uri video) {
+        String known = ORIGINS.get(Contract.id(video));
+        if (known != null) return known;
+        try (Cursor c = app.getContentResolver().query(video, null, null, null, null)) {
+            int at = c == null ? -1 : c.getColumnIndex(Contract.ORIGIN);
+            String is = at >= 0 && c.moveToFirst() ? c.getString(at) : null;
+            if (is != null) ORIGINS.put(Contract.id(video), is);
+            return is;
+        } catch (RuntimeException e) {
+            return null;
+        }
     }
 
     private static void set(ImageView in, @Nullable Bitmap b) {

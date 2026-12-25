@@ -53,6 +53,10 @@ final class Folders {
     private static final Set<String> VIDEO = new HashSet<>(Arrays.asList(
             "mp4", "m4v", "mkv", "webm", "mov", "avi", "divx", "ts", "m2ts", "mts", "mpg", "mpeg", "vob", "3gp", "3g2", "flv", "f4v",
             "wmv", "asf", "ogv", "ogm", "qt", "mk3d"));
+    /** Only in playlists: Kinopen isn't there for these alone */
+    private static final Set<String> SOUND = new HashSet<>(Arrays.asList(
+            "mp3", "m4a", "m4b", "aac", "flac", "ogg", "oga", "opus", "wav", "mka", "ac3", "eac3", "dts", "amr", "mp2", "weba"));
+    private static final Set<String> LIST = new HashSet<>(Arrays.asList("m3u", "m3u8"));
 
     private Folders() { }
 
@@ -60,23 +64,34 @@ final class Folders {
         final File file;
         final String name;
         final boolean folder;
-        /** Of a video, the time in seconds */
+        /** A playlist */
+        final boolean list;
+        /** Of a file, the time in seconds */
         final long size, changed;
 
-        private Item(File file, String name, boolean folder, long size, long changed) {
+        private Item(File file, String name, boolean folder, boolean list, long size, long changed) {
             this.file = file;
             this.name = name;
             this.folder = folder;
+            this.list = list;
             this.size = size;
             this.changed = changed;
         }
 
         static Item video(File file, long size, long changed) {
-            return new Item(file, file.getName(), false, size, changed);
+            return new Item(file, file.getName(), false, false, size, changed);
         }
 
         static Item folder(File file, String name) {
-            return new Item(file, name, true, 0, 0);
+            return new Item(file, name, true, false, 0, 0);
+        }
+
+        static Item list(File file, long size, long changed) {
+            return new Item(file, file.getName(), false, true, size, changed);
+        }
+
+        boolean video() {
+            return !folder && !list;
         }
 
         /** Another one when the content has changed */
@@ -153,6 +168,9 @@ final class Folders {
             if (hidden(name, root)) continue;
             if (isVideo(name)) {
                 if (f.isFile()) all.add(Item.video(f, f.length(), f.lastModified() / 1000));
+            } else if (isList(name)) {
+                // Android only shows them to those who may hear the phone's music
+                if (f.isFile()) all.add(Item.list(f, f.length(), f.lastModified() / 1000));
             } else if (f.isDirectory()) all.add(Item.folder(f, name));
         }
         return all;
@@ -170,7 +188,7 @@ final class Folders {
     static void announce(Context context, List<Item> items) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return;
         List<String> paths = new ArrayList<>();
-        for (Item i : items) if (!i.folder && !i.file.canRead()) paths.add(i.file.getPath());
+        for (Item i : items) if (i.video() && !i.file.canRead()) paths.add(i.file.getPath());
         if (paths.isEmpty()) return;
         CountDownLatch done = new CountDownLatch(paths.size());
         MediaScannerConnection.scanFile(context, paths.toArray(new String[0]), null, (path, uri) -> done.countDown());
@@ -230,19 +248,31 @@ final class Folders {
     }
 
     static boolean isVideo(String name) {
+        return ends(name, VIDEO);
+    }
+
+    static boolean isSound(String name) {
+        return ends(name, SOUND);
+    }
+
+    static boolean isList(String name) {
+        return ends(name, LIST);
+    }
+
+    private static boolean ends(String name, Set<String> with) {
         int dot = name.lastIndexOf('.');
-        return dot > 0 && VIDEO.contains(name.substring(dot + 1).toLowerCase(Locale.ROOT));
+        return dot > 0 && with.contains(name.substring(dot + 1).toLowerCase(Locale.ROOT));
     }
 
     // ---- In which order
 
-    /** Folders first, always by name */
+    /** Folders and playlists first, always by name */
     static Comparator<Item> order(int by) {
         Comparator<Item> name = (a, b) -> compare(a.name, b.name);
         Comparator<Item> videos = by == NEWEST ? Comparator.comparingLong((Item i) -> i.changed).reversed().thenComparing(name)
                 : by == BIGGEST ? Comparator.comparingLong((Item i) -> i.size).reversed().thenComparing(name)
                 : by == MOST_DETAIL ? Comparator.comparingInt(Folders::pixels).reversed().thenComparing(name) : name;
-        return (a, b) -> a.folder != b.folder ? (a.folder ? -1 : 1) : a.folder ? name.compare(a, b) : videos.compare(a, b);
+        return (a, b) -> a.video() != b.video() ? (a.video() ? 1 : -1) : a.video() ? videos.compare(a, b) : name.compare(a, b);
     }
 
     private static int pixels(Item i) {

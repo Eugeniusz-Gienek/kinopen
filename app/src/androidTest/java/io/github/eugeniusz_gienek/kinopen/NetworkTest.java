@@ -537,6 +537,65 @@ public class NetworkTest {
         }
     }
 
+    /** A playlist on the server, with paths from its own folder and from the top, music, and things that don't work */
+    @Test
+    public void playsAPlaylist() throws Exception {
+        on.runOnMainSync(() -> Queue.of(app).clear());
+        start(NetworkActivity.at(app, null, null));
+        into("Basement", NetworkActivity.class);
+        into("odd", NetworkActivity.class);
+        into("Lists", NetworkActivity.class);
+        until("what kind of thing it is", () -> texts(activity.findViewById(R.id.videos)).contains("mix.m3u8\n" + app.getString(R.string.playlist)));
+        picture("77-lists");
+        into("mix.m3u8", PlaylistActivity.class);
+        until("what's in it", () -> texts(activity.findViewById(R.id.entries)).contains("First one\n"));
+        String all = main(() -> texts(activity.findViewById(R.id.entries)));
+        assertTrue(all, all.contains("What? Really * [yes] \\o.mp4\n") && all.contains(app.getString(R.string.entry_elsewhere)) && all.contains(app.getString(R.string.entry_unknown)));
+        assertEquals("Mixed one", main(() -> ((TextView) activity.findViewById(R.id.folder_name)).getText().toString()));
+        picture("78-playlist");
+        Instrumentation.ActivityMonitor next = on.addMonitor(PlayerActivity.class.getName(), null, false);
+        on.runOnMainSync(() -> activity.findViewById(R.id.play_all).performClick());
+        activity = on.waitForMonitorWithTimeout(next, 15_000);
+        on.removeMonitor(next);
+        open.add(activity);
+        plays();
+        java.util.function.Supplier<String> title = () -> ((TextView) activity.findViewById(R.id.title)).getText().toString();
+        until("its title", () -> title.get().equals("1/5   First one"));
+        on.runOnMainSync(() -> PlayerService.goTo(1));
+        until("music from the server, with the picture next to it", () -> title.get().equals("2/5   plain.ogg") && activity.findViewById(R.id.cover_part).isShown()
+                                                                           && Boolean.TRUE.equals(activity.findViewById(R.id.cover).getTag()));
+        picture("79-cover");
+        // It isn't there, so it goes on with the one after it
+        on.runOnMainSync(() -> PlayerService.goTo(3));
+        until("the last one", () -> title.get().startsWith("5/5"));
+        plays();
+        on.runOnMainSync(() -> Queue.of(app).clear());
+    }
+
+    /** All of a folder from its menu, and only after a question if there's something waiting already */
+    @Test
+    public void playsAFolder() throws Exception {
+        on.runOnMainSync(() -> Queue.of(app).clear());
+        start(NetworkActivity.at(app, null, null));
+        into("Basement", NetworkActivity.class);
+        into("odd", NetworkActivity.class);
+        holds("Many");
+        picture("7a-menu-folder");
+        assertTrue(press(app.getString(R.string.queue_add_all)));
+        until("all of them", () -> Queue.of(app).size() == 29 && activity.findViewById(R.id.queue_bar).isShown());
+        assertEquals("2 fast.mp4", main(() -> Queue.of(app).current().name));
+        picture("7b-bar");
+        into("Many", NetworkActivity.class);
+        until("the button", () -> activity.findViewById(R.id.play_all).isShown());
+        on.runOnMainSync(() -> activity.findViewById(R.id.play_all).performClick());
+        SystemClock.sleep(1000);
+        picture("7c-replace");
+        assertTrue(press(app.getString(R.string.queue_append)));
+        until("twice as many", () -> Queue.of(app).size() == 58);
+        on.runOnMainSync(() -> Queue.of(app).clear());
+        until("no bar", () -> !activity.findViewById(R.id.queue_bar).isShown());
+    }
+
     @Test
     public void newPicturesComeFirst() {
         assertTrue("Another one", Previews.wants("a.jpg|1|2", "a.jpg|1|3"));

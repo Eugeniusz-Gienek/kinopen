@@ -21,6 +21,7 @@ import android.media.AudioDeviceCallback;
 import android.media.AudioDeviceInfo;
 import android.media.AudioManager;
 import android.net.Uri;
+import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -32,6 +33,7 @@ import androidx.media3.common.AudioAttributes;
 import androidx.media3.common.C;
 import androidx.media3.common.ForwardingPlayer;
 import androidx.media3.common.MediaItem;
+import androidx.media3.common.MediaMetadata;
 import androidx.media3.common.PlaybackException;
 import androidx.media3.common.Player;
 import androidx.media3.common.util.UnstableApi;
@@ -89,8 +91,163 @@ public class PlayerService extends MediaSessionService {
     static void close() {
         if (running == null) return;
         closed = SystemClock.elapsedRealtime();
+        running.note();
         running.player.stop();
+        Queue.of(running).stopped();
         running.player.clearMediaItems();
+    }
+
+    // ---- The queue (see there). Right here and at once: the way through the session takes a moment, and changes could overtake it
+
+    private static final String FILE = "file", QUEUED = "queued";
+    /** That many in a row that can't even be opened: it's the server, or the storage */
+    private static final int ENOUGH = 3;
+
+    static MediaItem item(Entry e, boolean queued) {
+        Bundle more = new Bundle();
+        more.putString(FILE, e.name);
+        more.putBoolean(QUEUED, queued);
+        // Music says itself what it is. For the rest the name has to do
+        String title = e.title == null && e.isSound() ? null : e.shown();
+        return new MediaItem.Builder().setMediaId(e.uri.toString()).setUri(e.uri)
+                .setMediaMetadata(new MediaMetadata.Builder().setTitle(title).setExtras(more).build())
+                .setRequestMetadata(new MediaItem.RequestMetadata.Builder().setMediaUri(e.uri).build()).build();
+    }
+
+    private static List<MediaItem> items(List<Entry> of) {
+        List<MediaItem> all = new ArrayList<>();
+        for (Entry e : of) all.add(item(e, true));
+        return all;
+    }
+
+    /** What the file is called, whatever its title is */
+    static String fileName(MediaItem item) {
+        Bundle more = item.mediaMetadata.extras;
+        String name = more == null ? null : more.getString(FILE);
+        return name != null ? name : item.mediaMetadata.title == null ? "" : item.mediaMetadata.title.toString();
+    }
+
+    private static boolean isQueued(MediaItem item) {
+        return item.mediaMetadata.extras != null && item.mediaMetadata.extras.getBoolean(QUEUED);
+    }
+
+    /** The whole queue, from where it was left. False: there's no player yet */
+    static boolean playQueue(boolean go) {
+        if (running == null) return false;
+        Queue q = Queue.of(running);
+        running.note();
+        running.failedInARow = 0;
+        q.started();
+        running.player.setRepeatMode(q.repeats() ? Player.REPEAT_MODE_ALL : Player.REPEAT_MODE_OFF);
+        running.player.setMediaItems(items(q.all()), q.at(), q.position());
+        running.player.prepare();
+        if (go) running.player.play();
+        return true;
+    }
+
+    /** One video by itself comes now */
+    static void leaveQueue() {
+        if (running == null) return;
+        running.note();
+        Queue.of(running).stopped();
+        running.player.setRepeatMode(Player.REPEAT_MODE_OFF);
+    }
+
+    /** The video that's playing now if it isn't one of the queue, and could be */
+    @Nullable
+    static Entry alone() {
+        MediaItem i = running == null || running.player.getPlaybackState() == Player.STATE_IDLE ? null : running.player.getCurrentMediaItem();
+        Uri uri = i == null || i.localConfiguration == null ? null : i.localConfiguration.uri;
+        if (uri == null || Contract.isLink(uri) || Queue.of(running).playing()) return null;
+        return new Entry(uri, fileName(i), null, Math.max(0, running.player.getDuration()));
+    }
+
+    /** Whatever plays now goes on, as a part of the queue */
+    static boolean surround(List<Entry> before, List<Entry> after, boolean repeat) {
+        if (running == null) return false;
+        running.player.addMediaItems(items(after));
+        running.player.addMediaItems(0, items(before));
+        repeat(repeat);
+        return true;
+    }
+
+    static void insert(int at, List<Entry> these) {
+        if (running == null) return;
+        boolean ended = running.player.getPlaybackState() == Player.STATE_ENDED;
+        running.player.addMediaItems(at, items(these));
+        // It was over, and now there's more
+        if (ended) running.player.seekTo(at, 0);
+    }
+
+    /** The answer is where it is after that */
+    static int drop(int at) {
+        if (running == null) return 0;
+        running.player.removeMediaItem(at);
+        return Math.max(0, running.player.getCurrentMediaItemIndex());
+    }
+
+    static void shift(int from, int to) {
+        if (running != null) running.player.moveMediaItem(from, to);
+    }
+
+    static void replace(int from, List<Entry> with) {
+        if (running != null) running.player.replaceMediaItems(from, running.player.getMediaItemCount(), items(with));
+    }
+
+    static void repeat(boolean on) {
+        if (running != null) running.player.setRepeatMode(on ? Player.REPEAT_MODE_ALL : Player.REPEAT_MODE_OFF);
+    }
+
+    static void onlyThis() {
+        if (running == null) return;
+        int at = running.player.getCurrentMediaItemIndex(), all = running.player.getMediaItemCount();
+        if (at + 1 < all) running.player.removeMediaItems(at + 1, all);
+        if (at > 0) running.player.removeMediaItems(0, at);
+        running.player.setRepeatMode(Player.REPEAT_MODE_OFF);
+    }
+
+    /** What the player itself has, in its order. For tests, and to be sure */
+    static List<String> names() {
+        List<String> all = new ArrayList<>();
+        if (running != null) for (int n = 0; n < running.player.getMediaItemCount(); n++) all.add(fileName(running.player.getMediaItemAt(n)));
+        return all;
+    }
+
+    static int index() {
+        return running == null ? -1 : running.player.getCurrentMediaItemIndex();
+    }
+
+    static void goTo(int at) {
+        if (running == null || at < 0 || at >= running.player.getMediaItemCount()) return;
+        running.failedInARow = 0;
+        running.player.seekTo(at, 0);
+        if (running.player.getPlaybackState() == Player.STATE_IDLE) running.player.prepare();
+        running.player.play();
+    }
+
+    private int failedInARow;
+    /** The one that couldn't be played, until the screen has said it */
+    @Nullable private static String skipped;
+
+    @Nullable
+    static String skipped() {
+        String s = skipped;
+        skipped = null;
+        return s;
+    }
+
+    /** One that can't be played isn't the end of the queue */
+    private boolean skip(PlaybackException e) {
+        if (!Queue.of(this).playing() || !player.hasNextMediaItem()) return false;
+        boolean away = e.errorCode / 1000 == PlaybackException.ERROR_CODE_IO_UNSPECIFIED / 1000;
+        if (++failedInARow >= (away ? ENOUGH : player.getMediaItemCount())) return false;
+        MediaItem item = player.getCurrentMediaItem();
+        String name = item == null ? "" : fileName(item);
+        player.seekToNextMediaItem();
+        player.prepare();
+        skipped = name;
+        Now.INSTANCE.note("skipped " + name + ": " + e.getErrorCodeName());
+        return true;
     }
 
     /** Kinopen's own decoder for this kind of picture instead of the phone's, or the other way round */
@@ -117,7 +274,15 @@ public class PlayerService extends MediaSessionService {
         player.addListener(listener);
         player.addAnalyticsListener(Now.INSTANCE);
 
-        DefaultMediaNotificationProvider notification = new DefaultMediaNotificationProvider(this);
+        DefaultMediaNotificationProvider notification = new DefaultMediaNotificationProvider(this) {
+            /** Music that doesn't say what it is */
+            @Nullable
+            @Override
+            protected CharSequence getNotificationContentTitle(@NonNull MediaMetadata about) {
+                CharSequence title = super.getNotificationContentTitle(about);
+                return title != null || about.extras == null ? title : about.extras.getString(FILE);
+            }
+        };
         notification.setSmallIcon(R.drawable.ic_notification);
         setMediaNotificationProvider(notification);
         session = new MediaSession.Builder(this, new Outside(player))
@@ -156,9 +321,10 @@ public class PlayerService extends MediaSessionService {
 
     @Override
     public void onDestroy() {
-        running = null;
         plays = false;
         note();
+        Queue.of(this).stopped();
+        running = null;
         main.removeCallbacksAndMessages(null);
         AudioManager am = getSystemService(AudioManager.class);
         if (am != null) am.unregisterAudioDeviceCallback(outputs);
@@ -192,6 +358,8 @@ public class PlayerService extends MediaSessionService {
         @Override
         public void run() {
             note();
+            // That one works
+            failedInARow = 0;
             if (player.isPlaying()) main.postDelayed(this, NOTE_EVERY_MS);
         }
     };
@@ -199,11 +367,16 @@ public class PlayerService extends MediaSessionService {
     private void note() {
         MediaItem item = player.getCurrentMediaItem();
         if (item == null || item.localConfiguration == null || player.getDuration() == C.TIME_UNSET) return;
+        long at = player.getPlaybackState() == Player.STATE_ENDED ? 0 : player.getCurrentPosition();
+        // The queue has a place of its own, and doesn't push everything else out of the list of the last ones
+        Queue.of(this).leftAt(Recent.worthKeeping(at, player.getDuration()));
+        if (isQueued(item)) {
+            Recent.update(this, item.localConfiguration.uri, at, player.getDuration());
+            return;
+        }
         // The address from a file manager only works as long as that's open. The next time it's another one
         if (Contract.isLink(item.localConfiguration.uri)) return;
-        CharSequence name = item.mediaMetadata.title;
-        Recent.note(this, item.localConfiguration.uri, name == null ? "" : name.toString(),
-                    player.getPlaybackState() == Player.STATE_ENDED ? 0 : player.getCurrentPosition(), player.getDuration());
+        Recent.note(this, item.localConfiguration.uri, fileName(item), at, player.getDuration());
     }
 
     private final Player.Listener listener = new Player.Listener() {
@@ -213,15 +386,29 @@ public class PlayerService extends MediaSessionService {
         public void onIsPlayingChanged(boolean isPlaying) {
             plays = isPlaying;
             main.removeCallbacks(noting);
-            if (isPlaying) main.postDelayed(noting, NOTE_EVERY_MS);
-            else note();
+            if (isPlaying) {
+                Queue.of(PlayerService.this).goesOn();
+                main.postDelayed(noting, NOTE_EVERY_MS);
+            } else note();
         }
 
         @Override
         public void onMediaItemTransition(@Nullable MediaItem item, int reason) {
             if (item == null) return;
             renderers.newVideo();
-            Now.INSTANCE.newVideo();
+            if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO || reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT) {
+                Now.INSTANCE.nextVideo(player.getVideoFormat(), player.getAudioFormat());
+                failedInARow = 0;
+            } else Now.INSTANCE.newVideo();
+            Queue.of(PlayerService.this).isAt(player.getCurrentMediaItemIndex());
+        }
+
+        /** The one before was played to its end, or somebody has gone on: then it begins at its start the next time */
+        @Override
+        public void onPositionDiscontinuity(@NonNull Player.PositionInfo old, @NonNull Player.PositionInfo now, int reason) {
+            if (old.mediaItemIndex == now.mediaItemIndex || old.mediaItem == null || old.mediaItem.localConfiguration == null) return;
+            if (reason == Player.DISCONTINUITY_REASON_AUTO_TRANSITION || reason == Player.DISCONTINUITY_REASON_SEEK)
+                Recent.update(PlayerService.this, old.mediaItem.localConfiguration.uri, 0, 0);
         }
 
         /** The phone's decoder said it could, and then it couldn't: on from there with Kinopen's own */
@@ -230,7 +417,10 @@ public class PlayerService extends MediaSessionService {
             switch (e.errorCode) {
                 case PlaybackException.ERROR_CODE_DECODING_RESOURCES_RECLAIMED:
                     // Another app needed it more, or Android's own part of it has started over. Not again and again, though
-                    if (SystemClock.elapsedRealtime() - takenAway < 10_000) return;
+                    if (SystemClock.elapsedRealtime() - takenAway < 10_000) {
+                        skip(e);
+                        return;
+                    }
                     takenAway = SystemClock.elapsedRealtime();
                     Now.INSTANCE.note("the phone took the decoder away: once more");
                     player.prepare();
@@ -241,9 +431,13 @@ public class PlayerService extends MediaSessionService {
                 case PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED:
                     break;
                 default:
+                    skip(e);
                     return;
             }
-            if (!(e instanceof ExoPlaybackException) || !renderers.failed(((ExoPlaybackException) e).rendererFormat)) return;
+            if (!(e instanceof ExoPlaybackException) || !renderers.failed(((ExoPlaybackException) e).rendererFormat)) {
+                skip(e);
+                return;
+            }
             Now.INSTANCE.note("trying it with Kinopen's own decoder");
             player.prepare();
         }
@@ -254,6 +448,7 @@ public class PlayerService extends MediaSessionService {
             else if (state == Player.STATE_ENDED) {
                 Now.INSTANCE.note("the end");
                 note();
+                Queue.of(PlayerService.this).ended();
             } else if (state == Player.STATE_READY) {
                 Now.INSTANCE.note("ready");
             }
