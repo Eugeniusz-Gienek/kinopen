@@ -152,6 +152,11 @@
     <string name="network_remove_about">Adres, hasło i klucz znikną z telefonu. Filmom na serwerze nic się nie stanie.</string>
     <string name="refresh_video">Odśwież ten film</string>
     <string name="preview_none">Ten film nie ma jeszcze podglądu. Dostanie go, gdy go odtworzysz</string>
+    <string name="previews_missing">Bez podglądu: %d. Dotknij, aby je utworzyć</string>
+    <string name="previews_making">Tworzę podglądy: %1$d z %2$d. Dotknij, aby zatrzymać</string>
+    <string name="previews_failed">Podgląd niemożliwy: %d. Dotknij, aby zobaczyć które</string>
+    <string name="previews_failed_title">Podgląd niemożliwy</string>
+    <string name="previews_failed_about">Kinopen nie potrafił pobrać obrazu z tych filmów. Jeśli dają się odtworzyć, dostaną podgląd właśnie wtedy.</string>
     <string name="network_start_here">Zawsze zaczynaj w tym folderze</string>
     <string name="network_starts">Od teraz ten serwer zaczyna się w „%s”</string>
     <string name="network_start">początek</string>
@@ -185,6 +190,11 @@
     <string name="cut_bars">Obcinaj czarne pasy</string>
     <string name="cut_bars_about">Jeśli film ma je od początku do końca. Logo na początku albo napisy końcowe mogą stracić górę i dół. Tam, gdzie pasy pojawiają się i znikają, nic nie jest obcinane</string>
     <string name="sound_when_locked_about">Wyłączone: zablokowanie telefonu wstrzymuje film</string>
+    <string name="ask_play">Zawsze pytaj przed odtworzeniem</string>
+    <string name="ask_play_about">Po dotknięciu filmu na liście. Przydatne, gdy palec często trafia nie w ten</string>
+    <string name="ask_play_title">Odtworzyć ten film?</string>
+    <string name="letters">Pasek A–Z do szybkiego przewijania</string>
+    <string name="letters_about">Obok długich list posortowanych według nazwy</string>
     <string name="phones_picker">Używaj systemowego wyboru plików</string>
     <string name="phones_picker_about">Zamiast tego z Kinopen. Nie pokazuje, jaki to rodzaj filmu</string>
     <string name="library">Lista wszystkich filmów</string>

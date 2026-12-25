@@ -150,6 +150,11 @@
     <string name="network_remove_about">O endereço, a palavra-passe e a chave são apagados do telemóvel. Nada acontece aos vídeos no servidor.</string>
     <string name="refresh_video">Atualizar este vídeo</string>
     <string name="preview_none">Este vídeo ainda não tem pré-visualização. Passa a ter uma quando o reproduzir</string>
+    <string name="previews_missing">Sem pré-visualização: %d. Toque para as criar</string>
+    <string name="previews_making">A criar pré-visualizações: %1$d de %2$d. Toque para parar</string>
+    <string name="previews_failed">Pré-visualização impossível: %d. Toque para ver quais</string>
+    <string name="previews_failed_title">Pré-visualização impossível</string>
+    <string name="previews_failed_about">O Kinopen não conseguiu tirar uma imagem destes vídeos. Se puderem ser reproduzidos, passam a tê-la nessa altura.</string>
     <string name="network_start_here">Sempre começar nesta pasta</string>
     <string name="network_starts">A partir de agora este servidor começa em “%s”</string>
     <string name="network_start">o início</string>
@@ -183,6 +188,11 @@
     <string name="cut_bars">Cortar as faixas pretas</string>
     <string name="cut_bars_about">Se o vídeo as tiver do início ao fim. Um logótipo no início ou os créditos podem perder a parte de cima e a de baixo. Onde as faixas vão e vêm, nada é cortado</string>
     <string name="sound_when_locked_about">Desligado: bloquear o telemóvel põe o vídeo em pausa</string>
+    <string name="ask_play">Perguntar sempre antes de reproduzir</string>
+    <string name="ask_play_about">Ao tocar num vídeo de uma lista. Útil se o dedo acerta muitas vezes no errado</string>
+    <string name="ask_play_title">Reproduzir este vídeo?</string>
+    <string name="letters">Barra A–Z para percorrer depressa</string>
+    <string name="letters_about">Ao lado de listas longas ordenadas por nome</string>
     <string name="phones_picker">Usar o seletor de ficheiros do telemóvel</string>
     <string name="phones_picker_about">Em vez do seletor do Kinopen. Não mostra que tipo de vídeo é um ficheiro</string>
     <string name="library">Lista de todos os vídeos</string>

@@ -146,6 +146,11 @@
     <string name="network_remove_about">Alamat, kata sandi, dan kuncinya dihapus dari ponsel. Video di server tidak terpengaruh.</string>
     <string name="refresh_video">Segarkan video ini</string>
     <string name="preview_none">Video ini belum punya pratinjau. Pratinjau dibuat saat kamu memutarnya</string>
+    <string name="previews_missing">Tanpa pratinjau: %d. Ketuk untuk membuatnya</string>
+    <string name="previews_making">Membuat pratinjau: %1$d dari %2$d. Ketuk untuk berhenti</string>
+    <string name="previews_failed">Pratinjau tidak bisa dibuat: %d. Ketuk untuk melihat yang mana</string>
+    <string name="previews_failed_title">Pratinjau tidak bisa dibuat</string>
+    <string name="previews_failed_about">Kinopen tidak bisa mengambil gambar dari video ini. Kalau bisa diputar, pratinjaunya dibuat saat itu.</string>
     <string name="network_start_here">Selalu mulai di folder ini</string>
     <string name="network_starts">Mulai sekarang server ini dimulai di “%s”</string>
     <string name="network_start">awal</string>
@@ -179,6 +184,11 @@
     <string name="cut_bars">Potong bilah hitam</string>
     <string name="cut_bars_about">Kalau video punya bilah dari awal sampai akhir. Logo di awal atau nama kru di akhir bisa kehilangan bagian atas dan bawahnya. Kalau bilahnya muncul dan hilang, tidak ada yang dipotong</string>
     <string name="sound_when_locked_about">Nonaktif: mengunci ponsel menjeda video</string>
+    <string name="ask_play">Selalu tanya sebelum memutar</string>
+    <string name="ask_play_about">Saat kamu mengetuk video di daftar. Berguna kalau jari sering salah pencet</string>
+    <string name="ask_play_title">Putar video ini?</string>
+    <string name="letters">Bilah A–Z untuk menggulir cepat</string>
+    <string name="letters_about">Di samping daftar panjang yang diurutkan menurut nama</string>
     <string name="phones_picker">Gunakan pemilih file ponsel</string>
     <string name="phones_picker_about">Sebagai ganti milik Kinopen. Tidak bisa menunjukkan jenis video dalam file</string>
     <string name="library">Daftar semua video</string>

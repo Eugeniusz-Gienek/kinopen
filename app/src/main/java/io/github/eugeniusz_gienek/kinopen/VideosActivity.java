@@ -122,6 +122,7 @@ public class VideosActivity extends Page {
         ListView list = findViewById(R.id.videos);
         list.setAdapter(rows);
         list.setOnItemClickListener((l, v, at, id) -> open(at));
+        ((Letters) findViewById(R.id.letters)).on(list, findViewById(R.id.letter), null);
     }
 
     @Override
@@ -199,6 +200,7 @@ public class VideosActivity extends Page {
         now.sort(Folders.order(by == Folders.MOST_DETAIL && !all ? Folders.BY_NAME : by));
         shown = now;
         rows.notifyDataSetChanged();
+        letters(now.size(), n -> now.get(n).name, n -> now.get(n).folder, hasUp() ? 1 : 0, by == Folders.BY_NAME || by == Folders.MOST_DETAIL && !all);
         boolean ready = all ? Library.of(this).loaded() && !Library.of(this).searching() : items != null;
         empty.setText(all ? R.string.nothing_found : R.string.folder_empty);
         empty.setVisibility(ready && now.isEmpty() ? View.VISIBLE : View.GONE);
@@ -265,7 +267,7 @@ public class VideosActivity extends Page {
         if (at >= shown.size()) return;
         Folders.Item i = shown.get(at);
         if (i.folder) startActivity(at(this, i.file).putExtra(FROM_PARENT, true));
-        else if (i.file.canRead()) play(i.uri());
+        else if (i.file.canRead()) tapped(i.uri(), i.name, Words.facts(this, Facts.known(i.key()), i.size));
         else {
             Toast.makeText(this, R.string.gone, Toast.LENGTH_SHORT).show();
             if (all) Library.of(this).forget(i);

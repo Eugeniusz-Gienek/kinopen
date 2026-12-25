@@ -150,6 +150,11 @@
     <string name="network_remove_about">Adrese, parole un atslēga tiek dzēstas no tālruņa. Ar video serverī nekas nenotiek.</string>
     <string name="refresh_video">Atsvaidzināt šo video</string>
     <string name="preview_none">Šim video vēl nav priekšskatījuma. Tas parādīsies, kad video atskaņosiet</string>
+    <string name="previews_missing">Bez priekšskatījuma: %d. Pieskarieties, lai izveidotu</string>
+    <string name="previews_making">Veido priekšskatījumus: %1$d no %2$d. Pieskarieties, lai apturētu</string>
+    <string name="previews_failed">Priekšskatījums nav iespējams: %d. Pieskarieties, lai redzētu, kuriem</string>
+    <string name="previews_failed_title">Priekšskatījums nav iespējams</string>
+    <string name="previews_failed_about">Kinopen nevarēja iegūt attēlu no šiem video. Ja tie ir atskaņojami, priekšskatījums parādīsies tad.</string>
     <string name="network_start_here">Vienmēr sākt šajā mapē</string>
     <string name="network_starts">Turpmāk šis serveris sākas mapē „%s”</string>
     <string name="network_start">sākums</string>
@@ -183,6 +188,11 @@
     <string name="cut_bars">Nogriezt melnās joslas</string>
     <string name="cut_bars_about">Ja tās video ir no sākuma līdz beigām. Logotips sākumā vai titri beigās var zaudēt augšu un apakšu. Kur joslas parādās un pazūd, nekas netiek nogriezts</string>
     <string name="sound_when_locked_about">Izslēgts: tālruņa bloķēšana pauzē video</string>
+    <string name="ask_play">Vienmēr jautāt pirms atskaņošanas</string>
+    <string name="ask_play_about">Kad pieskaraties video sarakstā. Noder, ja pirksts bieži trāpa nepareizajam</string>
+    <string name="ask_play_title">Atskaņot šo video?</string>
+    <string name="letters">A–Z josla ātrai ritināšanai</string>
+    <string name="letters_about">Blakus gariem sarakstiem, kas kārtoti pēc nosaukuma</string>
     <string name="phones_picker">Izmantot tālruņa failu atlasītāju</string>
     <string name="phones_picker_about">Kinopen paša vietā. Tas nerāda, kāds video ir failā</string>
     <string name="library">Visu video saraksts</string>

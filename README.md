@@ -19,6 +19,7 @@ Some phones have a 4K screen but run it in a lower mode to save power, and most 
 - **Pictures on time**: where the phone tells when a picture really was on the screen, late ones are sent earlier
 - **Plays from your own server or network drive** (SFTP, SMB, NFS, WebDAV) with a small add-on, see below
 - **Watches the temperature**: shown next to the buttons, or all the time if you pin it, with a hint when the phone gets warm and an alert when it gets too hot. From how many degrees on is up to you
+- **Letters next to long lists**, so you get from A to Z with one finger. And it can ask before it plays something, if you often hit the wrong video
 - Double tap to jump, hold for double speed, drag down for a small window
 - Turns with the phone if you want it to, or with a button
 - **Speaks 37 languages**, and not necessarily the phone's: you can choose another one in the settings. Something sounds odd in yours? Corrections are welcome
@@ -37,7 +38,9 @@ Kinopen can't go online, and that stays like this. If you want to play videos fr
 - **WebDAV**: Nextcloud, rclone and others
 - **From other apps**: with the add-on, Kinopen is also there under "Open with" when a file manager shows a video that's on one of its own servers
 
-Previews are pictures that are next to the videos already, with the names Kodi gives them (`Song-thumb.jpg`, `Song-poster.jpg`, `folder.jpg`), or what was on the screen when you played a video. If there's an `.nfo` file next to a video, you also see its title. The server never has to make pictures itself. Kinopen keeps all of that, together with the details of the videos, so it asks for it only once. When you come back to a folder it looks for new and changed files by itself. And with a long press on a video you can refresh just that one: if there's no picture next to it, Kinopen takes one from the video. You choose how much space that may take.
+Previews are pictures that are next to the videos already, with the names Kodi gives them (`Song-thumb.jpg`, `Song-poster.jpg`, `folder.jpg`), or what was on the screen when you played a video. If there's an `.nfo` file next to a video, you also see its title. The server never has to make pictures itself. Kinopen keeps all of that, together with the details of the videos, so it asks for it only once. When you come back to a folder it looks for new and changed files by itself. You choose how much space that may take.
+
+If a folder has videos without a preview, a line above the list says how many. Tap it, and Kinopen takes a picture out of each of them, one after the other, and waits while you watch something. A long press on a video does it for just that one.
 
 Passwords and keys are encrypted with a key that stays in the phone's own safe (Android Keystore). It reads ahead, and gets over a Wi-Fi that's gone for a moment.
 

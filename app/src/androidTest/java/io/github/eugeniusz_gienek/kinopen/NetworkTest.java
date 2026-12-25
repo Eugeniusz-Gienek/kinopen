@@ -150,7 +150,7 @@ public class NetworkTest {
     private void plays() throws Exception {
         until("the picture", () -> {
             String all = String.join("\n", Now.INSTANCE.events());
-            return all.contains("first picture shown") && all.contains("ready") && !all.contains("stopped");
+            return all.contains("first picture shown") && (all + "\n").contains(" ready\n") && !all.contains("stopped");
         });
     }
 
@@ -438,6 +438,103 @@ public class NetworkTest {
         until("a picture from the video", () -> hasPicture(name));
         until("its details again", () -> texts(activity.findViewById(R.id.videos)).contains("1280×536"));
         picture("68-picture-from-video");
+    }
+
+    private void touch(View v, int what, float y) {
+        long now = SystemClock.uptimeMillis();
+        android.view.MotionEvent e = android.view.MotionEvent.obtain(now, now, what, v.getWidth() / 2f, y, 0);
+        on.runOnMainSync(() -> v.dispatchTouchEvent(e));
+        e.recycle();
+    }
+
+    private String status() {
+        return texts(activity.findViewById(R.id.status)).trim();
+    }
+
+    /** A folder with many videos and no pictures: letters to get around in it, and previews for all of them at once */
+    @Test
+    public void manyVideos() throws Exception {
+        java.util.concurrent.CountDownLatch empty = new java.util.concurrent.CountDownLatch(1);
+        Previews.clear();
+        Facts.clear();
+        Kept.clear(app, empty::countDown);
+        empty.await();
+        start(NetworkActivity.at(app, null, null));
+        into("Basement", NetworkActivity.class);
+        into("odd", NetworkActivity.class);
+        into("Many", NetworkActivity.class);
+        until("how many there are", () -> status().equals(app.getString(R.string.previews_missing, 29)));
+        until("details", () -> texts(activity.findViewById(R.id.videos)).contains("1280×536"));
+        View letters = activity.findViewById(R.id.letters), letter = activity.findViewById(R.id.letter);
+        assertTrue(main(letters::isShown));
+        picture("70-many");
+
+        // A finger on the last letter, and then on the first one, which is that of a folder
+        touch(letters, android.view.MotionEvent.ACTION_DOWN, letters.getHeight() - letters.getPaddingBottom() - 5);
+        until("the end of the list", () -> texts(activity.findViewById(R.id.videos)).contains("Z clip.mp4\n"));
+        assertEquals("Z\n", main(() -> texts(letter)));
+        picture("71-letter");
+        float step = (letters.getHeight() - letters.getPaddingTop() - letters.getPaddingBottom()) / 29f;
+        // Two folders, the digits, and A to L
+        touch(letters, android.view.MotionEvent.ACTION_MOVE, letters.getPaddingTop() + step * 14.5f);
+        until("the L", () -> texts(((ListView) activity.findViewById(R.id.videos)).getChildAt(0)).contains("L clip.mp4\n"));
+        assertTrue("Ł is next to it", main(() -> texts(((ListView) activity.findViewById(R.id.videos)).getChildAt(1))).contains("Łódź.mp4\n"));
+        touch(letters, android.view.MotionEvent.ACTION_MOVE, letters.getPaddingTop() + 2);
+        until("the first folder", () -> texts(((ListView) activity.findViewById(R.id.videos)).getChildAt(0)).startsWith("Album\n"));
+        picture("72-letter-folder");
+        touch(letters, android.view.MotionEvent.ACTION_UP, letters.getPaddingTop() + 2);
+        until("the big letter gone", () -> !letter.isShown());
+
+        on.runOnMainSync(() -> activity.findViewById(R.id.status).performClick());
+        until("the first ones", () -> status().matches(".*[1-9][0-9]* of 29.*"));
+        picture("73-making");
+        // Stopped, and the rest is still there to do
+        on.runOnMainSync(() -> activity.findViewById(R.id.status).performClick());
+        until("the rest", () -> status().startsWith("Without a preview") && !status().contains("29"));
+        SystemClock.sleep(2000);
+        on.runOnMainSync(() -> activity.findViewById(R.id.status).performClick());
+        // The emulator takes its time for each of them
+        for (long end = SystemClock.uptimeMillis() + 180_000; SystemClock.uptimeMillis() < end && main(this::status).startsWith("Making"); ) SystemClock.sleep(500);
+        until("one that didn't work", () -> status().equals(app.getString(R.string.previews_failed, 1)));
+        until("a preview", () -> hasPicture("2 fast.mp4"));
+        picture("74-made");
+        on.runOnMainSync(() -> activity.findViewById(R.id.status).performClick());
+        SystemClock.sleep(1000);
+        picture("75-failed");
+        assertTrue(press(app.getString(R.string.close)));
+        until("nothing to do", () -> !activity.findViewById(R.id.status).isShown());
+        Activity many = activity;
+        into("Zoo", NetworkActivity.class);
+        on.runOnMainSync(activity::finish);
+        activity = many;
+        SystemClock.sleep(2000);
+        assertFalse("It isn't offered again", main(() -> activity.findViewById(R.id.status).isShown()));
+        android.util.Log.i("KinopenNetwork", "How long they took:\n" + shell("logcat -d -s Kinopen:I"));
+
+        // Asked first, and only then played
+        on.runOnMainSync(() -> Choices.set(app, Choices.ASK_PLAY, true));
+        try {
+            until("the first one", () -> {
+                ListView list = activity.findViewById(R.id.videos);
+                for (int n = 0; n < list.getChildCount(); n++)
+                    if (texts(list.getChildAt(n)).contains("2 fast.mp4\n")) return list.performItemClick(list.getChildAt(n), list.getFirstVisiblePosition() + n, 0);
+                return false;
+            });
+            SystemClock.sleep(1000);
+            picture("76-ask");
+            assertTrue(press(app.getString(R.string.cancel)));
+            SystemClock.sleep(1000);
+            assertTrue("Still here", main(() -> activity.hasWindowFocus()));
+            Instrumentation.ActivityMonitor next = on.addMonitor(PlayerActivity.class.getName(), null, false);
+            on.runOnMainSync(() -> ((NetworkActivity) activity).tapped(Uri.parse("file:///nothing.mp4"), "nothing.mp4", "1 MB"));
+            assertTrue(press(app.getString(R.string.play)));
+            Activity player = on.waitForMonitorWithTimeout(next, 15_000);
+            on.removeMonitor(next);
+            assertTrue("The player", player != null);
+            open.add(player);
+        } finally {
+            on.runOnMainSync(() -> Choices.set(app, Choices.ASK_PLAY, false));
+        }
     }
 
     @Test

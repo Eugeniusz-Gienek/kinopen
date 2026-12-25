@@ -150,6 +150,11 @@
     <string name="network_remove_about">Adresa, parola și cheia se șterg din telefon. Videoclipurilor de pe server nu li se întâmplă nimic.</string>
     <string name="refresh_video">Reîmprospătează acest videoclip</string>
     <string name="preview_none">Acest videoclip nu are încă o previzualizare. Va primi una când îl redai</string>
+    <string name="previews_missing">Fără previzualizare: %d. Atinge ca să le creezi</string>
+    <string name="previews_making">Creez previzualizări: %1$d din %2$d. Atinge ca să oprești</string>
+    <string name="previews_failed">Previzualizare imposibilă: %d. Atinge ca să vezi care</string>
+    <string name="previews_failed_title">Previzualizare imposibilă</string>
+    <string name="previews_failed_about">Kinopen nu a putut lua o imagine din aceste videoclipuri. Dacă pot fi redate, o vor primi atunci.</string>
     <string name="network_start_here">Începe mereu în acest dosar</string>
     <string name="network_starts">De acum, acest server începe în „%s”</string>
     <string name="network_start">început</string>
@@ -183,6 +188,11 @@
     <string name="cut_bars">Taie benzile negre</string>
     <string name="cut_bars_about">Dacă videoclipul le are de la început până la sfârșit. Un logo la început sau genericul de final își pot pierde partea de sus și de jos. Unde benzile apar și dispar, nu se taie nimic</string>
     <string name="sound_when_locked_about">Oprit: blocarea telefonului pune pauză</string>
+    <string name="ask_play">Întreabă mereu înainte de redare</string>
+    <string name="ask_play_about">Când atingi un videoclip dintr-o listă. Util dacă degetul nimerește des altul</string>
+    <string name="ask_play_title">Redai acest videoclip?</string>
+    <string name="letters">Bandă A–Z pentru derulare rapidă</string>
+    <string name="letters_about">Lângă listele lungi sortate după nume</string>
     <string name="phones_picker">Folosește selectorul de fișiere al telefonului</string>
     <string name="phones_picker_about">În locul celui din Kinopen. Nu arată ce fel de videoclip e un fișier</string>
     <string name="library">Lista tuturor videoclipurilor</string>

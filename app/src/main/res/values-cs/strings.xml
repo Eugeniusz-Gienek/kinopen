@@ -152,6 +152,11 @@
     <string name="network_remove_about">Adresa, heslo a klíč se z telefonu smažou. S videi na serveru se nic nestane.</string>
     <string name="refresh_video">Obnovit toto video</string>
     <string name="preview_none">Pro toto video zatím není náhled. Dostane ho, až ho přehrajete</string>
+    <string name="previews_missing">Bez náhledu: %d. Klepnutím je vytvoříte</string>
+    <string name="previews_making">Vytvářím náhledy: %1$d z %2$d. Klepnutím zastavíte</string>
+    <string name="previews_failed">Náhled není možný: %d. Klepnutím zobrazíte, u kterých</string>
+    <string name="previews_failed_title">Náhled není možný</string>
+    <string name="previews_failed_about">Kinopen z těchto videí nedokázal získat obrázek. Pokud se přehrají, dostanou náhled tehdy.</string>
     <string name="network_start_here">Vždy začínat v této složce</string>
     <string name="network_starts">Tento server odteď začíná v „%s“</string>
     <string name="network_start">začátek</string>
@@ -185,6 +190,11 @@
     <string name="cut_bars">Oříznout černé pruhy</string>
     <string name="cut_bars_about">Když je video má od začátku do konce. Logo na začátku nebo titulky na konci můžou přijít o horní a dolní okraj. Kde se pruhy objevují a mizí, nic se neořízne</string>
     <string name="sound_when_locked_about">Vypnuto: zamknutí telefonu video pozastaví</string>
+    <string name="ask_play">Vždy se zeptat před přehráním</string>
+    <string name="ask_play_about">Po klepnutí na video v seznamu. Hodí se, když se prst často netrefí</string>
+    <string name="ask_play_title">Přehrát toto video?</string>
+    <string name="letters">Pruh A–Z pro rychlé posouvání</string>
+    <string name="letters_about">Vedle dlouhých seznamů seřazených podle názvu</string>
     <string name="phones_picker">Používat systémový výběr souborů</string>
     <string name="phones_picker_about">Místo vlastního v Kinopen. Neukáže, jaké video v souboru je</string>
     <string name="library">Seznam všech videí</string>

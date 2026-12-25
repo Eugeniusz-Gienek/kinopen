@@ -73,6 +73,13 @@ public class PlayerService extends MediaSessionService {
 
     /** Its screen is in front */
     static volatile boolean watched;
+    /** Also in the small window, and behind a locked screen */
+    private static volatile boolean plays;
+
+    /** The connection is needed for a video now, so everything else has to wait */
+    static boolean busy() {
+        return watched || plays;
+    }
 
     /** For so long after a video was closed the system may still say "stop", and mean that one */
     static final long LEFTOVERS_MS = 10_000;
@@ -150,6 +157,7 @@ public class PlayerService extends MediaSessionService {
     @Override
     public void onDestroy() {
         running = null;
+        plays = false;
         note();
         main.removeCallbacksAndMessages(null);
         AudioManager am = getSystemService(AudioManager.class);
@@ -203,6 +211,7 @@ public class PlayerService extends MediaSessionService {
 
         @Override
         public void onIsPlayingChanged(boolean isPlaying) {
+            plays = isPlaying;
             main.removeCallbacks(noting);
             if (isPlaying) main.postDelayed(noting, NOTE_EVERY_MS);
             else note();

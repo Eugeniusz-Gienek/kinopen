@@ -152,6 +152,11 @@
     <string name="network_remove_about">Адресу, пароль і ключ буде видалено з телефону. З відео на сервері нічого не станеться.</string>
     <string name="refresh_video">Оновити це відео</string>
     <string name="preview_none">Для цього відео ще немає прев\'ю. Воно з\'явиться, коли ви його відтворите</string>
+    <string name="previews_missing">Без прев\'ю: %d. Торкніться, щоб створити</string>
+    <string name="previews_making">Створюю прев\'ю: %1$d з %2$d. Торкніться, щоб зупинити</string>
+    <string name="previews_failed">Прев\'ю неможливе: %d. Торкніться, щоб побачити, для яких</string>
+    <string name="previews_failed_title">Прев\'ю неможливе</string>
+    <string name="previews_failed_about">Kinopen не зміг узяти кадр із цих відео. Якщо вони відтворюються, то отримають прев\'ю саме тоді.</string>
     <string name="network_start_here">Завжди починати в цій папці</string>
     <string name="network_starts">Відтепер цей сервер починається з «%s»</string>
     <string name="network_start">початок</string>
@@ -185,6 +190,11 @@
     <string name="cut_bars">Обрізати чорні смуги</string>
     <string name="cut_bars_about">Якщо вони є у відео від початку до кінця. Логотип на початку або титри в кінці можуть втратити верх і низ. Де смуги з\'являються й зникають, нічого не обрізається</string>
     <string name="sound_when_locked_about">Вимкнено: блокування телефону призупиняє відео</string>
+    <string name="ask_play">Завжди питати перед відтворенням</string>
+    <string name="ask_play_about">Коли ви торкаєтеся відео у списку. Зручно, якщо палець часто влучає не туди</string>
+    <string name="ask_play_title">Відтворити це відео?</string>
+    <string name="letters">Смуга А–Я для швидкого гортання</string>
+    <string name="letters_about">Поруч із довгими списками, упорядкованими за назвою</string>
     <string name="phones_picker">Користуватися системним вибором файлів</string>
     <string name="phones_picker_about">Замість власного в Kinopen. Він не показує, що це за відео</string>
     <string name="library">Список усіх відео</string>

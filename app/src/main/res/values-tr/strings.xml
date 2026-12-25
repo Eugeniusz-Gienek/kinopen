@@ -148,6 +148,11 @@
     <string name="network_remove_about">Adresi, parolası ve anahtarı telefondan silinir. Sunucudaki videolara hiçbir şey olmaz.</string>
     <string name="refresh_video">Bu videoyu yenile</string>
     <string name="preview_none">Bu videonun henüz önizlemesi yok. Oynattığında oluşturulur</string>
+    <string name="previews_missing">Önizlemesi olmayan: %d. Oluşturmak için dokun</string>
+    <string name="previews_making">Önizlemeler oluşturuluyor: %1$d / %2$d. Durdurmak için dokun</string>
+    <string name="previews_failed">Önizleme oluşturulamıyor: %d. Hangileri olduğunu görmek için dokun</string>
+    <string name="previews_failed_title">Önizleme oluşturulamıyor</string>
+    <string name="previews_failed_about">Kinopen bu videolardan görüntü alamadı. Oynatılabiliyorlarsa önizlemeleri o zaman oluşur.</string>
     <string name="network_start_here">Her zaman bu klasörden başla</string>
     <string name="network_starts">Bu sunucu artık “%s” içinden başlıyor</string>
     <string name="network_start">başlangıç</string>
@@ -181,6 +186,11 @@
     <string name="cut_bars">Siyah şeritleri kes</string>
     <string name="cut_bars_about">Videoda baştan sona varsa. Başlangıçtaki bir logonun ya da sondaki yazıların üstü ve altı kesilebilir. Şeritler gelip gidiyorsa hiçbir şey kesilmez</string>
     <string name="sound_when_locked_about">Kapalı: telefonu kilitlemek videoyu duraklatır</string>
+    <string name="ask_play">Oynatmadan önce her zaman sor</string>
+    <string name="ask_play_about">Listede bir videoya dokunduğunda. Parmağın sık sık yanlış olana gidiyorsa iyi olur</string>
+    <string name="ask_play_title">Bu video oynatılsın mı?</string>
+    <string name="letters">Hızlı kaydırma için A–Z şeridi</string>
+    <string name="letters_about">Ada göre sıralanmış uzun listelerin yanında</string>
     <string name="phones_picker">Telefonun dosya seçicisini kullan</string>
     <string name="phones_picker_about">Kinopen\'inkinin yerine. Bir dosyanın ne tür video olduğunu gösteremez</string>
     <string name="library">Tüm videoların listesi</string>

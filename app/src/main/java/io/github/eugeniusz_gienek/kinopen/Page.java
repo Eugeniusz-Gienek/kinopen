@@ -22,6 +22,7 @@ import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
@@ -31,6 +32,10 @@ import android.widget.Toast;
 import androidx.annotation.Nullable;
 
 import io.github.eugeniusz_gienek.kinopen.common.Speaks;
+
+import java.util.Collections;
+import java.util.function.IntFunction;
+import java.util.function.IntPredicate;
 
 /** A page that scrolls behind the system's bars, with its content clear of them. And what several of them do */
 abstract class Page extends Speaks {
@@ -76,6 +81,22 @@ abstract class Page extends Speaks {
     void play(Uri uri) {
         startActivity(new Intent(this, PlayerActivity.class).setAction(Intent.ACTION_VIEW).setData(uri)
                               .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
+    }
+
+    /** One that somebody has tapped in a list. Whoever often hits the wrong one can have Kinopen ask first */
+    void tapped(Uri uri, String name, CharSequence about) {
+        if (!Choices.on(this, Choices.ASK_PLAY)) {
+            play(uri);
+            return;
+        }
+        new AlertDialog.Builder(this).setTitle(R.string.ask_play_title).setMessage(TextUtils.concat(name, "\n\n", about))
+                .setPositiveButton(R.string.play, (d, which) -> play(uri)).setNegativeButton(R.string.cancel, null).show();
+    }
+
+    /** The letters next to a list. Above: how many rows there are before the first of these */
+    void letters(int count, IntFunction<String> name, IntPredicate folder, int above, boolean byName) {
+        boolean wanted = byName && count >= Letters.FROM && Choices.on(this, Choices.LETTERS);
+        ((Letters) findViewById(R.id.letters)).show(wanted ? Letter.of(count, name, folder) : Collections.emptyList(), above);
     }
 
     /** With the phone's own picker, which also knows USB sticks and clouds. It needs no permission */

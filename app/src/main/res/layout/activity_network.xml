@@ -80,20 +80,60 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
-        android:id="@+id/pull"
+    <TextView
+        android:id="@+id/status"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?android:attr/selectableItemBackground"
+        android:gravity="start|center_vertical"
+        android:minHeight="48dp"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:textAlignment="viewStart"
+        android:textColor="@color/accent"
+        android:textSize="14sp"
+        android:visibility="gone" />
+
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
 
-        <ListView
-            android:id="@+id/videos"
+        <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+            android:id="@+id/pull"
             android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <ListView
+                android:id="@+id/videos"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:divider="@null"
+                android:fastScrollEnabled="true"
+                android:listSelector="?android:attr/selectableItemBackground" />
+        </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+        <io.github.eugeniusz_gienek.kinopen.Letters
+            android:id="@+id/letters"
+            android:layout_width="24dp"
             android:layout_height="match_parent"
-            android:divider="@null"
-            android:fastScrollEnabled="true"
-            android:listSelector="?android:attr/selectableItemBackground" />
-    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+            android:layout_gravity="end"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/letter"
+            android:layout_width="112dp"
+            android:layout_height="88dp"
+            android:layout_gravity="center"
+            android:background="@drawable/letter"
+            android:gravity="center"
+            android:importantForAccessibility="no"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:textColor="@color/accent"
+            android:textSize="44sp"
+            android:visibility="gone" />
+    </FrameLayout>
 
     <TextView
         android:id="@+id/servers"

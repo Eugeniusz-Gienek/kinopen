@@ -88,6 +88,8 @@ public class SettingsActivity extends Page {
         onOff(R.string.sound_when_locked, R.string.sound_when_locked_about, Choices.SOUND_WHEN_LOCKED);
         heading(R.string.settings_files, 20, 28);
         opensVideos();
+        onOff(R.string.ask_play, R.string.ask_play_about, Choices.ASK_PLAY);
+        onOff(R.string.letters, R.string.letters_about, Choices.LETTERS);
         onOff(R.string.phones_picker, R.string.phones_picker_about, Choices.PHONES_PICKER);
 
         boolean on = Choices.on(this, Choices.LIBRARY);

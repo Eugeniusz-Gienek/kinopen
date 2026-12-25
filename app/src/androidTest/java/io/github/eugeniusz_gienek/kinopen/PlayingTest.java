@@ -112,6 +112,12 @@ public class PlayingTest {
         return false;
     }
 
+    /** The player, and not just one of its decoders */
+    private boolean ready() {
+        for (String e : Now.INSTANCE.events()) if (e.endsWith(" ready")) return true;
+        return false;
+    }
+
     private boolean visible(int id) {
         View v = activity.findViewById(id);
         return v != null && v.isShown();
@@ -541,7 +547,7 @@ public class PlayingTest {
     public void jumpsAndRemembers() throws Exception {
         play("wide.mp4");
         // The first picture is there before it plays, and what never played doesn't get into the list
-        until("a picture", () -> happened("first picture shown") && happened("ready") && !happened("stopped"));
+        until("a picture", () -> happened("first picture shown") && ready() && !happened("stopped"));
         on.runOnMainSync(() -> ((PlayerActivity) activity).jump(true, 1));
         until("the jump", () -> ((TextView) activity.findViewById(R.id.time)).getText().toString().startsWith("0:1"));
         close();
@@ -598,7 +604,7 @@ public class PlayingTest {
         on.runOnMainSync(() -> Now.INSTANCE.note("the first one"));
         app.startActivity(new Intent(app, PlayerActivity.class).setAction(Intent.ACTION_VIEW).setData(clip("wide.mp4"))
                                   .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-        until("the next one", () -> !happened("the first one") && happened("video format") && happened("ready"));
+        until("the next one", () -> !happened("the first one") && happened("video format") && ready());
         assertEquals(main(() -> String.join("\n", Now.INSTANCE.events())), first, main(() -> Now.INSTANCE.videoDecoder));
         assertNotNull(main(() -> Now.INSTANCE.audioDecoder));
         showControls();
@@ -679,7 +685,7 @@ public class PlayingTest {
         Thread.sleep(PlayerService.LEFTOVERS_MS);
         play("wide.mp4");
         until("a picture", () -> happened("first picture shown") && !happened("stopped"));
-        until("playing", () -> happened("ready"));
+        until("playing", () -> ready());
         shell("cmd media_session dispatch stop");
         until("the pause", () -> happened(": paused"));
         Thread.sleep(500);
@@ -693,7 +699,7 @@ public class PlayingTest {
         until("a picture", () -> happened("first picture shown") && !happened("stopped"));
         close();
         play("wide.mp4");
-        until("playing", () -> happened("ready") && !happened("stopped"));
+        until("playing", () -> ready() && !happened("stopped"));
         shell("cmd media_session dispatch stop");
         until("the late stop", () -> happened(": ignored"));
         assertTrue(main(() -> String.join("\n", Now.INSTANCE.events())), main(() -> !happened(": paused") && !happened("stopped")));
@@ -703,7 +709,7 @@ public class PlayingTest {
     @Test
     public void goneNotificationLeavesTheVideoAlone() throws Exception {
         play("wide.mp4");
-        until("playing", () -> happened("ready") && !happened("stopped"));
+        until("playing", () -> ready() && !happened("stopped"));
         app.startService(new Intent(Intent.ACTION_MEDIA_BUTTON).setClass(app, PlayerService.class)
                 .putExtra(Intent.EXTRA_KEY_EVENT, new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_MEDIA_STOP))
                 .putExtra("androidx.media3.session.NOTIFICATION_DISMISSED_EVENT_KEY", true));

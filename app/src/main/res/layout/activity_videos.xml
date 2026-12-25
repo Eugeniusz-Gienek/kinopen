@@ -109,6 +109,27 @@
                 android:listSelector="?android:attr/selectableItemBackground" />
         </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
+        <io.github.eugeniusz_gienek.kinopen.Letters
+            android:id="@+id/letters"
+            android:layout_width="24dp"
+            android:layout_height="match_parent"
+            android:layout_gravity="end"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/letter"
+            android:layout_width="112dp"
+            android:layout_height="88dp"
+            android:layout_gravity="center"
+            android:background="@drawable/letter"
+            android:gravity="center"
+            android:importantForAccessibility="no"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:textColor="@color/accent"
+            android:textSize="44sp"
+            android:visibility="gone" />
+
         <TextView
             android:id="@+id/empty"
             android:layout_width="wrap_content"

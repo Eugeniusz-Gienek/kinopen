@@ -146,6 +146,11 @@
     <string name="network_remove_about">アドレス、パスワード、鍵がスマートフォンから削除されます。サーバーの動画はそのままです。</string>
     <string name="refresh_video">この動画を更新</string>
     <string name="preview_none">この動画にはまだプレビューがありません。再生すると作成されます</string>
+    <string name="previews_missing">プレビューなし: %d。タップして作成</string>
+    <string name="previews_making">プレビューを作成中: %1$d / %2$d。タップして停止</string>
+    <string name="previews_failed">プレビューを作成できません: %d。タップして確認</string>
+    <string name="previews_failed_title">プレビューを作成できません</string>
+    <string name="previews_failed_about">Kinopenはこれらの動画から画像を取り出せませんでした。再生できる場合は、そのときにプレビューが作成されます。</string>
     <string name="network_start_here">いつもこのフォルダから始める</string>
     <string name="network_starts">このサーバーは今後「%s」から始まります</string>
     <string name="network_start">開始位置</string>
@@ -179,6 +184,11 @@
     <string name="cut_bars">黒い帯を切り取る</string>
     <string name="cut_bars_about">動画の最初から最後まで帯がある場合。冒頭のロゴやエンドクレジットは上下が切れることがあります。帯が出たり消えたりする動画では何も切り取りません</string>
     <string name="sound_when_locked_about">オフ: スマートフォンをロックすると一時停止します</string>
+    <string name="ask_play">再生する前に必ず確認</string>
+    <string name="ask_play_about">リストの動画をタップしたとき。押し間違いが多い場合に便利です</string>
+    <string name="ask_play_title">この動画を再生しますか?</string>
+    <string name="letters">すばやくスクロールするためのA–Zバー</string>
+    <string name="letters_about">名前順の長いリストの横に表示</string>
     <string name="phones_picker">スマートフォンのファイル選択を使う</string>
     <string name="phones_picker_about">Kinopen自身のものの代わりです。ファイルがどんな動画かは表示できません</string>
     <string name="library">すべての動画のリスト</string>

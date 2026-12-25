@@ -150,6 +150,11 @@
     <string name="network_remove_about">L\'adreça, la contrasenya i la clau s\'esborren del telèfon. Als vídeos del servidor no els passa res.</string>
     <string name="refresh_video">Actualitza aquest vídeo</string>
     <string name="preview_none">Aquest vídeo encara no té previsualització. En tindrà una quan el reprodueixis</string>
+    <string name="previews_missing">Sense previsualització: %d. Toca per fer-les</string>
+    <string name="previews_making">Fent previsualitzacions: %1$d de %2$d. Toca per aturar</string>
+    <string name="previews_failed">Sense previsualització possible: %d. Toca per veure quins</string>
+    <string name="previews_failed_title">No hi ha previsualització possible</string>
+    <string name="previews_failed_about">Kinopen no ha pogut treure cap imatge d\'aquests vídeos. Si es reprodueixen, llavors tindran la seva previsualització.</string>
     <string name="network_start_here">Comença sempre en aquesta carpeta</string>
     <string name="network_starts">A partir d\'ara aquest servidor comença a «%s»</string>
     <string name="network_start">l\'inici</string>
@@ -183,6 +188,11 @@
     <string name="cut_bars">Retalla les franges negres</string>
     <string name="cut_bars_about">Si el vídeo en té del principi al final. Un logotip al principi o els crèdits poden perdre la part de dalt i de baix. On les franges van i venen, no es retalla res</string>
     <string name="sound_when_locked_about">Desactivat: blocar el telèfon posa el vídeo en pausa</string>
+    <string name="ask_play">Pregunta sempre abans de reproduir</string>
+    <string name="ask_play_about">Quan toques un vídeo en una llista. Va bé si el dit sovint en toca un altre</string>
+    <string name="ask_play_title">Vols reproduir aquest vídeo?</string>
+    <string name="letters">Franja A–Z per desplaçar-se de pressa</string>
+    <string name="letters_about">Al costat de les llistes llargues ordenades per nom</string>
     <string name="phones_picker">Fes servir el selector de fitxers del telèfon</string>
     <string name="phones_picker_about">En comptes del del Kinopen. No mostra quina mena de vídeo és un fitxer</string>
     <string name="library">Llista de tots els vídeos</string>

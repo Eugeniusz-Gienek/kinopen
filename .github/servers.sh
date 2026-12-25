@@ -39,6 +39,10 @@ PY
 echo '<musicvideo><title>All the colours</title><artist>The Testers</artist><year>2026</year></musicvideo>' | sudo tee "$home/Videos/Clips/wide.nfo" > /dev/null
 sudo mkdir -p "$home/Videos/odd/Later/More"
 sudo cp app/src/androidTest/assets/wide.mp4 "$home/Videos/odd/Later/late.mp4"
+# A long list, with one that nobody can get a picture out of
+sudo mkdir -p "$home/Videos/odd/Many/Album" "$home/Videos/odd/Many/Zoo"
+for name in {A..Z}" clip" "2 fast" "Łódź"; do sudo cp app/src/androidTest/assets/wide.mp4 "$home/Videos/odd/Many/$name.mp4"; done
+sudo cp app/src/androidTest/assets/broken.mp4 "$home/Videos/odd/Many/Y broken.mp4"
 sudo chown -R tester: "$home"; sudo chmod -R a+rX "$home"
 sudo cp -r "$home/Videos" /home/open/; sudo chown -R open: /home/open; sudo chmod -R a+rX /home/open
 

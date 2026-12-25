@@ -73,6 +73,11 @@ public class Shares extends ContentProvider {
         return top ? "/" + b : b.toString();
     }
 
+    private boolean metered() {
+        ConnectivityManager m = app().getSystemService(ConnectivityManager.class);
+        return m != null && m.isActiveNetworkMetered();
+    }
+
     @Nullable
     private Server server(Uri uri) {
         return Contract.isLink(uri) ? Server.link(Contract.address(uri)) : Servers.one(app(), Contract.id(uri));
@@ -91,13 +96,15 @@ public class Shares extends ContentProvider {
             MatrixCursor c = new MatrixCursor(new String[]{OpenableColumns.DISPLAY_NAME, Contract.ORIGIN});
             // Nothing is kept about a link: the next one to the same video can be another
             c.addRow(new Object[]{uri.getLastPathSegment(), of == null || Contract.isLink(uri) ? null : of.origin()});
+            Bundle more = new Bundle();
+            more.putBoolean(Contract.METERED, metered());
+            c.setExtras(more);
             return c;
         }
         if (!Contract.isFolder(uri)) return null;
         MatrixCursor c = new MatrixCursor(new String[]{Contract.NAME, Contract.IS_FOLDER, Contract.SIZE, Contract.CHANGED});
         Bundle more = new Bundle();
-        ConnectivityManager m = app().getSystemService(ConnectivityManager.class);
-        more.putBoolean(Contract.METERED, m != null && m.isActiveNetworkMetered());
+        more.putBoolean(Contract.METERED, metered());
         Server s = server(uri);
         long begin = System.nanoTime();
         try {

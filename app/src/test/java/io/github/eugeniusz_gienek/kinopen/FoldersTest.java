@@ -44,6 +44,14 @@ public class FoldersTest {
     }
 
     @Test
+    public void lettersWithSomethingOnThem() {
+        assertEquals("L clip < Łódź < Luna < M", sorted("M", "Łódź", "Luna", "L clip"));
+        assertEquals("Emma < Épica < Żar < Zoo", sorted("Żar", "Zoo", "Épica", "Emma"));
+        // Whoever has both always finds them in the same order
+        assertEquals("Lza < Łza < Lzb", sorted("Lzb", "Łza", "Lza"));
+    }
+
+    @Test
     public void knowsVideosByTheirNames() {
         assertTrue(Folders.isVideo("A - B.MKV"));
         assertTrue(Folders.isVideo("x.m2ts"));

@@ -146,6 +146,11 @@
     <string name="network_remove_about">주소, 비밀번호, 키가 휴대전화에서 삭제됩니다. 서버의 동영상에는 영향이 없습니다.</string>
     <string name="refresh_video">이 동영상 새로고침</string>
     <string name="preview_none">이 동영상에는 아직 미리보기가 없습니다. 재생하면 만들어집니다</string>
+    <string name="previews_missing">미리보기 없음: %d. 만들려면 탭하세요</string>
+    <string name="previews_making">미리보기를 만드는 중: %1$d / %2$d. 중지하려면 탭하세요</string>
+    <string name="previews_failed">미리보기를 만들 수 없음: %d. 어떤 것인지 보려면 탭하세요</string>
+    <string name="previews_failed_title">미리보기를 만들 수 없음</string>
+    <string name="previews_failed_about">Kinopen이 이 동영상들에서 그림을 가져오지 못했습니다. 재생이 되면 그때 미리보기가 만들어집니다.</string>
     <string name="network_start_here">항상 이 폴더에서 시작</string>
     <string name="network_starts">이제부터 이 서버는 “%s”에서 시작합니다</string>
     <string name="network_start">시작 위치</string>
@@ -179,6 +184,11 @@
     <string name="cut_bars">검은 띠 잘라내기</string>
     <string name="cut_bars_about">동영상의 처음부터 끝까지 띠가 있을 때. 시작 부분의 로고나 끝부분의 자막은 위아래가 잘릴 수 있습니다. 띠가 나타났다 사라지는 동영상은 자르지 않습니다</string>
     <string name="sound_when_locked_about">꺼짐: 휴대전화를 잠그면 동영상이 일시중지됩니다</string>
+    <string name="ask_play">재생하기 전에 항상 묻기</string>
+    <string name="ask_play_about">목록에서 동영상을 탭할 때. 자주 잘못 누를 때 좋습니다</string>
+    <string name="ask_play_title">이 동영상을 재생할까요?</string>
+    <string name="letters">빠른 스크롤을 위한 A–Z 막대</string>
+    <string name="letters_about">이름순으로 정렬된 긴 목록 옆에 표시</string>
     <string name="phones_picker">휴대전화의 파일 선택기 사용</string>
     <string name="phones_picker_about">Kinopen 자체 선택기 대신입니다. 파일이 어떤 동영상인지는 보여주지 못합니다</string>
     <string name="library">모든 동영상 목록</string>

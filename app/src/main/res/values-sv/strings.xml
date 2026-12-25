@@ -148,6 +148,11 @@
     <string name="network_remove_about">Adressen, lösenordet och nyckeln raderas från telefonen. Inget händer med videorna på servern.</string>
     <string name="refresh_video">Uppdatera den här videon</string>
     <string name="preview_none">Den här videon har ingen förhandsbild än. Den får en när du spelar den</string>
+    <string name="previews_missing">Utan förhandsbild: %d. Tryck för att skapa dem</string>
+    <string name="previews_making">Skapar förhandsbilder: %1$d av %2$d. Tryck för att stoppa</string>
+    <string name="previews_failed">Förhandsbild inte möjlig: %d. Tryck för att se vilka</string>
+    <string name="previews_failed_title">Förhandsbild inte möjlig</string>
+    <string name="previews_failed_about">Kinopen kunde inte hämta någon bild från de här videorna. Om de går att spela får de sin förhandsbild då.</string>
     <string name="network_start_here">Börja alltid i den här mappen</string>
     <string name="network_starts">Den här servern börjar i ”%s” från och med nu</string>
     <string name="network_start">början</string>
@@ -181,6 +186,11 @@
     <string name="cut_bars">Skär bort svarta fält</string>
     <string name="cut_bars_about">Om en video har dem från början till slut. En logga i början eller eftertexterna kan förlora sin över- och underkant. Där fälten kommer och går skärs inget bort</string>
     <string name="sound_when_locked_about">Av: videon pausas när telefonen låses</string>
+    <string name="ask_play">Fråga alltid före uppspelning</string>
+    <string name="ask_play_about">När du trycker på en video i en lista. Bra om fingret ofta träffar fel</string>
+    <string name="ask_play_title">Spela den här videon?</string>
+    <string name="letters">A–Ö-list för snabb rullning</string>
+    <string name="letters_about">Bredvid långa listor som är sorterade efter namn</string>
     <string name="phones_picker">Använd telefonens filväljare</string>
     <string name="phones_picker_about">I stället för Kinopens egen. Den kan inte visa vilken sorts video en fil är</string>
     <string name="library">Lista över alla videor</string>

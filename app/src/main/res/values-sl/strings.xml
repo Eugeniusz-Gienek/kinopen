@@ -152,6 +152,11 @@
     <string name="network_remove_about">Naslov, geslo in ključ se izbrišejo iz telefona. Z videoposnetki na strežniku se ne zgodi nič.</string>
     <string name="refresh_video">Osveži ta videoposnetek</string>
     <string name="preview_none">Ta videoposnetek še nima predogleda. Dobil ga bo, ko ga predvajate</string>
+    <string name="previews_missing">Brez predogleda: %d. Dotaknite se, da jih ustvarite</string>
+    <string name="previews_making">Ustvarjam predoglede: %1$d od %2$d. Dotaknite se za prekinitev</string>
+    <string name="previews_failed">Predogled ni mogoč: %d. Dotaknite se, da vidite, kateri</string>
+    <string name="previews_failed_title">Predogled ni mogoč</string>
+    <string name="previews_failed_about">Kinopen iz teh videoposnetkov ni mogel dobiti slike. Če se predvajajo, bodo predogled dobili takrat.</string>
     <string name="network_start_here">Vedno začni v tej mapi</string>
     <string name="network_starts">Ta strežnik se odslej začne v »%s«</string>
     <string name="network_start">začetek</string>
@@ -185,6 +190,11 @@
     <string name="cut_bars">Obreži črne pasove</string>
     <string name="cut_bars_about">Če jih ima videoposnetek od začetka do konca. Logotip na začetku ali napisi na koncu lahko izgubijo zgornji in spodnji del. Kjer se pasovi pojavljajo in izginjajo, se nič ne obreže</string>
     <string name="sound_when_locked_about">Izklopljeno: zaklep telefona začasno ustavi videoposnetek</string>
+    <string name="ask_play">Vedno vprašaj pred predvajanjem</string>
+    <string name="ask_play_about">Ko se na seznamu dotaknete videoposnetka. Prav pride, če prst pogosto zgreši</string>
+    <string name="ask_play_title">Predvajam ta videoposnetek?</string>
+    <string name="letters">Trak A–Ž za hitro drsenje</string>
+    <string name="letters_about">Ob dolgih seznamih, razvrščenih po imenu</string>
     <string name="phones_picker">Uporabljaj izbirnik datotek telefona</string>
     <string name="phones_picker_about">Namesto tistega v Kinopen. Ne pokaže, kakšen videoposnetek je v datoteki</string>
     <string name="library">Seznam vseh videoposnetkov</string>

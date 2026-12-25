@@ -148,6 +148,11 @@
     <string name="network_remove_about">Adresse, Passwort und Schlüssel werden vom Handy gelöscht. Den Videos auf dem Server passiert nichts.</string>
     <string name="refresh_video">Dieses Video aktualisieren</string>
     <string name="preview_none">Für dieses Video gibt es noch keine Vorschau. Es bekommt eine, wenn du es abspielst</string>
+    <string name="previews_missing">Ohne Vorschau: %d. Tippe zum Erstellen</string>
+    <string name="previews_making">Vorschaubilder werden erstellt: %1$d von %2$d. Tippe zum Anhalten</string>
+    <string name="previews_failed">Keine Vorschau möglich: %d. Tippe, um zu sehen, bei welchen</string>
+    <string name="previews_failed_title">Keine Vorschau möglich</string>
+    <string name="previews_failed_about">Kinopen konnte aus diesen Videos kein Bild holen. Wenn sie laufen, bekommen sie ihre Vorschau dann.</string>
     <string name="network_start_here">Immer in diesem Ordner anfangen</string>
     <string name="network_starts">Dieser Server fängt ab jetzt in „%s“ an</string>
     <string name="network_start">den Anfang</string>
@@ -181,6 +186,11 @@
     <string name="cut_bars">Schwarze Balken abschneiden</string>
     <string name="cut_bars_about">Wenn ein Video sie von Anfang bis Ende hat. Ein Logo am Anfang oder der Abspann verliert dabei vielleicht oben und unten etwas. Wo die Balken kommen und gehen, wird nichts abgeschnitten</string>
     <string name="sound_when_locked_about">Aus: Wenn du das Handy sperrst, hält das Video an</string>
+    <string name="ask_play">Vor dem Abspielen immer fragen</string>
+    <string name="ask_play_about">Wenn du in einer Liste auf ein Video tippst. Gut, wenn der Finger oft das falsche trifft</string>
+    <string name="ask_play_title">Dieses Video abspielen?</string>
+    <string name="letters">A–Z-Leiste zum schnellen Scrollen</string>
+    <string name="letters_about">Neben langen Listen, die nach Namen sortiert sind</string>
     <string name="phones_picker">Dateiauswahl des Handys benutzen</string>
     <string name="phones_picker_about">Statt Kinopens eigener. Sie kann nicht zeigen, was für ein Video eine Datei ist</string>
     <string name="library">Liste aller Videos</string>

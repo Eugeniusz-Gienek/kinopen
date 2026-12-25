@@ -21,9 +21,12 @@ import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.database.Cursor;
+import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.SystemClock;
+import android.text.SpannableStringBuilder;
+import android.text.style.StyleSpan;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -42,6 +45,7 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import io.github.eugeniusz_gienek.kinopen.common.Contract;
 import io.github.eugeniusz_gienek.kinopen.common.Language;
 
+import java.io.FileNotFoundException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -124,6 +128,8 @@ public class NetworkActivity extends Page {
         @Nullable String problem, place, top;
         String origin = "";
         boolean metered;
+        /** Those without a preview. It's there together with the list: nothing may move under a finger */
+        List<Making.Video> missing = Collections.emptyList();
         /** When the server was asked */
         final long at = SystemClock.elapsedRealtime();
 
@@ -161,6 +167,8 @@ public class NetworkActivity extends Page {
     private List<Item> shown = Collections.emptyList();
     private final Rows rows = new Rows();
     private SwipeRefreshLayout pull;
+    private int looked;
+    private final Runnable made = this::made;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -185,26 +193,31 @@ public class NetworkActivity extends Page {
         list.setOnScrollListener(new AbsListView.OnScrollListener() {
             @Override
             public void onScrollStateChanged(AbsListView l, int state) {
-                boolean stands = state == SCROLL_STATE_IDLE;
-                if (stands == still) return;
-                still = stands;
-                // Whoever scrolls past hundreds of videos doesn't want to know something about each of them
-                if (!still) looking.clear();
-                else {
-                    rows.notifyDataSetChanged();
-                    if (fresh != null) isNow(fresh);
-                }
+                stands(state == SCROLL_STATE_IDLE);
             }
 
             @Override
             public void onScroll(AbsListView l, int first, int count, int all) { }
         });
         list.setOnItemLongClickListener((l, v, at, id) -> more(v, rows.getItem(at)));
+        ((Letters) findViewById(R.id.letters)).on(list, findViewById(R.id.letter), moving -> stands(!moving));
+    }
+
+    private void stands(boolean now) {
+        if (now == still) return;
+        still = now;
+        // Whoever scrolls past hundreds of videos doesn't want to know something about each of them
+        if (!still) looking.clear();
+        else {
+            rows.notifyDataSetChanged();
+            if (fresh != null) isNow(fresh);
+        }
     }
 
     @Override
     protected void onPause() {
         super.onPause();
+        Making.listen(made, false);
         // The video that's played now needs the connection more
         looking.clear();
     }
@@ -213,6 +226,7 @@ public class NetworkActivity extends Page {
     protected void onResume() {
         super.onResume();
         speak(this);
+        Making.listen(made, true);
         // The servers can have changed while the add-on was in front
         found = folder == null ? null : OPENED.get(folder);
         if (found == null && there(this)) read();
@@ -240,6 +254,7 @@ public class NetworkActivity extends Page {
         Context app = getApplicationContext();
         new Thread(() -> {
             Found f = folder == null ? servers(app) : inside(app, folder);
+            f.missing = missing(app, f);
             // On a connection that costs money there are no details. That can be another one by the next time
             if (folder != null && f.problem == null && !f.metered) OPENED.put(folder, f);
             runOnUiThread(() -> {
@@ -360,6 +375,93 @@ public class NetworkActivity extends Page {
         servers.setVisibility(there && folder == null && !now.isEmpty() ? View.VISIBLE : View.GONE);
         servers.setOnClickListener(v -> addon(Contract.START));
         pull.setEnabled(there);
+        int by = Choices.sort(this);
+        letters(folder == null ? 0 : now.size(), n -> now.get(n).name, n -> now.get(n).folder, above() == null ? 0 : 1, by != Folders.NEWEST && by != Folders.BIGGEST);
+        lookForMissing();
+    }
+
+    // ---- Previews for all of them
+
+    /** Which ones have no picture next to them, and none was taken here either. Not on the main thread */
+    private static List<Making.Video> missing(Context app, Found in) {
+        List<Making.Video> none = new ArrayList<>();
+        if (in.problem != null || in.metered || Choices.keep(app) == Kept.NOTHING) return none;
+        for (Item i : in.items)
+            if (!i.folder && i.art == null && !Making.tried(in.origin, i.key()) && !Kept.hasPicture(app, in.origin, Previews.key(i.uri)))
+                none.add(new Making.Video(i.uri, i.name, i.key()));
+        none.sort((a, b) -> Folders.compare(a.name, b.name));
+        return none;
+    }
+
+    /** That changes with each video that's played, or by what's set */
+    private void lookForMissing() {
+        showMaking();
+        Found in = found;
+        int look = ++looked;
+        if (folder == null || in == null) return;
+        Context app = getApplicationContext();
+        new Thread(() -> {
+            List<Making.Video> now = missing(app, in);
+            runOnUiThread(() -> {
+                in.missing = now;
+                if (look == looked) showMaking();
+            });
+        }, "missing").start();
+    }
+
+    /** There's one more, or it's over */
+    private void made() {
+        if (still) rows.notifyDataSetChanged();
+        Making m = folder == null ? null : Making.in(folder);
+        if (m != null && m.running()) showMaking();
+        else lookForMissing();
+    }
+
+    /** One line above the list says how many there are, how far it has got, or what didn't work. And a tap does something about it */
+    private void showMaking() {
+        Making m = folder == null ? null : Making.in(folder);
+        boolean running = m != null && m.running(), failed = m != null && !running && !m.failed().isEmpty();
+        List<Making.Video> missing = folder == null || found == null || m != null && m.costs() ? Collections.emptyList() : found.missing;
+        TextView status = findViewById(R.id.status);
+        status.setVisibility(running || failed || !missing.isEmpty() ? View.VISIBLE : View.GONE);
+        if (running) {
+            status.setText(getString(R.string.previews_making, m.done, m.all));
+            status.setOnClickListener(v -> m.stop());
+        } else if (failed) {
+            status.setText(getString(R.string.previews_failed, m.failed().size()));
+            status.setOnClickListener(v -> showFailed(m));
+        } else if (!missing.isEmpty()) {
+            status.setText(getString(R.string.previews_missing, missing.size()));
+            status.setOnClickListener(v -> make(missing));
+        }
+    }
+
+    private void make(List<Making.Video> these) {
+        if (folder != null && found != null) Making.start(this, folder, found.origin, these);
+    }
+
+    private void showFailed(Making m) {
+        if (folder == null) return;
+        Uri in = folder;
+        SpannableStringBuilder all = new SpannableStringBuilder(getString(R.string.previews_failed_about));
+        m.failed().forEach((v, why) -> {
+            all.append("\n\n");
+            int from = all.length();
+            all.append(v.name);
+            all.setSpan(new StyleSpan(Typeface.BOLD), from, all.length(), 0);
+            if (why != null) all.append("\n").append(why);
+        });
+        new AlertDialog.Builder(this).setTitle(R.string.previews_failed_title).setMessage(all)
+                .setPositiveButton(R.string.close, null)
+                .setNeutralButton(R.string.try_again, (d, which) -> {
+                    if (found == null) return;
+                    Making.again(found.origin, m.failed().keySet());
+                    make(new ArrayList<>(m.failed().keySet()));
+                })
+                .setOnDismissListener(d -> {
+                    // Unless it has just started again
+                    if (Making.in(in) == m) Making.seen(in);
+                }).show();
     }
 
     private int order(Item a, Item b) {
@@ -393,7 +495,7 @@ public class NetworkActivity extends Page {
 
     private void open(Item i) {
         if (i.folder) startActivity(at(this, i.uri, i.name).putExtra(FROM_PARENT, folder != null));
-        else play(i.uri);
+        else tapped(i.uri, i.name, Words.facts(this, found == null ? null : Facts.known(found.origin + i.key()), i.size));
     }
 
     /** One further up, as the first row. Null: this is as far as it goes */
@@ -460,12 +562,19 @@ public class NetworkActivity extends Page {
             Item now = null;
             for (Item other : f.items) if (other.uri.equals(i.uri)) now = other;
             boolean picture = true;
+            String why = null;
             if (now != null) {
                 // On a connection that costs money nobody would ask for them again
                 if (!f.metered) Facts.forget(app, f.origin, now.key());
-                picture = Previews.again(app, f.origin, now.uri, now.art == null ? null : now.art.uri, now.art == null ? null : now.art.which());
+                try {
+                    picture = Previews.again(app, f.origin, now.uri, now.art == null ? null : now.art.uri, now.art == null ? null : now.art.which());
+                } catch (FileNotFoundException e) {
+                    picture = false;
+                    why = e.getMessage();
+                }
             }
             boolean good = picture;
+            String says = why;
             if (f.problem == null && !f.metered) OPENED.put(in, f);
             runOnUiThread(() -> {
                 pull.setRefreshing(reading);
@@ -473,9 +582,10 @@ public class NetworkActivity extends Page {
                     isNow(f);
                     // Also if nothing has changed in the list
                     rows.notifyDataSetChanged();
+                    lookForMissing();
                 }
                 if (f.problem != null) Toast.makeText(app, f.problem, Toast.LENGTH_LONG).show();
-                else if (!good) Toast.makeText(app, R.string.preview_none, Toast.LENGTH_LONG).show();
+                else if (!good) Toast.makeText(app, says != null ? says : getString(R.string.preview_none), Toast.LENGTH_LONG).show();
             });
         }, "network").start();
     }

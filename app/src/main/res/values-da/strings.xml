@@ -148,6 +148,11 @@
     <string name="network_remove_about">Adresse, adgangskode og nøgle slettes fra telefonen. Der sker intet med videoerne på serveren.</string>
     <string name="refresh_video">Opdater denne video</string>
     <string name="preview_none">Der er endnu ingen miniature til denne video. Den får en, når du afspiller den</string>
+    <string name="previews_missing">Uden miniature: %d. Tryk for at lave dem</string>
+    <string name="previews_making">Laver miniaturer: %1$d af %2$d. Tryk for at stoppe</string>
+    <string name="previews_failed">Ingen miniature mulig: %d. Tryk for at se hvilke</string>
+    <string name="previews_failed_title">Ingen miniature mulig</string>
+    <string name="previews_failed_about">Kinopen kunne ikke hente et billede fra disse videoer. Hvis de kan afspilles, får de deres miniature dér.</string>
     <string name="network_start_here">Begynd altid i denne mappe</string>
     <string name="network_starts">Denne server begynder i „%s“ fra nu af</string>
     <string name="network_start">begyndelsen</string>
@@ -181,6 +186,11 @@
     <string name="cut_bars">Skær sorte bjælker væk</string>
     <string name="cut_bars_about">Hvis videoen har dem fra start til slut. Et logo i starten eller rulleteksterne kan miste top og bund. Hvor bjælkerne kommer og går, skæres intet væk</string>
     <string name="sound_when_locked_about">Fra: videoen sættes på pause, når telefonen låses</string>
+    <string name="ask_play">Spørg altid før afspilning</string>
+    <string name="ask_play_about">Når du trykker på en video på en liste. Godt, hvis fingeren tit rammer den forkerte</string>
+    <string name="ask_play_title">Afspil denne video?</string>
+    <string name="letters">A–Z-bjælke til hurtig rulning</string>
+    <string name="letters_about">Ved siden af lange lister, der er sorteret efter navn</string>
     <string name="phones_picker">Brug telefonens filvælger</string>
     <string name="phones_picker_about">I stedet for Kinopens egen. Den kan ikke vise, hvilken slags video en fil er</string>
     <string name="library">Liste over alle videoer</string>

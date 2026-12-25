@@ -41,6 +41,7 @@ import androidx.annotation.Nullable;
 
 import io.github.eugeniusz_gienek.kinopen.common.Contract;
 
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -50,7 +51,7 @@ import java.util.function.Predicate;
 /**
  * Small pictures of videos on servers. Kinopen never has one made there, and doesn't read a video for it by itself: it's one
  * that's next to the video already (see Art), or what was on the screen when it was played here. Only when somebody asks for
- * just one of them it takes a look into the video.
+ * it, for one of them or for a whole folder (see Making), it takes a look into the videos.
  */
 final class Previews {
     private static final int WIDTH = 384, HEIGHT = 216, KEEP_BYTES = 24 << 20;
@@ -150,32 +151,55 @@ final class Previews {
 
     // ---- For just one of them, because somebody wants it
 
-    /** The one next to it again, or else one from the video itself. Not on the main thread. False: there's none */
-    static boolean again(Context app, String origin, Uri video, @Nullable Uri art, @Nullable String which) {
+    /**
+     * The one next to it again, or else one from the video itself. Not on the main thread. False: there's none. It throws
+     * if the video can't be opened, and says why
+     */
+    static boolean again(Context app, String origin, Uri video, @Nullable Uri art, @Nullable String which) throws FileNotFoundException {
         String key = origin + key(video);
         BROKEN.remove(key + which);
         Bitmap b = art == null ? null : load(app, art);
-        String from = b == null || which == null ? VIDEO : which;
         if (b == null) {
             // Otherwise that one would be asked for right away again
             if (art != null) BROKEN.put(key + which, SystemClock.elapsedRealtime());
-            b = fromVideo(app, video);
+            return fromVideo(app, origin, video);
         }
-        if (b == null) return false;
-        Kept.picture(app, origin, key(video), b, from);
-        SHOWN.put(key, b);
-        FROM.put(key, from);
+        keep(app, origin, video, b, which == null ? VIDEO : which);
         return true;
+    }
+
+    /** As above, but only that */
+    static boolean fromVideo(Context app, String origin, Uri video) throws FileNotFoundException {
+        Bitmap b = fromVideo(app, video);
+        if (b != null) keep(app, origin, video, b, VIDEO);
+        return b != null;
+    }
+
+    private static void keep(Context app, String origin, Uri video, Bitmap b, String from) {
+        Kept.picture(app, origin, key(video), b, from);
+        SHOWN.put(origin + key(video), b);
+        FROM.put(origin + key(video), from);
     }
 
     /** Not the title at the beginning, and not the dark. That takes a few pieces of the video, so it's only done when asked for */
     @Nullable
-    private static Bitmap fromVideo(Context app, Uri video) {
-        MediaMetadataRetriever r = new MediaMetadataRetriever();
+    private static Bitmap fromVideo(Context app, Uri video) throws FileNotFoundException {
         try (ContentProviderClient addon = app.getContentResolver().acquireUnstableContentProviderClient(video);
              ParcelFileDescriptor f = addon == null ? null : addon.openFile(video, "r")) {
-            if (f == null) return null;
-            r.setDataSource(new Pieces(f));
+            return f == null ? null : fromVideo(f);
+        } catch (FileNotFoundException e) {
+            throw e;
+        } catch (IOException | RemoteException | RuntimeException | OutOfMemoryError e) {
+            Log.w("Kinopen", "No picture from the video: " + e);
+            return null;
+        }
+    }
+
+    @Nullable
+    private static Bitmap fromVideo(ParcelFileDescriptor video) {
+        MediaMetadataRetriever r = new MediaMetadataRetriever();
+        try {
+            r.setDataSource(new Pieces(video));
             String length = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION);
             long ms = length == null ? 0 : Long.parseLong(length);
             Bitmap best = null;
@@ -185,15 +209,14 @@ final class Previews {
                 Bitmap b = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1
                            ? r.getScaledFrameAtTime(at, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, WIDTH * 2, HEIGHT * 2)
                            : r.getFrameAtTime(at, MediaMetadataRetriever.OPTION_CLOSEST_SYNC);
-                if (b == null || light(b) <= light) continue;
+                // If it can't be decoded here, it's the same everywhere else
+                if (b == null) break;
+                if (light(b) <= light) continue;
                 best = b;
                 light = light(b);
                 if (light > BRIGHT) break;
             }
             return best == null ? null : small(best);
-        } catch (IOException | RemoteException | RuntimeException | OutOfMemoryError e) {
-            Log.w("Kinopen", "No picture from the video: " + e);
-            return null;
         } finally {
             try {
                 r.release();

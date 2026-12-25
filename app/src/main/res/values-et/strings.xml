@@ -148,6 +148,11 @@
     <string name="network_remove_about">Aadress, parool ja võti kustutatakse telefonist. Serveris olevate videotega ei juhtu midagi.</string>
     <string name="refresh_video">Värskenda seda videot</string>
     <string name="preview_none">Sellel videol pole veel eelvaadet. See tekib, kui video esitad</string>
+    <string name="previews_missing">Eelvaateta: %d. Loomiseks puuduta</string>
+    <string name="previews_making">Loon eelvaateid: %1$d / %2$d. Peatamiseks puuduta</string>
+    <string name="previews_failed">Eelvaade pole võimalik: %d. Puuduta, et näha, millistel</string>
+    <string name="previews_failed_title">Eelvaade pole võimalik</string>
+    <string name="previews_failed_about">Kinopen ei saanud neist videotest pilti võtta. Kui neid saab esitada, tekib eelvaade siis.</string>
     <string name="network_start_here">Alusta alati sellest kaustast</string>
     <string name="network_starts">See server algab nüüdsest kaustast „%s“</string>
     <string name="network_start">algus</string>
@@ -181,6 +186,11 @@
     <string name="cut_bars">Lõika mustad ribad ära</string>
     <string name="cut_bars_about">Kui need on videos algusest lõpuni. Logo alguses või lõputiitrid võivad kaotada ülemise ja alumise serva. Kus ribad tulevad ja lähevad, ei lõigata midagi</string>
     <string name="sound_when_locked_about">Väljas: telefoni lukustamine peatab video</string>
+    <string name="ask_play">Küsi alati enne esitamist</string>
+    <string name="ask_play_about">Kui puudutad loendis videot. Hea, kui sõrm tabab tihti vale</string>
+    <string name="ask_play_title">Kas esitada see video?</string>
+    <string name="letters">A–Z riba kiireks kerimiseks</string>
+    <string name="letters_about">Pikkade nime järgi järjestatud loendite kõrval</string>
     <string name="phones_picker">Kasuta telefoni failivalijat</string>
     <string name="phones_picker_about">Kinopeni enda oma asemel. See ei näita, mis laadi video failis on</string>
     <string name="library">Kõigi videote loend</string>

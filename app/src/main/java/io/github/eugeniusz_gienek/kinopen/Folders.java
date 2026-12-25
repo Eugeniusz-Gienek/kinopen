@@ -29,6 +29,7 @@ import android.util.Log;
 import androidx.annotation.Nullable;
 
 import java.io.File;
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -249,7 +250,28 @@ final class Folders {
         return f == null ? 0 : f.pixels;
     }
 
-    /** As people sort: "Part 2" comes before "Part 10" */
+    /** The letter without what's on, under or through it. Only for Latin ones: in other scripts those are other letters */
+    static char plain(char c) {
+        if (c < 128) return c;
+        switch (c) {
+            // Unicode doesn't take these apart
+            case 'ł': return 'l';
+            case 'Ł': return 'L';
+            case 'đ': return 'd';
+            case 'Đ': return 'D';
+            case 'ø': return 'o';
+            case 'Ø': return 'O';
+            case 'ß': return 's';
+            case 'æ': return 'a';
+            case 'Æ': return 'A';
+            case 'ı': return 'i';
+            default:
+        }
+        if (Character.UnicodeScript.of(c) != Character.UnicodeScript.LATIN) return c;
+        return Normalizer.normalize(String.valueOf(c), Normalizer.Form.NFD).charAt(0);
+    }
+
+    /** As people sort: "Part 2" comes before "Part 10", and "Łzy" is with the L */
     static int compare(String a, String b) {
         int i = 0, j = 0;
         while (i < a.length() && j < b.length()) {
@@ -265,7 +287,7 @@ final class Folders {
                 if (c != 0) return c;
                 continue;
             }
-            int c = Character.compare(Character.toLowerCase(x), Character.toLowerCase(y));
+            int c = Character.compare(Character.toLowerCase(plain(x)), Character.toLowerCase(plain(y)));
             if (c != 0) return c;
             i++;
             j++;

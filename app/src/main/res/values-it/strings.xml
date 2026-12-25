@@ -150,6 +150,11 @@
     <string name="network_remove_about">Indirizzo, password e chiave vengono cancellati dal telefono. Ai video sul server non succede nulla.</string>
     <string name="refresh_video">Aggiorna questo video</string>
     <string name="preview_none">Questo video non ha ancora un\'anteprima. Ne avrà una quando lo riprodurrai</string>
+    <string name="previews_missing">Senza anteprima: %d. Tocca per crearle</string>
+    <string name="previews_making">Sto creando le anteprime: %1$d di %2$d. Tocca per fermare</string>
+    <string name="previews_failed">Anteprima impossibile: %d. Tocca per vedere quali</string>
+    <string name="previews_failed_title">Anteprima impossibile</string>
+    <string name="previews_failed_about">Kinopen non è riuscito a prendere un\'immagine da questi video. Se si possono riprodurre, avranno l\'anteprima allora.</string>
     <string name="network_start_here">Inizia sempre da questa cartella</string>
     <string name="network_starts">D\'ora in poi questo server inizia da «%s»</string>
     <string name="network_start">l\'inizio</string>
@@ -183,6 +188,11 @@
     <string name="cut_bars">Taglia le bande nere</string>
     <string name="cut_bars_about">Se il video le ha dall\'inizio alla fine. Un logo all\'inizio o i titoli di coda possono perdere la parte alta e quella bassa. Dove le bande vanno e vengono, non si taglia nulla</string>
     <string name="sound_when_locked_about">No: bloccare il telefono mette in pausa il video</string>
+    <string name="ask_play">Chiedi sempre prima di riprodurre</string>
+    <string name="ask_play_about">Quando tocchi un video in un elenco. Utile se il dito finisce spesso su quello sbagliato</string>
+    <string name="ask_play_title">Riprodurre questo video?</string>
+    <string name="letters">Barra A–Z per scorrere in fretta</string>
+    <string name="letters_about">Accanto agli elenchi lunghi ordinati per nome</string>
     <string name="phones_picker">Usa la scelta file del telefono</string>
     <string name="phones_picker_about">Al posto di quella di Kinopen. Non può mostrare che tipo di video è un file</string>
     <string name="library">Elenco di tutti i video</string>

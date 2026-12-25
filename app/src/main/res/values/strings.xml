@@ -165,6 +165,12 @@
     <string name="network_remove_about">Its address, password and key are deleted from the phone. Nothing happens to the videos on the server.</string>
     <string name="refresh_video">Refresh this video</string>
     <string name="preview_none">There\'s no preview for this one yet. It gets one when you play it</string>
+    <!-- One line above the list. A tap does what it says -->
+    <string name="previews_missing">Without a preview: %d. Tap to make them</string>
+    <string name="previews_making">Making previews: %1$d of %2$d. Tap to stop</string>
+    <string name="previews_failed">No preview possible: %d. Tap to see which</string>
+    <string name="previews_failed_title">No preview possible</string>
+    <string name="previews_failed_about">Kinopen couldn\'t take a picture from these videos. If they play, they get their preview then.</string>
     <string name="network_start_here">Always start in this folder</string>
     <string name="network_starts">This server starts in “%s” from now on</string>
     <string name="network_start">the start</string>
@@ -201,6 +207,11 @@
     <string name="cut_bars">Cut off black bars</string>
     <string name="cut_bars_about">If a video has them from beginning to end. A logo at the start or the credits may lose their top and bottom. Where the bars come and go, nothing is cut off</string>
     <string name="sound_when_locked_about">Off: locking the phone pauses the video</string>
+    <string name="ask_play">Always ask before playing</string>
+    <string name="ask_play_about">When you tap a video in a list. Good if your finger often hits the wrong one</string>
+    <string name="ask_play_title">Play this video?</string>
+    <string name="letters">A–Z strip for quick scrolling</string>
+    <string name="letters_about">Next to long lists that are sorted by name</string>
     <string name="phones_picker">Use the phone\'s file picker</string>
     <string name="phones_picker_about">Instead of Kinopen\'s own. It can\'t show what kind of video a file is</string>
     <string name="library">List of all videos</string>

@@ -148,6 +148,11 @@
     <string name="network_remove_about">Адресът, паролата и ключът се изтриват от телефона. С видеоклиповете на сървъра не става нищо.</string>
     <string name="refresh_video">Обновяване на това видео</string>
     <string name="preview_none">За това видео още няма миниатюра. Ще получи такава, когато го пуснете</string>
+    <string name="previews_missing">Без миниатюра: %d. Докоснете, за да се направят</string>
+    <string name="previews_making">Правят се миниатюри: %1$d от %2$d. Докоснете за спиране</string>
+    <string name="previews_failed">Без възможна миниатюра: %d. Докоснете, за да видите кои</string>
+    <string name="previews_failed_title">Миниатюрата не е възможна</string>
+    <string name="previews_failed_about">Kinopen не можа да вземе кадър от тези видеоклипове. Ако се пускат, тогава ще получат миниатюра.</string>
     <string name="network_start_here">Винаги да започва от тази папка</string>
     <string name="network_starts">Отсега този сървър започва от „%s“</string>
     <string name="network_start">началото</string>
@@ -181,6 +186,11 @@
     <string name="cut_bars">Изрязване на черните ленти</string>
     <string name="cut_bars_about">Ако ги има от началото до края на видеото. Лого в началото или надписи в края може да загубят горната и долната си част. Където лентите се появяват и изчезват, не се изрязва нищо</string>
     <string name="sound_when_locked_about">Изключено: заключването на телефона спира видеото на пауза</string>
+    <string name="ask_play">Винаги да пита преди пускане</string>
+    <string name="ask_play_about">При докосване на видео в списък. Полезно, ако пръстът често улучва грешното</string>
+    <string name="ask_play_title">Пускане на това видео?</string>
+    <string name="letters">Лента А–Я за бързо превъртане</string>
+    <string name="letters_about">До дългите списъци, подредени по име</string>
     <string name="phones_picker">Използване на файловия избор на телефона</string>
     <string name="phones_picker_about">Вместо този на Kinopen. Той не показва какво видео е даден файл</string>
     <string name="library">Списък с всички видеоклипове</string>

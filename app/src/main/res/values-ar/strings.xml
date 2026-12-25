@@ -156,6 +156,11 @@
     <string name="network_remove_about">يُحذف عنوانه وكلمة مروره ومفتاحه من الهاتف. ولا يحدث شيء للفيديوهات على الخادم.</string>
     <string name="refresh_video">تحديث هذا الفيديو</string>
     <string name="preview_none">لا توجد معاينة لهذا الفيديو بعد. سيحصل عليها عندما تشغّله</string>
+    <string name="previews_missing">بلا معاينة: %d. انقر لإنشائها</string>
+    <string name="previews_making">جارٍ إنشاء المعاينات: %1$d من %2$d. انقر للإيقاف</string>
+    <string name="previews_failed">تعذّرت المعاينة: %d. انقر لمعرفة أيها</string>
+    <string name="previews_failed_title">تعذّرت المعاينة</string>
+    <string name="previews_failed_about">لم يتمكن Kinopen من أخذ صورة من هذه الفيديوهات. إذا كانت تعمل فستحصل على معاينتها عند تشغيلها.</string>
     <string name="network_start_here">البدء دائمًا في هذا المجلد</string>
     <string name="network_starts">يبدأ هذا الخادم من الآن في «%s»</string>
     <string name="network_start">البداية</string>
@@ -189,6 +194,11 @@
     <string name="cut_bars">قص الأشرطة السوداء</string>
     <string name="cut_bars_about">إذا كانت في الفيديو من بدايته إلى نهايته. قد يُقتطع أعلى وأسفل الشعار في البداية أو أسماء العاملين في النهاية. وحيث تظهر الأشرطة وتختفي لا يُقص شيء</string>
     <string name="sound_when_locked_about">متوقف: قفل الهاتف يوقف الفيديو مؤقتًا</string>
+    <string name="ask_play">السؤال دائمًا قبل التشغيل</string>
+    <string name="ask_play_about">عند النقر على فيديو في قائمة. مفيد لمن يصيب إصبعه الفيديو الخطأ كثيرًا</string>
+    <string name="ask_play_title">تشغيل هذا الفيديو؟</string>
+    <string name="letters">شريط الحروف للتمرير السريع</string>
+    <string name="letters_about">بجانب القوائم الطويلة المرتبة حسب الاسم</string>
     <string name="phones_picker">استخدام منتقي الملفات في الهاتف</string>
     <string name="phones_picker_about">بدلًا من منتقي Kinopen. ولا يمكنه إظهار نوع الفيديو في الملف</string>
     <string name="library">قائمة كل الفيديوهات</string>

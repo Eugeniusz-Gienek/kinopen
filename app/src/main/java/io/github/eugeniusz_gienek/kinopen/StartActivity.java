@@ -118,7 +118,7 @@ public class StartActivity extends Page {
             progress.setVisibility(v.position > 0 ? View.VISIBLE : View.GONE);
             progress.setMax((int) Math.max(1, v.duration / 1000));
             progress.setProgress((int) (v.position / 1000));
-            row.setOnClickListener(x -> play(v.uri));
+            row.setOnClickListener(x -> tapped(v.uri, v.name, ((TextView) row.findViewById(R.id.video_time)).getText()));
             row.findViewById(R.id.video_remove).setOnClickListener(x -> {
                 forget(v.uri);
                 Recent.remove(this, v.uri);

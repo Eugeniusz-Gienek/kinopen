@@ -114,7 +114,9 @@ final class Words {
     }
 
     /** Two lines: "3840×1632 · 50 fps · H.264 4:4:4" and "SW · FLAC 2.0 · 1.9 GB" (without a size if it's 0) */
-    static CharSequence facts(Context context, Facts f, long bytes) {
+    static CharSequence facts(Context context, @Nullable Facts f, long bytes) {
+        // Nobody has looked into it yet
+        if (f == null) return size(context, bytes);
         SpannableStringBuilder b = new SpannableStringBuilder();
         String dot = " · ", size = bytes > 0 ? size(context, bytes) : null;
         if (f.unreadable()) return b.append(context.getString(R.string.facts_unreadable)).append(size == null ? "" : dot + size);

@@ -150,6 +150,11 @@
     <string name="network_remove_about">Adresa, lozinka i ključ brišu se s telefona. Videozapisima na poslužitelju ništa se ne događa.</string>
     <string name="refresh_video">Osvježi ovaj videozapis</string>
     <string name="preview_none">Za ovaj videozapis još nema pregleda. Dobit će ga kad ga reproducirate</string>
+    <string name="previews_missing">Bez pregleda: %d. Dodirnite za izradu</string>
+    <string name="previews_making">Izrađujem preglede: %1$d od %2$d. Dodirnite za prekid</string>
+    <string name="previews_failed">Pregled nije moguć: %d. Dodirnite da vidite koji</string>
+    <string name="previews_failed_title">Pregled nije moguć</string>
+    <string name="previews_failed_about">Kinopen nije mogao uzeti sliku iz ovih videozapisa. Ako se mogu reproducirati, tada će dobiti pregled.</string>
     <string name="network_start_here">Uvijek počni u ovoj mapi</string>
     <string name="network_starts">Ovaj poslužitelj odsad počinje u „%s”</string>
     <string name="network_start">početak</string>
@@ -183,6 +188,11 @@
     <string name="cut_bars">Odreži crne trake</string>
     <string name="cut_bars_about">Ako ih videozapis ima od početka do kraja. Logotip na početku ili odjavna špica mogu izgubiti gornji i donji dio. Gdje se trake pojavljuju i nestaju, ništa se ne reže</string>
     <string name="sound_when_locked_about">Isključeno: zaključavanje telefona pauzira videozapis</string>
+    <string name="ask_play">Uvijek pitaj prije reprodukcije</string>
+    <string name="ask_play_about">Kad dodirnete videozapis na popisu. Korisno ako prst često pogodi krivi</string>
+    <string name="ask_play_title">Reproducirati ovaj videozapis?</string>
+    <string name="letters">Traka A–Z za brzo pomicanje</string>
+    <string name="letters_about">Uz duge popise poredane po nazivu</string>
     <string name="phones_picker">Koristi odabir datoteka telefona</string>
     <string name="phones_picker_about">Umjesto Kinopenova. Ne pokazuje kakav je videozapis u datoteci</string>
     <string name="library">Popis svih videozapisa</string>

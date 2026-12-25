@@ -146,6 +146,11 @@
     <string name="network_remove_about">Địa chỉ, mật khẩu và khóa sẽ bị xóa khỏi điện thoại. Video trên máy chủ không bị ảnh hưởng.</string>
     <string name="refresh_video">Làm mới video này</string>
     <string name="preview_none">Video này chưa có ảnh xem trước. Ảnh sẽ có khi bạn phát video</string>
+    <string name="previews_missing">Chưa có ảnh xem trước: %d. Chạm để tạo</string>
+    <string name="previews_making">Đang tạo ảnh xem trước: %1$d / %2$d. Chạm để dừng</string>
+    <string name="previews_failed">Không tạo được ảnh xem trước: %d. Chạm để xem video nào</string>
+    <string name="previews_failed_title">Không tạo được ảnh xem trước</string>
+    <string name="previews_failed_about">Kinopen không lấy được hình từ các video này. Nếu phát được, chúng sẽ có ảnh xem trước khi đó.</string>
     <string name="network_start_here">Luôn bắt đầu ở thư mục này</string>
     <string name="network_starts">Từ giờ máy chủ này bắt đầu ở “%s”</string>
     <string name="network_start">điểm bắt đầu</string>
@@ -179,6 +184,11 @@
     <string name="cut_bars">Cắt dải đen</string>
     <string name="cut_bars_about">Nếu video có dải đen từ đầu đến cuối. Logo ở đầu hoặc phần giới thiệu ở cuối có thể mất phần trên và dưới. Nếu dải đen lúc có lúc không thì không cắt gì</string>
     <string name="sound_when_locked_about">Tắt: khóa điện thoại sẽ tạm dừng video</string>
+    <string name="ask_play">Luôn hỏi trước khi phát</string>
+    <string name="ask_play_about">Khi bạn chạm vào video trong danh sách. Hữu ích nếu hay chạm nhầm</string>
+    <string name="ask_play_title">Phát video này?</string>
+    <string name="letters">Thanh A–Z để cuộn nhanh</string>
+    <string name="letters_about">Cạnh các danh sách dài được sắp xếp theo tên</string>
     <string name="phones_picker">Dùng trình chọn tệp của điện thoại</string>
     <string name="phones_picker_about">Thay cho trình chọn của Kinopen. Nó không cho biết tệp là loại video nào</string>
     <string name="library">Danh sách tất cả video</string>

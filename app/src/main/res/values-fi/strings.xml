@@ -148,6 +148,11 @@
     <string name="network_remove_about">Osoite, salasana ja avain poistetaan puhelimesta. Palvelimella oleville videoille ei tapahdu mitään.</string>
     <string name="refresh_video">Päivitä tämä video</string>
     <string name="preview_none">Tällä videolla ei ole vielä esikatselukuvaa. Se saa sellaisen, kun toistat sen</string>
+    <string name="previews_missing">Ilman esikatselukuvaa: %d. Luo napauttamalla</string>
+    <string name="previews_making">Luodaan esikatselukuvia: %1$d / %2$d. Lopeta napauttamalla</string>
+    <string name="previews_failed">Esikatselukuva ei onnistu: %d. Katso mitkä napauttamalla</string>
+    <string name="previews_failed_title">Esikatselukuva ei onnistu</string>
+    <string name="previews_failed_about">Kinopen ei saanut kuvaa näistä videoista. Jos ne toistuvat, ne saavat esikatselukuvansa silloin.</string>
     <string name="network_start_here">Aloita aina tästä kansiosta</string>
     <string name="network_starts">Tämä palvelin alkaa nyt kohdasta ”%s”</string>
     <string name="network_start">alku</string>
@@ -181,6 +186,11 @@
     <string name="cut_bars">Rajaa mustat palkit pois</string>
     <string name="cut_bars_about">Jos videossa on ne alusta loppuun. Alun logosta tai lopputeksteistä voi jäädä ylä- ja alareuna pois. Jos palkit tulevat ja menevät, mitään ei rajata</string>
     <string name="sound_when_locked_about">Ei: puhelimen lukitseminen keskeyttää videon</string>
+    <string name="ask_play">Kysy aina ennen toistoa</string>
+    <string name="ask_play_about">Kun napautat videota luettelossa. Hyvä, jos sormi osuu usein väärään</string>
+    <string name="ask_play_title">Toistetaanko tämä video?</string>
+    <string name="letters">A–Z-palkki nopeaan vieritykseen</string>
+    <string name="letters_about">Pitkien nimen mukaan järjestettyjen luetteloiden vieressä</string>
     <string name="phones_picker">Käytä puhelimen tiedostonvalitsinta</string>
     <string name="phones_picker_about">Kinopenin oman sijaan. Se ei näytä, millainen video tiedosto on</string>
     <string name="library">Luettelo kaikista videoista</string>

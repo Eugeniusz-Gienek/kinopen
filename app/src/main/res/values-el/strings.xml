@@ -148,6 +148,11 @@
     <string name="network_remove_about">Η διεύθυνση, ο κωδικός και το κλειδί σβήνονται από το τηλέφωνο. Τα βίντεο στον διακομιστή δεν παθαίνουν τίποτα.</string>
     <string name="refresh_video">Ανανέωση αυτού του βίντεο</string>
     <string name="preview_none">Δεν υπάρχει ακόμα προεπισκόπηση για αυτό το βίντεο. Θα αποκτήσει όταν το παίξεις</string>
+    <string name="previews_missing">Χωρίς προεπισκόπηση: %d. Πάτησε για δημιουργία</string>
+    <string name="previews_making">Δημιουργία προεπισκοπήσεων: %1$d από %2$d. Πάτησε για διακοπή</string>
+    <string name="previews_failed">Αδύνατη προεπισκόπηση: %d. Πάτησε για να δεις ποια</string>
+    <string name="previews_failed_title">Αδύνατη προεπισκόπηση</string>
+    <string name="previews_failed_about">Το Kinopen δεν μπόρεσε να πάρει εικόνα από αυτά τα βίντεο. Αν παίζουν, θα αποκτήσουν προεπισκόπηση τότε.</string>
     <string name="network_start_here">Έναρξη πάντα από αυτόν τον φάκελο</string>
     <string name="network_starts">Αυτός ο διακομιστής ξεκινά πλέον από το «%s»</string>
     <string name="network_start">η αρχή</string>
@@ -181,6 +186,11 @@
     <string name="cut_bars">Αποκοπή μαύρων λωρίδων</string>
     <string name="cut_bars_about">Αν το βίντεο τις έχει από την αρχή ως το τέλος. Ένα λογότυπο στην αρχή ή οι τίτλοι τέλους μπορεί να χάσουν το πάνω και το κάτω μέρος. Όπου οι λωρίδες έρχονται και φεύγουν, δεν κόβεται τίποτα</string>
     <string name="sound_when_locked_about">Όχι: το κλείδωμα του τηλεφώνου κάνει παύση στο βίντεο</string>
+    <string name="ask_play">Ερώτηση πάντα πριν την αναπαραγωγή</string>
+    <string name="ask_play_about">Όταν πατάς ένα βίντεο σε λίστα. Χρήσιμο αν το δάχτυλο πετυχαίνει συχνά το λάθος</string>
+    <string name="ask_play_title">Αναπαραγωγή αυτού του βίντεο;</string>
+    <string name="letters">Λωρίδα Α–Ω για γρήγορη κύλιση</string>
+    <string name="letters_about">Δίπλα σε μεγάλες λίστες ταξινομημένες κατά όνομα</string>
     <string name="phones_picker">Χρήση της επιλογής αρχείων του τηλεφώνου</string>
     <string name="phones_picker_about">Αντί για αυτή του Kinopen. Δεν δείχνει τι είδους βίντεο είναι ένα αρχείο</string>
     <string name="library">Λίστα όλων των βίντεο</string>

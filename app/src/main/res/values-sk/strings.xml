@@ -152,6 +152,11 @@
     <string name="network_remove_about">Adresa, heslo a kľúč sa z telefónu vymažú. S videami na serveri sa nič nestane.</string>
     <string name="refresh_video">Obnoviť toto video</string>
     <string name="preview_none">Pre toto video zatiaľ nie je náhľad. Dostane ho, keď ho prehráte</string>
+    <string name="previews_missing">Bez náhľadu: %d. Klepnutím ich vytvoríte</string>
+    <string name="previews_making">Vytváram náhľady: %1$d z %2$d. Klepnutím zastavíte</string>
+    <string name="previews_failed">Náhľad nie je možný: %d. Klepnutím zobrazíte, pri ktorých</string>
+    <string name="previews_failed_title">Náhľad nie je možný</string>
+    <string name="previews_failed_about">Kinopen z týchto videí nedokázal získať obrázok. Ak sa dajú prehrať, dostanú náhľad vtedy.</string>
     <string name="network_start_here">Vždy začínať v tomto priečinku</string>
     <string name="network_starts">Tento server odteraz začína v „%s“</string>
     <string name="network_start">začiatok</string>
@@ -185,6 +190,11 @@
     <string name="cut_bars">Orezať čierne pruhy</string>
     <string name="cut_bars_about">Ak ich video má od začiatku do konca. Logo na začiatku alebo titulky na konci môžu prísť o horný a dolný okraj. Kde sa pruhy objavujú a miznú, nič sa neoreže</string>
     <string name="sound_when_locked_about">Vypnuté: zamknutie telefónu video pozastaví</string>
+    <string name="ask_play">Vždy sa opýtať pred prehraním</string>
+    <string name="ask_play_about">Po klepnutí na video v zozname. Hodí sa, keď sa prst často netrafí</string>
+    <string name="ask_play_title">Prehrať toto video?</string>
+    <string name="letters">Pruh A–Z na rýchle posúvanie</string>
+    <string name="letters_about">Vedľa dlhých zoznamov zoradených podľa názvu</string>
     <string name="phones_picker">Používať systémový výber súborov</string>
     <string name="phones_picker_about">Namiesto vlastného v Kinopen. Neukáže, aké video v súbore je</string>
     <string name="library">Zoznam všetkých videí</string>

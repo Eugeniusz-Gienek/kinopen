@@ -150,6 +150,11 @@
     <string name="network_remove_about">O endereço, a senha e a chave são apagados do celular. Nada acontece com os vídeos no servidor.</string>
     <string name="refresh_video">Atualizar este vídeo</string>
     <string name="preview_none">Este vídeo ainda não tem prévia. Ele ganha uma quando você o reproduz</string>
+    <string name="previews_missing">Sem prévia: %d. Toque para criar</string>
+    <string name="previews_making">Criando prévias: %1$d de %2$d. Toque para parar</string>
+    <string name="previews_failed">Prévia impossível: %d. Toque para ver quais</string>
+    <string name="previews_failed_title">Prévia impossível</string>
+    <string name="previews_failed_about">O Kinopen não conseguiu tirar uma imagem destes vídeos. Se eles puderem ser reproduzidos, ganham a prévia nessa hora.</string>
     <string name="network_start_here">Sempre começar nesta pasta</string>
     <string name="network_starts">A partir de agora este servidor começa em “%s”</string>
     <string name="network_start">o início</string>
@@ -183,6 +188,11 @@
     <string name="cut_bars">Cortar as faixas pretas</string>
     <string name="cut_bars_about">Se o vídeo as tem do começo ao fim. Um logotipo no começo ou os créditos podem perder a parte de cima e a de baixo. Onde as faixas vão e voltam, nada é cortado</string>
     <string name="sound_when_locked_about">Desligado: bloquear o celular pausa o vídeo</string>
+    <string name="ask_play">Sempre perguntar antes de reproduzir</string>
+    <string name="ask_play_about">Ao tocar em um vídeo numa lista. Bom para quem costuma tocar no errado</string>
+    <string name="ask_play_title">Reproduzir este vídeo?</string>
+    <string name="letters">Barra A–Z para rolar rápido</string>
+    <string name="letters_about">Ao lado de listas longas ordenadas por nome</string>
     <string name="phones_picker">Usar o seletor de arquivos do celular</string>
     <string name="phones_picker_about">Em vez do seletor do Kinopen. Ele não mostra que tipo de vídeo é um arquivo</string>
     <string name="library">Lista de todos os vídeos</string>

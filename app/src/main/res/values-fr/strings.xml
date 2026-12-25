@@ -150,6 +150,11 @@
     <string name="network_remove_about">Son adresse, son mot de passe et sa clé sont effacés du téléphone. Rien n\'arrive aux vidéos sur le serveur.</string>
     <string name="refresh_video">Actualiser cette vidéo</string>
     <string name="preview_none">Pas encore d\'aperçu pour cette vidéo. Elle en aura un quand vous la lirez</string>
+    <string name="previews_missing">Sans aperçu : %d. Touchez pour les créer</string>
+    <string name="previews_making">Création des aperçus : %1$d sur %2$d. Touchez pour arrêter</string>
+    <string name="previews_failed">Aperçu impossible : %d. Touchez pour voir lesquels</string>
+    <string name="previews_failed_title">Aperçu impossible</string>
+    <string name="previews_failed_about">Kinopen n\'a pas pu tirer d\'image de ces vidéos. Si elles peuvent être lues, elles auront leur aperçu à ce moment-là.</string>
     <string name="network_start_here">Toujours commencer dans ce dossier</string>
     <string name="network_starts">Ce serveur commence désormais dans « %s »</string>
     <string name="network_start">le début</string>
@@ -183,6 +188,11 @@
     <string name="cut_bars">Couper les bandes noires</string>
     <string name="cut_bars_about">Si la vidéo en a du début à la fin. Un logo au début ou le générique peuvent perdre le haut et le bas. Si les bandes vont et viennent, rien n\'est coupé</string>
     <string name="sound_when_locked_about">Désactivé : verrouiller le téléphone met la vidéo en pause</string>
+    <string name="ask_play">Toujours demander avant la lecture</string>
+    <string name="ask_play_about">Quand vous touchez une vidéo dans une liste. Pratique si le doigt tombe souvent à côté</string>
+    <string name="ask_play_title">Lire cette vidéo ?</string>
+    <string name="letters">Barre A–Z pour défiler vite</string>
+    <string name="letters_about">À côté des longues listes triées par nom</string>
     <string name="phones_picker">Utiliser le sélecteur de fichiers du téléphone</string>
     <string name="phones_picker_about">Au lieu de celui de Kinopen. Il ne montre pas de quel type de vidéo il s\'agit</string>
     <string name="library">Liste de toutes les vidéos</string>

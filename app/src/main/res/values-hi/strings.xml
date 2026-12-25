@@ -148,6 +148,11 @@
     <string name="network_remove_about">इसका पता, पासवर्ड और कुंजी फ़ोन से मिटा दिए जाते हैं। सर्वर के वीडियो को कुछ नहीं होता।</string>
     <string name="refresh_video">इस वीडियो को रीफ़्रेश करें</string>
     <string name="preview_none">इस वीडियो का अभी कोई प्रीव्यू नहीं है। इसे चलाने पर बन जाएगा</string>
+    <string name="previews_missing">बिना प्रीव्यू: %d. बनाने के लिए टैप करें</string>
+    <string name="previews_making">प्रीव्यू बनाए जा रहे हैं: %2$d में से %1$d। रोकने के लिए टैप करें</string>
+    <string name="previews_failed">प्रीव्यू संभव नहीं: %d. कौन-से हैं, देखने के लिए टैप करें</string>
+    <string name="previews_failed_title">प्रीव्यू संभव नहीं</string>
+    <string name="previews_failed_about">Kinopen इन वीडियो से तस्वीर नहीं ले पाया। अगर ये चलते हैं, तो चलाने पर इनका प्रीव्यू बन जाएगा।</string>
     <string name="network_start_here">हमेशा इसी फ़ोल्डर से शुरू करें</string>
     <string name="network_starts">यह सर्वर अब से “%s” से शुरू होगा</string>
     <string name="network_start">शुरुआत</string>
@@ -181,6 +186,11 @@
     <string name="cut_bars">काली पट्टियाँ काटें</string>
     <string name="cut_bars_about">अगर वे वीडियो में शुरू से अंत तक हों। शुरू के लोगो या अंत के नामों का ऊपर और नीचे का हिस्सा कट सकता है। जहाँ पट्टियाँ आती-जाती हैं, वहाँ कुछ नहीं काटा जाता</string>
     <string name="sound_when_locked_about">बंद: फ़ोन लॉक करने पर वीडियो रुक जाता है</string>
+    <string name="ask_play">चलाने से पहले हमेशा पूछें</string>
+    <string name="ask_play_about">सूची में किसी वीडियो पर टैप करने पर। अच्छा है अगर उँगली अक्सर ग़लत जगह पड़ती हो</string>
+    <string name="ask_play_title">यह वीडियो चलाएँ?</string>
+    <string name="letters">तेज़ स्क्रॉल के लिए A–Z पट्टी</string>
+    <string name="letters_about">नाम के क्रम वाली लंबी सूचियों के बगल में</string>
     <string name="phones_picker">फ़ोन का फ़ाइल पिकर इस्तेमाल करें</string>
     <string name="phones_picker_about">Kinopen के अपने पिकर की जगह। यह नहीं दिखा सकता कि फ़ाइल किस तरह का वीडियो है</string>
     <string name="library">सभी वीडियो की सूची</string>

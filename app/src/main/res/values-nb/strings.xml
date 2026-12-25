@@ -148,6 +148,11 @@
     <string name="network_remove_about">Adressen, passordet og nøkkelen slettes fra telefonen. Ingenting skjer med videoene på serveren.</string>
     <string name="refresh_video">Oppdater denne videoen</string>
     <string name="preview_none">Denne videoen har ikke noe forhåndsbilde ennå. Den får et når du spiller den av</string>
+    <string name="previews_missing">Uten forhåndsbilde: %d. Trykk for å lage dem</string>
+    <string name="previews_making">Lager forhåndsbilder: %1$d av %2$d. Trykk for å stoppe</string>
+    <string name="previews_failed">Forhåndsbilde ikke mulig: %d. Trykk for å se hvilke</string>
+    <string name="previews_failed_title">Forhåndsbilde ikke mulig</string>
+    <string name="previews_failed_about">Kinopen klarte ikke å hente et bilde fra disse videoene. Hvis de kan spilles av, får de forhåndsbildet sitt da.</string>
     <string name="network_start_here">Start alltid i denne mappen</string>
     <string name="network_starts">Denne serveren starter i «%s» fra nå av</string>
     <string name="network_start">starten</string>
@@ -181,6 +186,11 @@
     <string name="cut_bars">Skjær bort svarte felt</string>
     <string name="cut_bars_about">Hvis videoen har dem fra start til slutt. En logo i starten eller rulleteksten kan miste toppen og bunnen. Der feltene kommer og går, skjæres ingenting bort</string>
     <string name="sound_when_locked_about">Av: videoen settes på pause når telefonen låses</string>
+    <string name="ask_play">Spør alltid før avspilling</string>
+    <string name="ask_play_about">Når du trykker på en video i en liste. Fint hvis fingeren ofte treffer feil</string>
+    <string name="ask_play_title">Spille av denne videoen?</string>
+    <string name="letters">A–Å-stripe for rask rulling</string>
+    <string name="letters_about">Ved siden av lange lister som er sortert etter navn</string>
     <string name="phones_picker">Bruk telefonens filvelger</string>
     <string name="phones_picker_about">I stedet for Kinopens egen. Den kan ikke vise hva slags video en fil er</string>
     <string name="library">Liste over alle videoer</string>

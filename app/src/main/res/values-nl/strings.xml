@@ -148,6 +148,11 @@
     <string name="network_remove_about">Adres, wachtwoord en sleutel worden van de telefoon gewist. Met de video\'s op de server gebeurt niets.</string>
     <string name="refresh_video">Deze video vernieuwen</string>
     <string name="preview_none">Deze video heeft nog geen voorbeeld. Die komt er als je hem afspeelt</string>
+    <string name="previews_missing">Zonder voorbeeld: %d. Tik om ze te maken</string>
+    <string name="previews_making">Voorbeelden worden gemaakt: %1$d van %2$d. Tik om te stoppen</string>
+    <string name="previews_failed">Geen voorbeeld mogelijk: %d. Tik om te zien welke</string>
+    <string name="previews_failed_title">Geen voorbeeld mogelijk</string>
+    <string name="previews_failed_about">Kinopen kon geen beeld uit deze video\'s halen. Als ze afspelen, krijgen ze hun voorbeeld dan.</string>
     <string name="network_start_here">Altijd in deze map beginnen</string>
     <string name="network_starts">Deze server begint voortaan in ‘%s’</string>
     <string name="network_start">het begin</string>
@@ -181,6 +186,11 @@
     <string name="cut_bars">Zwarte balken afsnijden</string>
     <string name="cut_bars_about">Als een video ze van begin tot eind heeft. Een logo aan het begin of de aftiteling kan de boven- en onderkant kwijtraken. Waar de balken komen en gaan, wordt niets afgesneden</string>
     <string name="sound_when_locked_about">Uit: de telefoon vergrendelen pauzeert de video</string>
+    <string name="ask_play">Altijd vragen voor het afspelen</string>
+    <string name="ask_play_about">Als je in een lijst op een video tikt. Handig als je vinger vaak de verkeerde raakt</string>
+    <string name="ask_play_title">Deze video afspelen?</string>
+    <string name="letters">A–Z-balk om snel te scrollen</string>
+    <string name="letters_about">Naast lange lijsten die op naam zijn gesorteerd</string>
     <string name="phones_picker">Bestandskiezer van de telefoon gebruiken</string>
     <string name="phones_picker_about">In plaats van die van Kinopen. Hij kan niet tonen wat voor video een bestand is</string>
     <string name="library">Lijst van alle video\'s</string>

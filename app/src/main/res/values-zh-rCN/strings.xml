@@ -146,6 +146,11 @@
     <string name="network_remove_about">它的地址、密码和密钥将从手机中删除。服务器上的视频不受影响。</string>
     <string name="refresh_video">刷新此视频</string>
     <string name="preview_none">此视频还没有预览图，播放后就会有</string>
+    <string name="previews_missing">没有预览图：%d。点按可生成</string>
+    <string name="previews_making">正在生成预览图：%1$d / %2$d。点按可停止</string>
+    <string name="previews_failed">无法生成预览图：%d。点按可查看是哪些</string>
+    <string name="previews_failed_title">无法生成预览图</string>
+    <string name="previews_failed_about">Kinopen 无法从这些视频中取得画面。如果能播放，播放时就会生成预览图。</string>
     <string name="network_start_here">始终从此文件夹开始</string>
     <string name="network_starts">此服务器今后从“%s”开始</string>
     <string name="network_start">起始位置</string>
@@ -179,6 +184,11 @@
     <string name="cut_bars">裁掉黑边</string>
     <string name="cut_bars_about">视频从头到尾都有黑边时裁掉。开头的标志或片尾字幕的上下部分可能会被裁掉。黑边时有时无的视频不会裁剪</string>
     <string name="sound_when_locked_about">关闭：锁定手机会暂停视频</string>
+    <string name="ask_play">播放前总是询问</string>
+    <string name="ask_play_about">在列表中点按视频时。经常点错的话很有用</string>
+    <string name="ask_play_title">播放此视频？</string>
+    <string name="letters">用于快速滚动的 A–Z 条</string>
+    <string name="letters_about">显示在按名称排序的长列表旁边</string>
     <string name="phones_picker">使用手机的文件选择器</string>
     <string name="phones_picker_about">代替 Kinopen 自带的。它无法显示文件是哪种视频</string>
     <string name="library">所有视频的列表</string>

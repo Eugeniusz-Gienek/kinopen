@@ -150,6 +150,11 @@
     <string name="network_remove_about">Su dirección, su contraseña y su clave se borran del teléfono. A los vídeos del servidor no les pasa nada.</string>
     <string name="refresh_video">Actualizar este vídeo</string>
     <string name="preview_none">Este vídeo aún no tiene miniatura. Tendrá una cuando lo reproduzcas</string>
+    <string name="previews_missing">Sin miniatura: %d. Toca para crearlas</string>
+    <string name="previews_making">Creando miniaturas: %1$d de %2$d. Toca para parar</string>
+    <string name="previews_failed">Sin miniatura posible: %d. Toca para ver cuáles</string>
+    <string name="previews_failed_title">No hay miniatura posible</string>
+    <string name="previews_failed_about">Kinopen no pudo sacar una imagen de estos vídeos. Si se reproducen, tendrán su miniatura entonces.</string>
     <string name="network_start_here">Empezar siempre en esta carpeta</string>
     <string name="network_starts">Este servidor empieza en «%s» a partir de ahora</string>
     <string name="network_start">el principio</string>
@@ -183,6 +188,11 @@
     <string name="cut_bars">Recortar las franjas negras</string>
     <string name="cut_bars_about">Si el vídeo las tiene de principio a fin. Un logotipo al principio o los créditos pueden perder la parte de arriba y la de abajo. Donde las franjas van y vienen, no se recorta nada</string>
     <string name="sound_when_locked_about">Desactivado: al bloquear el teléfono se pausa el vídeo</string>
+    <string name="ask_play">Preguntar siempre antes de reproducir</string>
+    <string name="ask_play_about">Al tocar un vídeo en una lista. Va bien si el dedo suele dar en el que no es</string>
+    <string name="ask_play_title">¿Reproducir este vídeo?</string>
+    <string name="letters">Barra A–Z para desplazarse rápido</string>
+    <string name="letters_about">Junto a las listas largas ordenadas por nombre</string>
     <string name="phones_picker">Usar el selector de archivos del teléfono</string>
     <string name="phones_picker_about">En vez del de Kinopen. No puede mostrar qué clase de vídeo es un archivo</string>
     <string name="library">Lista de todos los vídeos</string>
