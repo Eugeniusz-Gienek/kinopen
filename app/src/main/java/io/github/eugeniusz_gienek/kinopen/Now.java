@@ -46,7 +46,9 @@ final class Now implements AnalyticsListener {
     @Nullable String videoDecoder, audioDecoder;
     @Nullable Format videoFormat, audioFormat;
     /** Those that exist now. One can stay for the next video, and nobody says so then */
-    @Nullable private String videoHeld, audioHeld;
+    @Nullable private String audioHeld;
+    /** The one it has right now, also between two videos */
+    @Nullable String videoHeld;
     int dropped;
     private final List<String> events = new ArrayList<>();
     private long since;

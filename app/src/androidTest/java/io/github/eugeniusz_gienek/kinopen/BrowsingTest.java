@@ -83,6 +83,8 @@ public class BrowsingTest {
     }
 
     private void start(Intent i) {
+        // What was noted about the video before isn't about this one
+        on.runOnMainSync(Now.INSTANCE::newVideo);
         activity = on.startActivitySync(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
     }
 

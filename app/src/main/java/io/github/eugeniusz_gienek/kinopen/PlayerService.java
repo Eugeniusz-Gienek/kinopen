@@ -36,6 +36,7 @@ import androidx.media3.common.MediaItem;
 import androidx.media3.common.MediaMetadata;
 import androidx.media3.common.PlaybackException;
 import androidx.media3.common.Player;
+import androidx.media3.common.TrackSelectionParameters;
 import androidx.media3.common.util.UnstableApi;
 import androidx.media3.exoplayer.ExoPlaybackException;
 import androidx.media3.exoplayer.ExoPlayer;
@@ -86,6 +87,28 @@ public class PlayerService extends MediaSessionService {
     /** For so long after a video was closed the system may still say "stop", and mean that one */
     static final long LEFTOVERS_MS = 10_000;
     private static long closed = -LEFTOVERS_MS;
+
+    /** Paused, and its screen is gone: after that long the phone's decoder and its memory are for others. Not at once, for a quick way back */
+    static long letGoMs = 60_000;
+    /** Nobody sees the picture */
+    private boolean away;
+    private final Runnable rest = () -> picture(false);
+
+    /** The player's screen came, or it's gone. The small window counts as one, too */
+    static void onScreen(boolean on) {
+        if (running == null) return;
+        running.away = !on;
+        running.main.removeCallbacks(running.rest);
+        if (on) running.picture(true);
+        else if (!running.player.isPlaying()) running.main.postDelayed(running.rest, letGoMs);
+    }
+
+    /** Without it only the sound is left. The place stays the same */
+    private void picture(boolean on) {
+        TrackSelectionParameters now = player.getTrackSelectionParameters();
+        if (now.disabledTrackTypes.contains(C.TRACK_TYPE_VIDEO) != on) return;
+        player.setTrackSelectionParameters(now.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, !on).build());
+    }
 
     /** That's it with this video */
     static void close() {
@@ -140,6 +163,18 @@ public class PlayerService extends MediaSessionService {
         q.started();
         running.player.setRepeatMode(q.repeats() ? Player.REPEAT_MODE_ALL : Player.REPEAT_MODE_OFF);
         running.player.setMediaItems(items(q.all()), q.at(), q.position());
+        running.player.prepare();
+        if (go) running.player.play();
+        return true;
+    }
+
+    /** One video by itself. Also right here: through the session it could come in after the screen was closed, and play on without one */
+    static boolean playOne(Uri uri, String name, long at, boolean go) {
+        if (running == null) return false;
+        running.failedInARow = 0;
+        running.player.setMediaItem(new MediaItem.Builder().setMediaId(uri.toString()).setUri(uri)
+                .setMediaMetadata(new MediaMetadata.Builder().setTitle(name).build())
+                .setRequestMetadata(new MediaItem.RequestMetadata.Builder().setMediaUri(uri).build()).build(), at);
         running.player.prepare();
         if (go) running.player.play();
         return true;
@@ -386,6 +421,8 @@ public class PlayerService extends MediaSessionService {
         public void onIsPlayingChanged(boolean isPlaying) {
             plays = isPlaying;
             main.removeCallbacks(noting);
+            main.removeCallbacks(rest);
+            if (!isPlaying && away) main.postDelayed(rest, letGoMs);
             if (isPlaying) {
                 Queue.of(PlayerService.this).goesOn();
                 main.postDelayed(noting, NOTE_EVERY_MS);

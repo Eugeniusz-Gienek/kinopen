@@ -32,6 +32,8 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.widget.TextView;
 
+import androidx.annotation.Nullable;
+import androidx.annotation.NonNull;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
@@ -45,6 +47,8 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.Callable;
 
 /** Real videos on a real (emulated) phone: they play, reach the edges, and what can't be played is said */
@@ -578,6 +582,190 @@ public class PlayingTest {
             Thread.sleep(1000);
             assertTrue(main(() -> String.join("\n", Now.INSTANCE.events())), main(() -> !happened("stopped")));
             close();
+        }
+    }
+
+    /** Opened by mistake and closed right away: whenever that is, nothing may stay behind in the player */
+    @Test
+    public void closedWhileItOpens() throws Exception {
+        Uri video = clip("wide.mp4");
+        List<String> left = new ArrayList<>();
+        java.util.concurrent.BlockingQueue<android.app.Activity> made = new java.util.concurrent.LinkedBlockingQueue<>();
+        android.app.Application whole = (android.app.Application) app.getApplicationContext();
+        Screens screens = new Screens(made);
+        whole.registerActivityLifecycleCallbacks(screens);
+        try {
+            for (int n = 0; n < ROUNDS; n++) {
+                // Around the moment when the video is handed over to the player
+                int wait = 100 + n * 37 % 300;
+                made.clear();
+                on.runOnMainSync(Now.INSTANCE::newVideo);
+                app.startActivity(new Intent(app, PlayerActivity.class).setAction(Intent.ACTION_VIEW).setData(video).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                android.app.Activity a = made.poll(10, java.util.concurrent.TimeUnit.SECONDS);
+                assertTrue("No player in round " + n, a != null);
+                Thread.sleep(wait);
+                on.runOnMainSync(a::finish);
+                for (int k = 0; k < 50 && !a.isDestroyed(); k++) Thread.sleep(100);
+                Thread.sleep(300);
+                if (!main(PlayerService::names).isEmpty()) left.add("after " + wait + " ms" + (main(PlayerService::busy) ? ", playing" : "") + ": " + main(() -> String.join(" / ", Now.INSTANCE.events())));
+                on.runOnMainSync(PlayerService::close);
+            }
+        } finally {
+            whole.unregisterActivityLifecycleCallbacks(screens);
+        }
+        assertEquals("Still in the player after it was closed: " + String.join("\n", left), 0, left.size());
+    }
+
+    /** Paused, and then something else for a while: the phone's decoder isn't kept for that, but the place is */
+    @Test
+    public void letsTheDecoderGo() throws Exception {
+        long usual = PlayerService.letGoMs;
+        Activity other = null;
+        // One for the phone's decoder and one for Kinopen's own
+        for (String name : new String[]{"wide.mp4", "444.mp4"}) try {
+            play(name);
+            until("a picture of " + name, () -> happened("first picture shown") && player().isPlaying());
+            Thread.sleep(1000);
+            on.runOnMainSync(() -> player().pause());
+            // It takes a moment until it has really come to a stop
+            Thread.sleep(1000);
+            long at = main(() -> player().getCurrentPosition());
+
+            // Not for long: everything's still there
+            PlayerService.letGoMs = usual;
+            other = on.startActivitySync(new Intent(app, SettingsActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            Thread.sleep(2000);
+            assertTrue(main(this::pictureWanted));
+            back(name);
+
+            PlayerService.letGoMs = 500;
+            other = on.startActivitySync(new Intent(app, SettingsActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            until("no decoder", () -> !pictureWanted() && Now.INSTANCE.videoHeld == null);
+            stillAt(at);
+            back(name);
+            until("a decoder", () -> Now.INSTANCE.videoHeld != null);
+            stillAt(at);
+            assertFalse(main(() -> player().isPlaying()));
+            on.runOnMainSync(() -> player().play());
+            until("it goes on", () -> player().isPlaying() && player().getCurrentPosition() > at + 300);
+            assertTrue(main(() -> String.join("\n", Now.INSTANCE.events())), main(() -> !happened("stopped")));
+
+            // Closed while there's something in front of it
+            on.runOnMainSync(() -> player().pause());
+            other = on.startActivitySync(new Intent(app, SettingsActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            Thread.sleep(1500);
+            assertFalse(main(PlayerService::names).isEmpty());
+            on.runOnMainSync(activity::finish);
+            until("nothing left in the player", () -> PlayerService.names().isEmpty());
+        } finally {
+            PlayerService.letGoMs = usual;
+            if (other != null) on.runOnMainSync(other::finish);
+            close();
+        }
+    }
+
+    private void stillAt(long at) throws Exception {
+        long now = main(() -> player().getCurrentPosition());
+        assertTrue("From " + at + " to " + now, Math.abs(now - at) < 60);
+    }
+
+    /** The way back into the player, like from its notification */
+    private void back(String name) throws Exception {
+        on.runOnMainSync(Now.INSTANCE::newVideo);
+        app.startActivity(new Intent(app, PlayerActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        until("the picture of " + name + " again", () -> activity.hasWindowFocus() && pictureWanted() && happened("first picture shown"));
+    }
+
+    private boolean pictureWanted() throws Exception {
+        return !player().getTrackSelectionParameters().disabledTrackTypes.contains(androidx.media3.common.C.TRACK_TYPE_VIDEO);
+    }
+
+    private static androidx.media3.exoplayer.ExoPlayer player() {
+        try {
+            java.lang.reflect.Field service = PlayerService.class.getDeclaredField("running"), player = PlayerService.class.getDeclaredField("player");
+            service.setAccessible(true);
+            player.setAccessible(true);
+            return (androidx.media3.exoplayer.ExoPlayer) player.get(service.get(null));
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    /** The size is only told when it changes, but it has to be known for each one: without it there's no 4K and no small window */
+    @Test
+    public void nextOneOfTheSameSize() throws Exception {
+        // One for the phone's decoder and one for Kinopen's own
+        for (String name : new String[]{"wide.mp4", "444.mp4"}) {
+            play(name);
+            until("the size of " + name, () -> width() > 0 && happened("first picture shown"));
+            int first = main(this::width);
+            Thread.sleep(1500);
+            Intent again = new Intent(app, PlayerActivity.class).setAction(Intent.ACTION_VIEW).setData(clip(name));
+            next(again, name + " by itself", first);
+            List<Entry> two = new ArrayList<>();
+            for (int n = 0; n < 2; n++) two.add(new Entry(clip(name), name, null, 0));
+            on.runOnMainSync(() -> Queue.of(app).put(two, 0, null));
+            next(PlayerActivity.queue(app), name + " in a queue", first);
+            next(new Intent(app, PlayerActivity.class).setAction(Intent.ACTION_VIEW).setData(clip("song.mp3")), "music", 0);
+            next(again, name + " after music", first);
+            on.runOnMainSync(() -> Queue.of(app).clear());
+            close();
+        }
+    }
+
+    /** Into the player that's open already */
+    private void next(Intent which, String what, int wide) throws Exception {
+        on.runOnMainSync(Now.INSTANCE::newVideo);
+        app.startActivity(which.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        until(what, () -> happened(wide > 0 ? "first picture shown" : " ready") && !happened("stopped"));
+        Thread.sleep(1000);
+        assertEquals("The width of " + what, wide, (int) main(this::width));
+        assertTrue(main(() -> String.join("\n", Now.INSTANCE.events())), main(() -> !happened("stopped")));
+    }
+
+    private int width() throws Exception {
+        java.lang.reflect.Field f = PlayerActivity.class.getDeclaredField("videoWidth");
+        f.setAccessible(true);
+        return f.getInt(activity);
+    }
+
+    private static final int ROUNDS = 40;
+
+    /** Tells which screens of the player come up */
+    private static final class Screens implements android.app.Application.ActivityLifecycleCallbacks {
+        private final java.util.Queue<android.app.Activity> made;
+
+        Screens(java.util.Queue<android.app.Activity> made) {
+            this.made = made;
+        }
+
+        @Override
+        public void onActivityCreated(@NonNull android.app.Activity a, @Nullable android.os.Bundle state) {
+            if (a instanceof PlayerActivity) made.add(a);
+        }
+
+        @Override
+        public void onActivityStarted(@NonNull android.app.Activity a) {
+        }
+
+        @Override
+        public void onActivityResumed(@NonNull android.app.Activity a) {
+        }
+
+        @Override
+        public void onActivityPaused(@NonNull android.app.Activity a) {
+        }
+
+        @Override
+        public void onActivityStopped(@NonNull android.app.Activity a) {
+        }
+
+        @Override
+        public void onActivitySaveInstanceState(@NonNull android.app.Activity a, @NonNull android.os.Bundle out) {
+        }
+
+        @Override
+        public void onActivityDestroyed(@NonNull android.app.Activity a) {
         }
     }
 

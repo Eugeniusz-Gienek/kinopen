@@ -134,6 +134,7 @@ public class NetworkTest {
     private void into(String name, Class<? extends Activity> to) throws Exception {
         until(name, () -> texts(activity.findViewById(R.id.videos)).contains(name + "\n"));
         Instrumentation.ActivityMonitor next = on.addMonitor(to.getName(), null, false);
+        if (to == PlayerActivity.class) on.runOnMainSync(Now.INSTANCE::newVideo);
         assertTrue(main(() -> {
             ListView list = activity.findViewById(R.id.videos);
             for (int n = 0; n < list.getChildCount(); n++)
@@ -222,6 +223,7 @@ public class NetworkTest {
         assertTrue(names.toString(), names.contains(addon + " Kinopen"));
 
         Instrumentation.ActivityMonitor next = on.addMonitor(PlayerActivity.class.getName(), null, false);
+        on.runOnMainSync(Now.INSTANCE::newVideo);
         app.startActivity(new Intent(open).setPackage(addon));
         activity = on.waitForMonitorWithTimeout(next, 15_000);
         on.removeMonitor(next);
@@ -237,7 +239,9 @@ public class NetworkTest {
         });
         on.runOnMainSync(activity::finish);
         Thread.sleep(1500);
-        assertTrue("The address is gone tomorrow, so it isn't in the list", Recent.all(app).isEmpty());
+        List<String> kept = new ArrayList<>();
+        for (Recent.Video v : Recent.all(app)) kept.add(v.name + " " + v.uri + " at " + v.position);
+        assertEquals("The address is gone tomorrow, so it isn't in the list", new ArrayList<>(), kept);
     }
 
     @Test
@@ -529,6 +533,7 @@ public class NetworkTest {
             SystemClock.sleep(1000);
             assertTrue("Still here", main(() -> activity.hasWindowFocus()));
             Instrumentation.ActivityMonitor next = on.addMonitor(PlayerActivity.class.getName(), null, false);
+            on.runOnMainSync(Now.INSTANCE::newVideo);
             on.runOnMainSync(() -> ((NetworkActivity) activity).tapped(Uri.parse("file:///nothing.mp4"), "nothing.mp4", "1 MB"));
             assertTrue(press(app.getString(R.string.play)));
             Activity player = on.waitForMonitorWithTimeout(next, 15_000);
@@ -557,6 +562,7 @@ public class NetworkTest {
         assertEquals("Mixed one", main(() -> ((TextView) activity.findViewById(R.id.folder_name)).getText().toString()));
         picture("78-playlist");
         Instrumentation.ActivityMonitor next = on.addMonitor(PlayerActivity.class.getName(), null, false);
+        on.runOnMainSync(Now.INSTANCE::newVideo);
         on.runOnMainSync(() -> activity.findViewById(R.id.play_all).performClick());
         activity = on.waitForMonitorWithTimeout(next, 15_000);
         on.removeMonitor(next);

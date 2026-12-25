@@ -260,6 +260,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
             }
             controller.addListener(listener);
             controller.setVideoSurfaceView(stage);
+            PlayerService.onScreen(true);
             // Without a video of its own it's the way back to what's playing
             if (getIntent().getData() == null && !getIntent().hasExtra(QUEUE) && controller.getMediaItemCount() > 0) opened = true;
             if (!opened || controller.getMediaItemCount() == 0) open();
@@ -300,6 +301,13 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         panel.ask(false);
     }
 
+    @Override
+    protected void onDestroy() {
+        // Closed while something else was in front of it, or before it had a player to talk to
+        if (isFinishing() && mine == starts) PlayerService.close();
+        super.onDestroy();
+    }
+
     private void letGo() {
         main.removeCallbacks(tick);
         touches.forget();
@@ -310,6 +318,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
                 if (isFinishing()) PlayerService.close();
                 else if (!screenLocked() || !Choices.on(this, Choices.SOUND_WHEN_LOCKED)) controller.pause();
                 controller.clearVideoSurfaceView(stage);
+                PlayerService.onScreen(false);
             }
         }
         if (future != null) MediaController.releaseFuture(future);
@@ -351,7 +360,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         fresh(asked);
         highAllowed = true;
         lying = null;
-        videoWidth = videoHeight = 0;
+        // Its size stays that of the one before until there's news: there won't be any if it's the same
         cover.hide();
         if (first != null) {
             name = first.name;
@@ -370,12 +379,11 @@ public class PlayerActivity extends Speaks implements Touches.Does {
             main.post(() -> {
                 if (controller == null || !asked.equals(uri)) return;
                 name = found;
-                controller.setMediaItem(new MediaItem.Builder().setMediaId(asked.toString())
-                        .setMediaMetadata(new MediaMetadata.Builder().setTitle(name).build())
-                        .setRequestMetadata(new MediaItem.RequestMetadata.Builder().setMediaUri(asked).build()).build(), at);
-                controller.prepare();
-                if (starts) controller.play();
-                showAll();
+                if (!PlayerService.playOne(asked, name, at, starts)) {
+                    finish();
+                    return;
+                }
+                showTitle();
                 showControls(true);
             });
         }, "open").start();
@@ -455,6 +463,12 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         @Override
         public void onVideoSizeChanged(@NonNull VideoSize size) {
             sized(size);
+        }
+
+        /** After music there's no size left here, and the player only tells it if it isn't the one from before the music */
+        @Override
+        public void onRenderedFirstFrame() {
+            if (controller != null && videoWidth <= 0 && !cover.on()) sized(controller.getVideoSize());
         }
 
         @Override

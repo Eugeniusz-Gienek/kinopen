@@ -1,0 +1,3 @@
+- A video that's closed right after it was opened doesn't play on without a screen any more
+- 4K also works for a playlist that's started while a video of the same size is in the small window
+- A paused video lets go of the phone's decoder when you've done something else for a minute
