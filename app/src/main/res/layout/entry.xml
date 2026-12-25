@@ -21,6 +21,8 @@
             android:layout_height="match_parent"
             android:importantForAccessibility="no" />
 
+        <include layout="@layout/mark" />
+
         <TextView
             android:id="@+id/entry_time"
             android:layout_width="wrap_content"

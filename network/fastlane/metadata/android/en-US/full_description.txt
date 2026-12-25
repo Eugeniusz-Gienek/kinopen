@@ -1,0 +1,14 @@
+Kinopen is a video player that can't go online, and that stays like this. If your videos are on a server or a network drive, this add-on gets them for it. It goes only to the servers you add and to videos you open from other apps, and gives what's there to Kinopen and to no other app.
+
+<ul>
+<li>SFTP: any computer with SSH, with a password, a key or neither. It remembers the server's fingerprint and refuses any other one</li>
+<li>SMB: Windows shares, Samba, most network drives</li>
+<li>NFS: version 4 and 3</li>
+<li>WebDAV: Nextcloud, rclone and others</li>
+<li>Files with Kodi's names next to your videos (pictures and .nfo) are used as previews and titles</li>
+<li>Reads ahead, and gets over a Wi-Fi that's gone for a moment</li>
+</ul>
+
+Passwords and keys are encrypted with a key that stays in the phone's own safe (Android Keystore). No ads, no account, no tracking.
+
+You need Kinopen for it, and both have to come from the same place: Android only lets them talk to each other if they're signed with the same key.

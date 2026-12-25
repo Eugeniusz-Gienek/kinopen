@@ -170,6 +170,9 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk "out/kinopen-${name}${suffix}.apk"
           cp network/build/outputs/apk/release/network-release.apk "out/kinopen-network-${addon}${suffix}.apk"
           (cd out && sha256sum *.apk > SHA256SUMS)
+          # Whoever checks an APK needs to know which key it has to be (see the README)
+          signer=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
+          for apk in out/*.apk; do echo "$apk"; "$signer" verify --print-certs "$apk" | grep "SHA-256 digest"; done
       - uses: actions/upload-artifact@v4
         if: steps.key.outputs.there
         with:

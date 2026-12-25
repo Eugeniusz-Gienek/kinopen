@@ -1,0 +1,36 @@
+Many phones with a 4K screen run it in a lower mode, and most players never ask for more. Your 4K video gets shrunk on the way to the screen and nobody tells you. Kinopen asks for the full thing when a video has the detail for it, and goes back afterwards.
+
+<b>Picture</b>
+
+<ul>
+<li>Real 4K on phones that have the mode, and a button to compare while the video plays</li>
+<li>Every video as big as the screen lets it be. Two fingers fill the screen, and once more zoom in</li>
+<li>Black bars that are a part of the video get cut off</li>
+<li>Your phone's hardware decoders first. Kinopen has some of its own for what the phone doesn't take, like DTS, AC-3, TrueHD or H.264 4:4:4</li>
+</ul>
+
+<b>Sound</b>
+
+<ul>
+<li>Delay for each pair of Bluetooth headphones or one for all, earlier or later. Set it once and not for every single video</li>
+</ul>
+
+<b>Finding videos</b>
+
+<ul>
+<li>You see what a video is before you play it: resolution, frame rate, codec, sound, hardware or software. 4K ones have a mark</li>
+<li>Folders are read when you open them. There's a library with a search if you want one, and it only looks for videos when you say so</li>
+<li>Playlists, a queue you can change while it plays, and M3U files, also with music in them</li>
+<li>Goes on where you stopped</li>
+</ul>
+
+<b>And</b>
+
+<ul>
+<li>Small window, double speed while you hold, double tap to jump, screen turning with a button or with the phone</li>
+<li>Keeps an eye on the temperature of your phone</li>
+<li>Settings, queue and playlists in one encrypted file for the next phone</li>
+<li>Translated. Follows your phone's language, or pick one just for the app</li>
+</ul>
+
+No ads, no account, no tracking. It doesn't even have the internet permission. For videos on your own server or network drive (SFTP, SMB, NFS, WebDAV) there's a separate small add-on, Kinopen Network.

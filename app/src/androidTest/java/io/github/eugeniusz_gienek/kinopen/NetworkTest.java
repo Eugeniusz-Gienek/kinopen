@@ -594,10 +594,16 @@ public class NetworkTest {
             return false;
         }));
         until("one in it", () -> texts(activity.findViewById(R.id.choose_count)).equals("1 video\n"));
+        until("its details", () -> texts(activity.findViewById(R.id.videos)).contains("1280×536"));
         picture("7e-choosing");
         List<Entry> in = Playlist.read(app, android.net.Uri.fromFile(list)).entries();
         assertEquals(1, in.size());
         assertTrue(in.get(0).uri.toString(), io.github.eugeniusz_gienek.kinopen.common.Contract.isFile(in.get(0).uri));
+        // Lists without its folder know what kind of video it is, too, also after the app was closed
+        Facts.clear();
+        String[] kind = new String[1];
+        on.runOnMainSync(() -> Facts.last(app, in.get(0).uri, f -> kind[0] = f.picture));
+        until("what's known about it", () -> kind[0] != null && kind[0].startsWith("1280×536"));
         Instrumentation.ActivityMonitor next = on.addMonitor(PlaylistActivity.class.getName(), null, false);
         on.runOnMainSync(() -> activity.findViewById(R.id.choose_done).performClick());
         activity = on.waitForMonitorWithTimeout(next, 15_000);

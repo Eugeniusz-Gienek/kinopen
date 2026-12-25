@@ -775,6 +775,7 @@ public class NetworkActivity extends Page {
         }
 
         private void facts(View row, Item i, @Nullable Facts f) {
+            mark(row, f);
             TextView time = row.findViewById(R.id.item_time);
             time.setVisibility(f != null && f.ms > 0 ? View.VISIBLE : View.GONE);
             if (f != null) time.setText(Words.time(f.ms));

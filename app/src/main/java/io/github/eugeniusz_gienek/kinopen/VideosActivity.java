@@ -281,7 +281,7 @@ public class VideosActivity extends Page {
 
     private boolean matches(Folders.Item i, String[] words) {
         Facts f = Facts.known(i.key());
-        String in = (i.file.getPath() + " " + (f == null ? "" : Words.facts(this, f, 0))).toLowerCase(Locale.getDefault());
+        String in = (i.file.getPath() + " " + (f == null ? "" : Words.facts(this, f, 0) + (f.mark() == null ? "" : " " + f.mark()))).toLowerCase(Locale.getDefault());
         for (String w : words) if (!in.contains(w)) return false;
         return true;
     }
@@ -442,6 +442,7 @@ public class VideosActivity extends Page {
         }
 
         private void facts(View row, Folders.Item i, @Nullable Facts f) {
+            mark(row, f);
             TextView time = row.findViewById(R.id.item_time);
             time.setVisibility(f != null && f.ms > 0 ? View.VISIBLE : View.GONE);
             if (f != null) time.setText(Words.time(f.ms));

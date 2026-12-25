@@ -36,6 +36,8 @@ import androidx.media3.inspector.MetadataRetriever;
 
 import com.google.common.util.concurrent.ListenableFuture;
 
+import io.github.eugeniusz_gienek.kinopen.common.Contract;
+
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -92,6 +94,12 @@ final class Facts {
 
     boolean unreadable() {
         return picture == null && sound == null;
+    }
+
+    /** "4K", or null if it hasn't that many pixels */
+    @Nullable
+    String mark() {
+        return picture == null ? null : Tech.mark(picture);
     }
 
     // ---- Reading them
@@ -213,12 +221,35 @@ final class Facts {
     static void ask(Context context, String origin, String key, Uri uri, @Nullable Uri nfo, boolean mayAsk, Predicate<String> still, Then then) {
         ask(context, origin + key, app -> {
             Facts f = Kept.facts(app, origin, key);
-            if (f != null) return f;
+            if (f != null) {
+                last(app, origin, uri, f, false);
+                return f;
+            }
             if (!mayAsk || !still.test(uri.toString())) return null;
             f = read(app, uri);
             if (nfo != null) f = titled(app, f, nfo, String.valueOf(uri.getLastPathSegment()));
             Kept.facts(app, origin, key, f);
+            last(app, origin, uri, f, true);
             return f;
+        }, then);
+    }
+
+    // ---- For lists that only have the address of a video on a server, and not which version of it is there
+
+    private static final String LAST = "last|";
+
+    private static void last(Context app, String origin, Uri uri, Facts f, boolean fresh) {
+        if (f.notNow) return;
+        remember(LAST + uri, f);
+        if (fresh || !Kept.hasFacts(app, origin, Previews.key(uri))) Kept.facts(app, origin, Previews.key(uri), f);
+    }
+
+    /** What was found out about it when its folder was shown. The server isn't asked. If nothing is known there's no answer */
+    static void last(Context context, Uri uri, Then then) {
+        if (!Contract.isFile(uri) || Contract.isLink(uri)) return;
+        ask(context, LAST + uri, app -> {
+            String origin = Previews.origin(app, uri);
+            return origin == null ? null : Kept.facts(app, origin, Previews.key(uri));
         }, then);
     }
 

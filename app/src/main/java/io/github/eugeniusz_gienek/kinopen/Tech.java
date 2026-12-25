@@ -25,6 +25,8 @@ import androidx.media3.common.util.UnstableApi;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /** What the player plays, in a few words: "H.264 · 1920×1080 · 23.976 fps", "AAC · 5.1 · 48 kHz · Polish" */
 @OptIn(markerClass = UnstableApi.class)
@@ -41,6 +43,18 @@ final class Tech {
         add(parts, hdr(f));
         add(parts, bitrate(f.bitrate));
         return String.join(DOT, parts);
+    }
+
+    private static final Pattern SIZE = Pattern.compile("^(\\d{1,6})×(\\d{1,6})");
+
+    /** What's shown on the preview of a video with that picture (see below): "4K", "8K" or null */
+    @Nullable
+    static String mark(String picture) {
+        Matcher m = SIZE.matcher(picture);
+        if (!m.find()) return null;
+        int a = Integer.parseInt(m.group(1)), b = Integer.parseInt(m.group(2)), wide = Math.max(a, b), high = Math.min(a, b);
+        // Without its black bars it still counts (3840×1600), and so does one that stands. Some converters leave out a few lines, too
+        return wide >= 7600 || high >= 4300 ? "8K" : wide >= 3800 || high >= 2140 ? "4K" : null;
     }
 
     /** For lists, as it's seen: "3840×1632 · 50 fps · H.264 4:4:4" */

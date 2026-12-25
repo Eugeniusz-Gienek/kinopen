@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- In the corner of a preview: "4K" -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/mark"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_gravity="start|top"
+    android:layout_marginStart="4dp"
+    android:layout_marginTop="4dp"
+    android:background="@drawable/mark"
+    android:includeFontPadding="false"
+    android:paddingStart="4dp"
+    android:paddingTop="1dp"
+    android:paddingEnd="4dp"
+    android:paddingBottom="1dp"
+    android:textColor="@color/on_accent"
+    android:textSize="11sp"
+    android:textStyle="bold"
+    android:visibility="gone" />

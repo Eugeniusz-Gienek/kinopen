@@ -1,11 +1,24 @@
 [![Build](https://github.com/Eugeniusz-Gienek/kinopen/actions/workflows/build.yml/badge.svg)](https://github.com/Eugeniusz-Gienek/kinopen/actions/workflows/build.yml)
-# [WIP] Kinopen – open 4K video player
+
+# Kinopen
+
+<img src="fastlane/metadata/android/en-US/images/icon.png" width="96" align="right" alt="icon">
 
 A video player for Android that shows 4K videos in real 4K.
 
-> **Work in progress.** It plays videos already, but things still change from day to day, some parts are missing and there's no release yet.
+My phone has a 4K screen, but it runs in a lower mode to save power, and the players I've tried never asked for more. So a 4K video got shrunk on its way to the screen and nobody told me. The one that came closest had the sound out of sync on Bluetooth headphones, with a setting for that in every single video. So here's one where both just work: it asks for the full screen when a video has more detail than the normal mode can show and goes back afterwards, and a sound delay belongs to the headphones.
 
-Some phones have a 4K screen but run it in a lower mode to save power, and most players never ask for the full one. Your 4K video gets shrunk on the way to the screen and you'd never know. Kinopen asks for it when a video has more detail than the normal mode can show, and goes back afterwards.
+No ads, no account, no tracking.
+
+<p>
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="160" alt="Start page with the videos watched last">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="160" alt="A folder with the details of the videos">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="160" alt="Choosing videos for a playlist">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" width="160" alt="A playlist">
+</p>
+<p>
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="655" alt="The player">
+</p>
 
 ## What it does
 
@@ -13,7 +26,7 @@ Some phones have a 4K screen but run it in a lower mode to save power, and most 
 - **Every video as big as the screen lets it be**, whatever its resolution. Two fingers fill the screen completely, and once more zoom in as far as you like
 - **Cuts off black bars** that are a part of the video itself, as many music videos and films have them. A logo over the whole screen at the start doesn't confuse it, and clips in which the bars come and go stay as they are. Two fingers or the button bring the bars back, which it remembers for that video, and there's a switch in the settings
 - **Tells you what's going on**: hardware or software decoder, the real screen mode, the picture's size, skipped frames. Plus a list of what your phone can decode
-- **Shows what a video is before you play it**: resolution, frame rate, codec, sound, and if your phone's hardware takes it. The file browser reads a folder only when you open it, there's no library that's always out of date. If you do want one with all your videos, start the search for it and choose the folders
+- **Shows what a video is before you play it**: resolution, frame rate, codec, sound, and if your phone's hardware takes it. 4K videos have a mark on their preview. The file browser reads a folder only when you open it, there's no library that's always out of date. If you do want one with all your videos, start the search for it and choose the folders
 - **Hardware decoders first**, software only when there's no other way. Kinopen brings some of its own (FFmpeg) for what the phone doesn't take: DTS, AC-3 and TrueHD sound, H.264 in 4:4:4 or 10 bits, old formats
 - **Sound delay per Bluetooth device** (or one for all of them), never per video. Plus one for the 4K mode, where the screen itself takes a little longer
 - **Pictures on time**: where the phone tells when a picture really was on the screen, late ones are sent earlier
@@ -29,7 +42,7 @@ Some phones have a 4K screen but run it in a lower mode to save power, and most 
 - **Settings in a file** for the next phone, with your servers if you have the add-on. Encrypted with a password you choose (AES-256-GCM, PBKDF2)
 - Says it when a part of a video can't be played, with a report you can copy
 
-It has no internet permission, no ads and no accounts. It asks to see your videos only for its own file browser, and you can use the phone's instead. See [PRIVACY.md](PRIVACY.md).
+It has no internet permission. It asks to see your videos only for its own file browser, and you can use the phone's instead. See [PRIVACY.md](PRIVACY.md).
 
 ## Videos on the network
 
@@ -49,11 +62,45 @@ Passwords and keys are encrypted with a key that stays in the phone's own safe (
 
 Both have to come from the same place, because Android only lets them talk to each other when they have the same signature. The add-on needs Android 8 or newer.
 
+## Download
+
+APKs are attached to the [releases](https://github.com/Eugeniusz-Gienek/kinopen/releases): `kinopen` is the player (Android 7 or newer), `kinopen-network` the add-on for videos on your server (Android 8 or newer), which you only need for that. If you want updates without checking that page, [Obtainium](https://github.com/ImranR98/Obtainium) can follow the releases for you:
+
+[<img src=".github/badges/obtainium.png" alt="Get it on Obtainium" height="48">](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.eugeniusz_gienek.kinopen%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FEugeniusz-Gienek%2Fkinopen%22%2C%22author%22%3A%22Eugeniusz-Gienek%22%2C%22name%22%3A%22Kinopen%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22kinopen-%5B0-9%5D%5C%22%2C%5C%22includePrereleases%5C%22%3Afalse%7D%22%7D)
+[<img src="https://f-droid.org/badge/get-it-on.png" alt="Get it on F-Droid" height="72">](https://eugeniusz-gienek.github.io/kinopen/fdroid/repo?fingerprint=BF1F6926E3036088CF75FCBBEE1DBF20053ACA84D9D2C954EF9311905DAA3B04)
+
+The Obtainium button adds the player. For the add-on there's [a second one](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.eugeniusz_gienek.kinopen.network%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FEugeniusz-Gienek%2Fkinopen%22%2C%22author%22%3A%22Eugeniusz-Gienek%22%2C%22name%22%3A%22Kinopen%20Network%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22kinopen-network%5C%22%2C%5C%22includePrereleases%5C%22%3Afalse%7D%22%7D).
+
+There's also an F-Droid repository with the same APKs (both apps), for F-Droid and the other apps that read F-Droid repos. [Open it on your phone](https://eugeniusz-gienek.github.io/kinopen/fdroid/repo?fingerprint=BF1F6926E3036088CF75FCBBEE1DBF20053ACA84D9D2C954EF9311905DAA3B04), or add it in the app under Settings → Repositories:
+
+```
+https://eugeniusz-gienek.github.io/kinopen/fdroid/repo?fingerprint=BF1F6926E3036088CF75FCBBEE1DBF20053ACA84D9D2C954EF9311905DAA3B04
+```
+
+It gets a new version a bit after the release is out, when all the tests on the emulated phone are through.
+
+## Checking the APK
+
+All releases of both apps are signed with the same key. To check one with [AppVerifier](https://github.com/soupslurpr/AppVerifier), copy this:
+
+```
+io.github.eugeniusz_gienek.kinopen
+F9:E9:66:1A:E0:56:6A:0E:FD:7C:9A:5A:CC:37:C4:0E:32:F4:6D:ED:96:E6:30:E8:F4:6D:2B:DA:C6:ED:EE:12
+```
+
+(for the add-on it's `io.github.eugeniusz_gienek.kinopen.network` with the same digest)
+
+Or on a computer: `apksigner verify --print-certs kinopen-*.apk` should show the SHA-256 digest `f9e9661ae0566a0efd7c9a5acc37c40e32f46ded96e630e8f46d2bdac6edee12`.
+
 ## Building
 
 `./gradlew assembleDebug`, or open the folder in Android Studio. `app` is Kinopen, `network` is the add-on, and `common` is what both have.
 
 That's without Kinopen's own decoders and without NFS. `native/build.sh` and `network/native/build.sh` build them first (Linux, need the Android NDK), and the apps take them along.
+
+## Bugs and ideas
+
+Please open an [issue](https://github.com/Eugeniusz-Gienek/kinopen/issues). If a video doesn't play right, the player has a report about it that you can copy, and that helps a lot.
 
 ## Licence
 

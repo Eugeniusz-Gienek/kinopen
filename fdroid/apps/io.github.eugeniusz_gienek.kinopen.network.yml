@@ -1,0 +1,11 @@
+Categories:
+  - Multimedia
+License: Apache-2.0
+AuthorName: Eugeniusz-Gienek
+SourceCode: https://github.com/Eugeniusz-Gienek/kinopen/tree/main/network
+IssueTracker: https://github.com/Eugeniusz-Gienek/kinopen/issues
+Changelog: https://github.com/Eugeniusz-Gienek/kinopen/releases
+
+AutoName: Kinopen Network
+
+AllowedAPKSigningKeys: f9e9661ae0566a0efd7c9a5acc37c40e32f46ded96e630e8f46d2bdac6edee12

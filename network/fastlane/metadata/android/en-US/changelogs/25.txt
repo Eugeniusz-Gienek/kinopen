@@ -1,0 +1,4 @@
+The first release.
+
+- SFTP, SMB, NFS and WebDAV
+- Previews and titles from the files Kodi has next to videos

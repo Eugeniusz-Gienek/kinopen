@@ -16,6 +16,7 @@
 package io.github.eugeniusz_gienek.kinopen;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 
 import org.junit.Test;
 
@@ -38,5 +39,12 @@ public class TechTest {
         assertEquals("", Tech.special("video/avc", "avc1.640033", 8));
         assertEquals(" 10 bit", Tech.special("video/hevc", "hvc1.2.4.L153", 10));
         assertEquals("", Tech.special("video/avc", null, 0));
+    }
+
+    @Test
+    public void marksWhatIs4K() {
+        for (String p : new String[]{"3840×2160 · 50 fps · H.264", "3840×1600 · AV1", "4096×2160", "2160×3840 · HEVC", "2880×2160", "3832×2152"}) assertEquals(p, "4K", Tech.mark(p));
+        for (String p : new String[]{"1920×1080 · H.264", "2560×1440", "3440×1440", "1280×536 · 25 fps", "H.264", ""}) assertNull(p, Tech.mark(p));
+        assertEquals("8K", Tech.mark("7680×4320 · 60 fps"));
     }
 }

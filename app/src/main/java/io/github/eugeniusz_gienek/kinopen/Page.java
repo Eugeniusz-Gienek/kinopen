@@ -167,6 +167,14 @@ abstract class Page extends Speaks {
         if (scrolls != null) scrolls.scrollTo(0, 0);
     }
 
+    /** In the corner of a preview. Null: nothing is known about it (yet) */
+    static void mark(View row, @Nullable Facts f) {
+        TextView t = row.findViewById(R.id.mark);
+        String says = f == null ? null : f.mark();
+        t.setText(says);
+        t.setVisibility(says == null ? View.GONE : View.VISIBLE);
+    }
+
     /** Previews have round corners */
     static void round(View picture) {
         ((View) picture.getParent()).setClipToOutline(true);

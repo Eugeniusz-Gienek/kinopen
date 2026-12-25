@@ -1,0 +1,8 @@
+The first release.
+
+- Real 4K, with a mark on 4K videos in every list
+- Own decoders for what the phone can't play
+- Sound delay for each pair of Bluetooth headphones
+- Cuts off black bars
+- Library, playlists, queue, M3U files
+- Videos from your own server with the add-on Kinopen Network

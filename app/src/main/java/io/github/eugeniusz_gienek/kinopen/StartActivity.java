@@ -148,7 +148,9 @@ public class StartActivity extends Page {
             if (Contract.isOurs(v.uri)) {
                 facts.setText(R.string.network_from);
                 facts.setVisibility(View.VISIBLE);
+                Facts.last(this, v.uri, f -> mark(row, f));
             } else Facts.ask(this, v.uri.toString(), v.uri, f -> {
+                mark(row, f);
                 facts.setText(Words.facts(this, f, 0));
                 facts.setVisibility(f.unreadable() ? View.GONE : View.VISIBLE);
             });

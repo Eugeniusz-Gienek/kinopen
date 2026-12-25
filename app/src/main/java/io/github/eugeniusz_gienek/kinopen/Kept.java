@@ -105,6 +105,10 @@ final class Kept {
         if (!facts.notNow) write(context, file(context, origin, key, DETAILS), facts.save().getBytes(StandardCharsets.UTF_8));
     }
 
+    static boolean hasFacts(Context context, String origin, String key) {
+        return file(context, origin, key, DETAILS).exists();
+    }
+
     static boolean hasPicture(Context context, String origin, String key) {
         return file(context, origin, key, PICTURE).exists();
     }

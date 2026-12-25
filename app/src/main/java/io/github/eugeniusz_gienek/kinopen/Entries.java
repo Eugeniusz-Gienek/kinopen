@@ -159,6 +159,24 @@ final class Entries extends RecyclerView.Adapter<Entries.Holder> {
         h.time.setVisibility(r.entry != null && r.entry.ms > 0 ? View.VISIBLE : View.GONE);
         if (r.entry != null) h.time.setText(Words.time(r.entry.ms));
         picture(h.picture, r.entry, r.why == null);
+        mark(h, r);
+    }
+
+    private static void mark(Holder h, Row r) {
+        Entry e = r.entry;
+        String tag = e == null || e.isSound() || r.why != null ? null : e.uri.toString();
+        h.itemView.setTag(tag);
+        Page.mark(h.itemView, null);
+        if (tag == null) return;
+        Facts.Then then = f -> {
+            // It may show another one by now
+            if (tag.equals(h.itemView.getTag())) Page.mark(h.itemView, f);
+        };
+        if (Contract.isOurs(e.uri)) Facts.last(h.itemView.getContext(), e.uri, then);
+        else if (e.file() != null) {
+            Folders.Item i = Folders.Item.video(e.file(), e.file().length(), e.file().lastModified() / 1000);
+            Facts.ask(h.itemView.getContext(), i.key(), e.uri, then);
+        } else Facts.ask(h.itemView.getContext(), tag, e.uri, then);
     }
 
     /** Can: it can be played, so there's something to make a picture from */

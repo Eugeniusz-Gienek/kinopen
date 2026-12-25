@@ -350,6 +350,44 @@ public class PagesTest {
         picture("c1-start-lying");
     }
 
+    private File uhd() throws Exception {
+        File to = new File(app.getExternalFilesDir("sharp"), "sharp.mp4");
+        try (java.io.InputStream in = on.getContext().getAssets().open("sharp.mp4"); OutputStream out = new FileOutputStream(to)) {
+            byte[] b = new byte[8192];
+            for (int n; (n = in.read(b)) > 0; ) out.write(b, 0, n);
+        }
+        return to;
+    }
+
+    private String mark(int list, String name) {
+        ViewGroup l = front().findViewById(list);
+        for (int n = 0; n < l.getChildCount(); n++) if (texts(l.getChildAt(n)).contains(name + "\n")) {
+            TextView m = l.getChildAt(n).findViewById(R.id.mark);
+            return m != null && m.isShown() ? m.getText().toString() : "";
+        }
+        return "no such row";
+    }
+
+    /** In all the lists, and only on those that are */
+    @Test
+    public void marks4K() throws Exception {
+        File sharp = uhd();
+        Entry e = new Entry(Uri.fromFile(sharp), "sharp.mp4", null, 0);
+        Recent.note(app, clip("wide.mp4").uri, "wide.mp4", 0, 60_000);
+        Recent.note(app, e.uri, "sharp.mp4", 0, 2000);
+        start(new Intent(app, StartActivity.class));
+        until("the mark on the start page", () -> mark(R.id.recent, "sharp.mp4").equals("4K") && said(R.id.recent).contains("1280×536"));
+        assertEquals("", main(() -> mark(R.id.recent, "wide.mp4")));
+        picture("c7-4k");
+        start(VideosActivity.at(app, sharp.getParentFile()));
+        until("the mark in its folder", () -> is(VideosActivity.class) && mark(R.id.videos, "sharp.mp4").equals("4K"));
+        Playlists.save(app, "Sharp", Arrays.asList(clip("wide.mp4"), e));
+        start(PlaylistActivity.at(app, Uri.fromFile(Playlists.all(app).get(0).file), "Sharp"));
+        until("the mark in a playlist", () -> is(PlaylistActivity.class) && mark(R.id.entries, "sharp.mp4").equals("4K"));
+        assertEquals("", main(() -> mark(R.id.entries, "wide.mp4")));
+        assertTrue(sharp.delete());
+    }
+
     /** From the phone's file picker: there's an address, but no file */
     @Test
     public void picturesWithoutAFile() throws Exception {
