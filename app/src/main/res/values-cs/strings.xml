@@ -150,6 +150,8 @@
     <string name="network_remove">Odebrat</string>
     <string name="network_remove_title">Odebrat „%s“?</string>
     <string name="network_remove_about">Adresa, heslo a klíč se z telefonu smažou. S videi na serveru se nic nestane.</string>
+    <string name="refresh_video">Obnovit toto video</string>
+    <string name="preview_none">Pro toto video zatím není náhled. Dostane ho, až ho přehrajete</string>
     <string name="network_start_here">Vždy začínat v této složce</string>
     <string name="network_starts">Tento server odteď začíná v „%s“</string>
     <string name="network_start">začátek</string>

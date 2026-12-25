@@ -150,6 +150,8 @@
     <string name="network_remove">Usuń</string>
     <string name="network_remove_title">Usunąć „%s”?</string>
     <string name="network_remove_about">Adres, hasło i klucz znikną z telefonu. Filmom na serwerze nic się nie stanie.</string>
+    <string name="refresh_video">Odśwież ten film</string>
+    <string name="preview_none">Ten film nie ma jeszcze podglądu. Dostanie go, gdy go odtworzysz</string>
     <string name="network_start_here">Zawsze zaczynaj w tym folderze</string>
     <string name="network_starts">Od teraz ten serwer zaczyna się w „%s”</string>
     <string name="network_start">początek</string>

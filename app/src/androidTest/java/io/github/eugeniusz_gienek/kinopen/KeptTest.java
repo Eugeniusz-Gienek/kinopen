@@ -71,11 +71,14 @@ public class KeptTest {
         Bitmap b = Bitmap.createBitmap(384, 216, Bitmap.Config.ARGB_8888);
         b.eraseColor(Color.RED);
         assertFalse(Kept.hasPicture(app, SERVER, "a"));
-        Kept.picture(app, SERVER, "a", b);
+        Kept.picture(app, SERVER, "a", b, "Żółć-thumb.jpg|7|8");
         assertTrue(Kept.hasPicture(app, SERVER, "a"));
-        Bitmap back = Kept.picture(app, SERVER, "a");
+        Kept.Picture back = Kept.picture(app, SERVER, "a");
         assertNotNull(back);
-        assertTrue(Color.red(back.getPixel(100, 100)) > 240);
+        assertEquals("Żółć-thumb.jpg|7|8", back.from);
+        assertTrue(Color.red(back.picture.getPixel(100, 100)) > 240);
+        // As they were kept before there was a note in them
+        assertNull(Kept.note(new byte[]{-1, -40, -1, -32, 0, 16, 74, 70, 73, 70}));
     }
 
     @Test

@@ -4,6 +4,7 @@
 #   2223  SFTP that asks for the password as if somebody sat there
 #    445  SMB: the share "Videos" for the user, "Open" for everybody
 #   8080  WebDAV
+#   8098, 8099  no servers, but a way for a test to change what's in a folder
 #   2049  NFS (4, and 3 with 111 and another one): the videos for everybody, and /srv/closed only for ports that apps can't use
 # The user is "tester" with the password "a secret", the key is ~/id_test with the passphrase "opens it"
 set -eu
@@ -36,6 +37,8 @@ part = lambda kind, data: struct.pack('>I', len(data)) + kind + data + struct.pa
 open(sys.argv[1], 'wb').write(b'\x89PNG\r\n\x1a\n' + part(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0)) + part(b'IDAT', zlib.compress(rows)) + part(b'IEND', b''))
 PY
 echo '<musicvideo><title>All the colours</title><artist>The Testers</artist><year>2026</year></musicvideo>' | sudo tee "$home/Videos/Clips/wide.nfo" > /dev/null
+sudo mkdir -p "$home/Videos/odd/Later/More"
+sudo cp app/src/androidTest/assets/wide.mp4 "$home/Videos/odd/Later/late.mp4"
 sudo chown -R tester: "$home"; sudo chmod -R a+rX "$home"
 sudo cp -r "$home/Videos" /home/open/; sudo chown -R open: /home/open; sudo chmod -R a+rX /home/open
 
@@ -44,6 +47,20 @@ sudo mkdir -p "$home/Videos/Locked/Closed"
 for clip in locked fine; do sudo cp app/src/androidTest/assets/wide.mp4 "$home/Videos/Locked/$clip.mp4"; done
 sudo chown root: "$home/Videos/Locked/locked.mp4" "$home/Videos/Locked/Closed"
 sudo chmod 000 "$home/Videos/Locked/locked.mp4" "$home/Videos/Locked/Closed"
+
+# Somebody puts a picture next to a video while the tests are running: whoever knocks at 8099 gets it, 8098 takes it away
+sudo tee /tmp/later.py > /dev/null <<'PY'
+import os, select, shutil, socket, sys
+clips, art = sys.argv[1] + '/Clips/wide-poster.png', sys.argv[1] + '/odd/Later/late-thumb.png'
+doors = {socket.create_server(('', port)): port for port in (8098, 8099)}
+while True:
+    for door in select.select(doors, [], [])[0]:
+        guest, _ = door.accept()
+        if doors[door] == 8099: shutil.copy(clips, art)
+        elif os.path.exists(art): os.remove(art)
+        guest.close()
+PY
+nohup sudo python3 /tmp/later.py "$home/Videos" > /tmp/later.log 2>&1 &
 
 ssh-keygen -q -t ed25519 -N 'opens it' -f ~/id_test
 sudo mkdir -p "$home/.ssh" /run/sshd

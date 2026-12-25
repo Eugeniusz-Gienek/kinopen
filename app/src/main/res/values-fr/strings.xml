@@ -148,6 +148,8 @@
     <string name="network_remove">Supprimer</string>
     <string name="network_remove_title">Supprimer « %s » ?</string>
     <string name="network_remove_about">Son adresse, son mot de passe et sa clé sont effacés du téléphone. Rien n\'arrive aux vidéos sur le serveur.</string>
+    <string name="refresh_video">Actualiser cette vidéo</string>
+    <string name="preview_none">Pas encore d\'aperçu pour cette vidéo. Elle en aura un quand vous la lirez</string>
     <string name="network_start_here">Toujours commencer dans ce dossier</string>
     <string name="network_starts">Ce serveur commence désormais dans « %s »</string>
     <string name="network_start">le début</string>

@@ -146,6 +146,8 @@
     <string name="network_remove">Премахване</string>
     <string name="network_remove_title">Премахване на „%s“?</string>
     <string name="network_remove_about">Адресът, паролата и ключът се изтриват от телефона. С видеоклиповете на сървъра не става нищо.</string>
+    <string name="refresh_video">Обновяване на това видео</string>
+    <string name="preview_none">За това видео още няма миниатюра. Ще получи такава, когато го пуснете</string>
     <string name="network_start_here">Винаги да започва от тази папка</string>
     <string name="network_starts">Отсега този сървър започва от „%s“</string>
     <string name="network_start">началото</string>

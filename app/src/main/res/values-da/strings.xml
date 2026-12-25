@@ -146,6 +146,8 @@
     <string name="network_remove">Fjern</string>
     <string name="network_remove_title">Fjern „%s“?</string>
     <string name="network_remove_about">Adresse, adgangskode og nøgle slettes fra telefonen. Der sker intet med videoerne på serveren.</string>
+    <string name="refresh_video">Opdater denne video</string>
+    <string name="preview_none">Der er endnu ingen miniature til denne video. Den får en, når du afspiller den</string>
     <string name="network_start_here">Begynd altid i denne mappe</string>
     <string name="network_starts">Denne server begynder i „%s“ fra nu af</string>
     <string name="network_start">begyndelsen</string>

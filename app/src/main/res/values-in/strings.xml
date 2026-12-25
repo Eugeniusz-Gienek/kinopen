@@ -144,6 +144,8 @@
     <string name="network_remove">Hapus</string>
     <string name="network_remove_title">Hapus “%s”?</string>
     <string name="network_remove_about">Alamat, kata sandi, dan kuncinya dihapus dari ponsel. Video di server tidak terpengaruh.</string>
+    <string name="refresh_video">Segarkan video ini</string>
+    <string name="preview_none">Video ini belum punya pratinjau. Pratinjau dibuat saat kamu memutarnya</string>
     <string name="network_start_here">Selalu mulai di folder ini</string>
     <string name="network_starts">Mulai sekarang server ini dimulai di “%s”</string>
     <string name="network_start">awal</string>

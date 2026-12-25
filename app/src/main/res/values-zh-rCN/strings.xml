@@ -144,6 +144,8 @@
     <string name="network_remove">移除</string>
     <string name="network_remove_title">移除“%s”？</string>
     <string name="network_remove_about">它的地址、密码和密钥将从手机中删除。服务器上的视频不受影响。</string>
+    <string name="refresh_video">刷新此视频</string>
+    <string name="preview_none">此视频还没有预览图，播放后就会有</string>
     <string name="network_start_here">始终从此文件夹开始</string>
     <string name="network_starts">此服务器今后从“%s”开始</string>
     <string name="network_start">起始位置</string>

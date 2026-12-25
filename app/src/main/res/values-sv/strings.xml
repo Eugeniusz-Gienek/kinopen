@@ -146,6 +146,8 @@
     <string name="network_remove">Ta bort</string>
     <string name="network_remove_title">Ta bort ”%s”?</string>
     <string name="network_remove_about">Adressen, lösenordet och nyckeln raderas från telefonen. Inget händer med videorna på servern.</string>
+    <string name="refresh_video">Uppdatera den här videon</string>
+    <string name="preview_none">Den här videon har ingen förhandsbild än. Den får en när du spelar den</string>
     <string name="network_start_here">Börja alltid i den här mappen</string>
     <string name="network_starts">Den här servern börjar i ”%s” från och med nu</string>
     <string name="network_start">början</string>

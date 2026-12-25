@@ -372,7 +372,12 @@ public class PlayingTest {
             until("the whole screen", () -> happened("back from the small window") && activity.hasWindowFocus());
             showControls();
             until("landscape", () -> activity.findViewById(R.id.root).getWidth() > activity.findViewById(R.id.root).getHeight());
-            assertTrue(main(() -> !happened("stopped") && visible(R.id.small_window) && visible(R.id.turn)));
+            assertTrue(main(() -> !happened("stopped")));
+            // The controls can be those from before the small window, and then their time is over any moment
+            until("the buttons", () -> {
+                if (!visible(R.id.controls)) ((PlayerActivity) activity).tap();
+                return visible(R.id.small_window) && visible(R.id.turn);
+            });
             close();
             play("wide.mp4");
             until("a picture", () -> happened("first picture shown") && !happened("stopped"));

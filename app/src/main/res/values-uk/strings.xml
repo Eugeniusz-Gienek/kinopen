@@ -150,6 +150,8 @@
     <string name="network_remove">Видалити</string>
     <string name="network_remove_title">Видалити «%s»?</string>
     <string name="network_remove_about">Адресу, пароль і ключ буде видалено з телефону. З відео на сервері нічого не станеться.</string>
+    <string name="refresh_video">Оновити це відео</string>
+    <string name="preview_none">Для цього відео ще немає прев\'ю. Воно з\'явиться, коли ви його відтворите</string>
     <string name="network_start_here">Завжди починати в цій папці</string>
     <string name="network_starts">Відтепер цей сервер починається з «%s»</string>
     <string name="network_start">початок</string>

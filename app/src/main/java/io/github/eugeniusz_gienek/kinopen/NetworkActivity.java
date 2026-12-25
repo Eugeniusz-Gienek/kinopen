@@ -23,6 +23,7 @@ import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -44,9 +45,11 @@ import io.github.eugeniusz_gienek.kinopen.common.Language;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -87,7 +90,7 @@ public class NetworkActivity extends Page {
         final boolean folder;
         final long size, changed;
         /** A picture that's next to it on the server */
-        @Nullable Uri art;
+        @Nullable Item art;
         /** And what says how it's called */
         @Nullable Item nfo;
 
@@ -98,6 +101,16 @@ public class NetworkActivity extends Page {
             this.folder = folder;
             this.size = size;
             this.changed = changed;
+        }
+
+        /** Which file it is, and in which state */
+        String which() {
+            return name + "|" + size + "|" + changed;
+        }
+
+        /** Everything one can see of it in the list, for "has something changed?" */
+        String all() {
+            return uri + "|" + folder + "|" + key() + (art == null ? "" : "|" + art.which());
         }
 
         /** With the size and the time: another version of a file is another one */
@@ -111,10 +124,22 @@ public class NetworkActivity extends Page {
         @Nullable String problem, place, top;
         String origin = "";
         boolean metered;
+        /** When the server was asked */
+        final long at = SystemClock.elapsedRealtime();
+
+        boolean same(Found o) {
+            if (metered != o.metered || items.size() != o.items.size() || !Objects.equals(place, o.place)) return false;
+            Set<String> mine = new HashSet<>();
+            for (Item i : items) mine.add(i.all());
+            for (Item i : o.items) if (!mine.contains(i.all())) return false;
+            return true;
+        }
     }
 
-    /** Folders that have been open, until the app ends or the list is pulled down */
+    /** Folders that have been open, until the app ends. They're there at once the next time */
     private static final Map<Uri, Found> OPENED = new ConcurrentHashMap<>();
+    /** Whoever comes back to one after that long sees at once what was there, and the server is asked if there's something new */
+    private static final long LOOK_AGAIN_MS = 10_000;
     /** What the servers looked like then. After a change there's something else in them */
     private static final Map<String, String> SERVERS = new ConcurrentHashMap<>();
 
@@ -125,6 +150,10 @@ public class NetworkActivity extends Page {
     @Nullable private Uri folder;
     @Nullable private Found found;
     private boolean reading;
+    /** Somebody waits for what's read now, so it also has to say if it didn't work */
+    private boolean wanted;
+    /** What's new, until the list stands still */
+    @Nullable private Found fresh;
     /** The list isn't moving */
     private boolean still = true;
     /** What's on the screen since then. The threads that ask the server look at it, too */
@@ -160,8 +189,11 @@ public class NetworkActivity extends Page {
                 if (stands == still) return;
                 still = stands;
                 // Whoever scrolls past hundreds of videos doesn't want to know something about each of them
-                if (still) rows.notifyDataSetChanged();
-                else looking.clear();
+                if (!still) looking.clear();
+                else {
+                    rows.notifyDataSetChanged();
+                    if (fresh != null) isNow(fresh);
+                }
             }
 
             @Override
@@ -185,13 +217,26 @@ public class NetworkActivity extends Page {
         found = folder == null ? null : OPENED.get(folder);
         if (found == null && there(this)) read();
         show();
+        if (found != null && SystemClock.elapsedRealtime() - found.at > LOOK_AGAIN_MS && there(this)) read(true);
     }
 
     void read() {
+        read(false);
+    }
+
+    /**
+     * What's in the folder. That's one small question, however many videos there are: what's known about them stays.
+     * Quietly: nobody has asked for it, so nothing is to be seen of it but what's new
+     */
+    private void read(boolean quietly) {
+        if (!quietly) {
+            wanted = true;
+            Previews.tryAgain();
+        }
         if (reading) return;
         reading = true;
         // Only if it takes a moment: no flicker
-        pull.postDelayed(() -> pull.setRefreshing(reading), 200);
+        if (!quietly) pull.postDelayed(() -> pull.setRefreshing(reading), 200);
         Context app = getApplicationContext();
         new Thread(() -> {
             Found f = folder == null ? servers(app) : inside(app, folder);
@@ -200,8 +245,12 @@ public class NetworkActivity extends Page {
             runOnUiThread(() -> {
                 reading = false;
                 pull.setRefreshing(false);
-                found = f;
-                show();
+                if (wanted) {
+                    found = f;
+                    fresh = null;
+                    show();
+                } else if (f.problem == null) isNow(f);
+                wanted = false;
             });
         }, "network").start();
     }
@@ -232,7 +281,7 @@ public class NetworkActivity extends Page {
             f.origin = c.getExtras().getString(Contract.ORIGIN, Contract.id(folder));
             int name = c.getColumnIndexOrThrow(Contract.NAME), is = c.getColumnIndexOrThrow(Contract.IS_FOLDER);
             int size = c.getColumnIndexOrThrow(Contract.SIZE), changed = c.getColumnIndexOrThrow(Contract.CHANGED);
-            Map<String, Uri> art = new HashMap<>();
+            Map<String, Item> art = new HashMap<>();
             Map<String, Item> nfo = new HashMap<>();
             int videos = 0;
             while (c.moveToNext()) {
@@ -240,7 +289,8 @@ public class NetworkActivity extends Page {
                 boolean inside = c.getInt(is) != 0, video = !inside && Folders.isVideo(n);
                 if (video) videos++;
                 if (inside || video) f.items.add(new Item(Contract.inside(folder, f.place, n, inside), n, null, inside, c.getLong(size), c.getLong(changed)));
-                else if (Art.is(n) && c.getLong(size) <= Art.MOST_BYTES) art.put(n.toLowerCase(Locale.ROOT), Contract.inside(folder, f.place, n, false));
+                else if (Art.is(n) && c.getLong(size) <= Art.MOST_BYTES)
+                    art.put(n.toLowerCase(Locale.ROOT), new Item(Contract.inside(folder, f.place, n, false), n, null, false, c.getLong(size), c.getLong(changed)));
                 else if (Nfo.is(n) && c.getLong(size) <= Nfo.MOST_BYTES)
                     nfo.put(n.toLowerCase(Locale.ROOT), new Item(Contract.inside(folder, f.place, n, false), n, null, false, c.getLong(size), c.getLong(changed)));
             }
@@ -256,6 +306,29 @@ public class NetworkActivity extends Page {
     }
 
     // ---- What's shown
+
+    /** The list is where it was, with what's new in it */
+    private void isNow(Found f) {
+        // Not under somebody's finger
+        fresh = still ? null : f;
+        if (!still) return;
+        boolean same = found != null && found.same(f);
+        found = f;
+        if (same) return;
+        ListView list = findViewById(R.id.videos);
+        int first = list.getFirstVisiblePosition();
+        View row = list.getChildAt(0);
+        // At the very top one wants to see what comes there
+        Item top = row == null || first == 0 || first >= rows.getCount() ? null : rows.getItem(first);
+        int from = row == null ? 0 : row.getTop() - list.getPaddingTop();
+        show();
+        if (top != null) for (int n = 0; n < rows.getCount(); n++) {
+            Item i = rows.getItem(n);
+            if (i == null || !i.uri.equals(top.uri)) continue;
+            if (n != first) list.setSelectionFromTop(n, from);
+            break;
+        }
+    }
 
     private void show() {
         boolean there = there(this);
@@ -345,9 +418,14 @@ public class NetworkActivity extends Page {
     // ---- With a long press
 
     private boolean more(View row, @Nullable Item i) {
-        if (i == null || !i.folder) return false;
+        if (i == null) return false;
         PopupMenu menu = new PopupMenu(this, row, Gravity.END);
-        if (folder == null) {
+        if (!i.folder) {
+            menu.getMenu().add(R.string.refresh_video).setOnMenuItemClickListener(x -> {
+                again(i);
+                return true;
+            });
+        } else if (folder == null) {
             menu.getMenu().add(R.string.network_change).setOnMenuItemClickListener(x -> {
                 addon(new Intent().setClassName(Contract.ADDON, Contract.FORM).putExtra(Contract.SERVER, Contract.id(i.uri)));
                 return true;
@@ -368,6 +446,38 @@ public class NetworkActivity extends Page {
         }
         menu.show();
         return true;
+    }
+
+    /** Finds out about just this one again. If there's no picture next to it, this is where one is taken from the video itself */
+    private void again(Item i) {
+        if (folder == null) return;
+        pull.setRefreshing(true);
+        Context app = getApplicationContext();
+        Uri in = folder;
+        new Thread(() -> {
+            // The picture can be new, too
+            Found f = inside(app, in);
+            Item now = null;
+            for (Item other : f.items) if (other.uri.equals(i.uri)) now = other;
+            boolean picture = true;
+            if (now != null) {
+                // On a connection that costs money nobody would ask for them again
+                if (!f.metered) Facts.forget(app, f.origin, now.key());
+                picture = Previews.again(app, f.origin, now.uri, now.art == null ? null : now.art.uri, now.art == null ? null : now.art.which());
+            }
+            boolean good = picture;
+            if (f.problem == null && !f.metered) OPENED.put(in, f);
+            runOnUiThread(() -> {
+                pull.setRefreshing(reading);
+                if (f.problem == null) {
+                    isNow(f);
+                    // Also if nothing has changed in the list
+                    rows.notifyDataSetChanged();
+                }
+                if (f.problem != null) Toast.makeText(app, f.problem, Toast.LENGTH_LONG).show();
+                else if (!good) Toast.makeText(app, R.string.preview_none, Toast.LENGTH_LONG).show();
+            });
+        }, "network").start();
     }
 
     /** Where the server starts, or null to remove it */
@@ -444,7 +554,8 @@ public class NetworkActivity extends Page {
             if (from == null) return row;
             if (still) looking.add(i.uri.toString());
             // It takes a piece of each video to find out. Not where that may cost money
-            Previews.show(row.findViewById(R.id.item_picture), from.origin, i.uri, from.metered ? null : i.art, looking::contains);
+            Item art = from.metered ? null : i.art;
+            Previews.show(row.findViewById(R.id.item_picture), from.origin, i.uri, art == null ? null : art.uri, art == null ? null : art.which(), looking::contains);
             String key = from.origin + i.key();
             row.setTag(key);
             Facts known = Facts.known(key);

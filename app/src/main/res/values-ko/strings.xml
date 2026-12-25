@@ -144,6 +144,8 @@
     <string name="network_remove">삭제</string>
     <string name="network_remove_title">“%s”을(를) 삭제할까요?</string>
     <string name="network_remove_about">주소, 비밀번호, 키가 휴대전화에서 삭제됩니다. 서버의 동영상에는 영향이 없습니다.</string>
+    <string name="refresh_video">이 동영상 새로고침</string>
+    <string name="preview_none">이 동영상에는 아직 미리보기가 없습니다. 재생하면 만들어집니다</string>
     <string name="network_start_here">항상 이 폴더에서 시작</string>
     <string name="network_starts">이제부터 이 서버는 “%s”에서 시작합니다</string>
     <string name="network_start">시작 위치</string>

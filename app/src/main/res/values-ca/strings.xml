@@ -148,6 +148,8 @@
     <string name="network_remove">Suprimeix</string>
     <string name="network_remove_title">Vols suprimir «%s»?</string>
     <string name="network_remove_about">L\'adreça, la contrasenya i la clau s\'esborren del telèfon. Als vídeos del servidor no els passa res.</string>
+    <string name="refresh_video">Actualitza aquest vídeo</string>
+    <string name="preview_none">Aquest vídeo encara no té previsualització. En tindrà una quan el reprodueixis</string>
     <string name="network_start_here">Comença sempre en aquesta carpeta</string>
     <string name="network_starts">A partir d\'ara aquest servidor comença a «%s»</string>
     <string name="network_start">l\'inici</string>

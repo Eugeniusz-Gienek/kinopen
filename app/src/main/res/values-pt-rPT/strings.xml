@@ -148,6 +148,8 @@
     <string name="network_remove">Remover</string>
     <string name="network_remove_title">Remover “%s”?</string>
     <string name="network_remove_about">O endereço, a palavra-passe e a chave são apagados do telemóvel. Nada acontece aos vídeos no servidor.</string>
+    <string name="refresh_video">Atualizar este vídeo</string>
+    <string name="preview_none">Este vídeo ainda não tem pré-visualização. Passa a ter uma quando o reproduzir</string>
     <string name="network_start_here">Sempre começar nesta pasta</string>
     <string name="network_starts">A partir de agora este servidor começa em “%s”</string>
     <string name="network_start">o início</string>

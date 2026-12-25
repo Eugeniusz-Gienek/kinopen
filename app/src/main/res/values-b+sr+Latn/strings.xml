@@ -148,6 +148,8 @@
     <string name="network_remove">Ukloni</string>
     <string name="network_remove_title">Ukloniti „%s“?</string>
     <string name="network_remove_about">Adresa, lozinka i ključ brišu se sa telefona. Videima na serveru se ništa ne dešava.</string>
+    <string name="refresh_video">Osveži ovaj video</string>
+    <string name="preview_none">Ovaj video još nema pregled. Dobiće ga kada ga pustite</string>
     <string name="network_start_here">Uvek počni u ovoj fascikli</string>
     <string name="network_starts">Ovaj server odsad počinje u „%s“</string>
     <string name="network_start">početak</string>

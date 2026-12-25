@@ -148,6 +148,8 @@
     <string name="network_remove">Noņemt</string>
     <string name="network_remove_title">Noņemt „%s”?</string>
     <string name="network_remove_about">Adrese, parole un atslēga tiek dzēstas no tālruņa. Ar video serverī nekas nenotiek.</string>
+    <string name="refresh_video">Atsvaidzināt šo video</string>
+    <string name="preview_none">Šim video vēl nav priekšskatījuma. Tas parādīsies, kad video atskaņosiet</string>
     <string name="network_start_here">Vienmēr sākt šajā mapē</string>
     <string name="network_starts">Turpmāk šis serveris sākas mapē „%s”</string>
     <string name="network_start">sākums</string>

@@ -144,6 +144,8 @@
     <string name="network_remove">削除</string>
     <string name="network_remove_title">「%s」を削除しますか？</string>
     <string name="network_remove_about">アドレス、パスワード、鍵がスマートフォンから削除されます。サーバーの動画はそのままです。</string>
+    <string name="refresh_video">この動画を更新</string>
+    <string name="preview_none">この動画にはまだプレビューがありません。再生すると作成されます</string>
     <string name="network_start_here">いつもこのフォルダから始める</string>
     <string name="network_starts">このサーバーは今後「%s」から始まります</string>
     <string name="network_start">開始位置</string>

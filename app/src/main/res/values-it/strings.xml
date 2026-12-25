@@ -148,6 +148,8 @@
     <string name="network_remove">Rimuovi</string>
     <string name="network_remove_title">Rimuovere «%s»?</string>
     <string name="network_remove_about">Indirizzo, password e chiave vengono cancellati dal telefono. Ai video sul server non succede nulla.</string>
+    <string name="refresh_video">Aggiorna questo video</string>
+    <string name="preview_none">Questo video non ha ancora un\'anteprima. Ne avrà una quando lo riprodurrai</string>
     <string name="network_start_here">Inizia sempre da questa cartella</string>
     <string name="network_starts">D\'ora in poi questo server inizia da «%s»</string>
     <string name="network_start">l\'inizio</string>

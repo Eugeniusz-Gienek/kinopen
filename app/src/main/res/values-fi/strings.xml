@@ -146,6 +146,8 @@
     <string name="network_remove">Poista</string>
     <string name="network_remove_title">Poistetaanko ”%s”?</string>
     <string name="network_remove_about">Osoite, salasana ja avain poistetaan puhelimesta. Palvelimella oleville videoille ei tapahdu mitään.</string>
+    <string name="refresh_video">Päivitä tämä video</string>
+    <string name="preview_none">Tällä videolla ei ole vielä esikatselukuvaa. Se saa sellaisen, kun toistat sen</string>
     <string name="network_start_here">Aloita aina tästä kansiosta</string>
     <string name="network_starts">Tämä palvelin alkaa nyt kohdasta ”%s”</string>
     <string name="network_start">alku</string>

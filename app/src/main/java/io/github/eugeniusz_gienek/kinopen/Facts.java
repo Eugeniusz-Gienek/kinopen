@@ -191,6 +191,12 @@ final class Facts {
         KNOWN.evictAll();
     }
 
+    /** Just this one has to be asked again */
+    static void forget(Context context, String origin, String key) {
+        KNOWN.remove(origin + key);
+        Kept.forgetFacts(context, origin, key);
+    }
+
     static void remember(String key, Facts facts) {
         if (!facts.notNow) KNOWN.put(key, facts);
     }

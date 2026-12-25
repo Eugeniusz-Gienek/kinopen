@@ -146,6 +146,8 @@
     <string name="network_remove">हटाएँ</string>
     <string name="network_remove_title">“%s” हटाएँ?</string>
     <string name="network_remove_about">इसका पता, पासवर्ड और कुंजी फ़ोन से मिटा दिए जाते हैं। सर्वर के वीडियो को कुछ नहीं होता।</string>
+    <string name="refresh_video">इस वीडियो को रीफ़्रेश करें</string>
+    <string name="preview_none">इस वीडियो का अभी कोई प्रीव्यू नहीं है। इसे चलाने पर बन जाएगा</string>
     <string name="network_start_here">हमेशा इसी फ़ोल्डर से शुरू करें</string>
     <string name="network_starts">यह सर्वर अब से “%s” से शुरू होगा</string>
     <string name="network_start">शुरुआत</string>

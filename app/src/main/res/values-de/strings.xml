@@ -146,6 +146,8 @@
     <string name="network_remove">Entfernen</string>
     <string name="network_remove_title">„%s“ entfernen?</string>
     <string name="network_remove_about">Adresse, Passwort und Schlüssel werden vom Handy gelöscht. Den Videos auf dem Server passiert nichts.</string>
+    <string name="refresh_video">Dieses Video aktualisieren</string>
+    <string name="preview_none">Für dieses Video gibt es noch keine Vorschau. Es bekommt eine, wenn du es abspielst</string>
     <string name="network_start_here">Immer in diesem Ordner anfangen</string>
     <string name="network_starts">Dieser Server fängt ab jetzt in „%s“ an</string>
     <string name="network_start">den Anfang</string>

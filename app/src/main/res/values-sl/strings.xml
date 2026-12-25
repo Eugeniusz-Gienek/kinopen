@@ -150,6 +150,8 @@
     <string name="network_remove">Odstrani</string>
     <string name="network_remove_title">Odstranim »%s«?</string>
     <string name="network_remove_about">Naslov, geslo in ključ se izbrišejo iz telefona. Z videoposnetki na strežniku se ne zgodi nič.</string>
+    <string name="refresh_video">Osveži ta videoposnetek</string>
+    <string name="preview_none">Ta videoposnetek še nima predogleda. Dobil ga bo, ko ga predvajate</string>
     <string name="network_start_here">Vedno začni v tej mapi</string>
     <string name="network_starts">Ta strežnik se odslej začne v »%s«</string>
     <string name="network_start">začetek</string>

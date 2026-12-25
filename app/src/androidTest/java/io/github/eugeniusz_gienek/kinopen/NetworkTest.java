@@ -306,7 +306,7 @@ public class NetworkTest {
         assertTrue(name, main(() -> {
             ListView list = activity.findViewById(R.id.videos);
             for (int n = 0; n < list.getChildCount(); n++)
-                if (texts(list.getChildAt(n)).startsWith(name + "\n")) return list.getChildAt(n).performLongClick() || list.showContextMenuForChild(list.getChildAt(n));
+                if (texts(list.getChildAt(n)).startsWith(name + "\n") || texts(list.getChildAt(n)).contains("\n" + name + "\n")) return list.getChildAt(n).performLongClick() || list.showContextMenuForChild(list.getChildAt(n));
             return false;
         }));
     }
@@ -397,6 +397,56 @@ public class NetworkTest {
         activity = folder;
         until("the picture from the video", () -> hasPicture(name));
         picture("61-preview-played");
+    }
+
+    /** The folder is known already when somebody puts a picture next to the video. Nobody has to pull anything down for it */
+    @Test
+    public void findsPicturesThatComeLater() throws Exception {
+        java.util.concurrent.CountDownLatch empty = new java.util.concurrent.CountDownLatch(1);
+        Previews.clear();
+        Facts.clear();
+        Kept.clear(app, empty::countDown);
+        empty.await();
+        // Takes it away (see .github/servers.sh)
+        shell("nc 10.0.2.2 8098");
+        start(NetworkActivity.at(app, null, null));
+        into("Basement", NetworkActivity.class);
+        into("odd", NetworkActivity.class);
+        Activity odd = activity;
+        into("Later", NetworkActivity.class);
+        Activity later = activity;
+        until("details", () -> texts(activity.findViewById(R.id.videos)).contains("1280×536"));
+        assertFalse(main(() -> hasPicture("late.mp4")));
+        picture("65-no-picture-yet");
+        shell("nc 10.0.2.2 8099");
+        into("More", NetworkActivity.class);
+        SystemClock.sleep(10_500);
+        on.runOnMainSync(activity::finish);
+        activity = later;
+        until("the picture that came later", () -> hasPicture("late.mp4"));
+        picture("66-picture-came");
+        on.runOnMainSync(activity::finish);
+
+        // There's none next to this one, so it's from the video
+        activity = odd;
+        String name = "What? Really * [yes] \\o.mp4";
+        until("the other folder", () -> activity.hasWindowFocus() && texts(activity.findViewById(R.id.videos)).contains(name + "\n"));
+        assertFalse(main(() -> hasPicture(name)));
+        holds(name);
+        picture("67-menu-video");
+        assertTrue(press(app.getString(R.string.refresh_video)));
+        until("a picture from the video", () -> hasPicture(name));
+        until("its details again", () -> texts(activity.findViewById(R.id.videos)).contains("1280×536"));
+        picture("68-picture-from-video");
+    }
+
+    @Test
+    public void newPicturesComeFirst() {
+        assertTrue("Another one", Previews.wants("a.jpg|1|2", "a.jpg|1|3"));
+        assertTrue("One since it was played", Previews.wants("played", "a.jpg|1|2"));
+        assertFalse("The same", Previews.wants("a.jpg|1|2", "a.jpg|1|2"));
+        assertFalse("It's gone, but it was the right one", Previews.wants("a.jpg|1|2", null));
+        assertFalse("Nobody knows", Previews.wants(null, "a.jpg|1|2"));
     }
 
     /** They're in the list, but this user may not read them */

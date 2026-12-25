@@ -37,7 +37,7 @@ Kinopen can't go online, and that stays like this. If you want to play videos fr
 - **WebDAV**: Nextcloud, rclone and others
 - **From other apps**: with the add-on, Kinopen is also there under "Open with" when a file manager shows a video that's on one of its own servers
 
-Previews are pictures that are next to the videos already, with the names Kodi gives them (`Song-thumb.jpg`, `Song-poster.jpg`, `folder.jpg`), or what was on the screen when you played a video. If there's an `.nfo` file next to a video, you also see its title. The server never has to make pictures itself. Kinopen keeps all of that, together with the details of the videos, so it asks for it only once. You choose how much space that may take.
+Previews are pictures that are next to the videos already, with the names Kodi gives them (`Song-thumb.jpg`, `Song-poster.jpg`, `folder.jpg`), or what was on the screen when you played a video. If there's an `.nfo` file next to a video, you also see its title. The server never has to make pictures itself. Kinopen keeps all of that, together with the details of the videos, so it asks for it only once. When you come back to a folder it looks for new and changed files by itself. And with a long press on a video you can refresh just that one: if there's no picture next to it, Kinopen takes one from the video. You choose how much space that may take.
 
 Passwords and keys are encrypted with a key that stays in the phone's own safe (Android Keystore). It reads ahead, and gets over a Wi-Fi that's gone for a moment.
 

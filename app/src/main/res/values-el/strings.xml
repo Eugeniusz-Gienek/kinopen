@@ -146,6 +146,8 @@
     <string name="network_remove">Αφαίρεση</string>
     <string name="network_remove_title">Αφαίρεση του «%s»;</string>
     <string name="network_remove_about">Η διεύθυνση, ο κωδικός και το κλειδί σβήνονται από το τηλέφωνο. Τα βίντεο στον διακομιστή δεν παθαίνουν τίποτα.</string>
+    <string name="refresh_video">Ανανέωση αυτού του βίντεο</string>
+    <string name="preview_none">Δεν υπάρχει ακόμα προεπισκόπηση για αυτό το βίντεο. Θα αποκτήσει όταν το παίξεις</string>
     <string name="network_start_here">Έναρξη πάντα από αυτόν τον φάκελο</string>
     <string name="network_starts">Αυτός ο διακομιστής ξεκινά πλέον από το «%s»</string>
     <string name="network_start">η αρχή</string>

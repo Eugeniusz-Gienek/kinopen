@@ -150,6 +150,8 @@
     <string name="network_remove">Pašalinti</string>
     <string name="network_remove_title">Pašalinti „%s“?</string>
     <string name="network_remove_about">Adresas, slaptažodis ir raktas ištrinami iš telefono. Vaizdo įrašams serveryje nieko nenutinka.</string>
+    <string name="refresh_video">Atnaujinti šį vaizdo įrašą</string>
+    <string name="preview_none">Šis vaizdo įrašas dar neturi peržiūros. Ji atsiras, kai jį paleisite</string>
     <string name="network_start_here">Visada pradėti šiame aplanke</string>
     <string name="network_starts">Nuo šiol šis serveris prasideda „%s“</string>
     <string name="network_start">pradžia</string>

@@ -31,6 +31,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -57,6 +58,7 @@ final class Kept {
     private static final long LEAVE_FREE = 150 * MB;
     /** How much a small file really takes */
     private static final int PIECE = 4096;
+    private static final short COMMENT = (short) 0xFFFE;
     private static final String DETAILS = ".json", PICTURE = ".jpg", NEW = ".new";
 
     private static final ExecutorService CLEANER = Executors.newSingleThreadExecutor(r -> {
@@ -107,16 +109,51 @@ final class Kept {
         return file(context, origin, key, PICTURE).exists();
     }
 
-    @Nullable
-    static Bitmap picture(Context context, String origin, String key) {
-        byte[] b = read(file(context, origin, key, PICTURE));
-        return b == null ? null : BitmapFactory.decodeByteArray(b, 0, b.length);
+    static void forgetFacts(Context context, String origin, String key) {
+        File f = file(context, origin, key, DETAILS);
+        if (f.exists() && !f.delete()) Log.d("Kinopen", "The old details stay");
     }
 
-    static void picture(Context context, String origin, String key, Bitmap picture) {
+    static final class Picture {
+        final Bitmap picture;
+        /** Which picture on the server it's made from, or something else that says where it's from. Null: nobody has noted it */
+        @Nullable final String from;
+
+        Picture(Bitmap picture, @Nullable String from) {
+            this.picture = picture;
+            this.from = from;
+        }
+    }
+
+    @Nullable
+    static Picture picture(Context context, String origin, String key) {
+        byte[] b = read(file(context, origin, key, PICTURE));
+        Bitmap p = b == null ? null : BitmapFactory.decodeByteArray(b, 0, b.length);
+        return p == null ? null : new Picture(p, note(b));
+    }
+
+    static void picture(Context context, String origin, String key, Bitmap picture, String from) {
         ByteArrayOutputStream b = new ByteArrayOutputStream();
         picture.compress(Bitmap.CompressFormat.JPEG, 80, b);
-        write(context, file(context, origin, key, PICTURE), b.toByteArray());
+        write(context, file(context, origin, key, PICTURE), noted(b.toByteArray(), from));
+    }
+
+    /** With a note inside. JPEG has a place for that, right after its first two bytes */
+    static byte[] noted(byte[] jpeg, String note) {
+        byte[] n = note.getBytes(StandardCharsets.UTF_8);
+        // It has two bytes for the length, and they count, too
+        if (n.length > 0xFFFD || jpeg.length < 2) return jpeg;
+        ByteBuffer b = ByteBuffer.allocate(jpeg.length + n.length + 4);
+        b.put(jpeg, 0, 2).putShort(COMMENT).putShort((short) (n.length + 2)).put(n).put(jpeg, 2, jpeg.length - 2);
+        return b.array();
+    }
+
+    @Nullable
+    static String note(byte[] jpeg) {
+        ByteBuffer b = ByteBuffer.wrap(jpeg);
+        if (jpeg.length < 6 || b.getShort(2) != COMMENT) return null;
+        int length = (b.getShort(4) & 0xFFFF) - 2;
+        return length < 0 || length > jpeg.length - 6 ? null : new String(jpeg, 6, length, StandardCharsets.UTF_8);
     }
 
     @Nullable

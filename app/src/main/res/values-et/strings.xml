@@ -146,6 +146,8 @@
     <string name="network_remove">Eemalda</string>
     <string name="network_remove_title">Kas eemaldada „%s“?</string>
     <string name="network_remove_about">Aadress, parool ja võti kustutatakse telefonist. Serveris olevate videotega ei juhtu midagi.</string>
+    <string name="refresh_video">Värskenda seda videot</string>
+    <string name="preview_none">Sellel videol pole veel eelvaadet. See tekib, kui video esitad</string>
     <string name="network_start_here">Alusta alati sellest kaustast</string>
     <string name="network_starts">See server algab nüüdsest kaustast „%s“</string>
     <string name="network_start">algus</string>

@@ -150,6 +150,8 @@
     <string name="network_remove">Odstrániť</string>
     <string name="network_remove_title">Odstrániť „%s“?</string>
     <string name="network_remove_about">Adresa, heslo a kľúč sa z telefónu vymažú. S videami na serveri sa nič nestane.</string>
+    <string name="refresh_video">Obnoviť toto video</string>
+    <string name="preview_none">Pre toto video zatiaľ nie je náhľad. Dostane ho, keď ho prehráte</string>
     <string name="network_start_here">Vždy začínať v tomto priečinku</string>
     <string name="network_starts">Tento server odteraz začína v „%s“</string>
     <string name="network_start">začiatok</string>

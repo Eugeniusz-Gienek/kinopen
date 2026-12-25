@@ -163,6 +163,8 @@
     <string name="network_remove">Remove</string>
     <string name="network_remove_title">Remove “%s”?</string>
     <string name="network_remove_about">Its address, password and key are deleted from the phone. Nothing happens to the videos on the server.</string>
+    <string name="refresh_video">Refresh this video</string>
+    <string name="preview_none">There\'s no preview for this one yet. It gets one when you play it</string>
     <string name="network_start_here">Always start in this folder</string>
     <string name="network_starts">This server starts in “%s” from now on</string>
     <string name="network_start">the start</string>

@@ -154,6 +154,8 @@
     <string name="network_remove">إزالة</string>
     <string name="network_remove_title">إزالة «%s»؟</string>
     <string name="network_remove_about">يُحذف عنوانه وكلمة مروره ومفتاحه من الهاتف. ولا يحدث شيء للفيديوهات على الخادم.</string>
+    <string name="refresh_video">تحديث هذا الفيديو</string>
+    <string name="preview_none">لا توجد معاينة لهذا الفيديو بعد. سيحصل عليها عندما تشغّله</string>
     <string name="network_start_here">البدء دائمًا في هذا المجلد</string>
     <string name="network_starts">يبدأ هذا الخادم من الآن في «%s»</string>
     <string name="network_start">البداية</string>

@@ -15,13 +15,22 @@
  */
 package io.github.eugeniusz_gienek.kinopen;
 
+import android.content.ContentProviderClient;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
+import android.media.MediaDataSource;
+import android.media.MediaMetadataRetriever;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.ParcelFileDescriptor;
+import android.os.RemoteException;
+import android.os.SystemClock;
+import android.system.ErrnoException;
+import android.system.Os;
 import android.util.Log;
 import android.util.LruCache;
 import android.view.PixelCopy;
@@ -33,19 +42,20 @@ import androidx.annotation.Nullable;
 import io.github.eugeniusz_gienek.kinopen.common.Contract;
 
 import java.io.IOException;
-import java.util.Set;
+import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.function.Predicate;
 
 /**
- * Small pictures of videos on servers. Kinopen never has one made there, and never reads a video for it: it's one that's
- * next to the video already (see Art), or what was on the screen when it was played here.
+ * Small pictures of videos on servers. Kinopen never has one made there, and doesn't read a video for it by itself: it's one
+ * that's next to the video already (see Art), or what was on the screen when it was played here. Only when somebody asks for
+ * just one of them it takes a look into the video.
  */
 final class Previews {
     private static final int WIDTH = 384, HEIGHT = 216, KEEP_BYTES = 24 << 20;
     /** Below that it's the black before a film begins (of 255) */
-    private static final int DARK = 14;
+    private static final int DARK = 14, BRIGHT = 45;
 
     private static final LruCache<String, Bitmap> SHOWN = new LruCache<String, Bitmap>(KEEP_BYTES) {
         @Override
@@ -53,8 +63,12 @@ final class Previews {
             return b.getByteCount();
         }
     };
-    /** There's no way to get these until the app starts again */
-    private static final Set<String> BROKEN = ConcurrentHashMap.newKeySet();
+    /** There was no way to get these, and when. That can change: nobody asks again all the time, but after a while */
+    private static final Map<String, Long> BROKEN = new ConcurrentHashMap<>();
+    private static final long AGAIN_MS = 5 * 60_000;
+    /** Where the ones in SHOWN are from */
+    private static final Map<String, String> FROM = new ConcurrentHashMap<>();
+    private static final String PLAYED = "played", VIDEO = "video";
     private static final ExecutorService LOADERS = Later.pool("previews", 2);
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
@@ -67,30 +81,54 @@ final class Previews {
         return (Contract.isFromTop(video) ? "/" : "") + (at < 0 ? path : path.substring(at + id.length()));
     }
 
-    /** Art: a picture on the server, if one may ask for it now. Still: as with Facts */
-    static void show(ImageView in, String origin, Uri video, @Nullable Uri art, Predicate<String> still) {
+    /**
+     * Art: a picture on the server, if one may ask for it now. Which: says which one it is, and it's another one after it has
+     * changed. Both are null if there's none. Still: as with Facts
+     */
+    static void show(ImageView in, String origin, Uri video, @Nullable Uri art, @Nullable String which, Predicate<String> still) {
         String key = origin + key(video);
         in.setTag(key);
         Bitmap b = SHOWN.get(key);
         set(in, b);
-        if (b != null) return;
+        if (b != null && (!wants(FROM.get(key), which) || isBroken(key, which))) return;
         Context app = in.getContext().getApplicationContext();
         LOADERS.execute(() -> {
             // Scrolled away meanwhile
             if (!key.equals(in.getTag())) return;
-            Bitmap got = Kept.picture(app, origin, key(video));
-            if (got == null && art != null && !BROKEN.contains(key) && still.test(video.toString())) {
-                got = load(app, art);
-                if (got == null) BROKEN.add(key);
-                else Kept.picture(app, origin, key(video), got);
+            Kept.Picture kept = Kept.picture(app, origin, key(video));
+            Bitmap got = kept == null ? null : kept.picture;
+            String from = kept == null ? null : kept.from;
+            if (art != null && which != null && (got == null || wants(from, which)) && !isBroken(key, which) && still.test(video.toString())) {
+                Bitmap fresh = load(app, art);
+                if (fresh == null) BROKEN.put(key + which, SystemClock.elapsedRealtime());
+                else {
+                    got = fresh;
+                    from = which;
+                    Kept.picture(app, origin, key(video), got, from);
+                }
             }
             if (got == null) return;
             SHOWN.put(key, got);
+            if (from == null) FROM.remove(key);
+            else FROM.put(key, from);
             Bitmap is = got;
             MAIN.post(() -> {
                 if (key.equals(in.getTag())) set(in, is);
             });
         });
+    }
+
+    /**
+     * Whether the one on the server comes before the one that's here: it's a new one, or somebody has put one there since the
+     * video was played. About those from before Kinopen noted it nobody knows, and they stay
+     */
+    static boolean wants(@Nullable String from, @Nullable String which) {
+        return which != null && from != null && !from.equals(which);
+    }
+
+    private static boolean isBroken(String key, @Nullable String which) {
+        Long when = BROKEN.get(key + which);
+        return when != null && SystemClock.elapsedRealtime() - when < AGAIN_MS;
     }
 
     private static void set(ImageView in, @Nullable Bitmap b) {
@@ -101,7 +139,100 @@ final class Previews {
 
     static void clear() {
         SHOWN.evictAll();
+        FROM.clear();
+        tryAgain();
+    }
+
+    /** Also what didn't work a moment ago */
+    static void tryAgain() {
         BROKEN.clear();
+    }
+
+    // ---- For just one of them, because somebody wants it
+
+    /** The one next to it again, or else one from the video itself. Not on the main thread. False: there's none */
+    static boolean again(Context app, String origin, Uri video, @Nullable Uri art, @Nullable String which) {
+        String key = origin + key(video);
+        BROKEN.remove(key + which);
+        Bitmap b = art == null ? null : load(app, art);
+        String from = b == null || which == null ? VIDEO : which;
+        if (b == null) {
+            // Otherwise that one would be asked for right away again
+            if (art != null) BROKEN.put(key + which, SystemClock.elapsedRealtime());
+            b = fromVideo(app, video);
+        }
+        if (b == null) return false;
+        Kept.picture(app, origin, key(video), b, from);
+        SHOWN.put(key, b);
+        FROM.put(key, from);
+        return true;
+    }
+
+    /** Not the title at the beginning, and not the dark. That takes a few pieces of the video, so it's only done when asked for */
+    @Nullable
+    private static Bitmap fromVideo(Context app, Uri video) {
+        MediaMetadataRetriever r = new MediaMetadataRetriever();
+        try (ContentProviderClient addon = app.getContentResolver().acquireUnstableContentProviderClient(video);
+             ParcelFileDescriptor f = addon == null ? null : addon.openFile(video, "r")) {
+            if (f == null) return null;
+            r.setDataSource(new Pieces(f));
+            String length = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION);
+            long ms = length == null ? 0 : Long.parseLong(length);
+            Bitmap best = null;
+            int light = DARK;
+            for (int part : new int[]{20, 40, 60, 80}) {
+                long at = ms * 10 * part;
+                Bitmap b = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1
+                           ? r.getScaledFrameAtTime(at, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, WIDTH * 2, HEIGHT * 2)
+                           : r.getFrameAtTime(at, MediaMetadataRetriever.OPTION_CLOSEST_SYNC);
+                if (b == null || light(b) <= light) continue;
+                best = b;
+                light = light(b);
+                if (light > BRIGHT) break;
+            }
+            return best == null ? null : small(best);
+        } catch (IOException | RemoteException | RuntimeException | OutOfMemoryError e) {
+            Log.w("Kinopen", "No picture from the video: " + e);
+            return null;
+        } finally {
+            try {
+                r.release();
+            } catch (IOException | RuntimeException e) {
+                Log.d("Kinopen", "It's gone already");
+            }
+        }
+    }
+
+    /** Android's own reader gets the content from here. Not each phone lets it read an open file of the add-on */
+    private static final class Pieces extends MediaDataSource {
+        private final ParcelFileDescriptor file;
+        private final long size;
+
+        Pieces(ParcelFileDescriptor file) {
+            this.file = file;
+            size = file.getStatSize();
+        }
+
+        @Override
+        public int readAt(long at, byte[] to, int offset, int length) throws IOException {
+            if (at >= size) return -1;
+            if (length == 0) return 0;
+            try {
+                int n = Os.pread(file.getFileDescriptor(), to, offset, (int) Math.min(length, size - at), at);
+                return n <= 0 ? -1 : n;
+            } catch (ErrnoException e) {
+                throw new IOException(e);
+            }
+        }
+
+        @Override
+        public long getSize() {
+            return size;
+        }
+
+        /** Whoever has opened the file closes it */
+        @Override
+        public void close() { }
     }
 
     @Nullable
@@ -152,8 +283,9 @@ final class Previews {
                 else LOADERS.execute(() -> {
                     boolean good = light(b) > DARK;
                     if (good) {
-                        Kept.picture(app, origin, key(video), b);
+                        Kept.picture(app, origin, key(video), b, PLAYED);
                         SHOWN.put(origin + key(video), b);
+                        FROM.put(origin + key(video), PLAYED);
                     }
                     MAIN.post(() -> then.is(good));
                 });

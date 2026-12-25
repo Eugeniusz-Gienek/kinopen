@@ -146,6 +146,8 @@
     <string name="network_remove">Eltávolítás</string>
     <string name="network_remove_title">Eltávolítod ezt: „%s”?</string>
     <string name="network_remove_about">A címe, a jelszava és a kulcsa törlődik a telefonról. A szerveren lévő videókkal nem történik semmi.</string>
+    <string name="refresh_video">A videó frissítése</string>
+    <string name="preview_none">Ehhez a videóhoz még nincs előnézet. Akkor kap egyet, amikor lejátszod</string>
     <string name="network_start_here">Mindig ebben a mappában kezdjen</string>
     <string name="network_starts">Ez a szerver mostantól itt kezd: „%s”</string>
     <string name="network_start">a kezdet</string>
