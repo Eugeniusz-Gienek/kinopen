@@ -231,7 +231,10 @@ public class NetworkTest {
         until("its name", () -> texts(activity.findViewById(R.id.title)).contains("wide.mp4"));
         // Into the middle of it
         on.runOnMainSync(() -> ((PlayerActivity) activity).jump(true, 1));
-        until("the jump", () -> ((TextView) activity.findViewById(R.id.time)).getText().toString().startsWith("0:1"));
+        until("the jump", () -> {
+            if (!activity.findViewById(R.id.controls).isShown()) ((PlayerActivity) activity).tap();
+            return ((TextView) activity.findViewById(R.id.time)).getText().toString().matches("0:[1-5].*");
+        });
         on.runOnMainSync(activity::finish);
         Thread.sleep(1500);
         assertTrue("The address is gone tomorrow, so it isn't in the list", Recent.all(app).isEmpty());

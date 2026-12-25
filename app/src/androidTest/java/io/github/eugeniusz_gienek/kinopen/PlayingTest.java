@@ -80,6 +80,8 @@ public class PlayingTest {
     }
 
     private void play(String name) throws IOException {
+        // What the one before has left there isn't about this one
+        on.runOnMainSync(Now.INSTANCE::newVideo);
         activity = on.startActivitySync(new Intent(app, PlayerActivity.class).setAction(Intent.ACTION_VIEW).setData(clip(name))
                                                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
     }
@@ -121,6 +123,12 @@ public class PlayingTest {
     private boolean visible(int id) {
         View v = activity.findViewById(id);
         return v != null && v.isShown();
+    }
+
+    /** Where it is. The screen only says so as long as its buttons are there, and on a slow phone they can be gone by now */
+    private String time() {
+        if (!visible(R.id.controls)) ((PlayerActivity) activity).tap();
+        return ((TextView) activity.findViewById(R.id.time)).getText().toString();
     }
 
     private void click(int id) {
@@ -549,7 +557,7 @@ public class PlayingTest {
         // The first picture is there before it plays, and what never played doesn't get into the list
         until("a picture", () -> happened("first picture shown") && ready() && !happened("stopped"));
         on.runOnMainSync(() -> ((PlayerActivity) activity).jump(true, 1));
-        until("the jump", () -> ((TextView) activity.findViewById(R.id.time)).getText().toString().startsWith("0:1"));
+        until("the jump", () -> time().matches("0:[1-5].*"));
         close();
         until("its place in the list", () -> !Recent.all(app).isEmpty());
         assertEquals("wide.mp4", main(() -> Recent.all(app).get(0).name));

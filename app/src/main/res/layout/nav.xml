@@ -31,19 +31,6 @@
         </LinearLayout>
 
         <LinearLayout
-            android:id="@+id/nav_settings"
-            style="@style/Nav">
-
-            <ImageView
-                style="@style/NavIcon"
-                android:src="@drawable/ic_settings" />
-
-            <TextView
-                style="@style/NavText"
-                android:text="@string/settings" />
-        </LinearLayout>
-
-        <LinearLayout
             android:id="@+id/nav_network"
             style="@style/Nav">
 

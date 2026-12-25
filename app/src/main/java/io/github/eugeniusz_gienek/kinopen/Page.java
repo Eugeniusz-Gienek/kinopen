@@ -134,7 +134,6 @@ abstract class Page extends Speaks {
             if (bar != null) bar.setPreferKeepClear(true);
         }
         button(R.id.nav_home, null);
-        button(R.id.nav_settings, () -> new Intent(this, SettingsActivity.class));
         button(R.id.nav_network, () -> NetworkActivity.at(this, null, null));
         button(R.id.nav_playlists, () -> new Intent(this, PlaylistsActivity.class));
         button(R.id.nav_library, () -> VideosActivity.all(this));

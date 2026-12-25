@@ -94,6 +94,8 @@ public class QueueTest {
     }
 
     private void start(Intent i) {
+        // What the video before has left there isn't about this one
+        on.runOnMainSync(Now.INSTANCE::newVideo);
         activity = on.startActivitySync(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         open.add(activity);
     }
@@ -143,6 +145,12 @@ public class QueueTest {
     private boolean shown(int id) {
         View v = activity.findViewById(id);
         return v != null && v.isShown();
+    }
+
+    /** Where it is. The screen only says so as long as its buttons are there, and on a slow phone they can be gone by now */
+    private String time() {
+        if (!shown(R.id.controls)) ((PlayerActivity) activity).tap();
+        return ((TextView) activity.findViewById(R.id.time)).getText().toString();
     }
 
     private void click(int id) {
@@ -277,7 +285,7 @@ public class QueueTest {
             ((PlayerActivity) activity).jump(true, 1);
             ((PlayerActivity) activity).jump(true, 2);
         });
-        until("the jump", () -> text(R.id.time).startsWith("0:2"));
+        until("the jump", () -> time().startsWith("0:2"));
         on.runOnMainSync(activity::finish);
         until("closed", () -> !Queue.of(app).playing());
         assertTrue(main(() -> Queue.of(app).waits() && Queue.of(app).at() == 1 && Queue.of(app).position() > 15_000));
@@ -295,7 +303,7 @@ public class QueueTest {
         activity = on.waitForMonitorWithTimeout(next, 10_000);
         on.removeMonitor(next);
         open.add(activity);
-        until("where it was", () -> text(R.id.title).equals("2/3   wide.mp4") && text(R.id.time).startsWith("0:2"));
+        until("where it was", () -> time().startsWith("0:2") && text(R.id.title).equals("2/3   wide.mp4"));
     }
 
     /** "Play next" while a video plays by itself: that one becomes the first of the queue, without a break */

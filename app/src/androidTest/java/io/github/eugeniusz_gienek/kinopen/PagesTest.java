@@ -203,7 +203,7 @@ public class PagesTest {
         // One place, and only one, is where one is
         assertEquals(1, (int) main(() -> {
             int n = 0;
-            for (int id : new int[]{R.id.nav_home, R.id.nav_settings, R.id.nav_network, R.id.nav_playlists, R.id.nav_library, R.id.nav_open}) if (front().findViewById(id).isSelected()) n++;
+            for (int id : new int[]{R.id.nav_home, R.id.nav_network, R.id.nav_playlists, R.id.nav_library, R.id.nav_open}) if (front().findViewById(id).isSelected()) n++;
             return n;
         }));
         until("only the start page behind it", () -> pages() == (button == R.id.nav_home ? 1 : 2));
@@ -214,22 +214,21 @@ public class PagesTest {
     public void rowLeadsEverywhere() throws Exception {
         start(new Intent(app, StartActivity.class));
         Activity first = main(this::front);
-        int[] at = new int[2], x = new int[6];
-        int[] row = {R.id.nav_home, R.id.nav_settings, R.id.nav_network, R.id.nav_playlists, R.id.nav_library, R.id.nav_open};
+        int[] at = new int[2], x = new int[5];
+        int[] row = {R.id.nav_home, R.id.nav_network, R.id.nav_playlists, R.id.nav_library, R.id.nav_open};
         on.runOnMainSync(() -> {
             for (int n = 0; n < row.length; n++) {
                 front().findViewById(row[n]).getLocationInWindow(at);
                 x[n] = at[0];
             }
         });
-        assertTrue("From left to right " + Arrays.toString(x), x[0] < x[1] && x[1] < x[2] && x[2] < x[3] && x[3] < x[4] && x[4] < x[5]);
+        assertTrue("From left to right " + Arrays.toString(x), x[0] < x[1] && x[1] < x[2] && x[2] < x[3] && x[3] < x[4]);
         assertTrue("This is where one is", main(() -> front().findViewById(R.id.nav_home).isSelected()));
 
         goes(R.id.nav_library, VideosActivity.class);
         picture("c2-no-library");
         goes(R.id.nav_playlists, PlaylistsActivity.class);
         goes(R.id.nav_network, NetworkActivity.class);
-        goes(R.id.nav_settings, SettingsActivity.class);
         goes(R.id.nav_open, VideosActivity.class);
         until("the folder", () -> said(R.id.videos).contains("wide.mp4\n"));
         picture("c3-folder");
@@ -242,7 +241,7 @@ public class PagesTest {
         goes(R.id.nav_home, StartActivity.class);
         assertSame("The one from the beginning", first, main(this::front));
         goes(R.id.nav_home, StartActivity.class);
-        goes(R.id.nav_settings, SettingsActivity.class);
+        goes(R.id.nav_playlists, PlaylistsActivity.class);
         on.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);
         until("the start page", () -> is(StartActivity.class));
         assertSame("Still the same one", first, main(this::front));
@@ -284,11 +283,12 @@ public class PagesTest {
     @Test
     public void rowLeavesTheSmallWindowAlone() throws Exception {
         start(new Intent(app, StartActivity.class));
-        on.runOnMainSync(() -> ((Page) front()).play(clip("wide.mp4").uri));
-        until("the player", () -> is(PlayerActivity.class));
-        // What's known about the one before is gone by then
-        Thread.sleep(2000);
-        until("the video", () -> String.join(" ", Now.INSTANCE.events()).contains("first picture shown"));
+        on.runOnMainSync(() -> {
+            // Those of the video before aren't about this one
+            Now.INSTANCE.newVideo();
+            ((Page) front()).play(clip("wide.mp4").uri);
+        });
+        until("the video", () -> is(PlayerActivity.class) && String.join(" ", Now.INSTANCE.events()).contains("first picture shown"));
         PlayerActivity player = (PlayerActivity) main(this::front);
         if (!main(() -> {
             if (!player.findViewById(R.id.controls).isShown()) player.tap();
@@ -306,7 +306,7 @@ public class PagesTest {
         if (behind[0] == null) picture("failed-pages-behind");
         assertNotNull("The start page behind it. " + main(() -> player.isInPictureInPictureMode() + " " + app.getSystemService(ActivityManager.class).getAppTasks().stream()
                 .map(t -> t.getTaskInfo().numActivities + " " + t.getTaskInfo().topActivity).collect(Collectors.toList()) + "\n" + String.join("\n", Now.INSTANCE.events())), behind[0]);
-        for (int button : new int[]{R.id.nav_library, R.id.nav_settings, R.id.nav_open}) {
+        for (int button : new int[]{R.id.nav_library, R.id.nav_playlists, R.id.nav_open}) {
             on.runOnMainSync(() -> {
                 for (Activity a : ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED))
                     if (a instanceof Page) {
