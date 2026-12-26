@@ -27,8 +27,21 @@ jobs:
   build:
     name: Build, lint and tests
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      played: ${{ steps.played.outputs.already }}
     steps:
       - uses: actions/checkout@v4
+      # A release is a commit that's on main already. If all the videos played there, they'd do it once more now,
+      # because nothing has changed. If it isn't known, or main isn't through yet, everything runs as usual
+      - name: Has this commit played on main?
+        id: played
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/played-already.sh "$GITHUB_SHA"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -59,8 +72,9 @@ jobs:
 
   phone:
     name: Playing on a phone
-    # It takes long, so not for something that doesn't even build
+    # It takes long, so not for something that doesn't even build, and not twice for the same commit
     needs: build
+    if: needs.build.outputs.played != 'yes'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
