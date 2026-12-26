@@ -240,7 +240,7 @@ public class VideosActivity extends Page {
         now.sort(Folders.order(by == Folders.MOST_DETAIL && !all ? Folders.BY_NAME : by));
         shown = now;
         rows.notifyDataSetChanged();
-        letters(now.size(), n -> now.get(n).name, n -> !now.get(n).video(), hasUp() ? 1 : 0, by == Folders.BY_NAME || by == Folders.MOST_DETAIL && !all);
+        letters(now.size(), n -> now.get(n).name, n -> !now.get(n).video(), n -> now.get(n).changed, hasUp() ? 1 : 0, by == Folders.MOST_DETAIL && !all ? Folders.BY_NAME : by);
         boolean ready = all ? Library.of(this).loaded() && !Library.of(this).searching() : items != null;
         empty.setText(all ? R.string.nothing_found : R.string.folder_empty);
         empty.setVisibility(ready && now.isEmpty() ? View.VISIBLE : View.GONE);

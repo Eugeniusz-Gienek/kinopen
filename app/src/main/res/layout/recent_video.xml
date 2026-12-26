@@ -70,6 +70,19 @@
             android:textColor="@color/accent"
             android:textSize="13sp" />
 
+        <!-- On the phone, on a card or on which server -->
+        <TextView
+            android:id="@+id/video_where"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="1dp"
+            android:ellipsize="middle"
+            android:singleLine="true"
+            android:textAlignment="viewStart"
+            android:textColor="@color/text_dim"
+            android:textSize="13sp"
+            android:visibility="gone" />
+
         <TextView
             android:id="@+id/video_facts"
             android:layout_width="match_parent"

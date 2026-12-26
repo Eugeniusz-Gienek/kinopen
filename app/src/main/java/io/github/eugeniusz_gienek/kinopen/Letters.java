@@ -20,6 +20,7 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Typeface;
+import android.text.format.DateFormat;
 import android.util.AttributeSet;
 import android.util.TypedValue;
 import android.view.HapticFeedbackConstants;
@@ -31,12 +32,19 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.Collections;
+import java.util.GregorianCalendar;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.function.IntUnaryOperator;
 
-/** The strip of letters at the end of a long list. A finger on it goes to the names with that letter, up and down as it moves */
+/**
+ * The strip of letters at the end of a long list, or of years and months (see Letter). A finger on it goes to the names with
+ * that letter, up and down as it moves
+ */
 public final class Letters extends View {
     /** Shorter lists are quicker without it */
     static final int FROM = 25;
@@ -86,9 +94,13 @@ public final class Letters extends View {
         now = -1;
         boolean there = all.size() > 1;
         setVisibility(there ? VISIBLE : GONE);
-        // Both at the same edge, and this one is better
-        if (list.isFastScrollEnabled() == there) list.setFastScrollEnabled(!there);
-        int end = there ? getLayoutParams().width : 0;
+        // Both at the same edge, and this one is better. It says it's off as long as the list is short, so it isn't asked
+        list.setFastScrollEnabled(!there);
+        int width = Math.round(size(TypedValue.COMPLEX_UNIT_DIP, first() == null ? 24 : 34)), end = there ? width : 0;
+        if (getLayoutParams().width != width) {
+            getLayoutParams().width = width;
+            requestLayout();
+        }
         if (list.getPaddingEnd() != end) list.setPaddingRelative(list.getPaddingStart(), list.getPaddingTop(), end, list.getPaddingBottom());
         invalidate();
     }
@@ -101,17 +113,70 @@ public final class Letters extends View {
     protected void onDraw(@NonNull Canvas canvas) {
         super.onDraw(canvas);
         if (letters.isEmpty()) return;
-        float step = step(), x = getWidth() / 2f;
+        float step = step(), x = getWidth() / 2f, below = 0;
         paint.setTextSize(Math.min(biggest, step * 0.85f));
         Paint.FontMetrics m = paint.getFontMetrics();
         for (int n = 0; n < letters.size(); n++) {
             Letter l = letters.get(n);
             paint.setColor(getContext().getColor(n == now ? R.color.text : l.folder ? R.color.accent : R.color.text_dim));
             paint.setTypeface(n == now || l.folder ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
-            float top = getPaddingTop() + step * n;
-            canvas.drawText(l.is, x, top + step / 2 - (m.ascent + m.descent) / 2, paint);
+            float top = getPaddingTop() + step * n, middle = top + step / 2;
+            if (l.date == 0) canvas.drawText(l.is, x, middle - (m.ascent + m.descent) / 2, paint);
+            else below = date(canvas, l, n == 0 ? null : letters.get(n - 1), x, middle, below);
             if (n > 0 && letters.get(n - 1).folder && !l.folder) canvas.drawLine(x / 2, top, x * 1.5f, top, line);
         }
+    }
+
+    /**
+     * The first one of a year or a month says so, and the others are just dots. Below: where there's room again after the one
+     * before. Returns where that is now
+     */
+    private float date(Canvas canvas, Letter l, @Nullable Letter before, float x, float middle, float below) {
+        Letter first = first(), last = last();
+        if (first == null || last == null) return below;
+        int d = l.date, b = before == null ? 0 : before.date;
+        boolean oneYear = Letter.year(first.date) == Letter.year(last.date), oneMonth = oneYear && Letter.month(first.date) == Letter.month(last.date);
+        String says = null;
+        if (!oneYear) says = Letter.year(d) == Letter.year(b) ? null : String.valueOf(Letter.year(d));
+        else if (!oneMonth) says = Letter.month(d) == Letter.month(b) ? null : format("LLL", d);
+        else says = String.valueOf(Letter.day(d));
+        paint.setTextSize(biggest);
+        // Some languages have long ones
+        if (says != null) paint.setTextSize(Math.min(biggest, biggest * (getWidth() - 2 * line.getStrokeWidth()) / paint.measureText(says)));
+        Paint.FontMetrics m = paint.getFontMetrics();
+        float half = (m.descent - m.ascent) / 2;
+        if (says != null && middle - half >= below - half / 2) {
+            canvas.drawText(says, x, middle - (m.ascent + m.descent) / 2, paint);
+            return middle + half;
+        }
+        float dot = line.getStrokeWidth() * 1.5f;
+        if (middle - dot >= below) canvas.drawCircle(x, middle, dot, paint);
+        return below;
+    }
+
+    /** The first date, or null if they're all letters */
+    @Nullable
+    private Letter first() {
+        for (Letter l : letters) if (l.date != 0) return l;
+        return null;
+    }
+
+    @Nullable
+    private Letter last() {
+        for (int n = letters.size() - 1; n >= 0; n--) if (letters.get(n).date != 0) return letters.get(n);
+        return null;
+    }
+
+    /** Skeleton: what should be in it. How that's written is different in each language */
+    private String format(String skeleton, int date) {
+        Locale speaks = getResources().getConfiguration().getLocales().get(0);
+        // In the middle of the day, so no time zone makes another one out of it
+        Calendar c = new GregorianCalendar(Letter.year(date), Letter.month(date) - 1, Letter.day(date), 12, 0);
+        return new SimpleDateFormat(DateFormat.getBestDateTimePattern(speaks, skeleton), speaks).format(c.getTime());
+    }
+
+    private String says(Letter l) {
+        return l.date == 0 ? l.is : l.unit == Letter.YEAR ? String.valueOf(Letter.year(l.date)) : format(l.unit == Letter.MONTH ? "LLLLyyyy" : "dMMMMyyyy", l.date);
     }
 
     @SuppressLint("ClickableViewAccessibility") // It's hidden from it, see above
@@ -148,7 +213,8 @@ public final class Letters extends View {
         Letter l = letters.get(to);
         list.setSelectionFromTop(row.applyAsInt(l.at + above), 0);
         big.removeCallbacks(gone);
-        big.setText(l.is);
+        big.setText(says(l));
+        big.setTextSize(TypedValue.COMPLEX_UNIT_SP, l.date == 0 ? 44 : 24);
         big.setCompoundDrawablesRelativeWithIntrinsicBounds(l.folder ? R.drawable.ic_folder : 0, 0, 0, 0);
         big.setVisibility(VISIBLE);
         performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);

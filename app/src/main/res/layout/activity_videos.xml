@@ -124,14 +124,15 @@
 
         <TextView
             android:id="@+id/letter"
-            android:layout_width="112dp"
+            android:layout_width="wrap_content"
             android:layout_height="88dp"
+            android:minWidth="112dp"
             android:layout_gravity="center"
             android:background="@drawable/letter"
             android:gravity="center"
             android:importantForAccessibility="no"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
             android:textColor="@color/accent"
             android:textSize="44sp"
             android:visibility="gone" />

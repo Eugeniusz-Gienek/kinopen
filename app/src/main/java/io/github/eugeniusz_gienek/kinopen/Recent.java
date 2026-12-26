@@ -90,6 +90,20 @@ final class Recent {
         }
     }
 
+    /** That's the same one, by an address that still works tomorrow */
+    static void moved(Context context, Uri from, Uri to) {
+        List<Video> all = all(context);
+        int at = -1, before = -1;
+        for (int n = 0; n < all.size(); n++) if (all.get(n).uri.equals(from)) at = n;
+            else if (all.get(n).uri.equals(to)) before = n;
+        if (at < 0) return;
+        Video v = all.get(at);
+        // The one further up was played later
+        if (before < 0 || before > at) all.set(at, new Video(to, v.name, v.position, v.duration));
+        if (before >= 0) all.remove(Math.max(before, at));
+        write(context, all);
+    }
+
     static long worthKeeping(long position, long duration) {
         return position < START_MS || (duration > 0 && position > duration - END_MS) ? 0 : position;
     }

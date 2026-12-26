@@ -214,6 +214,64 @@ public class BrowsingTest {
         picture("13b-playlist");
     }
 
+    /** A camera calls its videos by when they were filmed, so letters would be of no use */
+    @Test
+    public void yearsAndMonthsForACamera() throws Exception {
+        File dir = new File(app.getExternalFilesDir(null), "camera");
+        assertTrue(dir.isDirectory() || dir.mkdirs());
+        java.util.Calendar c = new java.util.GregorianCalendar(2024, java.util.Calendar.MARCH, 3, 12, 6, 30);
+        java.text.SimpleDateFormat name = new java.text.SimpleDateFormat("yyyyMMdd_HHmmss", java.util.Locale.ROOT);
+        for (int n = 0; n < 120; n++, c.add(java.util.Calendar.DAY_OF_MONTH, 9)) {
+            File f = new File(dir, name.format(c.getTime()) + ".mp4");
+            assertTrue(f.exists() || f.createNewFile());
+            assertTrue(f.setLastModified(c.getTimeInMillis()));
+        }
+        File last = new File(dir, "Slow motion.mp4");
+        assertTrue(last.exists() || last.createNewFile());
+        try {
+            start(VideosActivity.at(app, dir));
+            View strip = activity.findViewById(R.id.letters), big = activity.findViewById(R.id.letter);
+            ListView list = activity.findViewById(R.id.videos);
+            until("the strip", strip::isShown);
+            picture("16-months");
+            // From March 2024 to February 2027, and the S below it
+            float step = (strip.getHeight() - strip.getPaddingTop() - strip.getPaddingBottom()) / 37f;
+            drag(strip, android.view.MotionEvent.ACTION_DOWN, strip.getPaddingTop() + step * 30.5f);
+            until("September 2026", () -> ((android.widget.TextView) big).getText().toString().equals("September 2026") && big.isShown());
+            until("its first one", () -> texts(list.getChildAt(0)).contains("202609"));
+            picture("17-month");
+            drag(strip, android.view.MotionEvent.ACTION_MOVE, strip.getHeight() - strip.getPaddingBottom() - 3);
+            until("the letter", () -> ((android.widget.TextView) big).getText().toString().equals("S"));
+            drag(strip, android.view.MotionEvent.ACTION_UP, strip.getHeight() - strip.getPaddingBottom() - 3);
+
+            // The newest first: by the time of the files
+            Choices.sort(app, Folders.NEWEST);
+            on.runOnMainSync(activity::finish);
+            Folders.forgetAll();
+            start(VideosActivity.at(app, dir));
+            View other = activity.findViewById(R.id.letters), says = activity.findViewById(R.id.letter);
+            until("the strip again", other::isShown);
+            drag(other, android.view.MotionEvent.ACTION_DOWN, other.getHeight() - other.getPaddingBottom() - 3);
+            until("the oldest", () -> ((android.widget.TextView) says).getText().toString().equals("March 2024"));
+            picture("18-newest");
+            drag(other, android.view.MotionEvent.ACTION_UP, other.getHeight() - other.getPaddingBottom() - 3);
+        } finally {
+            Choices.sort(app, Folders.BY_NAME);
+            File[] all = dir.listFiles();
+            if (all != null) for (File f : all) f.delete();
+            dir.delete();
+        }
+    }
+
+    private void drag(View strip, int what, float y) {
+        on.runOnMainSync(() -> {
+            long now = android.os.SystemClock.uptimeMillis();
+            android.view.MotionEvent e = android.view.MotionEvent.obtain(now, now, what, strip.getWidth() / 2f, y, 0);
+            strip.dispatchTouchEvent(e);
+            e.recycle();
+        });
+    }
+
     /** Another app gets the video that's shared, and nothing else */
     @Test
     public void sharesAVideo() throws Exception {

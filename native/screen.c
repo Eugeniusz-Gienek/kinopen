@@ -19,6 +19,7 @@
  * for all kinds of them, 4:4:4 keeps its full colour, and the surface is free again afterwards for the phone's decoders.
  */
 #include <android/native_window_jni.h>
+#include <dlfcn.h>
 #include <EGL/egl.h>
 #include <EGL/eglext.h>
 #include <GLES3/gl3.h>
@@ -41,13 +42,18 @@ enum { SHOWN = 0, NO_GRAPHICS = -1, NO_SURFACE = -2, UNKNOWN_PIXELS = -3 };
 /* Android remembers the times of the last 8 */
 enum { WAITING = 8 };
 
+/* What the colours mean, as Android calls it (android/data_space.h): an ordinary picture, and the two kinds of HDR */
+enum { ORDINARY = 0, PQ = 163971072, HLG = 168165376 };
+
 typedef struct {
     EGLDisplay display;
-    EGLConfig config;
+    /* With 8 bits for each colour, and with 10 if there's such a one */
+    EGLConfig config, deep;
     EGLContext context;
     EGLSurface surface;
     ANativeWindow *window;
-    int width, height;
+    int width, height, space;
+    int32_t (*label)(ANativeWindow *, int32_t);
     GLuint program, planes[3];
     int w[3], h[3], bytes;
     PFNEGLPRESENTATIONTIMEANDROIDPROC when;
@@ -72,10 +78,26 @@ static const char *COLOURS =
         "#version 300 es\n"
         "precision highp float;\n"
         "in vec2 at; out vec4 colour;\n"
-        "uniform sampler2D a, b, c; uniform vec2 bytes, shift; uniform vec3 zero; uniform mat3 matrix;\n"
+        "uniform sampler2D a, b, c; uniform vec2 bytes, shift; uniform vec3 zero; uniform mat3 matrix; uniform int hdr;\n"
+        /* For a screen or an Android without HDR: to an ordinary picture, as Hdr.java does it. White is at 203 nits, and what's brighter gets less and
+           less room above three quarters of it */
+        "vec3 ordinary(vec3 v) {\n"
+        "  if (hdr == 1) {\n"
+        "    vec3 p = pow(v, vec3(1.0 / 78.84375));\n"
+        "    v = pow(max(p - 0.8359375, 0.0) / (18.8515625 - 18.6875 * p), vec3(1.0 / 0.1593017578125)) * 10000.0 / 203.0;\n"
+        "  } else {\n"
+        "    v = mix(v * v / 3.0, (exp((v - 0.55991073) / 0.17883277) + 0.28466892) / 12.0, step(0.5, v));\n"
+        "    v *= pow(max(dot(v, vec3(0.2627, 0.6780, 0.0593)), 1e-6), 0.2) * 1000.0 / 203.0;\n"
+        "  }\n"
+        "  v = max(mat3(1.6605, -0.1246, -0.0182, -0.5876, 1.1329, -0.1006, -0.0728, -0.0083, 1.1187) * v, 0.0);\n"
+        "  float m = max(v.r, max(v.g, v.b));\n"
+        "  if (m > 0.75) v *= (0.75 + 0.25 * (1.0 - exp((0.75 - m) / 0.6))) / m;\n"
+        "  return mix(12.92 * v, 1.055 * pow(v, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, v));\n"
+        "}\n"
         "void main() {\n"
         "  vec3 v = vec3(dot(texture(a, at).rg, bytes), dot(texture(b, at + shift).rg, bytes), dot(texture(c, at + shift).rg, bytes));\n"
-        "  colour = vec4(clamp(matrix * (v - zero), 0.0, 1.0), 1.0);\n"
+        "  v = clamp(matrix * (v - zero), 0.0, 1.0);\n"
+        "  colour = vec4(hdr == 0 ? v : ordinary(v), 1.0);\n"
         "}\n";
 
 static GLuint shader(GLenum type, const char *source) {
@@ -110,10 +132,13 @@ static void leave(Screen *s) {
     if (s->surface != EGL_NO_SURFACE) eglDestroySurface(s->display, s->surface);
     s->surface = EGL_NO_SURFACE;
     if (s->window) {
+        /* The phone's decoders say themselves what theirs are */
+        if (s->space && s->label) s->label(s->window, ORDINARY);
         ANativeWindow_setBuffersGeometry(s->window, 0, 0, 0);
         ANativeWindow_release(s->window);
     }
     s->window = NULL;
+    s->space = ORDINARY;
     s->count = s->telling = 0;
 }
 
@@ -132,17 +157,38 @@ JAVA(jlong, screen)(JNIEnv *env, jclass c) {
     s->display = eglGetDisplay(EGL_DEFAULT_DISPLAY);
     const EGLint want[] = {EGL_RENDERABLE_TYPE, EGL_OPENGL_ES3_BIT_KHR, EGL_SURFACE_TYPE, EGL_WINDOW_BIT,
                            EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8, EGL_NONE};
+    const EGLint deep[] = {EGL_RENDERABLE_TYPE, EGL_OPENGL_ES3_BIT_KHR, EGL_SURFACE_TYPE, EGL_WINDOW_BIT,
+                           EGL_RED_SIZE, 10, EGL_GREEN_SIZE, 10, EGL_BLUE_SIZE, 10, EGL_ALPHA_SIZE, 2, EGL_NONE};
     const EGLint version[] = {EGL_CONTEXT_CLIENT_VERSION, 3, EGL_NONE};
     EGLint count = 0;
+    const char *has = NULL;
     if (s->display == EGL_NO_DISPLAY || !eglInitialize(s->display, NULL, NULL)
         || !eglChooseConfig(s->display, want, &s->config, 1, &count) || count < 1
-        || (s->context = eglCreateContext(s->display, s->config, EGL_NO_CONTEXT, version)) == EGL_NO_CONTEXT) {
+        || !(has = eglQueryString(s->display, EGL_EXTENSIONS))) {
+        drop(s);
+        return 0;
+    }
+    /* One that can draw with 8 bits as well as with 10. Since Android 9 a surface can say what its colours mean */
+    void *windows = dlopen("libnativewindow.so", RTLD_NOW);
+    if (windows) *(void **) &s->label = dlsym(windows, "ANativeWindow_setBuffersDataSpace");
+    EGLConfig all[32];
+    if (!s->label || !strstr(has, "EGL_KHR_no_config_context") || !eglChooseConfig(s->display, deep, all, 32, &count)) count = 0;
+    for (int n = 0; n < count && !s->deep; n++) {
+        /* There can be some with more */
+        EGLint red = 0;
+        if (eglGetConfigAttrib(s->display, all[n], EGL_RED_SIZE, &red) && red == 10) s->deep = all[n];
+    }
+    if (s->deep) s->context = eglCreateContext(s->display, EGL_NO_CONFIG_KHR, EGL_NO_CONTEXT, version);
+    if (s->context == EGL_NO_CONTEXT) {
+        s->deep = NULL;
+        s->context = eglCreateContext(s->display, s->config, EGL_NO_CONTEXT, version);
+    }
+    if (s->context == EGL_NO_CONTEXT) {
         drop(s);
         return 0;
     }
     s->when = (PFNEGLPRESENTATIONTIMEANDROIDPROC) eglGetProcAddress("eglPresentationTimeANDROID");
-    const char *has = eglQueryString(s->display, EGL_EXTENSIONS);
-    if (has && strstr(has, "EGL_ANDROID_get_frame_timestamps")) {
+    if (strstr(has, "EGL_ANDROID_get_frame_timestamps")) {
         s->number = (PFNEGLGETNEXTFRAMEIDANDROIDPROC) eglGetProcAddress("eglGetNextFrameIdANDROID");
         s->tells = (PFNEGLGETFRAMETIMESTAMPSUPPORTEDANDROIDPROC) eglGetProcAddress("eglGetFrameTimestampSupportedANDROID");
         s->times = (PFNEGLGETFRAMETIMESTAMPSANDROIDPROC) eglGetProcAddress("eglGetFrameTimestampsANDROID");
@@ -159,21 +205,23 @@ JAVA(void, closeScreen)(JNIEnv *env, jclass c, jlong screen) {
     drop((Screen *) (intptr_t) screen);
 }
 
-static int enter(Screen *s, JNIEnv *env, jobject surface, int width, int height) {
+static int enter(Screen *s, JNIEnv *env, jobject surface, int width, int height, int space) {
     ANativeWindow *w = ANativeWindow_fromSurface(env, surface);
     if (!w) return NO_SURFACE;
-    if (w == s->window && width == s->width && height == s->height) {
+    if (w == s->window && width == s->width && height == s->height && space == s->space) {
         ANativeWindow_release(w);
         return SHOWN;
     }
     leave(s);
     EGLint format = 0;
-    eglGetConfigAttrib(s->display, s->config, EGL_NATIVE_VISUAL_ID, &format);
+    EGLConfig config = space && s->deep ? s->deep : s->config;
+    eglGetConfigAttrib(s->display, config, EGL_NATIVE_VISUAL_ID, &format);
     ANativeWindow_setBuffersGeometry(w, width, height, format);
     s->window = w;
     s->width = width;
     s->height = height;
-    s->surface = eglCreateWindowSurface(s->display, s->config, w, NULL);
+    s->space = space;
+    s->surface = eglCreateWindowSurface(s->display, config, w, NULL);
     if (s->surface == EGL_NO_SURFACE || !eglMakeCurrent(s->display, s->surface, s->surface, s->context)) {
         leave(s);
         return NO_SURFACE;
@@ -181,6 +229,8 @@ static int enter(Screen *s, JNIEnv *env, jobject surface, int width, int height)
     s->telling = s->number && s->tells && s->times && eglSurfaceAttrib(s->display, s->surface, EGL_TIMESTAMPS_ANDROID, EGL_TRUE)
                  && s->tells(s->display, s->surface, EGL_DISPLAY_PRESENT_TIME_ANDROID);
     s->told = 0;
+    /* Then it's shown as bright as the screen can */
+    if (space && s->label) s->label(w, space);
     if (!s->program && !prepare(s)) return NO_GRAPHICS;
     return SHOWN;
 }
@@ -262,8 +312,8 @@ JAVA(jlong, late)(JNIEnv *env, jclass c, jlong screen) {
     return NOT_YET;
 }
 
-/** Turned clockwise by that many degrees, at that time (of System.nanoTime, 0: now). Due: for late, or 0 */
-JAVA(jint, show)(JNIEnv *env, jclass c, jlong screen, jobject surface, jlong picture, jint turned, jlong time, jlong due) {
+/** Turned clockwise by that many degrees, at that time (of System.nanoTime, 0: now). Due: for late, or 0. Bright: the screen can show HDR */
+JAVA(jint, show)(JNIEnv *env, jclass c, jlong screen, jobject surface, jlong picture, jint turned, jlong time, jlong due, jboolean bright) {
     Screen *s = (Screen *) (intptr_t) screen;
     const AVFrame *f = (const AVFrame *) (intptr_t) picture;
     const AVPixFmtDescriptor *d = av_pix_fmt_desc_get(f->format);
@@ -273,7 +323,9 @@ JAVA(jint, show)(JNIEnv *env, jclass c, jlong screen, jobject surface, jlong pic
         || (!grey && (d->comp[1].plane == d->comp[2].plane))) return UNKNOWN_PIXELS;
     int bytes = bits > 8 ? 2 : 1, aside = turned % 180 != 0;
 
-    int r = enter(s, env, surface, aside ? f->height : f->width, aside ? f->width : f->height);
+    int space = f->color_trc == AVCOL_TRC_SMPTE2084 ? PQ : f->color_trc == AVCOL_TRC_ARIB_STD_B67 ? HLG : ORDINARY;
+    int leaves = space && bright && s->label;
+    int r = enter(s, env, surface, aside ? f->height : f->width, aside ? f->width : f->height, leaves ? space : ORDINARY);
     if (r != SHOWN) return r;
     glViewport(0, 0, s->width, s->height);
     if (bytes != s->bytes) s->w[0] = s->w[1] = s->w[2] = 0;
@@ -286,6 +338,7 @@ JAVA(jint, show)(JNIEnv *env, jclass c, jlong screen, jobject surface, jlong pic
         else plane(s, n, w, h, bytes, f->data[n], f->linesize[n]);
     }
     colours(s, f, bits, rgb, grey);
+    glUniform1i(glGetUniformLocation(s->program, "hdr"), leaves ? 0 : space == PQ ? 1 : space == HLG ? 2 : 0);
     /* Halved colour usually belongs to the left one of its two pixels, not between them */
     int left = !grey && d->log2_chroma_w == 1 && f->chroma_location != AVCHROMA_LOC_CENTER && f->chroma_location != AVCHROMA_LOC_TOP;
     glUniform2f(glGetUniformLocation(s->program, "shift"), left ? 0.25f / w : 0, 0);

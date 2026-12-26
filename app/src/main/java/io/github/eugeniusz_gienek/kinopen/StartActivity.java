@@ -30,6 +30,8 @@ import android.widget.PopupMenu;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
+import androidx.annotation.Nullable;
+
 import io.github.eugeniusz_gienek.kinopen.common.Contract;
 
 import java.io.File;
@@ -123,7 +125,8 @@ public class StartActivity extends Page {
         ViewGroup list = findViewById(R.id.recent);
         list.removeAllViews();
         List<Recent.Video> all = Recent.all(this);
-        // Handed over by another app for that one time: there's no way back to it
+        // Handed over by another app for that one time: there's no way back to it, unless there's a file behind it
+        Place.heal(this, all);
         all.removeIf(v -> !mayRead(v.uri));
         int shown = more ? all.size() : Math.min(SHOWN, all.size());
         TextView rest = findViewById(R.id.recent_more);
@@ -144,12 +147,14 @@ public class StartActivity extends Page {
             left.setVisibility(at == null ? View.GONE : View.VISIBLE);
             TextView facts = row.findViewById(R.id.video_facts);
             facts.setVisibility(View.GONE);
+            TextView where = row.findViewById(R.id.video_where);
+            Place.tell(this, v.uri, says -> {
+                where.setText(says);
+                where.setVisibility(says.isEmpty() ? View.GONE : View.VISIBLE);
+            });
             // Not each time this page opens: it takes a piece of the video
-            if (Contract.isOurs(v.uri)) {
-                facts.setText(R.string.network_from);
-                facts.setVisibility(View.VISIBLE);
-                Facts.last(this, v.uri, f -> mark(row, f));
-            } else Facts.ask(this, v.uri.toString(), v.uri, f -> {
+            if (Contract.isOurs(v.uri)) Facts.last(this, v.uri, f -> mark(row, f));
+            else Facts.ask(this, v.uri.toString(), v.uri, f -> {
                 mark(row, f);
                 facts.setText(Words.facts(this, f, 0));
                 facts.setVisibility(f.unreadable() ? View.GONE : View.VISIBLE);
@@ -158,10 +163,19 @@ public class StartActivity extends Page {
             progress.setVisibility(v.position > 0 ? View.VISIBLE : View.GONE);
             progress.setMax((int) Math.max(1, v.duration / 1000));
             progress.setProgress((int) (v.position / 1000));
-            row.setOnClickListener(x -> tapped(v.uri, v.name, at == null ? Words.time(v.duration) : at));
+            File waits = waits(v.uri);
+            row.setOnClickListener(x -> {
+                // The page of its folder asks for the permission, and then it's right there
+                if (waits != null) startActivity(VideosActivity.at(this, waits.getParentFile()));
+                else tapped(v.uri, v.name, at == null ? Words.time(v.duration) : at);
+            });
             row.setOnLongClickListener(x -> {
                 PopupMenu menu = new PopupMenu(this, row, Gravity.END);
                 forQueue(menu.getMenu(), e);
+                menu.getMenu().add(R.string.open_folder).setOnMenuItemClickListener(i -> {
+                    openFolder(v.uri);
+                    return true;
+                });
                 menu.getMenu().add(R.string.remove_from_list).setOnMenuItemClickListener(i -> {
                     remove(v.uri);
                     return true;
@@ -182,10 +196,25 @@ public class StartActivity extends Page {
 
     private boolean mayRead(Uri uri) {
         if (Contract.isOurs(uri)) return NetworkActivity.there(this);
-        if (ContentResolver.SCHEME_FILE.equals(uri.getScheme())) return uri.getPath() != null && new File(uri.getPath()).canRead();
+        if (ContentResolver.SCHEME_FILE.equals(uri.getScheme())) return uri.getPath() != null && new File(uri.getPath()).canRead() || waits(uri) != null;
         for (android.content.UriPermission p : getContentResolver().getPersistedUriPermissions())
             if (p.isReadPermission() && p.getUri().equals(uri)) return true;
         return false;
+    }
+
+    /** It's there as far as anybody knows, but Kinopen may not read the videos on the phone (yet). Otherwise null */
+    @Nullable
+    private File waits(Uri uri) {
+        if (!ContentResolver.SCHEME_FILE.equals(uri.getScheme()) || uri.getPath() == null || Access.now(this) == Access.ALL) return null;
+        File f = new File(uri.getPath());
+        return f.canRead() || !Place.isShared(this, f) ? null : f;
+    }
+
+    private void openFolder(Uri uri) {
+        if (Contract.isOurs(uri)) {
+            Uri folder = Contract.folderOf(uri);
+            if (folder != null) Place.tell(this, uri, says -> startActivity(NetworkActivity.at(this, folder, Contract.isServer(folder) ? says : folder.getLastPathSegment())));
+        } else if (uri.getPath() != null) startActivity(VideosActivity.at(this, new File(uri.getPath()).getParentFile()));
     }
 
     private void forget(Uri uri) {

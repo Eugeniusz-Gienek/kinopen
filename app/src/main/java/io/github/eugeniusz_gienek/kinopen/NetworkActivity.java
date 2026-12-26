@@ -317,6 +317,7 @@ public class NetworkActivity extends Page {
         try (Cursor c = app.getContentResolver().query(Contract.servers(), null, null, null, null)) {
             while (c != null && c.moveToNext()) {
                 String id = c.getString(c.getColumnIndexOrThrow(Contract.ID)), about = c.getString(c.getColumnIndexOrThrow(Contract.ABOUT));
+                Place.isCalled(id, c.getString(c.getColumnIndexOrThrow(Contract.NAME)));
                 f.items.add(new Item(Contract.server(id), c.getString(c.getColumnIndexOrThrow(Contract.NAME)), about, true, 0, 0));
                 if (!about.equals(SERVERS.put(id, about))) {
                     OPENED.keySet().removeIf(u -> Contract.id(u).equals(id));
@@ -424,7 +425,8 @@ public class NetworkActivity extends Page {
         pull.setEnabled(there);
         findViewById(R.id.play_all).setVisibility(folder != null && entries(now, found).size() > 1 ? View.VISIBLE : View.GONE);
         findViewById(R.id.more).setVisibility(folder != null && !now.isEmpty() ? View.VISIBLE : View.GONE);
-        letters(folder == null ? 0 : now.size(), n -> now.get(n).name, n -> !now.get(n).video(), above() == null ? 0 : 1, by != Folders.NEWEST && by != Folders.BIGGEST);
+        letters(folder == null ? 0 : now.size(), n -> now.get(n).name, n -> !now.get(n).video(), n -> now.get(n).changed, above() == null ? 0 : 1,
+                by == Folders.NEWEST || by == Folders.BIGGEST ? by : Folders.BY_NAME);
         shelf.shown();
         lookForMissing();
     }

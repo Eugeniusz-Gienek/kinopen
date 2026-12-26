@@ -96,7 +96,7 @@ final class Facts {
         return picture == null && sound == null;
     }
 
-    /** "4K", or null if it hasn't that many pixels */
+    /** "4K", "HDR", "4K HDR", or null for an ordinary one */
     @Nullable
     String mark() {
         return picture == null ? null : Tech.mark(picture);

@@ -43,6 +43,7 @@ import android.os.SystemClock;
 import android.provider.Settings;
 import android.system.ErrnoException;
 import android.system.Os;
+import android.system.OsConstants;
 import android.util.Log;
 import android.view.View;
 import android.widget.ProgressBar;
@@ -60,17 +61,15 @@ import java.util.Locale;
 import java.util.Objects;
 
 /**
- * Saves a video from a server to the phone, one after the other. It goes on when Kinopen isn't on the screen anymore, and
+ * Saves a video from a server to where somebody wants it (see SaveActivity), one after the other. It goes on when Kinopen isn't on the screen anymore, and
  * after the connection was gone for a moment. If it doesn't work, nothing of it stays.
  *
  * While somebody looks at it there's a box with how far it is, and otherwise a notification. In both one can stop it.
  */
 public final class Saving extends Service {
-    private static final String NAME = "name", STOP = "stop", CHANNEL = "saving";
+    private static final String NAME = "name", SPOT = "spot", STOP = "stop", CHANNEL = "saving";
     private static final int NOW = 41, RESULT = 42, ASK = 43;
     private static final int PIECE = 1 << 20;
-    /** What the phone needs for itself */
-    private static final long LEAVE_FREE = 100_000_000;
     /** Without a single byte in between */
     private static final int TRIES = 6;
     private static final long TELL_MS = 300, NOTIFY_MS = 1000, LONGEST_MS = 6 * 3600_000L;
@@ -78,12 +77,14 @@ public final class Saving extends Service {
     private static final class Job {
         final Uri from;
         final String name;
+        final Spots.Spot in;
         volatile long size, done;
         volatile boolean stop;
 
-        Job(Uri from, String name) {
+        Job(Uri from, String name, Spots.Spot in) {
             this.from = from;
             this.name = name;
+            this.in = in;
         }
 
         String says() {
@@ -109,9 +110,10 @@ public final class Saving extends Service {
 
     // ---- From a page
 
+    /** First of all it's asked where */
     static void start(Activity from, Uri video, String name) {
-        Job j = new Job(video, name);
-        allowed(from, a -> begin(a, j));
+        watch(from);
+        from.startActivity(SaveActivity.video(from, video, name));
     }
 
     /** As soon as Kinopen may save something: right now, or after a question that only old Androids have */
@@ -124,7 +126,8 @@ public final class Saving extends Service {
         }
     }
 
-    private static void begin(Context context, Job j) {
+    static void begin(Context context, Uri video, String name, Spots.Spot in) {
+        Job j = new Job(video, name, in);
         wanted = true;
         for (Job o : JOBS) if (o.from.equals(j.from)) {
             // It's at it already
@@ -201,11 +204,11 @@ public final class Saving extends Service {
     /** How far it is, for whoever hasn't sent it to the background */
     private static void show() {
         Job j = JOBS.peek();
-        if (j == null || front == null || !wanted) return;
+        if (j == null || front == null || front.isFinishing() || front instanceof SaveActivity || !wanted) return;
         if (box == null) {
             Activity in = front;
             View v = in.getLayoutInflater().inflate(R.layout.saving, null);
-            box = new AlertDialog.Builder(in).setTitle(R.string.save_phone).setView(v)
+            box = new AlertDialog.Builder(in).setTitle(R.string.saving).setView(v)
                     .setPositiveButton(R.string.in_background, (d, which) -> {
                         wanted = false;
                         box = null;
@@ -246,7 +249,7 @@ public final class Saving extends Service {
         super.onCreate();
         notes = getSystemService(NotificationManager.class);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
-            notes.createNotificationChannel(new NotificationChannel(CHANNEL, getString(R.string.save_phone), NotificationManager.IMPORTANCE_LOW));
+            notes.createNotificationChannel(new NotificationChannel(CHANNEL, getString(R.string.saving), NotificationManager.IMPORTANCE_LOW));
         PowerManager power = getSystemService(PowerManager.class);
         if (power != null) awake = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "kinopen:saving");
     }
@@ -255,7 +258,11 @@ public final class Saving extends Service {
     public int onStartCommand(@Nullable Intent i, int flags, int id) {
         if (i != null && i.getBooleanExtra(STOP, false)) for (Job j : JOBS) j.stop = true;
         // Once more, from the notification
-        if (i != null && i.getData() != null && !working) JOBS.add(new Job(i.getData(), Objects.toString(i.getStringExtra(NAME), "")));
+        if (i != null && i.getData() != null && !working) {
+            String name = Objects.toString(i.getStringExtra(NAME), "");
+            Spots.Spot in = Spots.byId(this, i.getStringExtra(SPOT), name, false);
+            if (in != null) JOBS.add(new Job(i.getData(), name, in));
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) startForeground(NOW, progress(JOBS.peek()), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
         else startForeground(NOW, progress(JOBS.peek()));
         if (!working) next();
@@ -280,7 +287,7 @@ public final class Saving extends Service {
         working = true;
         if (awake != null) awake.acquire(LONGEST_MS);
         new Thread(() -> {
-            Result r = j.stop ? new Result(null, null, null, false) : save(j);
+            Result r = j.stop ? new Result(null, null, 0) : save(j);
             MAIN.post(() -> {
                 JOBS.remove(j);
                 over(j, r);
@@ -292,22 +299,28 @@ public final class Saving extends Service {
     private static final class Result {
         /** Null: it isn't there. And without a reason somebody has stopped it */
         @Nullable final Uri saved;
-        @Nullable final String where, why;
-        final boolean space;
+        @Nullable final String why;
+        /** What helps then: once more, or another place */
+        final int helps;
 
-        Result(@Nullable Uri saved, @Nullable String where, @Nullable String why, boolean space) {
+        Result(@Nullable Uri saved, @Nullable String why, int helps) {
             this.saved = saved;
-            this.where = where;
             this.why = why;
-            this.space = space;
+            this.helps = helps;
         }
     }
 
+    private static final int AGAIN = 1, ELSEWHERE = 2, SPACE = 3;
+
     /** Writing doesn't work, and there's no use in reading that part again */
-    private static final class Full extends IOException {
-        Full(IOException e) {
-            super(e);
+    private static final class NotThere extends IOException {
+        NotThere(IOException e) {
+            super(e.getMessage(), e);
         }
+    }
+
+    private Result noSpace(Job j, Spots.Spot in) {
+        return new Result(null, getString(R.string.save_no_space, Words.size(this, j.size), Words.size(this, Math.max(0, in.free))), in.isPhone() ? SPACE : ELSEWHERE);
     }
 
     // ---- Not on the main thread
@@ -319,10 +332,14 @@ public final class Saving extends Service {
         try {
             in = open(j.from);
             j.size = in.getStatSize();
-            long free = Store.free();
-            if (j.size > free - LEAVE_FREE)
-                return new Result(null, null, getString(R.string.save_no_space, Words.size(this, j.size), Words.size(this, Math.max(0, free - LEAVE_FREE))), true);
-            to = Store.video(this, j.name);
+            Spots.Spot there = Spots.byId(this, j.in.id, j.name, false);
+            if (there == null) return new Result(null, getString(R.string.save_gone), ELSEWHERE);
+            if (!there.takes(j.size)) return noSpace(j, there);
+            try {
+                to = Store.file(this, there, j.name, false);
+            } catch (IOException e) {
+                throw new NotThere(e);
+            }
             byte[] b = new byte[PIECE];
             long told = 0, noted = 0;
             for (int tries = 0; !j.stop; ) {
@@ -336,7 +353,7 @@ public final class Saving extends Service {
                     if (e instanceof FileNotFoundException && e.getMessage() != null) gone = e.getMessage();
                     close(in);
                     in = null;
-                    if (++tries > TRIES) return new Result(null, null, gone, false);
+                    if (++tries > TRIES) return new Result(null, gone, AGAIN);
                     for (int k = 0; k < tries * 10 && !j.stop; k++) SystemClock.sleep(200);
                     continue;
                 }
@@ -345,7 +362,7 @@ public final class Saving extends Service {
                 try {
                     to.out.write(b, 0, n);
                 } catch (IOException e) {
-                    throw new Full(e);
+                    throw new NotThere(e);
                 }
                 j.done += n;
                 long now = SystemClock.elapsedRealtime();
@@ -360,19 +377,30 @@ public final class Saving extends Service {
                     });
                 }
             }
-            if (j.stop) return new Result(null, null, null, false);
-            Uri saved = to.done();
-            String where = to.where;
+            if (j.stop) return new Result(null, null, 0);
+            Uri saved;
+            try {
+                saved = to.done();
+            } catch (IOException e) {
+                throw new NotThere(e);
+            }
             to = null;
-            return new Result(saved, where, null, false);
-        } catch (Full e) {
-            return new Result(null, null, getString(R.string.save_no_space, Words.size(this, j.size), Words.size(this, Math.max(0, Store.free() - LEAVE_FREE))), true);
+            return new Result(saved, null, 0);
+        } catch (NotThere e) {
+            Log.w("Kinopen", "Can't write there: " + e);
+            Spots.Spot now = Spots.byId(this, j.in.id, j.name, false);
+            Throwable t = e.getCause() == null ? null : e.getCause().getCause();
+            int error = t instanceof ErrnoException ? ((ErrnoException) t).errno : 0;
+            if (now == null) return new Result(null, getString(R.string.save_gone), ELSEWHERE);
+            if (error == OsConstants.EFBIG) return new Result(null, getString(R.string.save_too_big), ELSEWHERE);
+            if (error == OsConstants.ENOSPC || !now.takes(j.size - j.done)) return noSpace(j, now);
+            return new Result(null, getString(R.string.report_failed, String.valueOf(e.getMessage())), ELSEWHERE);
         } catch (FileNotFoundException e) {
             // The add-on says why, in words
-            return new Result(null, null, e.getMessage() == null ? gone : e.getMessage(), false);
+            return new Result(null, e.getMessage() == null ? gone : e.getMessage(), AGAIN);
         } catch (IOException | RuntimeException e) {
             Log.w("Kinopen", "Not saved: " + e);
-            return new Result(null, null, getString(R.string.report_failed, String.valueOf(e.getMessage())), false);
+            return new Result(null, getString(R.string.report_failed, String.valueOf(e.getMessage())), AGAIN);
         } finally {
             close(in);
             if (to != null) to.drop();
@@ -417,12 +445,21 @@ public final class Saving extends Service {
         if (in == null) return;
         notes.cancel(RESULT);
         AlertDialog.Builder b = new AlertDialog.Builder(in);
-        if (r.saved != null) b.setTitle(in.getString(R.string.saved_in, r.where)).setMessage(j.name)
-                .setPositiveButton(R.string.report_share, (d, which) -> Share.send(in, r.saved, j.name, type(j.name))).setNegativeButton(R.string.close, null);
-        else {
-            b.setTitle(R.string.save_failed).setMessage(j.name + "\n\n" + r.why).setNegativeButton(R.string.close, null);
-            if (r.space) b.setPositiveButton(R.string.make_space, (d, which) -> makeSpace(in));
-            else b.setPositiveButton(R.string.try_again, (d, which) -> start(in, j.from, j.name));
+        if (r.saved != null) {
+            b.setTitle(in.getString(R.string.saved_in, j.in.says())).setMessage(j.name).setNegativeButton(R.string.close, null)
+                    .setNeutralButton(R.string.report_share, (d, which) -> Share.send(in, r.saved, j.name, type(j.name)));
+            // Whoever saves something wants to find it again
+            if (j.in.dir != null && Folders.isVideo(j.name)) b.setPositiveButton(R.string.open_folder, (d, which) -> {
+                Folders.forgetAll();
+                in.startActivity(VideosActivity.at(in, j.in.dir));
+            });
+        } else {
+            b.setTitle(R.string.save_failed).setMessage(j.name + "\n\n" + r.why).setNegativeButton(R.string.close, null)
+                    .setPositiveButton(r.helps == AGAIN ? R.string.try_again : R.string.save_elsewhere, (d, which) -> {
+                        if (r.helps == AGAIN) begin(in, j.from, j.name, j.in);
+                        else start(in, j.from, j.name);
+                    });
+            if (r.helps == SPACE) b.setNeutralButton(R.string.make_space, (d, which) -> makeSpace(in));
         }
         b.show();
     }
@@ -432,7 +469,7 @@ public final class Saving extends Service {
         return type == null ? "video/*" : type;
     }
 
-    private static void makeSpace(Activity from) {
+    static void makeSpace(Activity from) {
         try {
             from.startActivity(new Intent(Settings.ACTION_INTERNAL_STORAGE_SETTINGS));
         } catch (ActivityNotFoundException e) {
@@ -449,7 +486,7 @@ public final class Saving extends Service {
     private static final int KEEPS = PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT;
 
     private Notification progress(@Nullable Job j) {
-        Notification.Builder b = note().setOngoing(true).setOnlyAlertOnce(true).setContentTitle(j == null ? getString(R.string.save_phone) : j.name)
+        Notification.Builder b = note().setOngoing(true).setOnlyAlertOnce(true).setContentTitle(j == null ? getString(R.string.saving) : j.name)
                 .setContentIntent(PendingIntent.getActivity(this, 0, new Intent(this, StartActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), KEEPS));
         if (j == null) return b.build();
         boolean known = j.size > 0;
@@ -461,7 +498,7 @@ public final class Saving extends Service {
     }
 
     private void result(Job j, Result r) {
-        Notification.Builder b = note().setAutoCancel(true).setContentTitle(r.saved != null ? getString(R.string.saved_in, r.where) : getString(R.string.save_failed))
+        Notification.Builder b = note().setAutoCancel(true).setContentTitle(r.saved != null ? getString(R.string.saved_in, j.in.says()) : getString(R.string.save_failed))
                 .setContentText(r.saved != null ? j.name : j.name + ": " + r.why).setStyle(new Notification.BigTextStyle().bigText(r.saved != null ? j.name : j.name + "\n" + r.why));
         if (r.saved != null) {
             b.setContentIntent(PendingIntent.getActivity(this, 2, new Intent(this, PlayerActivity.class).setAction(Intent.ACTION_VIEW).setData(r.saved), KEEPS));
@@ -469,8 +506,8 @@ public final class Saving extends Service {
                                                         PendingIntent.getActivity(this, 3, Share.intent(this, r.saved, j.name, type(j.name)), KEEPS)).build());
         } else {
             b.setContentIntent(PendingIntent.getActivity(this, 0, new Intent(this, StartActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), KEEPS));
-            Intent again = new Intent(this, Saving.class).setData(j.from).putExtra(NAME, j.name);
-            if (!r.space) b.addAction(new Notification.Action.Builder(null, getString(R.string.try_again),
+            Intent again = new Intent(this, Saving.class).setData(j.from).putExtra(NAME, j.name).putExtra(SPOT, j.in.id);
+            if (r.helps == AGAIN) b.addAction(new Notification.Action.Builder(null, getString(R.string.try_again),
                     Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ? PendingIntent.getForegroundService(this, 4, again, KEEPS) : PendingIntent.getService(this, 4, again, KEEPS)).build());
         }
         notes.notify(RESULT, b.build());

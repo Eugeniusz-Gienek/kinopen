@@ -97,7 +97,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
     private static final float FAST = 2;
     private static final int CONNECT_TRIES = 10;
     private static final String QUEUE = "queue";
-    private static final int SAVE = 1;
+    private static final int SAVE = 1, SAVE_PICTURE = 2;
     /**
      * The small window and the screen's size at once is too much for Android: it may lose the window, or never tell that it's
      * back. So the screen's size stays as it is until the window has got to its place, on the way there and on the way back
@@ -120,11 +120,12 @@ public class PlayerActivity extends Speaks implements Touches.Does {
 
     // From player_over.xml, new ones each time it's made again
     private View controls, busy, banner, problem, sheet, sheetBack;
-    private TextView title, time, pill4k, pillDecoder, bubble, bannerText, problemText, sheetTitle;
+    private TextView title, where, time, pill4k, pillDecoder, bubble, bannerText, problemText, sheetTitle;
     private ImageButton play, fill, turn, previous, next;
     private View problemNext, queueButton, frameBar, saved;
     private TextView frameTime, savedText;
     @Nullable private Uri savedPicture;
+    private String savedName = "";
     /** The button that's held: one picture after the other, back or on, until the finger goes */
     private int holds;
     private boolean shooting;
@@ -197,6 +198,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         }
         setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
         panel = new Panel(this);
+        Soft.bright = !Panel.hdr(getWindowManager().getDefaultDisplay()).isEmpty();
         meter = new Heat.Meter(this, this::showHeat);
         setContentView(R.layout.activity_player);
         root = findViewById(R.id.root);
@@ -387,11 +389,13 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         PlayerService.leaveQueue();
         new Thread(() -> {
             String found = nameOf(asked);
-            long at = Recent.position(this, asked);
+            Uri real = Place.real(this, asked);
+            long at = Recent.position(this, Place.home(real));
             main.post(() -> {
                 if (controller == null || !asked.equals(uri)) return;
                 name = found;
-                if (!PlayerService.playOne(asked, name, at, starts)) {
+                if (!real.equals(asked)) fresh(real);
+                if (!PlayerService.playOne(real, name, at, starts)) {
                     finish();
                     return;
                 }
@@ -438,6 +442,14 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         Queue q = Queue.of(this);
         String shown = called != null ? called : name;
         title.setText(q.playing() && q.size() > 1 ? (q.at() + 1) + "/" + q.size() + "   " + shown : shown);
+        Uri of = uri;
+        if (of == null) return;
+        // The same film can be on the phone and on a server
+        Place.tell(this, of, says -> {
+            if (!of.equals(uri)) return;
+            where.setText(says);
+            where.setVisibility(says.isEmpty() ? View.GONE : View.VISIBLE);
+        });
     }
 
     private void queueChanged() {
@@ -963,6 +975,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         sheetTitle = findViewById(R.id.sheet_title);
         sheetRows = findViewById(R.id.sheet_rows);
         title = findViewById(R.id.title);
+        where = findViewById(R.id.where);
         time = findViewById(R.id.time);
         pill4k = findViewById(R.id.pill_4k);
         pillDecoder = findViewById(R.id.pill_decoder);
@@ -1004,14 +1017,22 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         frameTime = findViewById(R.id.frame_time);
         stepper(findViewById(R.id.frame_back), -1);
         stepper(findViewById(R.id.frame_on), 1);
-        findViewById(R.id.shot_save).setOnClickListener(v -> shoot(false));
-        findViewById(R.id.shot_copy).setOnClickListener(v -> shoot(true));
+        findViewById(R.id.shot_save).setOnClickListener(v -> shoot(For.SAVE));
+        findViewById(R.id.shot_save).setOnLongClickListener(v -> {
+            shoot(For.SAVE_AS);
+            return true;
+        });
+        findViewById(R.id.shot_copy).setOnClickListener(v -> shoot(For.COPY));
         saved = findViewById(R.id.saved);
         savedText = findViewById(R.id.saved_text);
         findViewById(R.id.saved_close).setOnClickListener(v -> savedGoes.run());
         findViewById(R.id.saved_share).setOnClickListener(v -> {
             savedGoes.run();
             if (savedPicture != null) Share.send(this, savedPicture, null, "image/png");
+        });
+        findViewById(R.id.saved_as).setOnClickListener(v -> {
+            savedGoes.run();
+            if (savedPicture != null) startActivityForResult(SaveActivity.picture(this, savedPicture, savedName, false, false), SAVE_PICTURE);
         });
         findViewById(R.id.settings).setOnClickListener(v -> openSheet(this::mainSheet));
         fill.setOnClickListener(v -> {
@@ -1149,32 +1170,43 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         return s == null || !s.active() || at == Frames.NONE ? -1 : Math.max(0, at / 1000);
     }
 
-    private void shoot(boolean copy) {
+    private enum For { COPY, SAVE, SAVE_AS }
+
+    private void shoot(For what) {
         Steps s = PlayerService.steps();
         // Not the one before the one that's meant
         if (controller == null || shooting || s != null && s.left() != 0) return;
-        if (!copy && !Store.allowed(this)) {
-            Saving.allowed(this, a -> shoot(false));
+        long at = Frames.INSTANCE.shown();
+        String called = Shot.name(name, at == Frames.NONE ? controller.getCurrentPosition() : at / 1000);
+        Spots.Spot in = what == For.SAVE ? Spots.last(this, called, true) : null;
+        if (in != null && in.isPhone() && !Store.allowed(this)) {
+            Saving.allowed(this, a -> shoot(what));
             return;
         }
+        // The usual place isn't there now: a card that's not in the phone, for example
+        boolean gone = what == For.SAVE && in == null, ask = gone || what == For.SAVE_AS;
         shooting = true;
-        long at = Frames.INSTANCE.shown();
         say(getString(R.string.backup_moment), TOP, 10_000);
         Shot.take(stage, videoWidth, videoHeight, zoom.step() == Zoom.Step.BARS ? Bars.NONE : bars.now(),
-                  Shot.name(name, at == Frames.NONE ? controller.getCurrentPosition() : at / 1000), copy, (picture, says) -> {
+                  Now.INSTANCE.videoDecoder != null && Now.INSTANCE.videoDecoder.startsWith(Soft.NAME) && !Soft.bright ? null : Hdr.of(Now.INSTANCE.videoFormat),
+                  called, in, ask, (picture, says) -> {
             shooting = false;
             bubbleGoes.run();
             if (isFinishing() || isDestroyed()) return;
             if (picture == null) say(getString(R.string.report_failed, says), TOP, 4000);
-            else if (copy) say(getString(R.string.shot_copied), TOP, 2000);
-            else {
-                savedPicture = picture;
-                savedText.setText(getString(R.string.saved_in, says));
-                saved.setVisibility(View.VISIBLE);
-                main.removeCallbacks(savedGoes);
-                main.postDelayed(savedGoes, SAVED_MS);
-            }
+            else if (ask) startActivityForResult(SaveActivity.picture(this, picture, called, true, gone), SAVE_PICTURE);
+            else if (what == For.COPY) say(getString(R.string.shot_copied), TOP, 2000);
+            else isSaved(picture, called, says);
         });
+    }
+
+    private void isSaved(Uri picture, String called, String where) {
+        savedPicture = picture;
+        savedName = called;
+        savedText.setText(getString(R.string.saved_in, where));
+        saved.setVisibility(View.VISIBLE);
+        main.removeCallbacks(savedGoes);
+        main.postDelayed(savedGoes, SAVED_MS);
     }
 
     private final Runnable savedGoes = () -> saved.setVisibility(View.GONE);
@@ -1736,6 +1768,8 @@ public class PlayerActivity extends Speaks implements Touches.Does {
     @Override
     protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
+        if (request == SAVE_PICTURE && result == RESULT_OK && data != null && data.getData() != null)
+            isSaved(data.getData(), String.valueOf(data.getStringExtra(SaveActivity.CALLED)), String.valueOf(data.getStringExtra(SaveActivity.WHERE)));
         if (request != SAVE || result != RESULT_OK || data == null || data.getData() == null || toSave == null) return;
         String said;
         try (OutputStream o = getContentResolver().openOutputStream(data.getData())) {

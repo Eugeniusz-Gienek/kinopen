@@ -174,7 +174,7 @@ final class SoftVideo extends DecoderVideoRenderer {
             long due = due(buffer.timeUs);
             // The screen can wait with it until then
             long when = due == 0 ? 0 : refreshes.adjustReleaseTime(due - onTime.soonerNs(), buffer.timeUs, C.TIME_UNSET, number++);
-            int answer = screen == 0 ? -1 : Soft.show(screen, surface, ((SoftPictures.Picture) buffer).frame, turned, when, due);
+            int answer = screen == 0 ? -1 : Soft.show(screen, surface, ((SoftPictures.Picture) buffer).frame, turned, when, due, Soft.bright);
             for (long late; screen != 0 && (late = Soft.late(screen)) != Soft.NOT_YET; )
                 if (late == Soft.NEVER) OnTime.silent = true;
                 else onTime.shown(late);

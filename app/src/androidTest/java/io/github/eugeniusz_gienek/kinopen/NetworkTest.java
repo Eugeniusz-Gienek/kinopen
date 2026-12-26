@@ -206,7 +206,7 @@ public class NetworkTest {
 
         // Those from the network are among the last ones, too, and lead back there
         start(new Intent(app, StartActivity.class));
-        until("the last ones", () -> texts(activity.getWindow().getDecorView()).contains(app.getString(R.string.network_from)));
+        until("the last ones", () -> texts(activity.getWindow().getDecorView()).contains(" · Clips\n") && !texts(activity.getWindow().getDecorView()).contains(app.getString(R.string.network_from)));
         picture("54-last-ones");
         // For the release build (.github/play-on-phone.sh)
         try (OutputStream o = new FileOutputStream(new File(app.getExternalFilesDir(null), "network.txt"))) {
@@ -527,7 +527,7 @@ public class NetworkTest {
         SystemClock.sleep(1000);
         assertFalse(main(() -> PlayingTest.player().getPlayWhenReady()));
         picture("d0-player");
-        assertTrue(seen(app.getString(R.string.save_phone), 5));
+        assertTrue(seen(app.getString(R.string.save_as), 5));
         on.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK);
 
         // An address from a file manager can have a password in it: that one is never given away
@@ -551,10 +551,13 @@ public class NetworkTest {
             assertTrue(list.getOnItemLongClickListener().onItemLongClick(list, v, list.getPositionForView(v), 0));
         });
         picture("d4-menu");
-        assertTrue(press(app.getString(R.string.save_phone)));
+        assertTrue(press(app.getString(R.string.save_as)));
+        assertTrue(seen(app.getString(R.string.save_folder), 10));
+        picture("d4b-save-as");
+        assertTrue(press(app.getString(R.string.save)));
         assertTrue(seen(app.getString(R.string.watched_of, "", Words.size(app, size)).trim(), 30));
         picture("d5-saving");
-        String saved = app.getString(R.string.saved_in, "Movies/Kinopen");
+        String saved = app.getString(R.string.saved_in, app.getString(R.string.phone_name) + " · Movies/Kinopen");
         assertTrue("It's there", seen(saved, 120));
         picture("d6-saved");
         try (android.database.Cursor c = saved("big%")) {
@@ -564,12 +567,21 @@ public class NetworkTest {
             try (java.io.InputStream a = app.getContentResolver().openInputStream(uri(c)); java.io.InputStream b = app.getContentResolver().openInputStream(big)) {
                 assertEquals(sha(b), sha(a));
             }
+            // It's easy to find
+            on.getUiAutomation().grantRuntimePermission(app.getPackageName(), android.os.Build.VERSION.SDK_INT >= 33 ? android.Manifest.permission.READ_MEDIA_VIDEO : android.Manifest.permission.READ_EXTERNAL_STORAGE);
+            Instrumentation.ActivityMonitor m = on.addMonitor(VideosActivity.class.getName(), null, false);
+            assertTrue(press(app.getString(R.string.open_folder)));
+            Activity found = on.waitForMonitorWithTimeout(m, 20_000);
+            until("it's in there", () -> Cells.named(found, "big.mkv") != null);
+            picture("d6b-its-folder");
+            on.runOnMainSync(found::finish);
             app.getContentResolver().delete(uri(c), null, null);
         }
-        assertTrue(press(app.getString(R.string.close)));
+        until("the page again", () -> activity.hasWindowFocus());
 
         // Stopped
         on.runOnMainSync(() -> Saving.start(activity, big, "big.mkv"));
+        assertTrue(press(app.getString(R.string.save)));
         assertTrue(press(app.getString(R.string.stop)));
         SystemClock.sleep(3000);
         try (android.database.Cursor c = saved("%big%")) {
@@ -578,6 +590,7 @@ public class NetworkTest {
         // In the background, and back
         until("the page", () -> activity.hasWindowFocus());
         on.runOnMainSync(() -> Saving.start(activity, big, "big.mkv"));
+        assertTrue(press(app.getString(R.string.save)));
         on.getUiAutomation().grantRuntimePermission(app.getPackageName(), android.os.Build.VERSION.SDK_INT >= 33 ? android.Manifest.permission.POST_NOTIFICATIONS : android.Manifest.permission.READ_EXTERNAL_STORAGE);
         assertTrue(press(app.getString(R.string.in_background)));
         assertTrue("It says when it's done", seen(saved, 120));
@@ -590,6 +603,7 @@ public class NetworkTest {
         // Gone meanwhile: it says why, and offers another try
         until("the page", () -> activity.hasWindowFocus());
         on.runOnMainSync(() -> Saving.start(activity, inside(folder, "nowhere.mp4"), "nowhere.mp4"));
+        assertTrue(press(app.getString(R.string.save)));
         assertTrue(seen(app.getString(R.string.try_again), 90));
         picture("d7-not-saved");
         assertTrue(press(app.getString(R.string.close)));

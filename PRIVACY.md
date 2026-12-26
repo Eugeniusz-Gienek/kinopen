@@ -4,7 +4,7 @@ Kinopen plays videos that are on your phone. It doesn't collect anything about y
 
 ## What stays on the phone
 
-- The videos you played last and where you stopped, so you can go on from there. You can remove them from the list.
+- The videos you played last, where they are and where you stopped, so you can go on from there. You can remove them from the list.
 - The queue, with the place where you left it, and the playlists you save in Kinopen. The queue is there until it has been played to the end or you clear it, a playlist until you remove it.
 - Sound delays you set, with the names of the headphones or speakers they're for.
 - A few settings.
@@ -26,7 +26,7 @@ The page "What this phone can do" shows your phone's name, model and chips, and 
 
 ## Sharing and saving
 
-When you share a video, the app you choose gets to read this one file and nothing else. Frames you save go to "Pictures/Kinopen", and videos you save from a server to "Movies/Kinopen", where other apps with permission for your pictures and videos see them like any others. A frame you copy is kept in Kinopen's cache until you copy the next one, and only the app you paste it into can read it.
+When you share a video, the app you choose gets to read this one file and nothing else. Frames you save go to "Pictures/Kinopen", and videos you save from a server to "Movies/Kinopen", on the phone or on a memory card, or to another folder you choose. Other apps with permission for your pictures and videos see them there like any others. Kinopen remembers the last few folders you chose, and may only read and write in these. A frame you copy is kept in Kinopen's cache until you copy the next one, and only the app you paste it into can read it.
 
 An address that a file manager gives Kinopen can have a password in it, so Kinopen never passes it on. It saves the video to the phone first, if you want that.
 

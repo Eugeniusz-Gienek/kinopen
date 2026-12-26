@@ -1,0 +1,6 @@
+- Share videos: from the player and from every list, also those on a server
+- When it's paused: one frame forward or back, exactly. Save the frame or copy it, in the right colours for HDR videos, too
+- Save videos and frames where you like: phone, memory card, any folder
+- "Watched last" says where a video is, and no longer leaves out some of those opened from other apps
+- A mark for HDR videos
+- Years and months instead of letters where the names are dates

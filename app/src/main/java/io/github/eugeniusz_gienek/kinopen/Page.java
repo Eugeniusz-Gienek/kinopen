@@ -48,11 +48,13 @@ import io.github.eugeniusz_gienek.kinopen.common.Speaks;
 import java.io.File;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.util.Calendar;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.IntFunction;
 import java.util.function.IntPredicate;
+import java.util.function.IntToLongFunction;
 import java.util.function.Supplier;
 
 /** A page that scrolls behind the system's bars, with its content clear of them. And what several of them do */
@@ -479,13 +481,22 @@ abstract class Page extends Speaks {
         Folders.forgetAll();
     }
 
-    /** The letters next to a list. Above: how many rows there are before the first of these */
     /** The list of videos, on the pages that have one */
     @Nullable Shelf shelf;
 
-    void letters(int count, IntFunction<String> name, IntPredicate folder, int above, boolean byName) {
-        boolean wanted = byName && count >= Letters.FROM && Choices.on(this, Choices.LETTERS);
-        ((Letters) findViewById(R.id.letters)).show(wanted ? Letter.of(count, name, folder) : Collections.emptyList(), above);
+    /**
+     * The letters next to a list, or the days, months or years. Above: how many rows there are before the first of these.
+     * Changed: the time of each file, in seconds. By: how they're sorted
+     */
+    void letters(int count, IntFunction<String> name, IntPredicate folder, IntToLongFunction changed, int above, int by) {
+        boolean wanted = (by == Folders.BY_NAME || by == Folders.NEWEST) && count >= Letters.FROM && Choices.on(this, Choices.LETTERS);
+        Calendar c = Calendar.getInstance();
+        ((Letters) findViewById(R.id.letters)).show(!wanted ? Collections.emptyList() : Letter.of(count, name, folder, by == Folders.BY_NAME ? null : n -> {
+            long at = changed.applyAsLong(n);
+            if (at <= 0) return 0;
+            c.setTimeInMillis(at * 1000);
+            return c.get(Calendar.YEAR) * Letter.YEAR + (c.get(Calendar.MONTH) + 1) * Letter.MONTH + c.get(Calendar.DAY_OF_MONTH);
+        }), above);
     }
 
     /** With the phone's own picker, which also knows USB sticks and clouds. It needs no permission */

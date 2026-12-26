@@ -24,7 +24,7 @@ import android.media.MediaScannerConnection;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
-import android.os.StatFs;
+import android.provider.DocumentsContract;
 import android.provider.MediaStore;
 import android.webkit.MimeTypeMap;
 
@@ -39,8 +39,9 @@ import java.io.OutputStream;
 import java.util.Locale;
 
 /**
- * Pictures and videos that Kinopen puts on the phone, in a folder of its own where the gallery and file managers find them.
- * Since Android 10 nobody needs a permission for that.
+ * Pictures and videos that Kinopen saves, where somebody wants them (see Spots): on the phone or on a card, in a folder of
+ * its own where the gallery and file managers find them, or in any other folder. Since Android 10 nobody needs a permission
+ * for that.
  */
 final class Store {
     private static final String OWN = "Kinopen";
@@ -50,17 +51,16 @@ final class Store {
     /** One that's being written. Nobody else sees it until it's done */
     static final class Target {
         final OutputStream out;
-        /** "Movies/Kinopen" */
-        final String where;
         private final Context context;
-        @Nullable private final Uri entry;
+        /** In Android's index, or in a chosen folder */
+        @Nullable private final Uri entry, document;
         @Nullable private final File file;
 
-        private Target(Context context, OutputStream out, String where, @Nullable Uri entry, @Nullable File file) {
+        private Target(Context context, OutputStream out, @Nullable Uri entry, @Nullable Uri document, @Nullable File file) {
             this.context = context;
             this.out = out;
-            this.where = where;
             this.entry = entry;
+            this.document = document;
             this.file = file;
         }
 
@@ -68,6 +68,7 @@ final class Store {
         @NonNull
         Uri done() throws IOException {
             out.close();
+            if (document != null) return document;
             if (entry != null) {
                 ContentValues v = new ContentValues();
                 v.put(MediaStore.MediaColumns.IS_PENDING, 0);
@@ -86,7 +87,7 @@ final class Store {
             } catch (IOException ignored) {
                 // There may have been no space for the rest
             }
-            if (entry != null) context.getContentResolver().delete(entry, null, null);
+            if (entry != null || document != null) remove(context, entry != null ? entry : document);
             if (file != null && !file.delete()) Now.INSTANCE.later("a rest of " + file + " stays");
         }
     }
@@ -97,20 +98,32 @@ final class Store {
                || context.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
     }
 
-    static Target picture(Context context, String name) throws IOException {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return old(context, name, Environment.DIRECTORY_PICTURES);
-        return entry(context, name, "image/png", MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), Environment.DIRECTORY_PICTURES);
+    /** One that Kinopen has saved itself: nobody has to be asked for that */
+    static void remove(Context context, Uri saved) {
+        try {
+            if (DocumentsContract.isDocumentUri(context, saved)) DocumentsContract.deleteDocument(context.getContentResolver(), saved);
+            else context.getContentResolver().delete(saved, null, null);
+        } catch (IOException | RuntimeException e) {
+            Now.INSTANCE.later("it stays: " + e);
+        }
     }
 
-    static Target video(Context context, String name) throws IOException {
+    /** On the phone or on a card. Android only takes those kinds in there that it knows */
+    static String folder(String name, boolean picture) {
         String type = type(name);
-        String folder = type == null ? Environment.DIRECTORY_DOWNLOADS : type.startsWith("audio/") ? Environment.DIRECTORY_MUSIC : Environment.DIRECTORY_MOVIES;
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return old(context, name, folder);
-        // Android only takes those kinds in there that it knows
-        Uri all = type == null ? MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
-                : type.startsWith("audio/") ? MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
-                : MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
-        return entry(context, name, type == null ? "application/octet-stream" : type, all, folder);
+        return (picture ? Environment.DIRECTORY_PICTURES : type == null ? Environment.DIRECTORY_DOWNLOADS
+                : type.startsWith("audio/") ? Environment.DIRECTORY_MUSIC : Environment.DIRECTORY_MOVIES) + "/" + OWN;
+    }
+
+    static Target file(Context context, Spots.Spot in, String name, boolean picture) throws IOException {
+        String type = picture ? "image/png" : type(name);
+        String kind = type == null ? "application/octet-stream" : type;
+        if (in.tree != null) return document(context, name, kind, in.tree);
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return old(context, name, in.folder);
+        String volume = in.volume;
+        return entry(context, name, kind, type == null ? MediaStore.Downloads.getContentUri(volume)
+                : picture ? MediaStore.Images.Media.getContentUri(volume)
+                : type.startsWith("audio/") ? MediaStore.Audio.Media.getContentUri(volume) : MediaStore.Video.Media.getContentUri(volume), in.folder);
     }
 
     /** What Android calls this kind of file. Null: it doesn't know it as a video, and not as music either */
@@ -121,9 +134,28 @@ final class Store {
         return type != null && (type.startsWith("video/") || type.startsWith("audio/")) ? type : null;
     }
 
-    private static Target entry(Context context, String name, String type, Uri all, String folder) throws IOException {
+    private static Target document(Context context, String name, String type, Uri tree) throws IOException {
         ContentResolver r = context.getContentResolver();
-        String where = folder + "/" + OWN;
+        Uri made;
+        try {
+            made = DocumentsContract.createDocument(r, DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree)), type, clean(name));
+        } catch (RuntimeException e) {
+            // The folder is gone, for example
+            throw new IOException(e);
+        }
+        if (made == null) throw new IOException("Not in that folder");
+        try {
+            OutputStream out = r.openOutputStream(made, "w");
+            if (out == null) throw new IOException("Android doesn't open it");
+            return new Target(context, out, null, made, null);
+        } catch (IOException | RuntimeException e) {
+            remove(context, made);
+            throw e;
+        }
+    }
+
+    private static Target entry(Context context, String name, String type, Uri all, String where) throws IOException {
+        ContentResolver r = context.getContentResolver();
         ContentValues v = new ContentValues();
         v.put(MediaStore.MediaColumns.DISPLAY_NAME, clean(name));
         v.put(MediaStore.MediaColumns.MIME_TYPE, type);
@@ -139,7 +171,7 @@ final class Store {
         try {
             OutputStream out = r.openOutputStream(entry, "w");
             if (out == null) throw new IOException("Android doesn't open it");
-            return new Target(context, out, where, entry, null);
+            return new Target(context, out, entry, null, null);
         } catch (IOException | RuntimeException e) {
             r.delete(entry, null, null);
             throw e;
@@ -148,13 +180,13 @@ final class Store {
 
     @SuppressWarnings("deprecation")
     private static Target old(Context context, String name, String folder) throws IOException {
-        File dir = new File(Environment.getExternalStoragePublicDirectory(folder), OWN);
+        File dir = new File(Environment.getExternalStorageDirectory(), folder);
         if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException(dir.getPath());
         String clean = clean(name);
         int dot = clean.lastIndexOf('.');
         File f = new File(dir, clean);
         for (int n = 1; f.exists(); n++) f = new File(dir, dot < 0 ? clean + " (" + n + ")" : clean.substring(0, dot) + " (" + n + ")" + clean.substring(dot));
-        return new Target(context, new FileOutputStream(f), folder + "/" + OWN, null, f);
+        return new Target(context, new FileOutputStream(f), null, null, f);
     }
 
     /** Not every name from a server works on the phone */
@@ -162,10 +194,5 @@ final class Store {
         String s = name.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_").trim();
         while (s.startsWith(".")) s = s.substring(1);
         return s.isEmpty() ? "video" : s;
-    }
-
-    /** Free on the phone, in bytes */
-    static long free() {
-        return new StatFs(Environment.getExternalStorageDirectory().getPath()).getAvailableBytes();
     }
 }

@@ -53,7 +53,7 @@ final class Share {
             video(from, video, name);
             return true;
         });
-        if (Contract.isFile(video)) m.add(R.string.save_phone).setOnMenuItemClickListener(i -> {
+        if (Contract.isFile(video)) m.add(R.string.save_as).setOnMenuItemClickListener(i -> {
             Saving.start(from, video, name);
             return true;
         });
@@ -100,7 +100,7 @@ final class Share {
     /** The app it comes from only lets Kinopen have it, or its address isn't for others */
     private static void saveFirst(Activity from, Uri video, String name) {
         new AlertDialog.Builder(from).setTitle(R.string.share_not_from_there).setMessage(R.string.share_save_first)
-                .setPositiveButton(R.string.save_phone, (d, which) -> Saving.start(from, video, name))
+                .setPositiveButton(R.string.save_as, (d, which) -> Saving.start(from, video, name))
                 .setNegativeButton(R.string.cancel, null).show();
     }
 

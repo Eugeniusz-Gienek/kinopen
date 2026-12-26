@@ -111,6 +111,15 @@
             android:exported="false"
             android:label="@string/where" />
 
+        <activity
+            android:name=".SaveActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:label="@string/save_as"
+            android:theme="@style/Kinopen.Box"
+            android:windowSoftInputMode="stateAlwaysHidden|adjustResize" />
+
         <!-- The panel's size and density change when 4K goes on and off: handled in the player, it must not restart -->
         <activity
             android:name=".PlayerActivity"

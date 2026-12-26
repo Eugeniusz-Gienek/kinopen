@@ -46,5 +46,8 @@ public class TechTest {
         for (String p : new String[]{"3840×2160 · 50 fps · H.264", "3840×1600 · AV1", "4096×2160", "2160×3840 · HEVC", "2880×2160", "3832×2152"}) assertEquals(p, "4K", Tech.mark(p));
         for (String p : new String[]{"1920×1080 · H.264", "2560×1440", "3440×1440", "1280×536 · 25 fps", "H.264", ""}) assertNull(p, Tech.mark(p));
         assertEquals("8K", Tech.mark("7680×4320 · 60 fps"));
+        assertEquals("4K HDR", Tech.mark("3840×2160 · 50 fps · HEVC 10 bit · HDR10"));
+        assertEquals("4K HDR", Tech.mark("3840×2160 · Dolby Vision 10 bit"));
+        assertEquals("HDR", Tech.mark("1920×1080 · 25 fps · HEVC 10 bit · HLG"));
     }
 }

@@ -47,6 +47,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
 import org.junit.After;
+import org.junit.Assume;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -375,6 +376,52 @@ public class StepsTest {
         }
     }
 
+    /**
+     * What's red in an HDR video is red in the picture, too, and white is white: not grey, dark or neon. As on a phone whose
+     * screen can show HDR, where Android hands over the values, and as on one that can't
+     */
+    @Test
+    public void savesHdrAsItsMeant() throws Exception {
+        Assume.assumeTrue(android.os.Build.VERSION.SDK_INT >= 34);
+        try {
+            for (boolean bright : new boolean[]{true, false}) {
+                open("hdr.mp4", 2000);
+                Soft.bright = bright;
+                press(R.id.frame_on, 1);
+                until("all steps done", () -> PlayerService.steps().left() == 0 && PlayerService.steps().waitsMs() == 0);
+                SystemClock.sleep(1500);
+                press(R.id.shot_copy, 1);
+                until("it's copied", () -> says(R.string.shot_copied));
+                picture(bright ? "c5-hdr" : "c6-hdr-ordinary");
+                try (InputStream in = app.getContentResolver().openInputStream(main(() -> app.getSystemService(ClipboardManager.class).getPrimaryClip()).getItemAt(0).getUri())) {
+                    chart(bright + "", BitmapFactory.decodeStream(in));
+                }
+                close();
+            }
+        } finally {
+            Soft.bright = false;
+        }
+    }
+
+    private static void chart(String which, Bitmap b) {
+        int[][] patches = {{200, 30, 30}, {230, 130, 30}, {235, 205, 40}, {40, 150, 60}, {77, 208, 196}, {40, 80, 190}, {140, 60, 170}, {224, 172, 140}};
+        StringBuilder is = new StringBuilder(which);
+        int far = 0, last = 0;
+        assertEquals("3840x2160", b.getWidth() + "x" + b.getHeight());
+        for (int n = 0; n < 8; n++) {
+            int x = 160 + n * 445 + 200, c = b.getPixel(x, 700), w = b.getPixel(x, 1260), h = b.getPixel(x, 1680), grey = Math.round(n * 255 / 7f);
+            is.append(String.format(java.util.Locale.ROOT, "; %d,%d,%d is %d,%d,%d; grey %d is %d,%d,%d; bright %d,%d,%d", patches[n][0], patches[n][1], patches[n][2], Color.red(c), Color.green(c), Color.blue(c),
+                                    grey, Color.red(w), Color.green(w), Color.blue(w), Color.red(h), Color.green(h), Color.blue(h)));
+            far = Math.max(far, Math.max(Math.abs(Color.red(c) - patches[n][0]), Math.max(Math.abs(Color.green(c) - patches[n][1]), Math.abs(Color.blue(c) - patches[n][2]))));
+            // White leaves some room for what's brighter
+            far = Math.max(far, Math.abs(Color.green(w) - Math.min(grey, 230)));
+            assertTrue(is.toString(), Color.green(h) >= last - 3);
+            last = Color.green(h);
+        }
+        Log.i("KinopenNetwork", "Steps: HDR " + is);
+        assertTrue(is.toString(), far <= 25);
+    }
+
     /** As it's seen: without the bars if they're cut off */
     @Test
     public void savesWithoutBars() throws Exception {
@@ -422,6 +469,7 @@ public class StepsTest {
 
         Uri from = androidx.core.content.FileProvider.getUriForFile(app, Share.files(app), dir.listFiles()[0]);
         on.runOnMainSync(() -> Saving.start(activity, from, "a: film?.mp4"));
+        answer(app.getString(R.string.save));
         File film = new File(android.os.Environment.getExternalStorageDirectory(), "Movies/Kinopen/a_ film_.mp4");
         for (int n = 0; n < 50 && !(film.exists() && film.length() == dir.listFiles()[0].length()); n++) SystemClock.sleep(200);
         SystemClock.sleep(1000);
@@ -455,7 +503,7 @@ public class StepsTest {
             int is = number();
             press(R.id.shot_save, 1);
             until("it's saved", () -> activity.findViewById(R.id.saved).isShown());
-            assertEquals(app.getString(R.string.saved_in, "Pictures/Kinopen"), main(() -> ((TextView) activity.findViewById(R.id.saved_text)).getText().toString()));
+            assertEquals(app.getString(R.string.saved_in, app.getString(R.string.phone_name) + " · Pictures/Kinopen"), main(() -> ((TextView) activity.findViewById(R.id.saved_text)).getText().toString()));
             if (name.equals("count.mp4")) picture("c2-saved");
             String called = main(() -> Shot.name(name, Frames.INSTANCE.shown() / 1000));
             assertTrue(called, called.startsWith(name.replace(".mp4", " 0-0")) && called.endsWith(".png"));

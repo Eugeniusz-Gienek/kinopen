@@ -50,6 +50,21 @@ if ! grep -q '^OK (' result.txt; then
 fi
 adb pull /sdcard/Android/data/$app/files/network.txt network-videos.txt || exit 1
 
+# Two things that not every phone has: no permission to read the videos on it, and a memory card
+for p in READ_MEDIA_VIDEO READ_MEDIA_VISUAL_USER_SELECTED READ_EXTERNAL_STORAGE; do adb shell pm revoke $app android.permission.$p > /dev/null 2>&1; done
+adb logcat -c
+adb shell am instrument -w -r -e class $app.PlacesTest#remembersWithoutPermission $app.test/androidx.test.runner.AndroidJUnitRunner | tee places.txt
+adb shell sm set-virtual-disk true; sleep 5
+adb shell sm partition "$(adb shell sm list-disks | head -n 1 | tr -d '\r')" public; sleep 8
+adb shell sm list-volumes
+adb shell am instrument -w -r -e class $app.PlacesTest#savesToACard $app.test/androidx.test.runner.AndroidJUnitRunner | tee -a places.txt
+adb shell sm set-virtual-disk false
+adb pull /sdcard/Android/data/$app/files/pictures/. pictures/ || true
+if [ "$(grep -c '^OK (1 test)' places.txt)" != 2 ] || grep -q 'INSTRUMENTATION_STATUS_CODE: -[34]' places.txt; then
+    echo "::group::Errors on the phone"; adb logcat -d -v time AndroidRuntime:E Kinopen:V KinopenNetwork:V '*:S'; echo "::endgroup::"
+    exit 1
+fi
+
 # The release build is a shrunk one, so something could be missing there and only there. Signed with the debug key,
 # it takes the tested one's place and plays the clip the tests left behind
 adb install -r app/build/outputs/apk/release/app-release.apk || exit 1

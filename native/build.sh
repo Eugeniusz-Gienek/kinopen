@@ -49,7 +49,7 @@ for abi in "${@:-arm64-v8a armeabi-v7a x86_64}"; do for abi in $abi; do
         soft.c screen.c -Iffmpeg -Ibuild/$abi \
         -Wl,--start-group build/$abi/libavcodec/libavcodec.a build/$abi/libswresample/libswresample.a build/$abi/libavutil/libavutil.a -Wl,--end-group \
         -Wl,-Bsymbolic -Wl,--gc-sections -Wl,--exclude-libs,ALL -Wl,--no-undefined -Wl,--build-id=none -Wl,-z,max-page-size=16384 \
-        -landroid -lEGL -lGLESv3 -lm
+        -landroid -lEGL -lGLESv3 -ldl -lm
     "$TOOLS/llvm-strip" $out/libkinopen.so
     ls -l $out/libkinopen.so
 done; done

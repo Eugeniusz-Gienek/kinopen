@@ -666,7 +666,8 @@ public class PlayingTest {
 
     private void stillAt(long at) throws Exception {
         long now = main(() -> player().getCurrentPosition());
-        assertTrue("From " + at + " to " + now, Math.abs(now - at) < 60);
+        // The picture that was there comes back, and that's the last one before that place
+        assertTrue("From " + at + " to " + now, Math.abs(now - at) < 90);
     }
 
     /** The way back into the player, like from its notification */

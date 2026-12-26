@@ -26,7 +26,7 @@ No ads, no account, no tracking.
 - **Every video as big as the screen lets it be**, whatever its resolution. Two fingers fill the screen completely, and once more zoom in as far as you like
 - **Cuts off black bars** that are a part of the video itself, as many music videos and films have them. A logo over the whole screen at the start doesn't confuse it, and clips in which the bars come and go stay as they are. Two fingers or the button bring the bars back, which it remembers for that video, and there's a switch in the settings
 - **Tells you what's going on**: hardware or software decoder, the real screen mode, the picture's size, skipped frames. Plus a list of what your phone can decode
-- **Shows what a video is before you play it**: resolution, frame rate, codec, sound, and if your phone's hardware takes it. 4K videos have a mark on their preview. The file browser reads a folder only when you open it, there's no library that's always out of date. If you do want one with all your videos, start the search for it and choose the folders
+- **Shows what a video is before you play it**: resolution, frame rate, codec, sound, and if your phone's hardware takes it. 4K and HDR videos have a mark on their preview. The file browser reads a folder only when you open it, there's no library that's always out of date. If you do want one with all your videos, start the search for it and choose the folders
 - **Hardware decoders first**, software only when there's no other way. Kinopen brings some of its own (FFmpeg) for what the phone doesn't take: DTS, AC-3 and TrueHD sound, H.264 in 4:4:4 or 10 bits, old formats
 - **Sound delay per Bluetooth device** (or one for all of them), never per video. Plus one for the 4K mode, where the screen itself takes a little longer
 - **Pictures on time**: where the phone tells when a picture really was on the screen, late ones are sent earlier
@@ -36,9 +36,10 @@ No ads, no account, no tracking.
 - **A queue**: "Play all" for a folder, or a long press on a video for "Play next" and "Add to the queue". You can put it in another order while it plays, shuffle it and save it. It waits where you left it, and tapping a single video never replaces it
 - **Everything one tap away**: a row at the bottom of every page, with what you need most next to the thumb
 - **Wide view** for those who go by the picture: big previews, one per row in portrait, two or three in landscape. It's in the menu above each list, and in the settings
-- **Letters next to long lists**, so you get from A to Z with one finger. And it can ask before it plays something, if you often hit the wrong video
-- **One frame at a time** when it's paused, forward and back, exactly and as often as you tap. Or keep the button pressed. Save the frame as a picture in the video's own size, or copy it
+- **Letters next to long lists**, so you get from A to Z with one finger. Where the names are dates, as in a camera's folder, it's years and months instead. And it can ask before it plays something, if you often hit the wrong video
+- **One frame at a time** when it's paused, forward and back, exactly and as often as you tap. Or keep the button pressed. Save the frame as a picture in the video's own size, or copy it. Frames of HDR videos get the colours they should have, not grey or dark ones
 - **Share**: a video from the player or from any list, also one on a server, without saving it first. If you'd rather have it on the phone, that's one tap, too
+- **Saves where you want it**: on the phone, on a memory card or in any other folder, and you see how much space is left there. Kinopen remembers the place, so frames after that take just one tap. Keep the camera button pressed for another place
 - Double tap to jump, hold for double speed, drag down for a small window
 - Turns with the phone if you want it to, or with a button
 - **Speaks 37 languages**, and not necessarily the phone's: you can choose another one in the settings. Something sounds odd in yours? Corrections are welcome

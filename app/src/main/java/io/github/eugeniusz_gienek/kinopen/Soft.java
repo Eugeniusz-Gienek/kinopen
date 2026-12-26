@@ -152,8 +152,11 @@ final class Soft {
     /** To be used on one thread only, as everything with a screen */
     static native long screen();
 
-    /** At the time in the first one, or right away with 0. The second one is when it's due, for late */
-    static native int show(long screen, Surface surface, long picture, int turned, long timeNs, long dueNs);
+    /** The phone's screen can show HDR. If not, its pictures are made ordinary ones */
+    static volatile boolean bright;
+
+    /** At the time in the first one, or right away with 0. The second one is when it's due, for late. Bright: see above */
+    static native int show(long screen, Surface surface, long picture, int turned, long timeNs, long dueNs, boolean bright);
 
     /** That's all for now, and: the phone never says it. The same numbers are in screen.c */
     static final long NOT_YET = Long.MIN_VALUE, NEVER = Long.MIN_VALUE + 1;

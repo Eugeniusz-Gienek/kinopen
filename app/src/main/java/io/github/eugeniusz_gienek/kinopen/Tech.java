@@ -33,7 +33,7 @@ import java.util.regex.Pattern;
 final class Tech {
     private Tech() { }
 
-    private static final String DOT = " · ";
+    private static final String DOT = " · ", HDR10 = "HDR10", HLG = "HLG", DOLBY = "Dolby Vision";
 
     static String video(Format f) {
         List<String> parts = new ArrayList<>();
@@ -47,9 +47,16 @@ final class Tech {
 
     private static final Pattern SIZE = Pattern.compile("^(\\d{1,6})×(\\d{1,6})");
 
-    /** What's shown on the preview of a video with that picture (see below): "4K", "8K" or null */
+    /** What's shown on the preview of a video with that picture (see below): "4K", "8K", "HDR", "4K HDR" or null */
     @Nullable
     static String mark(String picture) {
+        String size = size(picture), hdr = null;
+        for (String part : picture.split(DOT)) if (part.equals(HDR10) || part.equals(HLG) || part.startsWith(DOLBY)) hdr = "HDR";
+        return size == null ? hdr : hdr == null ? size : size + " " + hdr;
+    }
+
+    @Nullable
+    private static String size(String picture) {
         Matcher m = SIZE.matcher(picture);
         if (!m.find()) return null;
         int a = Integer.parseInt(m.group(1)), b = Integer.parseInt(m.group(2)), wide = Math.max(a, b), high = Math.min(a, b);
@@ -106,8 +113,8 @@ final class Tech {
     @Nullable
     static String hdr(Format f) {
         if (MimeTypes.VIDEO_DOLBY_VISION.equals(f.sampleMimeType) || f.colorInfo == null) return null;
-        if (f.colorInfo.colorTransfer == C.COLOR_TRANSFER_ST2084) return "HDR10";
-        if (f.colorInfo.colorTransfer == C.COLOR_TRANSFER_HLG) return "HLG";
+        if (f.colorInfo.colorTransfer == C.COLOR_TRANSFER_ST2084) return HDR10;
+        if (f.colorInfo.colorTransfer == C.COLOR_TRANSFER_HLG) return HLG;
         return null;
     }
 
@@ -141,7 +148,7 @@ final class Tech {
             case MimeTypes.VIDEO_MP4V: return "MPEG-4";
             case MimeTypes.VIDEO_MJPEG: return "Motion JPEG";
             case MimeTypes.VIDEO_VC1: return "VC-1";
-            case MimeTypes.VIDEO_DOLBY_VISION: return "Dolby Vision";
+            case MimeTypes.VIDEO_DOLBY_VISION: return DOLBY;
             case MimeTypes.AUDIO_AAC: return "AAC";
             case MimeTypes.AUDIO_AC3: return "AC-3";
             case MimeTypes.AUDIO_E_AC3: case MimeTypes.AUDIO_E_AC3_JOC: return "E-AC-3";

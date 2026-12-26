@@ -19,7 +19,9 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.graphics.ColorSpace;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.PixelCopy;
@@ -54,8 +56,11 @@ final class Shot {
         return Store.clean(name) + " " + Words.exactly(ms).replace(':', '-') + ".png";
     }
 
-    /** Width and height: of the video. On the main thread, as is the answer. Copy: for the clipboard, otherwise as a file */
-    static void take(SurfaceView from, int width, int height, Bars cut, String name, boolean copy, Then then) {
+    /**
+     * Width and height: of the video. On the main thread, as is the answer. In: where to save it, or null for the clipboard.
+     * Later: it's just kept until somebody has chosen a place. Hdr: what kind of it the video is, or null
+     */
+    static void take(SurfaceView from, int width, int height, Bars cut, @Nullable ColorSpace hdr, String name, @Nullable Spots.Spot in, boolean later, Then then) {
         Context app = from.getContext().getApplicationContext();
         if (width <= 0 || height <= 0 || !from.getHolder().getSurface().isValid()) {
             then.is(null, "");
@@ -63,7 +68,8 @@ final class Shot {
         }
         Bitmap all;
         try {
-            all = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+            all = hdr == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE ? Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+                    : Bitmap.createBitmap(width, height, Bitmap.Config.RGBA_1010102, false, hdr);
         } catch (OutOfMemoryError e) {
             then.is(null, String.valueOf(e.getMessage()));
             return;
@@ -78,14 +84,17 @@ final class Shot {
                     Uri is = null;
                     String says;
                     try {
-                        Bitmap b = cut(all, cut);
+                        Bitmap b = cut(hdr == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE ? all : Hdr.ordinary(all), cut);
                         // The video has nothing to see through, and it's smaller without that
                         b.setHasAlpha(false);
-                        if (copy) {
-                            is = forClipboard(app, b, name);
+                        if (later) {
+                            is = Uri.fromFile(alone(app, "saving", b, name));
+                            says = "";
+                        } else if (in == null) {
+                            is = FileProvider.getUriForFile(app, Share.files(app), alone(app, "pictures", b, name));
                             says = "";
                         } else {
-                            Store.Target t = Store.picture(app, name);
+                            Store.Target t = Store.file(app, in, name, true);
                             try {
                                 write(b, t.out);
                                 is = t.done();
@@ -93,7 +102,7 @@ final class Shot {
                                 t.drop();
                                 throw e;
                             }
-                            says = t.where;
+                            says = in.says();
                         }
                     } catch (IOException | RuntimeException | OutOfMemoryError e) {
                         is = null;
@@ -102,7 +111,7 @@ final class Shot {
                     Uri picture = is;
                     String words = says;
                     MAIN.post(() -> {
-                        if (copy && picture != null) {
+                        if (in == null && !later && picture != null) {
                             ClipboardManager board = app.getSystemService(ClipboardManager.class);
                             if (board != null) board.setPrimaryClip(ClipData.newUri(app.getContentResolver(), name, picture));
                         }
@@ -128,9 +137,12 @@ final class Shot {
         to.flush();
     }
 
-    /** The clipboard only holds an address, so the picture has to be somewhere. Just the last one: the one before isn't in there anymore */
-    private static Uri forClipboard(Context app, Bitmap b, String name) throws IOException {
-        File dir = new File(app.getCacheDir(), "pictures");
+    /**
+     * In a folder of Kinopen's own, and it's the only one there. The clipboard only holds an address, so the picture has to
+     * be somewhere, and the one before isn't in there anymore. The same goes for one that nobody has chosen a place for yet
+     */
+    private static File alone(Context app, String folder, Bitmap b, String name) throws IOException {
+        File dir = new File(app.getCacheDir(), folder);
         File[] before = dir.listFiles();
         if (before != null) for (File f : before) if (!f.delete()) Now.INSTANCE.later("an old picture stays");
         if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException(dir.getName());
@@ -138,6 +150,6 @@ final class Shot {
         try (OutputStream out = new FileOutputStream(f)) {
             write(b, out);
         }
-        return FileProvider.getUriForFile(app, Share.files(app), f);
+        return f;
     }
 }

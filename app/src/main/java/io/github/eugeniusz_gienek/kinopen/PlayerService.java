@@ -53,6 +53,7 @@ import io.github.eugeniusz_gienek.kinopen.common.Contract;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Plays the video, also while its screen isn't there: picture in picture, the lock screen, headphone and Bluetooth
@@ -133,10 +134,42 @@ public class PlayerService extends MediaSessionService {
     static void onScreen(boolean on) {
         if (running == null) return;
         running.away = !on;
-        if (!on) running.steps.leave();
+        if (!on) {
+            running.steps.leave();
+            running.leaves();
+        }
         running.main.removeCallbacks(running.rest);
-        if (on) running.picture(true);
-        else if (!running.player.isPlaying()) running.main.postDelayed(running.rest, letGoMs);
+        if (on) {
+            running.picture(true);
+            running.comesBack();
+        } else if (!running.player.isPlaying()) running.main.postDelayed(running.rest, letGoMs);
+    }
+
+    /** The picture that was on the screen, in the video's own time, and where the player was then */
+    private long leftShowing = Frames.NONE, leftAt;
+    @Nullable private MediaItem left;
+
+    private void leaves() {
+        left = player.getCurrentMediaItem();
+        leftAt = player.getCurrentPosition();
+        leftShowing = player.getPlayWhenReady() || player.getPlaybackState() == Player.STATE_ENDED ? Frames.NONE : Frames.INSTANCE.shown();
+        // On a phone that can't keep up, the picture is far behind the sound. Then the place matters more than the picture
+        if (leftShowing != Frames.NONE && Frames.INSTANCE.count(leftShowing, leftAt * 1000) > 2) leftShowing = Frames.NONE;
+    }
+
+    /**
+     * On a new screen the decoder can only show the picture after the one that was there. Whoever has looked for a certain
+     * one wants that one back
+     */
+    private void comesBack() {
+        long ms = leftShowing / 1000;
+        boolean same = leftShowing != Frames.NONE && !player.getPlayWhenReady() && player.getCurrentPosition() == leftAt && Objects.equals(left, player.getCurrentMediaItem());
+        leftShowing = Frames.NONE;
+        left = null;
+        if (!same) return;
+        // To where it is already it wouldn't go at all
+        if (ms == leftAt) player.seekTo(ms + 1);
+        player.seekTo(ms);
     }
 
     /** Without it only the sound is left. The place stays the same */
@@ -444,12 +477,12 @@ public class PlayerService extends MediaSessionService {
         // The queue has a place of its own, and doesn't push everything else out of the list of the last ones
         Queue.of(this).leftAt(Recent.worthKeeping(at, player.getDuration()));
         if (isQueued(item)) {
-            Recent.update(this, item.localConfiguration.uri, at, player.getDuration());
+            Recent.update(this, Place.home(item.localConfiguration.uri), at, player.getDuration());
             return;
         }
         // The address from a file manager only works as long as that's open. The next time it's another one
         if (Contract.isLink(item.localConfiguration.uri)) return;
-        Recent.note(this, item.localConfiguration.uri, fileName(item), at, player.getDuration());
+        Recent.note(this, Place.home(item.localConfiguration.uri), fileName(item), at, player.getDuration());
     }
 
     private final Player.Listener listener = new Player.Listener() {
@@ -492,7 +525,7 @@ public class PlayerService extends MediaSessionService {
             if (reason == Player.DISCONTINUITY_REASON_SEEK && !steps.sentTo(now.positionMs)) steps.leave();
             if (old.mediaItemIndex == now.mediaItemIndex || old.mediaItem == null || old.mediaItem.localConfiguration == null) return;
             if (reason == Player.DISCONTINUITY_REASON_AUTO_TRANSITION || reason == Player.DISCONTINUITY_REASON_SEEK)
-                Recent.update(PlayerService.this, old.mediaItem.localConfiguration.uri, 0, 0);
+                Recent.update(PlayerService.this, Place.home(old.mediaItem.localConfiguration.uri), 0, 0);
         }
 
         /** The phone's decoder said it could, and then it couldn't: on from there with Kinopen's own */
