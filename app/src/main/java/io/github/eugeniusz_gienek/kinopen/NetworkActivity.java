@@ -138,7 +138,7 @@ public class NetworkActivity extends Page {
         String origin = "";
         boolean metered;
         /** Those without a preview. It's there together with the list: nothing may move under a finger */
-        List<Making.Video> missing = Collections.emptyList();
+        List<Making.Video> missing = Collections.emptyList(), small = Collections.emptyList();
         /** When the server was asked */
         final long at = SystemClock.elapsedRealtime();
 
@@ -216,11 +216,18 @@ public class NetworkActivity extends Page {
         pull.setProgressBackgroundColorSchemeResource(R.color.card);
         pull.setOnRefreshListener(this::read);
         ListView list = findViewById(R.id.videos);
-        list.setAdapter(rows);
-        list.setOnItemClickListener((l, v, at, id) -> {
-            Item i = rows.getItem(at);
-            if (i == null) up();
-            else open(i);
+        shelf = new Shelf(this, list, rows, state, new Shelf.Taps() {
+            @Override
+            public void open(int at) {
+                Item i = rows.getItem(at);
+                if (i == null) up();
+                else NetworkActivity.this.open(i);
+            }
+
+            @Override
+            public boolean held(View from, int at) {
+                return NetworkActivity.this.held(from, rows.getItem(at));
+            }
         });
         list.setOnScrollListener(new AbsListView.OnScrollListener() {
             @Override
@@ -231,8 +238,7 @@ public class NetworkActivity extends Page {
             @Override
             public void onScroll(AbsListView l, int first, int count, int all) { }
         });
-        list.setOnItemLongClickListener((l, v, at, id) -> held(v, rows.getItem(at)));
-        ((Letters) findViewById(R.id.letters)).on(list, findViewById(R.id.letter), moving -> stands(!moving));
+        ((Letters) findViewById(R.id.letters)).on(list, findViewById(R.id.letter), shelf::row, moving -> stands(!moving));
     }
 
     private void stands(boolean now) {
@@ -258,6 +264,7 @@ public class NetworkActivity extends Page {
     protected void onResume() {
         super.onResume();
         speak(this);
+        shelf.look();
         if (choosing != null) choosing.resume(rows::notifyDataSetChanged);
         Making.listen(made, true);
         // The servers can have changed while the add-on was in front
@@ -285,9 +292,11 @@ public class NetworkActivity extends Page {
         // Only if it takes a moment: no flicker
         if (!quietly) pull.postDelayed(() -> pull.setRefreshing(reading), 200);
         Context app = getApplicationContext();
+        boolean wide = shelf != null && shelf.wide();
         new Thread(() -> {
             Found f = folder == null ? servers(app) : inside(app, folder);
-            f.missing = missing(app, f);
+            f.missing = missing(app, f, false);
+            if (wide) f.small = missing(app, f, true);
             // On a connection that costs money there are no details. That can be another one by the next time
             if (folder != null && f.problem == null && !f.metered) OPENED.put(folder, f);
             runOnUiThread(() -> {
@@ -367,7 +376,7 @@ public class NetworkActivity extends Page {
         found = f;
         if (same) return;
         ListView list = findViewById(R.id.videos);
-        int first = list.getFirstVisiblePosition();
+        int first = shelf.first();
         View row = list.getChildAt(0);
         // At the very top one wants to see what comes there
         Item top = row == null || first == 0 || first >= rows.getCount() ? null : rows.getItem(first);
@@ -376,7 +385,7 @@ public class NetworkActivity extends Page {
         if (top != null) for (int n = 0; n < rows.getCount(); n++) {
             Item i = rows.getItem(n);
             if (i == null || !i.uri.equals(top.uri)) continue;
-            if (n != first) list.setSelectionFromTop(n, from);
+            if (n != first) shelf.goTo(n, from);
             break;
         }
     }
@@ -414,20 +423,30 @@ public class NetworkActivity extends Page {
         servers.setOnClickListener(v -> addon(Contract.START));
         pull.setEnabled(there);
         findViewById(R.id.play_all).setVisibility(folder != null && entries(now, found).size() > 1 ? View.VISIBLE : View.GONE);
-        findViewById(R.id.more).setVisibility(folder != null && now.size() > 1 ? View.VISIBLE : View.GONE);
+        findViewById(R.id.more).setVisibility(folder != null && !now.isEmpty() ? View.VISIBLE : View.GONE);
         letters(folder == null ? 0 : now.size(), n -> now.get(n).name, n -> !now.get(n).video(), above() == null ? 0 : 1, by != Folders.NEWEST && by != Folders.BIGGEST);
+        shelf.shown();
         lookForMissing();
     }
 
     // ---- Previews for all of them
 
-    /** Which ones have no picture next to them, and none was taken here either. Not on the main thread */
-    private static List<Making.Video> missing(Context app, Found in) {
+    /**
+     * Which ones have no picture next to them, and none was taken here either. Or, for the wide view, the ones with a small
+     * one from before there was that view. Not on the main thread
+     */
+    private static List<Making.Video> missing(Context app, Found in, boolean small) {
         List<Making.Video> none = new ArrayList<>();
         if (in.problem != null || in.metered || Choices.keep(app) == Kept.NOTHING) return none;
-        for (Item i : in.items)
-            if (i.video() && i.art == null && !Making.tried(in.origin, i.key()) && !Kept.hasPicture(app, in.origin, Previews.key(i.uri)))
-                none.add(new Making.Video(i.uri, i.name, i.key()));
+        for (Item i : in.items) {
+            if (!i.video() || i.art != null || Making.tried(in.origin, i.key())) continue;
+            boolean there = Kept.hasPicture(app, in.origin, Previews.key(i.uri));
+            if (small) {
+                Kept.Note n = there ? Kept.noted(app, in.origin, Previews.key(i.uri)) : null;
+                there = n == null || !n.small;
+            }
+            if (!there) none.add(new Making.Video(i.uri, i.name, i.key()));
+        }
         none.sort((a, b) -> Folders.compare(a.name, b.name));
         return none;
     }
@@ -439,10 +458,12 @@ public class NetworkActivity extends Page {
         int look = ++looked;
         if (folder == null || in == null) return;
         Context app = getApplicationContext();
+        boolean wide = shelf.wide();
         new Thread(() -> {
-            List<Making.Video> now = missing(app, in);
+            List<Making.Video> now = missing(app, in, false), small = wide ? missing(app, in, true) : Collections.emptyList();
             runOnUiThread(() -> {
                 in.missing = now;
+                in.small = small;
                 if (look == looked) showMaking();
             });
         }, "missing").start();
@@ -460,9 +481,10 @@ public class NetworkActivity extends Page {
     private void showMaking() {
         Making m = folder == null ? null : Making.in(folder);
         boolean running = m != null && m.running(), failed = m != null && !running && !m.failed().isEmpty();
-        List<Making.Video> missing = folder == null || found == null || m != null && m.costs() ? Collections.emptyList() : found.missing;
+        boolean ask = folder != null && found != null && (m == null || !m.costs());
+        List<Making.Video> missing = ask ? found.missing : Collections.emptyList(), small = ask && shelf.wide() ? found.small : Collections.emptyList();
         TextView status = findViewById(R.id.status);
-        status.setVisibility(running || failed || !missing.isEmpty() ? View.VISIBLE : View.GONE);
+        status.setVisibility(running || failed || !missing.isEmpty() || !small.isEmpty() ? View.VISIBLE : View.GONE);
         if (running) {
             status.setText(getString(R.string.previews_making, m.done, m.all));
             status.setOnClickListener(v -> m.stop());
@@ -472,6 +494,9 @@ public class NetworkActivity extends Page {
         } else if (!missing.isEmpty()) {
             status.setText(getString(R.string.previews_missing, missing.size()));
             status.setOnClickListener(v -> make(missing));
+        } else if (!small.isEmpty()) {
+            status.setText(getString(R.string.previews_small, small.size()));
+            status.setOnClickListener(v -> make(small));
         }
     }
 
@@ -519,6 +544,7 @@ public class NetworkActivity extends Page {
         for (int n = 0; n < names.length; n++) menu.getMenu().add(1, n, n, names[n]);
         menu.getMenu().setGroupCheckable(1, true, true);
         menu.getMenu().findItem(now < names.length ? now : Folders.BY_NAME).setChecked(true);
+        shelf.choices(menu.getMenu(), names.length, this::show);
         menu.setOnMenuItemClickListener(i -> {
             if (i.getGroupId() != 1) return false;
             Choices.sort(this, i.getItemId());
@@ -593,7 +619,7 @@ public class NetworkActivity extends Page {
 
     private boolean held(View row, @Nullable Item i) {
         if (i == null) return false;
-        PopupMenu menu = new PopupMenu(this, row, Gravity.END);
+        PopupMenu menu = new PopupMenu(this, shelf.menuAt(row), Gravity.END);
         Context app = getApplicationContext();
         int by = Choices.sort(this);
         All within = () -> {
@@ -737,14 +763,14 @@ public class NetworkActivity extends Page {
         @Override
         public int getItemViewType(int at) {
             Item i = getItem(at);
-            return i == null || !i.video() ? 0 : 1;
+            return i == null || !i.video() ? 0 : Shelf.VIDEO;
         }
 
         @Override
         public View getView(int at, View old, ViewGroup in) {
             Item i = getItem(at);
             boolean inside = i == null || !i.video();
-            View row = old != null ? old : getLayoutInflater().inflate(inside ? R.layout.folder : R.layout.video, in, false);
+            View row = old != null ? old : inside ? getLayoutInflater().inflate(R.layout.folder, in, false) : shelf.video(in);
             ((TextView) row.findViewById(R.id.item_name)).setText(i == null ? getString(R.string.up_to, aboveName()) : i.name);
             if (inside) {
                 ((ImageView) row.findViewById(R.id.item_icon)).setImageResource(i == null ? R.drawable.ic_up : folder == null ? R.drawable.ic_network
@@ -755,14 +781,13 @@ public class NetworkActivity extends Page {
                 about.setVisibility(says == null ? View.GONE : View.VISIBLE);
                 return row;
             }
-            if (old == null) round(row.findViewById(R.id.item_picture));
             Found from = found;
             if (from == null) return row;
             if (choosing != null) choosing.show(row, entry(i, from));
             if (still) looking.add(i.uri.toString());
             // It takes a piece of each video to find out. Not where that may cost money
             Item art = from.metered ? null : i.art;
-            Previews.show(row.findViewById(R.id.item_picture), from.origin, i.uri, art == null ? null : art.uri, art == null ? null : art.which(), looking::contains);
+            Previews.show(row.findViewById(R.id.item_picture), shelf.wide(), from.origin, i.uri, art == null ? null : art.uri, art == null ? null : art.which(), looking::contains);
             String key = from.origin + i.key();
             row.setTag(key);
             Facts known = Facts.known(key);

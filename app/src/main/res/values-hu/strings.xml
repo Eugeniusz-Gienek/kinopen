@@ -156,6 +156,7 @@
     <string name="refresh_video">A videó frissítése</string>
     <string name="preview_none">Ehhez a videóhoz még nincs előnézet. Akkor kap egyet, amikor lejátszod</string>
     <string name="previews_missing">Előnézet nélkül: %d. Koppints az elkészítésükhöz</string>
+    <string name="previews_small">Homályos a széles nézetben: %d. Koppints az éles előnézetekhez</string>
     <string name="previews_making">Előnézetek készítése: %1$d / %2$d. Koppints a leállításhoz</string>
     <string name="previews_failed">Nem lehet előnézet: %d. Koppints, hogy lásd, melyik</string>
     <string name="previews_failed_title">Nem lehet előnézet</string>
@@ -248,6 +249,9 @@
     <string name="ask_play">Mindig kérdezzen lejátszás előtt</string>
     <string name="ask_play_about">Ha egy listában egy videóra koppintasz. Jó, ha az ujjad gyakran mellémegy</string>
     <string name="ask_play_title">Lejátsszam ezt a videót?</string>
+    <string name="wide">Széles nézet</string>
+    <string name="wide_about">Nagy előnézetek a videólistákban: állóban soronként egy, fekvőben kettő</string>
+    <string name="wide_three">Fekvő: soronként három</string>
     <string name="letters">A–Z sáv a gyors görgetéshez</string>
     <string name="letters_about">A név szerint rendezett hosszú listák mellett</string>
     <string name="phones_picker">A telefon fájlválasztójának használata</string>

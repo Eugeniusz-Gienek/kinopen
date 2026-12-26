@@ -156,6 +156,7 @@
     <string name="refresh_video">इस वीडियो को रीफ़्रेश करें</string>
     <string name="preview_none">इस वीडियो का अभी कोई प्रीव्यू नहीं है। इसे चलाने पर बन जाएगा</string>
     <string name="previews_missing">बिना प्रीव्यू: %d. बनाने के लिए टैप करें</string>
+    <string name="previews_small">चौड़े व्यू में धुंधले: %d. साफ़ प्रीव्यू बनाने के लिए टैप करें</string>
     <string name="previews_making">प्रीव्यू बनाए जा रहे हैं: %2$d में से %1$d। रोकने के लिए टैप करें</string>
     <string name="previews_failed">प्रीव्यू संभव नहीं: %d. कौन-से हैं, देखने के लिए टैप करें</string>
     <string name="previews_failed_title">प्रीव्यू संभव नहीं</string>
@@ -248,6 +249,9 @@
     <string name="ask_play">चलाने से पहले हमेशा पूछें</string>
     <string name="ask_play_about">सूची में किसी वीडियो पर टैप करने पर। अच्छा है अगर उँगली अक्सर ग़लत जगह पड़ती हो</string>
     <string name="ask_play_title">यह वीडियो चलाएँ?</string>
+    <string name="wide">चौड़ा व्यू</string>
+    <string name="wide_about">वीडियो की सूचियों में बड़े प्रीव्यू: पोर्ट्रेट में हर पंक्ति में एक, लैंडस्केप में दो</string>
+    <string name="wide_three">लैंडस्केप: हर पंक्ति में तीन</string>
     <string name="letters">तेज़ स्क्रॉल के लिए A–Z पट्टी</string>
     <string name="letters_about">नाम के क्रम वाली लंबी सूचियों के बगल में</string>
     <string name="phones_picker">फ़ोन का फ़ाइल पिकर इस्तेमाल करें</string>

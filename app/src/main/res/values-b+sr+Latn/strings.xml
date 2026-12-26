@@ -159,6 +159,7 @@
     <string name="refresh_video">Osveži ovaj video</string>
     <string name="preview_none">Ovaj video još nema pregled. Dobiće ga kada ga pustite</string>
     <string name="previews_missing">Bez pregleda: %d. Dodirnite da se naprave</string>
+    <string name="previews_small">Mutni u širokom prikazu: %d. Dodirnite da se naprave oštri pregledi</string>
     <string name="previews_making">Pravim preglede: %1$d od %2$d. Dodirnite za prekid</string>
     <string name="previews_failed">Pregled nije moguć: %d. Dodirnite da vidite koji</string>
     <string name="previews_failed_title">Pregled nije moguć</string>
@@ -251,6 +252,9 @@
     <string name="ask_play">Uvek pitaj pre puštanja</string>
     <string name="ask_play_about">Kada dodirnete video na listi. Korisno ako prst često pogodi pogrešan</string>
     <string name="ask_play_title">Pustiti ovaj video?</string>
+    <string name="wide">Širok prikaz</string>
+    <string name="wide_about">Veliki pregledi na spiskovima snimaka: uspravno jedan u redu, položeno dva</string>
+    <string name="wide_three">Položeno: tri u redu</string>
     <string name="letters">Traka A–Š za brzo listanje</string>
     <string name="letters_about">Pored dugih lista poređanih po imenu</string>
     <string name="phones_picker">Koristi izbor datoteka telefona</string>

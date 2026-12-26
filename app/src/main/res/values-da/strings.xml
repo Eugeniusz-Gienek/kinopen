@@ -156,6 +156,7 @@
     <string name="refresh_video">Opdater denne video</string>
     <string name="preview_none">Der er endnu ingen miniature til denne video. Den får en, når du afspiller den</string>
     <string name="previews_missing">Uden miniature: %d. Tryk for at lave dem</string>
+    <string name="previews_small">Slørede i bred visning: %d. Tryk for at lave skarpe miniaturer</string>
     <string name="previews_making">Laver miniaturer: %1$d af %2$d. Tryk for at stoppe</string>
     <string name="previews_failed">Ingen miniature mulig: %d. Tryk for at se hvilke</string>
     <string name="previews_failed_title">Ingen miniature mulig</string>
@@ -248,6 +249,9 @@
     <string name="ask_play">Spørg altid før afspilning</string>
     <string name="ask_play_about">Når du trykker på en video på en liste. Godt, hvis fingeren tit rammer den forkerte</string>
     <string name="ask_play_title">Afspil denne video?</string>
+    <string name="wide">Bred visning</string>
+    <string name="wide_about">Store miniaturer i lister med videoer: én pr. række i stående format, to i liggende</string>
+    <string name="wide_three">Liggende: tre pr. række</string>
     <string name="letters">A–Z-bjælke til hurtig rulning</string>
     <string name="letters_about">Ved siden af lange lister, der er sorteret efter navn</string>
     <string name="phones_picker">Brug telefonens filvælger</string>

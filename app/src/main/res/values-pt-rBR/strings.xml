@@ -159,6 +159,7 @@
     <string name="refresh_video">Atualizar este vídeo</string>
     <string name="preview_none">Este vídeo ainda não tem prévia. Ele ganha uma quando você o reproduz</string>
     <string name="previews_missing">Sem prévia: %d. Toque para criar</string>
+    <string name="previews_small">Borradas na visualização ampla: %d. Toque para criar prévias nítidas</string>
     <string name="previews_making">Criando prévias: %1$d de %2$d. Toque para parar</string>
     <string name="previews_failed">Prévia impossível: %d. Toque para ver quais</string>
     <string name="previews_failed_title">Prévia impossível</string>
@@ -251,6 +252,9 @@
     <string name="ask_play">Sempre perguntar antes de reproduzir</string>
     <string name="ask_play_about">Ao tocar em um vídeo numa lista. Bom para quem costuma tocar no errado</string>
     <string name="ask_play_title">Reproduzir este vídeo?</string>
+    <string name="wide">Visualização ampla</string>
+    <string name="wide_about">Prévias grandes nas listas de vídeos: uma por linha na vertical, duas na horizontal</string>
+    <string name="wide_three">Horizontal: três por linha</string>
     <string name="letters">Barra A–Z para rolar rápido</string>
     <string name="letters_about">Ao lado de listas longas ordenadas por nome</string>
     <string name="phones_picker">Usar o seletor de arquivos do celular</string>

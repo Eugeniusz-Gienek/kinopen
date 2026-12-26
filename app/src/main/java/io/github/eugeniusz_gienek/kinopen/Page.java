@@ -77,6 +77,16 @@ abstract class Page extends Speaks {
     protected void onSaveInstanceState(@NonNull Bundle out) {
         super.onSaveInstanceState(out);
         out.putString(LIST, toSave);
+        if (shelf != null) shelf.save(out);
+    }
+
+    /** The pictures in memory are for whoever looks at them */
+    @Override
+    public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        if (level < TRIM_MEMORY_UI_HIDDEN) return;
+        Previews.rest();
+        Thumbnails.rest();
     }
 
     @Override
@@ -469,6 +479,9 @@ abstract class Page extends Speaks {
     }
 
     /** The letters next to a list. Above: how many rows there are before the first of these */
+    /** The list of videos, on the pages that have one */
+    @Nullable Shelf shelf;
+
     void letters(int count, IntFunction<String> name, IntPredicate folder, int above, boolean byName) {
         boolean wanted = byName && count >= Letters.FROM && Choices.on(this, Choices.LETTERS);
         ((Letters) findViewById(R.id.letters)).show(wanted ? Letter.of(count, name, folder) : Collections.emptyList(), above);

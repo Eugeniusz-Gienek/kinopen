@@ -162,6 +162,7 @@
     <string name="refresh_video">Оновити це відео</string>
     <string name="preview_none">Для цього відео ще немає прев\'ю. Воно з\'явиться, коли ви його відтворите</string>
     <string name="previews_missing">Без прев\'ю: %d. Торкніться, щоб створити</string>
+    <string name="previews_small">Нечіткі в широкому вигляді: %d. Торкніться, щоб створити чіткі прев\'ю</string>
     <string name="previews_making">Створюю прев\'ю: %1$d з %2$d. Торкніться, щоб зупинити</string>
     <string name="previews_failed">Прев\'ю неможливе: %d. Торкніться, щоб побачити, для яких</string>
     <string name="previews_failed_title">Прев\'ю неможливе</string>
@@ -254,6 +255,9 @@
     <string name="ask_play">Завжди питати перед відтворенням</string>
     <string name="ask_play_about">Коли ви торкаєтеся відео у списку. Зручно, якщо палець часто влучає не туди</string>
     <string name="ask_play_title">Відтворити це відео?</string>
+    <string name="wide">Широкий вигляд</string>
+    <string name="wide_about">Великі прев\'ю у списках відео: вертикально по одному в ряд, горизонтально по два</string>
+    <string name="wide_three">Горизонтально: по три в ряд</string>
     <string name="letters">Смуга А–Я для швидкого гортання</string>
     <string name="letters_about">Поруч із довгими списками, упорядкованими за назвою</string>
     <string name="phones_picker">Користуватися системним вибором файлів</string>

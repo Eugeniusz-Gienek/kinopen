@@ -55,7 +55,14 @@ import java.util.function.Predicate;
  * it, for one of them or for a whole folder (see Making), it takes a look into the videos.
  */
 final class Previews {
-    private static final int WIDTH = 384, HEIGHT = 216, KEEP_BYTES = 24 << 20;
+    /** For the normal lists, and for the wide view. What's kept on the phone is always as big as that */
+    static final int WIDTH = 384, HEIGHT = 216, WIDE = 960, HIGH = 540;
+    /** How much of the memory pictures may take. A big one is 2 MB */
+    static final int KEEP_BYTES = (int) Math.min(64 << 20, Math.max(24 << 20, Runtime.getRuntime().maxMemory() / 8));
+    /** And while nobody looks at them */
+    static final int REST_BYTES = 8 << 20;
+    /** Before the key: the big one */
+    private static final String BIG = "wide ";
     /** Below that it's the black before a film begins (of 255) */
     private static final int DARK = 14, BRIGHT = 45;
 
@@ -87,36 +94,41 @@ final class Previews {
      * Art: a picture on the server, if one may ask for it now. Which: says which one it is, and it's another one after it has
      * changed. Both are null if there's none. Still: as with Facts
      */
-    static void show(ImageView in, String origin, Uri video, @Nullable Uri art, @Nullable String which, Predicate<String> still) {
-        String key = origin + key(video);
-        in.setTag(key);
-        Bitmap b = SHOWN.get(key);
-        set(in, b);
+    static void show(ImageView in, boolean wide, String origin, Uri video, @Nullable Uri art, @Nullable String which, Predicate<String> still) {
+        String key = origin + key(video), at = wide ? BIG + key : key;
+        in.setTag(at);
+        Bitmap b = SHOWN.get(at);
+        // The small one, until the big one is there
+        set(in, b == null && wide ? SHOWN.get(key) : b);
         if (b != null && (!wants(FROM.get(key), which) || isBroken(key, which))) return;
         Context app = in.getContext().getApplicationContext();
         LOADERS.execute(() -> {
             // Scrolled away meanwhile
-            if (!key.equals(in.getTag())) return;
-            Kept.Picture kept = Kept.picture(app, origin, key(video));
-            Bitmap got = kept == null ? null : kept.picture;
-            String from = kept == null ? null : kept.from;
-            if (art != null && which != null && (got == null || wants(from, which)) && !isBroken(key, which) && still.test(video.toString())) {
-                Bitmap fresh = load(app, art);
-                if (fresh == null) BROKEN.put(key + which, SystemClock.elapsedRealtime());
-                else {
-                    got = fresh;
-                    from = which;
-                    Kept.picture(app, origin, key(video), got, from);
-                }
+            if (!at.equals(in.getTag())) return;
+            Kept.Picture kept = Kept.picture(app, origin, key(video), wide);
+            boolean blurred = wide && kept != null && kept.small;
+            boolean better = art != null && which != null && (kept == null || blurred || wants(kept.from, which)) && !isBroken(key, which);
+            if (kept != null) {
+                // One that will be a better one as soon as the list stands still isn't the last word
+                if (!(better && blurred)) SHOWN.put(at, kept.picture);
+                if (kept.from == null) FROM.remove(key);
+                else FROM.put(key, kept.from);
+                set(in, at, kept.picture);
             }
-            if (got == null) return;
-            SHOWN.put(key, got);
-            if (from == null) FROM.remove(key);
-            else FROM.put(key, from);
-            Bitmap is = got;
-            MAIN.post(() -> {
-                if (key.equals(in.getTag())) set(in, is);
-            });
+            if (!better || !still.test(video.toString())) return;
+            Bitmap fresh = load(app, art);
+            if (fresh == null) {
+                BROKEN.put(key + which, SystemClock.elapsedRealtime());
+                return;
+            }
+            keep(app, origin, video, fresh, which);
+            set(in, at, SHOWN.get(at));
+        });
+    }
+
+    private static void set(ImageView in, String at, @Nullable Bitmap b) {
+        if (b != null) MAIN.post(() -> {
+            if (at.equals(in.getTag())) set(in, b);
         });
     }
 
@@ -152,7 +164,7 @@ final class Previews {
         LOADERS.execute(() -> {
             if (!tag.equals(in.getTag())) return;
             String origin = origin(app, video);
-            Kept.Picture p = origin == null ? null : Kept.picture(app, origin, key(video));
+            Kept.Picture p = origin == null ? null : Kept.picture(app, origin, key(video), false);
             if (p == null) return;
             SHOWN.put(origin + key(video), p.picture);
             if (p.from != null) FROM.put(origin + key(video), p.from);
@@ -186,6 +198,11 @@ final class Previews {
         in.setScaleType(b == null ? ImageView.ScaleType.CENTER : ImageView.ScaleType.CENTER_CROP);
         if (b == null) in.setImageResource(R.drawable.ic_movie);
         else in.setImageBitmap(b);
+    }
+
+    /** Nobody sees them now, and other apps can use the memory */
+    static void rest() {
+        SHOWN.trimToSize(REST_BYTES);
     }
 
     static void clear() {
@@ -227,8 +244,16 @@ final class Previews {
 
     private static void keep(Context app, String origin, Uri video, Bitmap b, String from) {
         Kept.picture(app, origin, key(video), b, from);
-        SHOWN.put(origin + key(video), b);
-        FROM.put(origin + key(video), from);
+        String key = origin + key(video);
+        SHOWN.put(BIG + key, b);
+        SHOWN.put(key, fill(b, WIDTH, HEIGHT));
+        FROM.put(key, from);
+    }
+
+    /** Whether it's worth it to take one from the video that's playing: there's none, or it's one like that, but too small */
+    static boolean needsOne(Context app, String origin, Uri video) {
+        Kept.Note n = Kept.noted(app, origin, key(video));
+        return n == null || n.small && (n.from == null || n.from.equals(PLAYED) || n.from.equals(VIDEO));
     }
 
     /** Not the title at the beginning, and not the dark. That takes a few pieces of the video, so it's only done when asked for */
@@ -257,7 +282,7 @@ final class Previews {
             for (int part : new int[]{20, 40, 60, 80}) {
                 long at = ms * 10 * part;
                 Bitmap b = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1
-                           ? r.getScaledFrameAtTime(at, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, WIDTH * 2, HEIGHT * 2)
+                           ? r.getScaledFrameAtTime(at, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, WIDE * 3 / 2, HIGH * 3 / 2)
                            : r.getFrameAtTime(at, MediaMetadataRetriever.OPTION_CLOSEST_SYNC);
                 // If it can't be decoded here, it's the same everywhere else
                 if (b == null) break;
@@ -311,15 +336,7 @@ final class Previews {
     @Nullable
     private static Bitmap load(Context app, Uri art) {
         try {
-            byte[] b = Reading.whole(app, art, Art.MOST_BYTES);
-            BitmapFactory.Options how = new BitmapFactory.Options();
-            how.inJustDecodeBounds = true;
-            BitmapFactory.decodeByteArray(b, 0, b.length, how);
-            if (how.outWidth <= 0 || how.outHeight <= 0) return null;
-            how.inSampleSize = 1;
-            while (how.outWidth / (how.inSampleSize * 2) >= WIDTH && how.outHeight / (how.inSampleSize * 2) >= HEIGHT) how.inSampleSize *= 2;
-            how.inJustDecodeBounds = false;
-            Bitmap big = BitmapFactory.decodeByteArray(b, 0, b.length, how);
+            Bitmap big = Kept.decode(Reading.whole(app, art, Art.MOST_BYTES), WIDE, HIGH);
             return big == null ? null : small(big);
         } catch (IOException | RuntimeException | OutOfMemoryError e) {
             Log.w("Kinopen", "No picture: " + e.getClass());
@@ -327,9 +344,14 @@ final class Previews {
         }
     }
 
-    /** Fills the usual size, without what sticks out */
-    private static Bitmap small(Bitmap big) {
-        float by = Math.max((float) WIDTH / big.getWidth(), (float) HEIGHT / big.getHeight());
+    /** As big as the wide view needs it, or smaller if it isn't that big */
+    static Bitmap small(Bitmap big) {
+        return fill(big, WIDE, HIGH);
+    }
+
+    /** Fills that size, with what sticks out */
+    private static Bitmap fill(Bitmap big, int width, int height) {
+        float by = Math.max((float) width / big.getWidth(), (float) height / big.getHeight());
         if (by >= 1) return big;
         return Bitmap.createScaledBitmap(big, Math.max(1, Math.round(big.getWidth() * by)), Math.max(1, Math.round(big.getHeight() * by)), true);
     }
@@ -347,19 +369,17 @@ final class Previews {
             then.is(false);
             return;
         }
-        Bitmap b = Bitmap.createBitmap(shape >= (float) WIDTH / HEIGHT ? Math.round(HEIGHT * shape) : WIDTH,
-                                       shape >= (float) WIDTH / HEIGHT ? HEIGHT : Math.round(WIDTH / shape), Bitmap.Config.ARGB_8888);
+        // As big as it's kept, and never more than the wide view shows of a tall one
+        Bitmap b = shape >= 1 ? Bitmap.createBitmap(shape >= (float) WIDE / HIGH ? Math.round(HIGH * shape) : WIDE,
+                                                    shape >= (float) WIDE / HIGH ? HIGH : Math.round(WIDE / shape), Bitmap.Config.ARGB_8888)
+                   : Bitmap.createBitmap(HIGH, Math.round(HIGH / shape), Bitmap.Config.ARGB_8888);
         Context app = from.getContext().getApplicationContext();
         try {
             PixelCopy.request(from, b, result -> {
                 if (result != PixelCopy.SUCCESS) then.is(false);
                 else LOADERS.execute(() -> {
                     boolean good = light(b) > DARK;
-                    if (good) {
-                        Kept.picture(app, origin, key(video), b, PLAYED);
-                        SHOWN.put(origin + key(video), b);
-                        FROM.put(origin + key(video), PLAYED);
-                    }
+                    if (good) keep(app, origin, video, b, PLAYED);
                     MAIN.post(() -> then.is(good));
                 });
             }, MAIN);

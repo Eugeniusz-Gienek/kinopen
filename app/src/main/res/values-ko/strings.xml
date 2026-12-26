@@ -153,6 +153,7 @@
     <string name="refresh_video">이 동영상 새로고침</string>
     <string name="preview_none">이 동영상에는 아직 미리보기가 없습니다. 재생하면 만들어집니다</string>
     <string name="previews_missing">미리보기 없음: %d. 만들려면 탭하세요</string>
+    <string name="previews_small">넓게 보기에서 흐릿함: %d. 선명한 미리보기를 만들려면 탭하세요</string>
     <string name="previews_making">미리보기를 만드는 중: %1$d / %2$d. 중지하려면 탭하세요</string>
     <string name="previews_failed">미리보기를 만들 수 없음: %d. 어떤 것인지 보려면 탭하세요</string>
     <string name="previews_failed_title">미리보기를 만들 수 없음</string>
@@ -245,6 +246,9 @@
     <string name="ask_play">재생하기 전에 항상 묻기</string>
     <string name="ask_play_about">목록에서 동영상을 탭할 때. 자주 잘못 누를 때 좋습니다</string>
     <string name="ask_play_title">이 동영상을 재생할까요?</string>
+    <string name="wide">넓게 보기</string>
+    <string name="wide_about">동영상 목록에 큰 미리보기: 세로 모드는 한 줄에 하나, 가로 모드는 둘</string>
+    <string name="wide_three">가로 모드: 한 줄에 셋</string>
     <string name="letters">빠른 스크롤을 위한 A–Z 막대</string>
     <string name="letters_about">이름순으로 정렬된 긴 목록 옆에 표시</string>
     <string name="phones_picker">휴대전화의 파일 선택기 사용</string>

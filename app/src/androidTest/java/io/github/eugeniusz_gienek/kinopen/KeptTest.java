@@ -73,7 +73,7 @@ public class KeptTest {
         assertFalse(Kept.hasPicture(app, SERVER, "a"));
         Kept.picture(app, SERVER, "a", b, "Żółć-thumb.jpg|7|8");
         assertTrue(Kept.hasPicture(app, SERVER, "a"));
-        Kept.Picture back = Kept.picture(app, SERVER, "a");
+        Kept.Picture back = Kept.picture(app, SERVER, "a", true);
         assertNotNull(back);
         assertEquals("Żółć-thumb.jpg|7|8", back.from);
         assertTrue(Color.red(back.picture.getPixel(100, 100)) > 240);
@@ -98,7 +98,7 @@ public class KeptTest {
         }
         Kept.facts(app, SERVER, "a", some());
         assertNull(Kept.facts(app, SERVER, "a"));
-        assertNull(Kept.picture(app, SERVER, "a"));
+        assertNull(Kept.picture(app, SERVER, "a", true));
         assertTrue(dir.delete());
 
         Kept.facts(app, SERVER, "a", some());

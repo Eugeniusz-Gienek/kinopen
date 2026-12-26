@@ -159,6 +159,7 @@
     <string name="refresh_video">Actualizar este vídeo</string>
     <string name="preview_none">Este vídeo aún no tiene miniatura. Tendrá una cuando lo reproduzcas</string>
     <string name="previews_missing">Sin miniatura: %d. Toca para crearlas</string>
+    <string name="previews_small">Borrosas en la vista amplia: %d. Toca para crear miniaturas nítidas</string>
     <string name="previews_making">Creando miniaturas: %1$d de %2$d. Toca para parar</string>
     <string name="previews_failed">Sin miniatura posible: %d. Toca para ver cuáles</string>
     <string name="previews_failed_title">No hay miniatura posible</string>
@@ -251,6 +252,9 @@
     <string name="ask_play">Preguntar siempre antes de reproducir</string>
     <string name="ask_play_about">Al tocar un vídeo en una lista. Va bien si el dedo suele dar en el que no es</string>
     <string name="ask_play_title">¿Reproducir este vídeo?</string>
+    <string name="wide">Vista amplia</string>
+    <string name="wide_about">Miniaturas grandes en las listas de vídeos: una por fila en vertical, dos en horizontal</string>
+    <string name="wide_three">Horizontal: tres por fila</string>
     <string name="letters">Barra A–Z para desplazarse rápido</string>
     <string name="letters_about">Junto a las listas largas ordenadas por nombre</string>
     <string name="phones_picker">Usar el selector de archivos del teléfono</string>

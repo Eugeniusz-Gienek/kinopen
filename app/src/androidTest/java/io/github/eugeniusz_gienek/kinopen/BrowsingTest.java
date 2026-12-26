@@ -57,7 +57,7 @@ public class BrowsingTest {
 
     @Before
     public void everythingAsAtFirst() throws Exception {
-        for (String c : new String[]{Choices.TURNS, Choices.LIBRARY, Choices.PHONES_PICKER}) Choices.set(app, c, false);
+        for (String c : new String[]{Choices.TURNS, Choices.LIBRARY, Choices.PHONES_PICKER, Choices.WIDE, Choices.WIDE_THREE}) Choices.set(app, c, false);
         Choices.sort(app, Folders.BY_NAME);
         on.runOnMainSync(() -> Library.of(app).where(new Where()));
         if (Access.now(app) == Access.NONE) {
@@ -77,6 +77,7 @@ public class BrowsingTest {
         if (activity != null) before.add(activity);
         // The one in front last, so that none of the others comes back
         on.runOnMainSync(() -> before.forEach(Activity::finish));
+        Choices.set(app, Choices.WIDE, false);
         before.clear();
         activity = null;
         on.waitForIdleSync();
@@ -86,6 +87,7 @@ public class BrowsingTest {
         // What was noted about the video before isn't about this one
         on.runOnMainSync(Now.INSTANCE::newVideo);
         activity = on.startActivitySync(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        if (activity instanceof Page) activity = Cells.standing(on, activity);
     }
 
     private <T> T main(Callable<T> what) throws Exception {
@@ -209,6 +211,116 @@ public class BrowsingTest {
         assertFalse(all, all.contains(app.getString(R.string.entry_missing)) || all.contains(app.getString(R.string.entry_not_allowed)));
         assertTrue(all, all.contains("song.mp3\n") && all.contains("wide.mp4\n"));
         picture("13b-playlist");
+    }
+
+    /** Big previews below each other, two or three next to each other when the phone lies, and folders over the whole width */
+    @Test
+    public void wideView() throws Exception {
+        start(VideosActivity.at(app, CLIPS));
+        until("small previews", () -> Cells.pixels(activity, "wide.mp4") > 0);
+        int whole = main(() -> activity.findViewById(R.id.videos).getWidth());
+        assertTrue(main(() -> Cells.width(activity, "wide.mp4")) < whole / 2);
+        on.runOnMainSync(() -> activity.findViewById(R.id.more).performClick());
+        picture("18a-menu");
+        press(R.string.wide);
+        until("big previews", () -> Cells.width(activity, "broken.mp4") > whole * 0.85f);
+        toTheEnd();
+        assertTrue(Choices.on(app, Choices.WIDE));
+        until("sharp ones", () -> Cells.pixels(activity, "wide.mp4") >= 900);
+        until("the details", () -> row("wide.mp4").contains("1280×536 · 25 fps"));
+        picture("18b-wide");
+        // The menu of one of them is there as well
+        on.runOnMainSync(() -> {
+            ListView list = activity.findViewById(R.id.videos);
+            View v = Cells.named(activity, "wide.mp4");
+            assertTrue(list.getOnItemLongClickListener().onItemLongClick(list, v, list.getPositionForView(v), 0));
+        });
+        picture("18c-held");
+        on.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK);
+
+        activity = Cells.turn(on, activity, android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
+        until("two in a row", () -> {
+            ((ListView) activity.findViewById(R.id.videos)).setSelectionFromTop(3, 0);
+            int all = activity.findViewById(R.id.videos).getWidth(), w = Cells.width(activity, "broken.mp4");
+            View a = Cells.named(activity, "broken.mp4"), b = Cells.named(activity, "dts.mkv");
+            return all > whole && w > all * 0.4f && w < all / 2 && a != null && b != null && a.getParent() == b.getParent();
+        });
+        picture("18d-lying");
+        on.runOnMainSync(() -> activity.findViewById(R.id.more).performClick());
+        picture("18e-lying-menu");
+        press(R.string.wide_three);
+        toTheEnd();
+        until("three in a row", () -> {
+            View a = Cells.named(activity, "broken.mp4"), c = Cells.named(activity, "wide.mp4");
+            return a != null && c != null && a.getParent() == c.getParent();
+        });
+        until("sharp ones again", () -> Cells.pixels(activity, "wide.mp4") >= 900);
+        picture("18f-three");
+        on.runOnMainSync(() -> ((ListView) activity.findViewById(R.id.videos)).setSelection(0));
+        until("a folder with a row for itself", () -> Cells.named(activity, "Odd ones") != null
+                                                      && Cells.named(activity, "Odd ones").getWidth() > activity.findViewById(R.id.videos).getWidth() * 0.9f);
+        picture("18f2-folders");
+        toTheEnd();
+        until("the videos again", () -> Cells.named(activity, "wide.mp4") != null);
+
+        // Each one of them can be tapped, and held
+        on.runOnMainSync(() -> Cells.named(activity, "wide.mp4").performLongClick());
+        press(R.string.queue_add);
+        assertEquals("wide.mp4", main(() -> Queue.of(app).all().get(Queue.of(app).size() - 1).name));
+        on.runOnMainSync(() -> Queue.of(app).clear());
+        Instrumentation.ActivityMonitor next = on.addMonitor(PlayerActivity.class.getName(), null, false);
+        on.runOnMainSync(Now.INSTANCE::newVideo);
+        on.runOnMainSync(() -> Cells.named(activity, "wide.mp4").performClick());
+        Activity player = on.waitForMonitorWithTimeout(next, 10_000);
+        on.removeMonitor(next);
+        assertTrue("The player", player != null);
+        before.add(activity);
+        activity = player;
+        until("the right video", () -> String.join(" ", Now.INSTANCE.events()).contains("first picture shown") && PlayerService.names().contains("wide.mp4"));
+        on.runOnMainSync(player::finish);
+        activity = before.remove(before.size() - 1);
+        until("the list again", () -> activity.hasWindowFocus());
+
+        // And back, with the small ones
+        activity = Cells.turn(on, activity, android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+        toTheEnd();
+        until("one in a row", () -> Cells.width(activity, "wide.mp4") > whole * 0.85f);
+        on.runOnMainSync(() -> activity.findViewById(R.id.more).performClick());
+        press(R.string.wide);
+        until("small ones again", () -> Cells.width(activity, "wide.mp4") > 0 && Cells.width(activity, "wide.mp4") < whole / 2);
+        finish();
+        Choices.set(app, Choices.WIDE, true);
+        start(new Intent(app, SettingsActivity.class));
+        until("the setting", () -> texts(activity.getWindow().getDecorView()).contains(app.getString(R.string.wide_three)));
+        picture("18g-settings");
+    }
+
+    private void toTheEnd() {
+        on.runOnMainSync(() -> {
+            ListView list = activity.findViewById(R.id.videos);
+            list.setSelection(list.getCount() - 1);
+        });
+        on.waitForIdleSync();
+    }
+
+    /** In a menu, which is a window of its own */
+    private void press(int text) throws Exception {
+        android.accessibilityservice.AccessibilityServiceInfo i = on.getUiAutomation().getServiceInfo();
+        i.flags |= android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS;
+        on.getUiAutomation().setServiceInfo(i);
+        String is = app.getString(text);
+        for (int k = 0; k < 30; k++, Thread.sleep(300)) for (android.view.accessibility.AccessibilityWindowInfo w : on.getUiAutomation().getWindows()) {
+            android.view.accessibility.AccessibilityNodeInfo root = w.getRoot();
+            if (root != null) for (android.view.accessibility.AccessibilityNodeInfo n : root.findAccessibilityNodeInfosByText(is)) {
+                if (n.getText() == null || !n.getText().toString().equalsIgnoreCase(is)) continue;
+                while (n != null && !n.isClickable()) n = n.getParent();
+                if (n != null && n.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK)) {
+                    on.waitForIdleSync();
+                    return;
+                }
+            }
+        }
+        throw new AssertionError("Not there: " + is);
     }
 
     /** Remembered while the app runs, and read again when it's pulled down */

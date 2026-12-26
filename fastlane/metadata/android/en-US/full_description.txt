@@ -19,6 +19,7 @@ Many phones with a 4K screen run it in a lower mode, and most players never ask 
 
 <ul>
 <li>You see what a video is before you play it: resolution, frame rate, codec, sound, hardware or software. 4K ones have a mark</li>
+<li>Small previews with the details next to them, or a wide view with big ones</li>
 <li>Folders are read when you open them. There's a library with a search if you want one, and it only looks for videos when you say so</li>
 <li>Playlists, a queue you can change while it plays, and M3U files, also with music in them</li>
 <li>Goes on where you stopped</li>

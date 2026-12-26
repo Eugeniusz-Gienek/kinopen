@@ -89,6 +89,14 @@ public class SettingsActivity extends Page {
         heading(R.string.settings_files, 20, 28);
         opensVideos();
         onOff(R.string.ask_play, R.string.ask_play_about, Choices.ASK_PLAY);
+        onOff(R.string.wide, R.string.wide_about, Choices.WIDE);
+        if (Choices.on(this, Choices.WIDE)) {
+            boolean three = Choices.on(this, Choices.WIDE_THREE);
+            setting(getString(R.string.wide_three), null, three, () -> {
+                Choices.set(this, Choices.WIDE_THREE, !three);
+                show();
+            }).setVisibility(View.GONE);
+        }
         onOff(R.string.letters, R.string.letters_about, Choices.LETTERS);
         onOff(R.string.skip_music, R.string.skip_music_about, Choices.SKIP_MUSIC);
         onOff(R.string.phones_picker, R.string.phones_picker_about, Choices.PHONES_PICKER);

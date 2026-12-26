@@ -159,6 +159,7 @@
     <string name="refresh_video">Aggiorna questo video</string>
     <string name="preview_none">Questo video non ha ancora un\'anteprima. Ne avrà una quando lo riprodurrai</string>
     <string name="previews_missing">Senza anteprima: %d. Tocca per crearle</string>
+    <string name="previews_small">Sfocate nella vista ampia: %d. Tocca per crearle nitide</string>
     <string name="previews_making">Sto creando le anteprime: %1$d di %2$d. Tocca per fermare</string>
     <string name="previews_failed">Anteprima impossibile: %d. Tocca per vedere quali</string>
     <string name="previews_failed_title">Anteprima impossibile</string>
@@ -251,6 +252,9 @@
     <string name="ask_play">Chiedi sempre prima di riprodurre</string>
     <string name="ask_play_about">Quando tocchi un video in un elenco. Utile se il dito finisce spesso su quello sbagliato</string>
     <string name="ask_play_title">Riprodurre questo video?</string>
+    <string name="wide">Vista ampia</string>
+    <string name="wide_about">Anteprime grandi negli elenchi dei video: una per riga in verticale, due in orizzontale</string>
+    <string name="wide_three">Orizzontale: tre per riga</string>
     <string name="letters">Barra A–Z per scorrere in fretta</string>
     <string name="letters_about">Accanto agli elenchi lunghi ordinati per nome</string>
     <string name="phones_picker">Usa la scelta file del telefono</string>

@@ -162,6 +162,7 @@
     <string name="refresh_video">Obnoviť toto video</string>
     <string name="preview_none">Pre toto video zatiaľ nie je náhľad. Dostane ho, keď ho prehráte</string>
     <string name="previews_missing">Bez náhľadu: %d. Klepnutím ich vytvoríte</string>
+    <string name="previews_small">Rozmazané v širokom zobrazení: %d. Klepnutím vytvoríte ostré náhľady</string>
     <string name="previews_making">Vytváram náhľady: %1$d z %2$d. Klepnutím zastavíte</string>
     <string name="previews_failed">Náhľad nie je možný: %d. Klepnutím zobrazíte, pri ktorých</string>
     <string name="previews_failed_title">Náhľad nie je možný</string>
@@ -254,6 +255,9 @@
     <string name="ask_play">Vždy sa opýtať pred prehraním</string>
     <string name="ask_play_about">Po klepnutí na video v zozname. Hodí sa, keď sa prst často netrafí</string>
     <string name="ask_play_title">Prehrať toto video?</string>
+    <string name="wide">Široké zobrazenie</string>
+    <string name="wide_about">Veľké náhľady v zoznamoch videí: na výšku jeden v riadku, na šírku dva</string>
+    <string name="wide_three">Na šírku: tri v riadku</string>
     <string name="letters">Pruh A–Z na rýchle posúvanie</string>
     <string name="letters_about">Vedľa dlhých zoznamov zoradených podľa názvu</string>
     <string name="phones_picker">Používať systémový výber súborov</string>

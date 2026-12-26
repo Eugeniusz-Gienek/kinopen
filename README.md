@@ -35,6 +35,7 @@ No ads, no account, no tracking.
 - **Playlists**: create one and tick the videos for it, in the phone's folders, in the library and on servers. Or long-press a video or a whole folder anywhere and add it. Reorder them with one finger, swipe one away, take that back. M3U files open from the phone and from servers, and yours can be saved as such. If there's music in a playlist it plays, too, with its cover, or you switch that off
 - **A queue**: "Play all" for a folder, or a long press on a video for "Play next" and "Add to the queue". You can put it in another order while it plays, shuffle it and save it. It waits where you left it, and tapping a single video never replaces it
 - **Everything one tap away**: a row at the bottom of every page, with what you need most next to the thumb
+- **Wide view** for those who go by the picture: big previews, one per row in portrait, two or three in landscape. It's in the menu above each list, and in the settings
 - **Letters next to long lists**, so you get from A to Z with one finger. And it can ask before it plays something, if you often hit the wrong video
 - Double tap to jump, hold for double speed, drag down for a small window
 - Turns with the phone if you want it to, or with a button
@@ -56,7 +57,7 @@ Kinopen can't go online, and that stays like this. If you want to play videos fr
 
 Previews are pictures that are next to the videos already, with the names Kodi gives them (`Song-thumb.jpg`, `Song-poster.jpg`, `folder.jpg`), or what was on the screen when you played a video. If there's an `.nfo` file next to a video, you also see its title. The server never has to make pictures itself. Kinopen keeps all of that, together with the details of the videos, so it asks for it only once. When you come back to a folder it looks for new and changed files by itself. You choose how much space that may take.
 
-If a folder has videos without a preview, a line above the list says how many. Tap it, and Kinopen takes a picture out of each of them, one after the other, and waits while you watch something. A long press on a video does it for just that one.
+If a folder has videos without a preview, a line above the list says how many. Tap it, and Kinopen takes a picture out of each of them, one after the other, and waits while you watch something. A long press on a video does it for just that one. The wide view needs sharper ones than Kinopen made before 1.1.0. If there are some of those left, the same line offers to make them again.
 
 Passwords and keys are encrypted with a key that stays in the phone's own safe (Android Keystore). It reads ahead, and gets over a Wi-Fi that's gone for a moment.
 

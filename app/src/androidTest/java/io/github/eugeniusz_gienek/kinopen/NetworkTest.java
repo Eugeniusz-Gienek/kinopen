@@ -60,10 +60,12 @@ public class NetworkTest {
     public void isThere() {
         Assume.assumeTrue("Without the add-on", NetworkActivity.there(app));
         app.getSharedPreferences("recent", Context.MODE_PRIVATE).edit().clear().commit();
+        for (String c : new String[]{Choices.WIDE, Choices.WIDE_THREE}) Choices.set(app, c, false);
     }
 
     @After
     public void finish() {
+        Choices.set(app, Choices.WIDE, false);
         java.util.Collections.reverse(open);
         on.runOnMainSync(() -> open.forEach(Activity::finish));
         on.waitForIdleSync();
@@ -126,7 +128,7 @@ public class NetworkTest {
     }
 
     private void start(Intent i) {
-        activity = on.startActivitySync(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        activity = Cells.standing(on, on.startActivitySync(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)));
         open.add(activity);
     }
 
@@ -456,6 +458,115 @@ public class NetworkTest {
 
     private String status() {
         return texts(activity.findViewById(R.id.status)).trim();
+    }
+
+    /** The previews from before there was the wide view are too small for it. Those next to a video come again, the others are offered */
+    @Test
+    public void sharpPreviewsForTheWideView() throws Exception {
+        java.util.concurrent.CountDownLatch empty = new java.util.concurrent.CountDownLatch(1);
+        Previews.clear();
+        Facts.clear();
+        Kept.clear(app, empty::countDown);
+        empty.await();
+        String odd = "What? Really * [yes] \\o.mp4";
+        start(NetworkActivity.at(app, null, null));
+        into("Basement", NetworkActivity.class);
+        Activity top = activity;
+        into("Clips", NetworkActivity.class);
+        until("the picture next to it", () -> Cells.pixels(activity, "wide.mp4") > 0);
+        on.runOnMainSync(activity::finish);
+        activity = top;
+        // A monitor also sees those that come back
+        until("the folder before", () -> activity.hasWindowFocus());
+        into("odd", NetworkActivity.class);
+        java.lang.reflect.Field tried = Making.class.getDeclaredField("TRIED");
+        tried.setAccessible(true);
+        ((java.util.Set<?>) tried.get(null)).clear();
+        until("none yet", () -> status().equals(app.getString(R.string.previews_missing, 1)));
+        on.runOnMainSync(() -> activity.findViewById(R.id.status).performClick());
+        until("one from the video", () -> Cells.pixels(activity, odd) > 0 && !activity.findViewById(R.id.status).isShown());
+        on.runOnMainSync(activity::finish);
+        activity = top;
+        // A monitor also sees those that come back
+        until("the folder before", () -> activity.hasWindowFocus());
+
+        // As they were before
+        int n = 0;
+        for (File server : new File(app.getCacheDir(), "network").listFiles()) for (File f : server.listFiles()) {
+            if (!f.getName().endsWith(".jpg")) continue;
+            byte[] b = java.nio.file.Files.readAllBytes(f.toPath());
+            String from = Kept.note(b);
+            assertTrue(from, from != null && from.charAt(0) == 1);
+            java.io.ByteArrayOutputStream small = new java.io.ByteArrayOutputStream();
+            Bitmap.createScaledBitmap(android.graphics.BitmapFactory.decodeByteArray(b, 0, b.length), 384, 216, true).compress(Bitmap.CompressFormat.JPEG, 80, small);
+            java.nio.file.Files.write(f.toPath(), Kept.noted(small.toByteArray(), from.substring(1)));
+            n++;
+        }
+        assertEquals(2, n);
+        Previews.clear();
+        ((java.util.Set<?>) tried.get(null)).clear();
+
+        // In the normal view they're as good as before
+        into("odd", NetworkActivity.class);
+        until("the small one", () -> Cells.pixels(activity, odd) == 384);
+        SystemClock.sleep(1500);
+        assertFalse(main(() -> activity.findViewById(R.id.status).isShown()));
+        on.runOnMainSync(() -> activity.findViewById(R.id.more).performClick());
+        assertTrue(press(app.getString(R.string.wide)));
+        until("the offer", () -> status().equals(app.getString(R.string.previews_small, 1)));
+        until("wide", () -> Cells.width(activity, odd) > activity.findViewById(R.id.videos).getWidth() * 0.8f);
+        assertEquals(384, (int) main(() -> Cells.pixels(activity, odd)));
+        picture("a1-blurry");
+        on.runOnMainSync(() -> activity.findViewById(R.id.status).performClick());
+        until("a sharp one", () -> Cells.pixels(activity, odd) >= 900 && !activity.findViewById(R.id.status).isShown());
+        picture("a2-sharp");
+        on.runOnMainSync(activity::finish);
+        activity = top;
+        // A monitor also sees those that come back
+        until("the folder before", () -> activity.hasWindowFocus());
+        into("Clips", NetworkActivity.class);
+        until("the videos", () -> Cells.named(activity, "444.mp4") != null);
+        on.runOnMainSync(() -> ((ListView) activity.findViewById(R.id.videos)).setSelection(4));
+        until("the whole picture that's next to it", () -> Cells.pixels(activity, "wide.mp4") == 600);
+        picture("a3-wide-server");
+    }
+
+    /** Many of them lying: two per row, the letters lead to the right one, and turning the phone keeps the place */
+    @Test
+    public void manyInTheWideView() throws Exception {
+        Choices.set(app, Choices.WIDE, true);
+        start(NetworkActivity.at(app, null, null));
+        into("Basement", NetworkActivity.class);
+        into("odd", NetworkActivity.class);
+        into("Many", NetworkActivity.class);
+        until("the videos", () -> Cells.named(activity, "2 fast.mp4") != null);
+        activity = Cells.turn(on, activity, android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
+        open.add(activity);
+        until("the videos lying", () -> Cells.named(activity, "Album") != null && activity.findViewById(R.id.letters).isShown());
+        View letters = activity.findViewById(R.id.letters);
+        float step = (letters.getHeight() - letters.getPaddingTop() - letters.getPaddingBottom()) / 29f;
+        touch(letters, android.view.MotionEvent.ACTION_DOWN, letters.getPaddingTop() + step * 14.5f);
+        touch(letters, android.view.MotionEvent.ACTION_UP, letters.getPaddingTop() + step * 14.5f);
+        until("the row with the L", () -> {
+            View l = Cells.named(activity, "L clip.mp4");
+            return l != null && ((View) l.getParent()).getTop() == 0;
+        });
+        View list = activity.findViewById(R.id.videos);
+        int wide = main(() -> Cells.width(activity, "L clip.mp4"));
+        assertTrue(wide + " of " + list.getWidth(), wide > list.getWidth() * 0.4f && wide < list.getWidth() / 2);
+        picture("a4-many-lying");
+        String first = main(() -> ((TextView) Cells.all(activity).get(0).findViewById(R.id.item_name)).getText().toString());
+        activity = Cells.turn(on, activity, android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+        open.add(activity);
+        until("the same place", () -> !Cells.all(activity).isEmpty() && ((TextView) Cells.all(activity).get(0).findViewById(R.id.item_name)).getText().toString().equals(first));
+        picture("a5-many-standing");
+        // One further, and back again: from the settings for example
+        Choices.set(app, Choices.WIDE, false);
+        into(first, PlayerActivity.class);
+        on.runOnMainSync(activity::finish);
+        activity = open.get(open.size() - 2);
+        until("the small ones, at the same place", () -> Cells.width(activity, first) > 0 && Cells.width(activity, first) < activity.findViewById(R.id.videos).getWidth() / 2
+                                                         && ((TextView) Cells.all(activity).get(0).findViewById(R.id.item_name)).getText().toString().equals(first));
     }
 
     /** A folder with many videos and no pictures: letters to get around in it, and previews for all of them at once */

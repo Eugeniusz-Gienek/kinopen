@@ -156,6 +156,7 @@
     <string name="refresh_video">Ανανέωση αυτού του βίντεο</string>
     <string name="preview_none">Δεν υπάρχει ακόμα προεπισκόπηση για αυτό το βίντεο. Θα αποκτήσει όταν το παίξεις</string>
     <string name="previews_missing">Χωρίς προεπισκόπηση: %d. Πάτησε για δημιουργία</string>
+    <string name="previews_small">Θολές στην πλατιά προβολή: %d. Πάτησε για ευκρινείς προεπισκοπήσεις</string>
     <string name="previews_making">Δημιουργία προεπισκοπήσεων: %1$d από %2$d. Πάτησε για διακοπή</string>
     <string name="previews_failed">Αδύνατη προεπισκόπηση: %d. Πάτησε για να δεις ποια</string>
     <string name="previews_failed_title">Αδύνατη προεπισκόπηση</string>
@@ -248,6 +249,9 @@
     <string name="ask_play">Ερώτηση πάντα πριν την αναπαραγωγή</string>
     <string name="ask_play_about">Όταν πατάς ένα βίντεο σε λίστα. Χρήσιμο αν το δάχτυλο πετυχαίνει συχνά το λάθος</string>
     <string name="ask_play_title">Αναπαραγωγή αυτού του βίντεο;</string>
+    <string name="wide">Πλατιά προβολή</string>
+    <string name="wide_about">Μεγάλες προεπισκοπήσεις στις λίστες βίντεο: μία ανά σειρά σε κατακόρυφη θέση, δύο σε οριζόντια</string>
+    <string name="wide_three">Οριζόντια: τρεις ανά σειρά</string>
     <string name="letters">Λωρίδα Α–Ω για γρήγορη κύλιση</string>
     <string name="letters_about">Δίπλα σε μεγάλες λίστες ταξινομημένες κατά όνομα</string>
     <string name="phones_picker">Χρήση της επιλογής αρχείων του τηλεφώνου</string>

@@ -34,6 +34,7 @@ import androidx.annotation.Nullable;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.IntUnaryOperator;
 
 /** The strip of letters at the end of a long list. A finger on it goes to the names with that letter, up and down as it moves */
 public final class Letters extends View {
@@ -48,6 +49,8 @@ public final class Letters extends View {
     /** The letter under the finger, big enough to see it next to the finger */
     private TextView big;
     @Nullable private Consumer<Boolean> moving;
+    /** In which row of the list one is */
+    private IntUnaryOperator row = at -> at;
     private int now = -1, above;
     private final Runnable gone = () -> big.setVisibility(GONE);
 
@@ -69,7 +72,8 @@ public final class Letters extends View {
     }
 
     /** Moving: whether there's a finger on it, for lists that don't want to look at everything they pass */
-    void on(ListView list, TextView big, @Nullable Consumer<Boolean> moving) {
+    void on(ListView list, TextView big, IntUnaryOperator row, @Nullable Consumer<Boolean> moving) {
+        this.row = row;
         this.list = list;
         this.big = big;
         this.moving = moving;
@@ -142,7 +146,7 @@ public final class Letters extends View {
         if (to == now) return;
         now = to;
         Letter l = letters.get(to);
-        list.setSelectionFromTop(l.at + above, 0);
+        list.setSelectionFromTop(row.applyAsInt(l.at + above), 0);
         big.removeCallbacks(gone);
         big.setText(l.is);
         big.setCompoundDrawablesRelativeWithIntrinsicBounds(l.folder ? R.drawable.ic_folder : 0, 0, 0, 0);

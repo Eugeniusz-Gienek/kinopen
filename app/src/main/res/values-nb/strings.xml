@@ -156,6 +156,7 @@
     <string name="refresh_video">Oppdater denne videoen</string>
     <string name="preview_none">Denne videoen har ikke noe forhåndsbilde ennå. Den får et når du spiller den av</string>
     <string name="previews_missing">Uten forhåndsbilde: %d. Trykk for å lage dem</string>
+    <string name="previews_small">Uskarpe i bred visning: %d. Trykk for å lage skarpe forhåndsbilder</string>
     <string name="previews_making">Lager forhåndsbilder: %1$d av %2$d. Trykk for å stoppe</string>
     <string name="previews_failed">Forhåndsbilde ikke mulig: %d. Trykk for å se hvilke</string>
     <string name="previews_failed_title">Forhåndsbilde ikke mulig</string>
@@ -248,6 +249,9 @@
     <string name="ask_play">Spør alltid før avspilling</string>
     <string name="ask_play_about">Når du trykker på en video i en liste. Fint hvis fingeren ofte treffer feil</string>
     <string name="ask_play_title">Spille av denne videoen?</string>
+    <string name="wide">Bred visning</string>
+    <string name="wide_about">Store forhåndsbilder i lister med videoer: ett per rad i stående format, to i liggende</string>
+    <string name="wide_three">Liggende: tre per rad</string>
     <string name="letters">A–Å-stripe for rask rulling</string>
     <string name="letters_about">Ved siden av lange lister som er sortert etter navn</string>
     <string name="phones_picker">Bruk telefonens filvelger</string>

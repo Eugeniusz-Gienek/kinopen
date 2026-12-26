@@ -36,6 +36,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
@@ -69,7 +70,11 @@ final class Kept {
     });
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     /** Since the last look at how much there is */
-    private static long written = Long.MAX_VALUE / 2;
+    private static long written = Long.MAX_VALUE / 2, writtenPhone = Long.MAX_VALUE / 2;
+    /** Big previews of the videos on the phone: Android itself only keeps small ones. Whoever limits the ones above doesn't mean these */
+    private static final long PHONE_MB = 150;
+    /** Before what's noted in a picture: it's made for the wide view, too. Those without it are from before there was one */
+    private static final char SHARP = 1;
 
     private Kept() { }
 
@@ -113,6 +118,32 @@ final class Kept {
         return file(context, origin, key, PICTURE).exists();
     }
 
+    /** What's noted in the picture that's there, without loading all of it. Null: there's none */
+    @Nullable
+    static Note noted(Context context, String origin, String key) {
+        File f = file(context, origin, key, PICTURE);
+        if (!f.exists()) return null;
+        byte[] b = new byte[PIECE];
+        try (InputStream in = new FileInputStream(f)) {
+            int n = Math.max(0, in.read(b));
+            return new Note(note(Arrays.copyOf(b, n)));
+        } catch (IOException | RuntimeException e) {
+            return null;
+        }
+    }
+
+    static final class Note {
+        /** Too small for the wide view */
+        final boolean small;
+        /** See Picture */
+        @Nullable final String from;
+
+        Note(@Nullable String note) {
+            small = note == null || note.isEmpty() || note.charAt(0) != SHARP;
+            from = small ? note : note.substring(1);
+        }
+    }
+
     static void forgetFacts(Context context, String origin, String key) {
         File f = file(context, origin, key, DETAILS);
         if (f.exists() && !f.delete()) Log.d("Kinopen", "The old details stay");
@@ -122,24 +153,72 @@ final class Kept {
         final Bitmap picture;
         /** Which picture on the server it's made from, or something else that says where it's from. Null: nobody has noted it */
         @Nullable final String from;
+        /** Too small for the wide view */
+        final boolean small;
 
-        Picture(Bitmap picture, @Nullable String from) {
+        Picture(Bitmap picture, Note note) {
             this.picture = picture;
-            this.from = from;
+            from = note.from;
+            small = note.small;
         }
     }
 
+    /** Wide: as big as it's there. Otherwise just as big as a normal list needs it */
     @Nullable
-    static Picture picture(Context context, String origin, String key) {
+    static Picture picture(Context context, String origin, String key, boolean wide) {
         byte[] b = read(file(context, origin, key, PICTURE));
-        Bitmap p = b == null ? null : BitmapFactory.decodeByteArray(b, 0, b.length);
-        return p == null ? null : new Picture(p, note(b));
+        Bitmap p = b == null ? null : decode(b, wide ? Previews.WIDE : Previews.WIDTH, wide ? Previews.HIGH : Previews.HEIGHT);
+        return p == null ? null : new Picture(p, new Note(note(b)));
+    }
+
+    /** Not smaller than that, but not much bigger either */
+    @Nullable
+    static Bitmap decode(byte[] picture, int width, int height) {
+        BitmapFactory.Options how = new BitmapFactory.Options();
+        how.inJustDecodeBounds = true;
+        BitmapFactory.decodeByteArray(picture, 0, picture.length, how);
+        if (how.outWidth <= 0 || how.outHeight <= 0) return null;
+        how.inSampleSize = 1;
+        while (how.outWidth / (how.inSampleSize * 2) >= width && how.outHeight / (how.inSampleSize * 2) >= height) how.inSampleSize *= 2;
+        how.inJustDecodeBounds = false;
+        return BitmapFactory.decodeByteArray(picture, 0, picture.length, how);
     }
 
     static void picture(Context context, String origin, String key, Bitmap picture, String from) {
+        write(context, file(context, origin, key, PICTURE), noted(jpeg(picture), SHARP + from));
+    }
+
+    private static byte[] jpeg(Bitmap picture) {
         ByteArrayOutputStream b = new ByteArrayOutputStream();
         picture.compress(Bitmap.CompressFormat.JPEG, 80, b);
-        write(context, file(context, origin, key, PICTURE), noted(b.toByteArray(), from));
+        return b.toByteArray();
+    }
+
+    // ---- Big ones of the videos on the phone. The key says which one, and of which size and time
+
+    private static File ofPhone(Context context) {
+        return new File(context.getCacheDir(), "phone");
+    }
+
+    private static File ofPhone(Context context, String key) {
+        return new File(new File(ofPhone(context), "wide"), hash(key) + PICTURE);
+    }
+
+    @Nullable
+    static Bitmap phones(Context context, String key) {
+        byte[] b = read(ofPhone(context, key));
+        return b == null ? null : BitmapFactory.decodeByteArray(b, 0, b.length);
+    }
+
+    static void phones(Context context, String key, Bitmap picture) {
+        byte[] b = jpeg(picture);
+        if (!write(ofPhone(context, key), b)) return;
+        synchronized (Kept.class) {
+            writtenPhone += b.length + PIECE;
+            if (writtenPhone < 5 * MB) return;
+            writtenPhone = 0;
+        }
+        CLEANER.execute(() -> trim(ofPhone(context), PHONE_MB * MB, System.currentTimeMillis()));
     }
 
     /** With a note inside. JPEG has a place for that, right after its first two bytes */
@@ -178,27 +257,32 @@ final class Kept {
 
     private static void write(Context context, File f, byte[] what) {
         int limit = Choices.keep(context);
-        File dir = f.getParentFile(), fresh = new File(f.getPath() + NEW);
-        if (limit == NOTHING || dir == null) return;
-        try {
-            if (!dir.isDirectory() && !dir.mkdirs()) return;
-            if (dir.getUsableSpace() < LEAVE_FREE) return;
-            // All or nothing: the app can end in the middle of it
-            try (OutputStream out = new FileOutputStream(fresh)) {
-                out.write(what);
-            }
-            if (!fresh.renameTo(f)) throw new IOException("Can't rename");
-        } catch (IOException | RuntimeException e) {
-            Log.w("Kinopen", "Not kept: " + e);
-            if (fresh.exists() && !fresh.delete()) Log.w("Kinopen", "And there's a rest of it");
-            return;
-        }
+        if (limit == NOTHING || !write(f, what)) return;
         synchronized (Kept.class) {
             written += what.length + PIECE;
             if (written < 5 * MB) return;
             written = 0;
         }
         CLEANER.execute(() -> trim(all(context), limit == NO_LIMIT ? Long.MAX_VALUE : limit * MB, System.currentTimeMillis()));
+    }
+
+    private static boolean write(File f, byte[] what) {
+        File dir = f.getParentFile(), fresh = new File(f.getPath() + NEW);
+        if (dir == null) return false;
+        try {
+            if (!dir.isDirectory() && !dir.mkdirs()) return false;
+            if (dir.getUsableSpace() < LEAVE_FREE) return false;
+            // All or nothing: the app can end in the middle of it
+            try (OutputStream out = new FileOutputStream(fresh)) {
+                out.write(what);
+            }
+            if (!fresh.renameTo(f)) throw new IOException("Can't rename");
+            return true;
+        } catch (IOException | RuntimeException e) {
+            Log.w("Kinopen", "Not kept: " + e);
+            if (fresh.exists() && !fresh.delete()) Log.w("Kinopen", "And there's a rest of it");
+            return false;
+        }
     }
 
     // ---- How much

@@ -156,6 +156,7 @@
     <string name="refresh_video">Dieses Video aktualisieren</string>
     <string name="preview_none">Für dieses Video gibt es noch keine Vorschau. Es bekommt eine, wenn du es abspielst</string>
     <string name="previews_missing">Ohne Vorschau: %d. Tippe zum Erstellen</string>
+    <string name="previews_small">In der breiten Ansicht unscharf: %d. Tippe für scharfe Vorschaubilder</string>
     <string name="previews_making">Vorschaubilder werden erstellt: %1$d von %2$d. Tippe zum Anhalten</string>
     <string name="previews_failed">Keine Vorschau möglich: %d. Tippe, um zu sehen, bei welchen</string>
     <string name="previews_failed_title">Keine Vorschau möglich</string>
@@ -248,6 +249,9 @@
     <string name="ask_play">Vor dem Abspielen immer fragen</string>
     <string name="ask_play_about">Wenn du in einer Liste auf ein Video tippst. Gut, wenn der Finger oft das falsche trifft</string>
     <string name="ask_play_title">Dieses Video abspielen?</string>
+    <string name="wide">Breite Ansicht</string>
+    <string name="wide_about">Große Vorschaubilder in Videolisten: im Hochformat eins pro Reihe, im Querformat zwei</string>
+    <string name="wide_three">Querformat: drei pro Reihe</string>
     <string name="letters">A–Z-Leiste zum schnellen Scrollen</string>
     <string name="letters_about">Neben langen Listen, die nach Namen sortiert sind</string>
     <string name="phones_picker">Dateiauswahl des Handys benutzen</string>

@@ -162,6 +162,7 @@
     <string name="refresh_video">Odśwież ten film</string>
     <string name="preview_none">Ten film nie ma jeszcze podglądu. Dostanie go, gdy go odtworzysz</string>
     <string name="previews_missing">Bez podglądu: %d. Dotknij, aby je utworzyć</string>
+    <string name="previews_small">Nieostre w szerokim widoku: %d. Dotknij, aby utworzyć ostre podglądy</string>
     <string name="previews_making">Tworzę podglądy: %1$d z %2$d. Dotknij, aby zatrzymać</string>
     <string name="previews_failed">Podgląd niemożliwy: %d. Dotknij, aby zobaczyć które</string>
     <string name="previews_failed_title">Podgląd niemożliwy</string>
@@ -254,6 +255,9 @@
     <string name="ask_play">Zawsze pytaj przed odtworzeniem</string>
     <string name="ask_play_about">Po dotknięciu filmu na liście. Przydatne, gdy palec często trafia nie w ten</string>
     <string name="ask_play_title">Odtworzyć ten film?</string>
+    <string name="wide">Szeroki widok</string>
+    <string name="wide_about">Duże podglądy na listach filmów: w pionie jeden w rzędzie, w poziomie dwa</string>
+    <string name="wide_three">W poziomie: trzy w rzędzie</string>
     <string name="letters">Pasek A–Z do szybkiego przewijania</string>
     <string name="letters_about">Obok długich list posortowanych według nazwy</string>
     <string name="phones_picker">Używaj systemowego wyboru plików</string>

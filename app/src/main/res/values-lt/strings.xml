@@ -162,6 +162,7 @@
     <string name="refresh_video">Atnaujinti šį vaizdo įrašą</string>
     <string name="preview_none">Šis vaizdo įrašas dar neturi peržiūros. Ji atsiras, kai jį paleisite</string>
     <string name="previews_missing">Be peržiūros: %d. Palieskite, kad sukurtumėte</string>
+    <string name="previews_small">Neryškios plačiame rodinyje: %d. Palieskite, kad sukurtumėte ryškias</string>
     <string name="previews_making">Kuriamos peržiūros: %1$d iš %2$d. Palieskite, kad sustabdytumėte</string>
     <string name="previews_failed">Peržiūra neįmanoma: %d. Palieskite, kad pamatytumėte kurių</string>
     <string name="previews_failed_title">Peržiūra neįmanoma</string>
@@ -254,6 +255,9 @@
     <string name="ask_play">Visada klausti prieš leidžiant</string>
     <string name="ask_play_about">Kai sąraše paliečiate vaizdo įrašą. Pravartu, jei pirštas dažnai pataiko ne ten</string>
     <string name="ask_play_title">Leisti šį vaizdo įrašą?</string>
+    <string name="wide">Platus rodinys</string>
+    <string name="wide_about">Didelės peržiūros vaizdo įrašų sąrašuose: stačiai po vieną eilutėje, gulsčiai po dvi</string>
+    <string name="wide_three">Gulsčiai: po tris eilutėje</string>
     <string name="letters">A–Z juosta greitam slinkimui</string>
     <string name="letters_about">Šalia ilgų sąrašų, rikiuojamų pagal pavadinimą</string>
     <string name="phones_picker">Naudoti telefono failų parinkiklį</string>

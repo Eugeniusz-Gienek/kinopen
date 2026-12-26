@@ -159,6 +159,7 @@
     <string name="refresh_video">Actualiser cette vidéo</string>
     <string name="preview_none">Pas encore d\'aperçu pour cette vidéo. Elle en aura un quand vous la lirez</string>
     <string name="previews_missing">Sans aperçu : %d. Touchez pour les créer</string>
+    <string name="previews_small">Flous dans la vue large : %d. Touchez pour créer des aperçus nets</string>
     <string name="previews_making">Création des aperçus : %1$d sur %2$d. Touchez pour arrêter</string>
     <string name="previews_failed">Aperçu impossible : %d. Touchez pour voir lesquels</string>
     <string name="previews_failed_title">Aperçu impossible</string>
@@ -251,6 +252,9 @@
     <string name="ask_play">Toujours demander avant la lecture</string>
     <string name="ask_play_about">Quand vous touchez une vidéo dans une liste. Pratique si le doigt tombe souvent à côté</string>
     <string name="ask_play_title">Lire cette vidéo ?</string>
+    <string name="wide">Vue large</string>
+    <string name="wide_about">Grands aperçus dans les listes de vidéos : un par ligne en portrait, deux en paysage</string>
+    <string name="wide_three">Paysage : trois par ligne</string>
     <string name="letters">Barre A–Z pour défiler vite</string>
     <string name="letters_about">À côté des longues listes triées par nom</string>
     <string name="phones_picker">Utiliser le sélecteur de fichiers du téléphone</string>

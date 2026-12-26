@@ -153,6 +153,7 @@
     <string name="refresh_video">Làm mới video này</string>
     <string name="preview_none">Video này chưa có ảnh xem trước. Ảnh sẽ có khi bạn phát video</string>
     <string name="previews_missing">Chưa có ảnh xem trước: %d. Chạm để tạo</string>
+    <string name="previews_small">Bị mờ ở chế độ xem rộng: %d. Chạm để tạo ảnh xem trước sắc nét</string>
     <string name="previews_making">Đang tạo ảnh xem trước: %1$d / %2$d. Chạm để dừng</string>
     <string name="previews_failed">Không tạo được ảnh xem trước: %d. Chạm để xem video nào</string>
     <string name="previews_failed_title">Không tạo được ảnh xem trước</string>
@@ -245,6 +246,9 @@
     <string name="ask_play">Luôn hỏi trước khi phát</string>
     <string name="ask_play_about">Khi bạn chạm vào video trong danh sách. Hữu ích nếu hay chạm nhầm</string>
     <string name="ask_play_title">Phát video này?</string>
+    <string name="wide">Chế độ xem rộng</string>
+    <string name="wide_about">Ảnh xem trước lớn trong danh sách video: dọc một ảnh mỗi hàng, ngang hai ảnh</string>
+    <string name="wide_three">Ngang: ba ảnh mỗi hàng</string>
     <string name="letters">Thanh A–Z để cuộn nhanh</string>
     <string name="letters_about">Cạnh các danh sách dài được sắp xếp theo tên</string>
     <string name="phones_picker">Dùng trình chọn tệp của điện thoại</string>

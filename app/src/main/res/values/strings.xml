@@ -176,6 +176,7 @@
     <string name="preview_none">There\'s no preview for this one yet. It gets one when you play it</string>
     <!-- One line above the list. A tap does what it says -->
     <string name="previews_missing">Without a preview: %d. Tap to make them</string>
+    <string name="previews_small">Blurry in the wide view: %d. Tap to make sharp previews</string>
     <string name="previews_making">Making previews: %1$d of %2$d. Tap to stop</string>
     <string name="previews_failed">No preview possible: %d. Tap to see which</string>
     <string name="previews_failed_title">No preview possible</string>
@@ -273,6 +274,9 @@
     <string name="ask_play">Always ask before playing</string>
     <string name="ask_play_about">When you tap a video in a list. Good if your finger often hits the wrong one</string>
     <string name="ask_play_title">Play this video?</string>
+    <string name="wide">Wide view</string>
+    <string name="wide_about">Big previews in lists of videos: one per row in portrait, two in landscape</string>
+    <string name="wide_three">Landscape: three per row</string>
     <string name="letters">A–Z strip for quick scrolling</string>
     <string name="letters_about">Next to long lists that are sorted by name</string>
     <string name="phones_picker">Use the phone\'s file picker</string>

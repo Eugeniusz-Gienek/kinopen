@@ -168,6 +168,7 @@
     <string name="refresh_video">تحديث هذا الفيديو</string>
     <string name="preview_none">لا توجد معاينة لهذا الفيديو بعد. سيحصل عليها عندما تشغّله</string>
     <string name="previews_missing">بلا معاينة: %d. انقر لإنشائها</string>
+    <string name="previews_small">غير واضحة في العرض الواسع: %d. انقر لإنشاء معاينات واضحة</string>
     <string name="previews_making">جارٍ إنشاء المعاينات: %1$d من %2$d. انقر للإيقاف</string>
     <string name="previews_failed">تعذّرت المعاينة: %d. انقر لمعرفة أيها</string>
     <string name="previews_failed_title">تعذّرت المعاينة</string>
@@ -260,6 +261,9 @@
     <string name="ask_play">السؤال دائمًا قبل التشغيل</string>
     <string name="ask_play_about">عند النقر على فيديو في قائمة. مفيد لمن يصيب إصبعه الفيديو الخطأ كثيرًا</string>
     <string name="ask_play_title">تشغيل هذا الفيديو؟</string>
+    <string name="wide">عرض واسع</string>
+    <string name="wide_about">معاينات كبيرة في قوائم الفيديو: واحدة في كل صف بالوضع العمودي واثنتان بالوضع الأفقي</string>
+    <string name="wide_three">الوضع الأفقي: ثلاثة في كل صف</string>
     <string name="letters">شريط الحروف للتمرير السريع</string>
     <string name="letters_about">بجانب القوائم الطويلة المرتبة حسب الاسم</string>
     <string name="phones_picker">استخدام منتقي الملفات في الهاتف</string>

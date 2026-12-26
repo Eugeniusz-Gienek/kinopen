@@ -1140,7 +1140,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
             } catch (RuntimeException e) {
                 Now.INSTANCE.note("no preview: " + e.getClass());
             }
-            if (of == null || Kept.hasPicture(app, of, Previews.key(video))) return;
+            if (of == null || !Previews.needsOne(app, of, video)) return;
             String is = of;
             main.post(() -> {
                 if (!video.equals(uri)) return;

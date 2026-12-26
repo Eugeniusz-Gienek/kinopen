@@ -39,11 +39,16 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.function.Function;
 
-/** Small pictures of the videos. Android makes them, and keeps those of the videos it knows */
+/**
+ * Pictures of the videos on the phone. Android makes them, and keeps small ones of the videos it knows. Big ones for the
+ * wide view are made from the videos and kept by Kinopen (see Kept)
+ */
 final class Thumbnails {
-    private static final int WIDTH = 384, HEIGHT = 216, KEEP_BYTES = 24 << 20;
+    private static final int WIDTH = Previews.WIDTH, HEIGHT = Previews.HEIGHT;
+    /** Before the key: the big one */
+    private static final String BIG = "wide ";
 
-    private static final LruCache<String, Bitmap> KEPT = new LruCache<String, Bitmap>(KEEP_BYTES) {
+    private static final LruCache<String, Bitmap> KEPT = new LruCache<String, Bitmap>(Previews.KEEP_BYTES) {
         @Override
         protected int sizeOf(String key, Bitmap b) {
             return b.getByteCount();
@@ -60,6 +65,56 @@ final class Thumbnails {
         show(in, video.key(), app -> make(app, video.file));
     }
 
+    /** For the wide view: the small one at first, because that's quick */
+    static void wide(ImageView in, Folders.Item video) {
+        String key = video.key(), at = BIG + key;
+        in.setTag(at);
+        Bitmap b = KEPT.get(at), first = b != null ? b : KEPT.get(key);
+        set(in, first);
+        if (b != null || NONE.contains(key)) return;
+        Context app = in.getContext().getApplicationContext();
+        MAKERS.execute(() -> {
+            // Scrolled away meanwhile
+            if (!at.equals(in.getTag())) return;
+            Bitmap big = Kept.phones(app, key);
+            if (big == null) {
+                Bitmap small = first != null ? first : make(app, video.file);
+                if (small == null) {
+                    NONE.add(key);
+                    return;
+                }
+                if (first == null) {
+                    KEPT.put(key, small);
+                    set(in, at, small);
+                }
+                if (!at.equals(in.getTag())) return;
+                big = sharp(video.file);
+                // Then that's as good as it gets
+                if (big == null) big = small;
+                else Kept.phones(app, key, big);
+            }
+            KEPT.put(at, big);
+            set(in, at, big);
+        });
+    }
+
+    private static void set(ImageView in, @Nullable Bitmap b) {
+        in.setScaleType(b == null ? ImageView.ScaleType.CENTER : ImageView.ScaleType.CENTER_CROP);
+        if (b == null) in.setImageResource(R.drawable.ic_movie);
+        else in.setImageBitmap(b);
+    }
+
+    private static void set(ImageView in, String at, Bitmap b) {
+        MAIN.post(() -> {
+            if (at.equals(in.getTag())) set(in, b);
+        });
+    }
+
+    /** Nobody sees them now, and other apps can use the memory */
+    static void rest() {
+        KEPT.trimToSize(Previews.REST_BYTES);
+    }
+
     /** From the phone's file picker, or from another app */
     static void show(ImageView in, Uri video) {
         show(in, video.toString(), app -> make(app, video));
@@ -68,10 +123,7 @@ final class Thumbnails {
     private static void show(ImageView in, String key, Function<Context, Bitmap> maker) {
         in.setTag(key);
         Bitmap b = KEPT.get(key);
-        if (b != null) in.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        else in.setScaleType(ImageView.ScaleType.CENTER);
-        if (b != null) in.setImageBitmap(b);
-        else in.setImageResource(R.drawable.ic_movie);
+        set(in, b);
         if (b != null || NONE.contains(key)) return;
         Context app = in.getContext().getApplicationContext();
         MAKERS.execute(() -> {
@@ -83,12 +135,22 @@ final class Thumbnails {
                 return;
             }
             KEPT.put(key, made);
-            MAIN.post(() -> {
-                if (!key.equals(in.getTag())) return;
-                in.setScaleType(ImageView.ScaleType.CENTER_CROP);
-                in.setImageBitmap(made);
-            });
+            set(in, key, made);
         });
+    }
+
+    /** From the same place in the video as Android's own small one */
+    @SuppressWarnings("deprecation")
+    @Nullable
+    private static Bitmap sharp(File file) {
+        try {
+            Bitmap b = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q ? ThumbnailUtils.createVideoThumbnail(file.getPath(), MediaStore.Video.Thumbnails.FULL_SCREEN_KIND)
+                    // It has to fit in there. Film is wider than the preview, and that shouldn't have to be made bigger
+                    : ThumbnailUtils.createVideoThumbnail(file, new Size(Previews.WIDE * 4 / 3, Previews.HIGH * 4 / 3), null);
+            return b == null ? null : Previews.small(b);
+        } catch (IOException | RuntimeException | OutOfMemoryError e) {
+            return null;
+        }
     }
 
     @Nullable

@@ -159,6 +159,7 @@
     <string name="refresh_video">Atualizar este vídeo</string>
     <string name="preview_none">Este vídeo ainda não tem pré-visualização. Passa a ter uma quando o reproduzir</string>
     <string name="previews_missing">Sem pré-visualização: %d. Toque para as criar</string>
+    <string name="previews_small">Desfocadas na vista ampla: %d. Toque para criar pré-visualizações nítidas</string>
     <string name="previews_making">A criar pré-visualizações: %1$d de %2$d. Toque para parar</string>
     <string name="previews_failed">Pré-visualização impossível: %d. Toque para ver quais</string>
     <string name="previews_failed_title">Pré-visualização impossível</string>
@@ -251,6 +252,9 @@
     <string name="ask_play">Perguntar sempre antes de reproduzir</string>
     <string name="ask_play_about">Ao tocar num vídeo de uma lista. Útil se o dedo acerta muitas vezes no errado</string>
     <string name="ask_play_title">Reproduzir este vídeo?</string>
+    <string name="wide">Vista ampla</string>
+    <string name="wide_about">Pré-visualizações grandes nas listas de vídeos: uma por linha na vertical, duas na horizontal</string>
+    <string name="wide_three">Horizontal: três por linha</string>
     <string name="letters">Barra A–Z para percorrer depressa</string>
     <string name="letters_about">Ao lado de listas longas ordenadas por nome</string>
     <string name="phones_picker">Usar o seletor de ficheiros do telemóvel</string>

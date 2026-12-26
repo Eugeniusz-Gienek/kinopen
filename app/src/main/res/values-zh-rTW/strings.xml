@@ -153,6 +153,7 @@
     <string name="refresh_video">重新整理此影片</string>
     <string name="preview_none">此影片還沒有預覽圖，播放後就會有</string>
     <string name="previews_missing">沒有預覽圖：%d。輕觸可產生</string>
+    <string name="previews_small">寬檢視中模糊：%d。輕觸可產生清晰的預覽圖</string>
     <string name="previews_making">正在產生預覽圖：%1$d / %2$d。輕觸可停止</string>
     <string name="previews_failed">無法產生預覽圖：%d。輕觸可查看是哪些</string>
     <string name="previews_failed_title">無法產生預覽圖</string>
@@ -245,6 +246,9 @@
     <string name="ask_play">播放前一律詢問</string>
     <string name="ask_play_about">在清單中輕觸影片時。常常點錯的話很實用</string>
     <string name="ask_play_title">播放此影片？</string>
+    <string name="wide">寬檢視</string>
+    <string name="wide_about">影片清單中顯示大預覽圖：直向每列一個，橫向每列兩個</string>
+    <string name="wide_three">橫向：每列三個</string>
     <string name="letters">用於快速捲動的 A–Z 列</string>
     <string name="letters_about">顯示在依名稱排序的長清單旁</string>
     <string name="phones_picker">使用手機的檔案選擇器</string>

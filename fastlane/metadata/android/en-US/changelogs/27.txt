@@ -1,0 +1,3 @@
+- Wide view for lists of videos: big previews, one per row in portrait, two or three in landscape. It's in the menu above each list, and in the settings
+- Sharper previews. If there are small ones of videos on servers left, Kinopen offers to make them again
+- Keeps the place in the list when you turn the phone

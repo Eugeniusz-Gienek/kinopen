@@ -153,6 +153,7 @@
     <string name="refresh_video">Segarkan video ini</string>
     <string name="preview_none">Video ini belum punya pratinjau. Pratinjau dibuat saat kamu memutarnya</string>
     <string name="previews_missing">Tanpa pratinjau: %d. Ketuk untuk membuatnya</string>
+    <string name="previews_small">Buram di tampilan lebar: %d. Ketuk untuk membuat pratinjau yang tajam</string>
     <string name="previews_making">Membuat pratinjau: %1$d dari %2$d. Ketuk untuk berhenti</string>
     <string name="previews_failed">Pratinjau tidak bisa dibuat: %d. Ketuk untuk melihat yang mana</string>
     <string name="previews_failed_title">Pratinjau tidak bisa dibuat</string>
@@ -245,6 +246,9 @@
     <string name="ask_play">Selalu tanya sebelum memutar</string>
     <string name="ask_play_about">Saat kamu mengetuk video di daftar. Berguna kalau jari sering salah pencet</string>
     <string name="ask_play_title">Putar video ini?</string>
+    <string name="wide">Tampilan lebar</string>
+    <string name="wide_about">Pratinjau besar di daftar video: satu per baris saat tegak, dua saat mendatar</string>
+    <string name="wide_three">Mendatar: tiga per baris</string>
     <string name="letters">Bilah A–Z untuk menggulir cepat</string>
     <string name="letters_about">Di samping daftar panjang yang diurutkan menurut nama</string>
     <string name="phones_picker">Gunakan pemilih file ponsel</string>

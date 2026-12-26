@@ -28,6 +28,7 @@ import android.view.ViewGroup;
 import android.widget.BaseAdapter;
 import android.widget.EditText;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.ListView;
 import android.widget.PopupMenu;
 import android.widget.TextView;
@@ -143,10 +144,18 @@ public class VideosActivity extends Page {
             if (!Library.of(this).searching()) askToSearch(null);
         });
         ListView list = findViewById(R.id.videos);
-        list.setAdapter(rows);
-        list.setOnItemClickListener((l, v, at, id) -> open(at));
-        list.setOnItemLongClickListener((l, v, at, id) -> held(v, rows.getItem(at)));
-        ((Letters) findViewById(R.id.letters)).on(list, findViewById(R.id.letter), null);
+        shelf = new Shelf(this, list, rows, state, new Shelf.Taps() {
+            @Override
+            public void open(int at) {
+                VideosActivity.this.open(at);
+            }
+
+            @Override
+            public boolean held(View from, int at) {
+                return VideosActivity.this.held(from, rows.getItem(at));
+            }
+        });
+        ((Letters) findViewById(R.id.letters)).on(list, findViewById(R.id.letter), shelf::row, null);
     }
 
     @Override
@@ -165,6 +174,7 @@ public class VideosActivity extends Page {
             });
             return;
         }
+        shelf.look();
         if (choosing != null) choosing.resume(this::show);
         if (all) {
             Library.of(this).listen(listed, true);
@@ -236,6 +246,7 @@ public class VideosActivity extends Page {
         empty.setVisibility(ready && now.isEmpty() ? View.VISIBLE : View.GONE);
         showStatus();
         findViewById(R.id.play_all).setVisibility(entries().size() > 1 ? View.VISIBLE : View.GONE);
+        shelf.shown();
     }
 
     /** The videos as they're shown now, for the queue */
@@ -252,7 +263,7 @@ public class VideosActivity extends Page {
     /** With a long press */
     private boolean held(View row, @Nullable Folders.Item i) {
         if (i == null) return false;
-        PopupMenu menu = new PopupMenu(this, row, Gravity.END);
+        PopupMenu menu = new PopupMenu(this, shelf.menuAt(row), Gravity.END);
         Context app = getApplicationContext();
         All within = () -> {
             List<Folders.Item> in = Folders.within(i.file, Folders.isRoot(app, i.file));
@@ -307,7 +318,8 @@ public class VideosActivity extends Page {
         for (int n = 0; n < orders; n++) m.add(ORDER, n, n, names[n]);
         m.setGroupCheckable(ORDER, true, true);
         m.findItem(now < orders ? now : Folders.BY_NAME).setChecked(true);
-        if (!all && !Access.music(this)) m.add(R.string.show_playlists).setOnMenuItemClickListener(i -> {
+        shelf.choices(m, names.length, this::show);
+        if (!all && !Access.music(this)) m.add(Menu.NONE, Menu.NONE, names.length, R.string.show_playlists).setOnMenuItemClickListener(i -> {
             askForMusic(ASK_MUSIC);
             return true;
         });
@@ -393,24 +405,23 @@ public class VideosActivity extends Page {
         @Override
         public int getItemViewType(int at) {
             Folders.Item i = getItem(at);
-            return i == null || !i.video() ? 0 : 1;
+            return i == null || !i.video() ? 0 : Shelf.VIDEO;
         }
 
         @Override
         public View getView(int at, View old, ViewGroup in) {
             Folders.Item i = getItem(at);
             boolean folder = i == null || !i.video();
-            View row = old != null ? old : getLayoutInflater().inflate(folder ? R.layout.folder : R.layout.video, in, false);
+            View row = old != null ? old : folder ? getLayoutInflater().inflate(R.layout.folder, in, false) : shelf.video(in);
             if (folder) folder(row, i);
             else video(row, i);
             if (!folder && choosing != null) choosing.show(row, Entry.of(i));
-            if (!folder && old == null) round(row.findViewById(R.id.item_picture));
             return row;
         }
 
         private void folder(View row, @Nullable Folders.Item i) {
             TextView name = row.findViewById(R.id.item_name), count = row.findViewById(R.id.item_count);
-            ((android.widget.ImageView) row.findViewById(R.id.item_icon)).setImageResource(i == null ? R.drawable.ic_up : i.list ? R.drawable.ic_playlist : R.drawable.ic_folder);
+            ((ImageView) row.findViewById(R.id.item_icon)).setImageResource(i == null ? R.drawable.ic_up : i.list ? R.drawable.ic_playlist : R.drawable.ic_folder);
             name.setText(i == null ? getString(R.string.up_to, upName()) : i.name);
             count.setVisibility(i == null ? View.GONE : View.VISIBLE);
             count.setText(i != null && i.list ? getString(R.string.playlist) : null);
@@ -427,7 +438,9 @@ public class VideosActivity extends Page {
 
         private void video(View row, Folders.Item i) {
             ((TextView) row.findViewById(R.id.item_name)).setText(i.name);
-            Thumbnails.show(row.findViewById(R.id.item_picture), i);
+            ImageView picture = row.findViewById(R.id.item_picture);
+            if (shelf.wide()) Thumbnails.wide(picture, i);
+            else Thumbnails.show(picture, i);
             TextView where = row.findViewById(R.id.item_folder);
             where.setVisibility(all ? View.VISIBLE : View.GONE);
             where.setText(i.file.getParent());

@@ -156,6 +156,7 @@
     <string name="refresh_video">Päivitä tämä video</string>
     <string name="preview_none">Tällä videolla ei ole vielä esikatselukuvaa. Se saa sellaisen, kun toistat sen</string>
     <string name="previews_missing">Ilman esikatselukuvaa: %d. Luo napauttamalla</string>
+    <string name="previews_small">Epätarkkoja leveässä näkymässä: %d. Luo tarkat kuvat napauttamalla</string>
     <string name="previews_making">Luodaan esikatselukuvia: %1$d / %2$d. Lopeta napauttamalla</string>
     <string name="previews_failed">Esikatselukuva ei onnistu: %d. Katso mitkä napauttamalla</string>
     <string name="previews_failed_title">Esikatselukuva ei onnistu</string>
@@ -248,6 +249,9 @@
     <string name="ask_play">Kysy aina ennen toistoa</string>
     <string name="ask_play_about">Kun napautat videota luettelossa. Hyvä, jos sormi osuu usein väärään</string>
     <string name="ask_play_title">Toistetaanko tämä video?</string>
+    <string name="wide">Leveä näkymä</string>
+    <string name="wide_about">Suuret esikatselukuvat videoluetteloissa: pystyasennossa yksi rivillä, vaaka-asennossa kaksi</string>
+    <string name="wide_three">Vaaka-asento: kolme rivillä</string>
     <string name="letters">A–Z-palkki nopeaan vieritykseen</string>
     <string name="letters_about">Pitkien nimen mukaan järjestettyjen luetteloiden vieressä</string>
     <string name="phones_picker">Käytä puhelimen tiedostonvalitsinta</string>

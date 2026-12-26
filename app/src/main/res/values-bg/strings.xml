@@ -156,6 +156,7 @@
     <string name="refresh_video">Обновяване на това видео</string>
     <string name="preview_none">За това видео още няма миниатюра. Ще получи такава, когато го пуснете</string>
     <string name="previews_missing">Без миниатюра: %d. Докоснете, за да се направят</string>
+    <string name="previews_small">Размазани в широкия изглед: %d. Докоснете за ясни миниатюри</string>
     <string name="previews_making">Правят се миниатюри: %1$d от %2$d. Докоснете за спиране</string>
     <string name="previews_failed">Без възможна миниатюра: %d. Докоснете, за да видите кои</string>
     <string name="previews_failed_title">Миниатюрата не е възможна</string>
@@ -248,6 +249,9 @@
     <string name="ask_play">Винаги да пита преди пускане</string>
     <string name="ask_play_about">При докосване на видео в списък. Полезно, ако пръстът често улучва грешното</string>
     <string name="ask_play_title">Пускане на това видео?</string>
+    <string name="wide">Широк изглед</string>
+    <string name="wide_about">Големи миниатюри в списъците с видеа: по една на ред в портретен режим, по две в пейзажен</string>
+    <string name="wide_three">Пейзажен режим: по три на ред</string>
     <string name="letters">Лента А–Я за бързо превъртане</string>
     <string name="letters_about">До дългите списъци, подредени по име</string>
     <string name="phones_picker">Използване на файловия избор на телефона</string>

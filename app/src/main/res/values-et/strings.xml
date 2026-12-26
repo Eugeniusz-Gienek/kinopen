@@ -156,6 +156,7 @@
     <string name="refresh_video">Värskenda seda videot</string>
     <string name="preview_none">Sellel videol pole veel eelvaadet. See tekib, kui video esitad</string>
     <string name="previews_missing">Eelvaateta: %d. Loomiseks puuduta</string>
+    <string name="previews_small">Laias vaates hägused: %d. Teravate eelvaadete loomiseks puuduta</string>
     <string name="previews_making">Loon eelvaateid: %1$d / %2$d. Peatamiseks puuduta</string>
     <string name="previews_failed">Eelvaade pole võimalik: %d. Puuduta, et näha, millistel</string>
     <string name="previews_failed_title">Eelvaade pole võimalik</string>
@@ -248,6 +249,9 @@
     <string name="ask_play">Küsi alati enne esitamist</string>
     <string name="ask_play_about">Kui puudutad loendis videot. Hea, kui sõrm tabab tihti vale</string>
     <string name="ask_play_title">Kas esitada see video?</string>
+    <string name="wide">Lai vaade</string>
+    <string name="wide_about">Suured eelvaated videoloendites: püstpaigutuses üks reas, rõhtpaigutuses kaks</string>
+    <string name="wide_three">Rõhtpaigutus: kolm reas</string>
     <string name="letters">A–Z riba kiireks kerimiseks</string>
     <string name="letters_about">Pikkade nime järgi järjestatud loendite kõrval</string>
     <string name="phones_picker">Kasuta telefoni failivalijat</string>

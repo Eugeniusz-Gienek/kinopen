@@ -156,6 +156,7 @@
     <string name="refresh_video">Bu videoyu yenile</string>
     <string name="preview_none">Bu videonun henüz önizlemesi yok. Oynattığında oluşturulur</string>
     <string name="previews_missing">Önizlemesi olmayan: %d. Oluşturmak için dokun</string>
+    <string name="previews_small">Geniş görünümde bulanık: %d. Net önizlemeler oluşturmak için dokun</string>
     <string name="previews_making">Önizlemeler oluşturuluyor: %1$d / %2$d. Durdurmak için dokun</string>
     <string name="previews_failed">Önizleme oluşturulamıyor: %d. Hangileri olduğunu görmek için dokun</string>
     <string name="previews_failed_title">Önizleme oluşturulamıyor</string>
@@ -248,6 +249,9 @@
     <string name="ask_play">Oynatmadan önce her zaman sor</string>
     <string name="ask_play_about">Listede bir videoya dokunduğunda. Parmağın sık sık yanlış olana gidiyorsa iyi olur</string>
     <string name="ask_play_title">Bu video oynatılsın mı?</string>
+    <string name="wide">Geniş görünüm</string>
+    <string name="wide_about">Video listelerinde büyük önizlemeler: dikeyde satır başına bir, yatayda iki</string>
+    <string name="wide_three">Yatay: satır başına üç</string>
     <string name="letters">Hızlı kaydırma için A–Z şeridi</string>
     <string name="letters_about">Ada göre sıralanmış uzun listelerin yanında</string>
     <string name="phones_picker">Telefonun dosya seçicisini kullan</string>

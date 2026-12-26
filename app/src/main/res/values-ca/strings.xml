@@ -159,6 +159,7 @@
     <string name="refresh_video">Actualitza aquest vídeo</string>
     <string name="preview_none">Aquest vídeo encara no té previsualització. En tindrà una quan el reprodueixis</string>
     <string name="previews_missing">Sense previsualització: %d. Toca per fer-les</string>
+    <string name="previews_small">Borroses a la vista ampla: %d. Toca per fer-ne de nítides</string>
     <string name="previews_making">Fent previsualitzacions: %1$d de %2$d. Toca per aturar</string>
     <string name="previews_failed">Sense previsualització possible: %d. Toca per veure quins</string>
     <string name="previews_failed_title">No hi ha previsualització possible</string>
@@ -251,6 +252,9 @@
     <string name="ask_play">Pregunta sempre abans de reproduir</string>
     <string name="ask_play_about">Quan toques un vídeo en una llista. Va bé si el dit sovint en toca un altre</string>
     <string name="ask_play_title">Vols reproduir aquest vídeo?</string>
+    <string name="wide">Vista ampla</string>
+    <string name="wide_about">Previsualitzacions grans a les llistes de vídeos: una per fila en vertical, dues en horitzontal</string>
+    <string name="wide_three">Horitzontal: tres per fila</string>
     <string name="letters">Franja A–Z per desplaçar-se de pressa</string>
     <string name="letters_about">Al costat de les llistes llargues ordenades per nom</string>
     <string name="phones_picker">Fes servir el selector de fitxers del telèfon</string>

@@ -159,6 +159,7 @@
     <string name="refresh_video">Reîmprospătează acest videoclip</string>
     <string name="preview_none">Acest videoclip nu are încă o previzualizare. Va primi una când îl redai</string>
     <string name="previews_missing">Fără previzualizare: %d. Atinge ca să le creezi</string>
+    <string name="previews_small">Neclare în vizualizarea lată: %d. Atinge ca să creezi previzualizări clare</string>
     <string name="previews_making">Creez previzualizări: %1$d din %2$d. Atinge ca să oprești</string>
     <string name="previews_failed">Previzualizare imposibilă: %d. Atinge ca să vezi care</string>
     <string name="previews_failed_title">Previzualizare imposibilă</string>
@@ -251,6 +252,9 @@
     <string name="ask_play">Întreabă mereu înainte de redare</string>
     <string name="ask_play_about">Când atingi un videoclip dintr-o listă. Util dacă degetul nimerește des altul</string>
     <string name="ask_play_title">Redai acest videoclip?</string>
+    <string name="wide">Vizualizare lată</string>
+    <string name="wide_about">Previzualizări mari în listele de videoclipuri: una pe rând în portret, două în peisaj</string>
+    <string name="wide_three">Peisaj: trei pe rând</string>
     <string name="letters">Bandă A–Z pentru derulare rapidă</string>
     <string name="letters_about">Lângă listele lungi sortate după nume</string>
     <string name="phones_picker">Folosește selectorul de fișiere al telefonului</string>
