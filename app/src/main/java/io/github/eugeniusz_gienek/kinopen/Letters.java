@@ -118,8 +118,8 @@ public final class Letters extends View {
         Paint.FontMetrics m = paint.getFontMetrics();
         for (int n = 0; n < letters.size(); n++) {
             Letter l = letters.get(n);
-            paint.setColor(getContext().getColor(n == now ? R.color.text : l.folder ? R.color.accent : R.color.text_dim));
-            paint.setTypeface(n == now || l.folder ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+            paint.setColor(getContext().getColor(n == now || l.common ? R.color.text : l.folder ? R.color.accent : R.color.text_dim));
+            paint.setTypeface(n == now || l.folder || l.common ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
             float top = getPaddingTop() + step * n, middle = top + step / 2;
             if (l.date == 0) canvas.drawText(l.is, x, middle - (m.ascent + m.descent) / 2, paint);
             else below = date(canvas, l, n == 0 ? null : letters.get(n - 1), x, middle, below);
@@ -128,16 +128,17 @@ public final class Letters extends View {
     }
 
     /**
-     * The first one of a year or a month says so, and the others are just dots. Below: where there's room again after the one
+     * The first one of a year or a month says so, and the others are just dots. What they have in common is above them. Below: where there's room again after the one
      * before. Returns where that is now
      */
     private float date(Canvas canvas, Letter l, @Nullable Letter before, float x, float middle, float below) {
         Letter first = first(), last = last();
         if (first == null || last == null) return below;
-        int d = l.date, b = before == null ? 0 : before.date;
+        int d = l.date, b = before == null || before.common ? 0 : before.date;
         boolean oneYear = Letter.year(first.date) == Letter.year(last.date), oneMonth = oneYear && Letter.month(first.date) == Letter.month(last.date);
         String says = null;
-        if (!oneYear) says = Letter.year(d) == Letter.year(b) ? null : String.valueOf(Letter.year(d));
+        if (l.common) says = l.unit == Letter.YEAR ? String.valueOf(Letter.year(d)) : format("LLL", d);
+        else if (!oneYear) says = Letter.year(d) == Letter.year(b) ? null : String.valueOf(Letter.year(d));
         else if (!oneMonth) says = Letter.month(d) == Letter.month(b) ? null : format("LLL", d);
         else says = String.valueOf(Letter.day(d));
         paint.setTextSize(biggest);

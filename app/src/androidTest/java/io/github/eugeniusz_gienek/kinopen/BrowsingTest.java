@@ -17,6 +17,7 @@ package io.github.eugeniusz_gienek.kinopen;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import android.Manifest;
@@ -244,6 +245,20 @@ public class BrowsingTest {
             until("the letter", () -> ((android.widget.TextView) big).getText().toString().equals("S"));
             drag(strip, android.view.MotionEvent.ACTION_UP, strip.getHeight() - strip.getPaddingBottom() - 3);
 
+            // Only those of one year: nobody has to guess which one it is
+            File[] each = dir.listFiles();
+            assertNotNull(each);
+            for (File f : each) if (!f.getName().startsWith("2026") && !f.equals(last)) assertTrue(f.delete());
+            on.runOnMainSync(activity::finish);
+            Folders.forgetAll();
+            start(VideosActivity.at(app, dir));
+            View one = activity.findViewById(R.id.letters), year = activity.findViewById(R.id.letter);
+            until("the strip of a year", one::isShown);
+            drag(one, android.view.MotionEvent.ACTION_DOWN, one.getPaddingTop() + 3);
+            until("2026", () -> ((android.widget.TextView) year).getText().toString().equals("2026"));
+            picture("17b-one-year");
+            drag(one, android.view.MotionEvent.ACTION_UP, one.getPaddingTop() + 3);
+
             // The newest first: by the time of the files
             Choices.sort(app, Folders.NEWEST);
             on.runOnMainSync(activity::finish);
@@ -252,7 +267,7 @@ public class BrowsingTest {
             View other = activity.findViewById(R.id.letters), says = activity.findViewById(R.id.letter);
             until("the strip again", other::isShown);
             drag(other, android.view.MotionEvent.ACTION_DOWN, other.getHeight() - other.getPaddingBottom() - 3);
-            until("the oldest", () -> ((android.widget.TextView) says).getText().toString().equals("March 2024"));
+            until("the oldest", () -> ((android.widget.TextView) says).getText().toString().equals("January 2026"));
             picture("18-newest");
             drag(other, android.view.MotionEvent.ACTION_UP, other.getHeight() - other.getPaddingBottom() - 3);
         } finally {

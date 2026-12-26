@@ -16,6 +16,7 @@
 package io.github.eugeniusz_gienek.kinopen;
 
 import android.annotation.SuppressLint;
+import android.app.AlertDialog;
 import android.app.PictureInPictureParams;
 import android.content.ClipData;
 import android.content.ClipboardManager;
@@ -103,7 +104,11 @@ public class PlayerActivity extends Speaks implements Touches.Does {
      * back. So the screen's size stays as it is until the window has got to its place, on the way there and on the way back
      */
     private static final long CALM_SMALL_MS = 2000, CALM_BACK_MS = 1200;
-    /** With the button it's the screen that goes first, but nobody waits for it longer than this */
+    /**
+     * Since Android 14 it waits with the screen's size by itself until the window is in its place. On older ones it's the
+     * screen that has to go first if it's with the button, but nobody waits for it longer than this
+     */
+    private static final boolean WAITS = Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE;
     private static final long SHRINK_MS = 1500;
     private static final int PREVIEW_FROM_MS = 15_000, PREVIEW_AGAIN_MS = 6000, PREVIEW_TRIES = 8;
     /** While a button is held, one picture after the other isn't quicker than that */
@@ -676,7 +681,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
 
     private void decidePanel() {
         // With music it stays as it was: switching to and fro takes a moment each time, and one sees it
-        boolean full = inFront && !goingSmall && highAllowed && (cover.on() ? panel.isHigh() : videoWidth > 0 && panel.worthIt(videoWidth, videoHeight));
+        boolean full = inFront && !(goingSmall && WAITS) && highAllowed && (cover.on() ? panel.isHigh() : videoWidth > 0 && panel.worthIt(videoWidth, videoHeight));
         // Not yet: the tick comes back to it
         if ((full || small) && SystemClock.uptimeMillis() < calmUntil) return;
         panel.ask(full);
@@ -825,7 +830,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         }
     }
 
-    /** With the button or a finger. The screen goes back to its normal size first (see CALM_SMALL_MS) */
+    /** With the button or a finger. On older Androids the screen goes back to its normal size first (see WAITS) */
     private void goSmall(Runnable orElse) {
         if (goingSmall) return;
         if (!canPip() || videoWidth <= 0) {
@@ -833,6 +838,13 @@ public class PlayerActivity extends Speaks implements Touches.Does {
             return;
         }
         goingSmall = true;
+        Now.INSTANCE.note("to the small window, screen " + panel.now());
+        if (!WAITS) {
+            if (enterPip(false)) return;
+            goingSmall = false;
+            orElse.run();
+            return;
+        }
         decidePanel();
         goSmall(orElse, SystemClock.uptimeMillis() + SHRINK_MS, panel.isHigh());
     }
@@ -1180,24 +1192,38 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         long at = Frames.INSTANCE.shown();
         String called = Shot.name(name, at == Frames.NONE ? controller.getCurrentPosition() : at / 1000);
         Spots.Spot in = what == For.SAVE ? Spots.last(this, called, true) : null;
-        if (in != null && in.isPhone() && !Store.allowed(this)) {
+        // The usual place isn't there now: a card that's not in the phone, for example
+        boolean gone = what == For.SAVE && in == null;
+        // The first time nobody has said yet where they want it. Or it's full there. Nothing is saved before somebody has chosen
+        boolean ask = gone || what == For.SAVE_AS || what == For.SAVE && (!Spots.isChosen(this, true) || !in.takes(Shot.size(videoWidth, videoHeight)));
+        // If it's asked, the box takes care of that
+        if (!ask && in != null && in.isPhone() && !Store.allowed(this)) {
             Saving.allowed(this, a -> shoot(what));
             return;
         }
-        // The usual place isn't there now: a card that's not in the phone, for example
-        boolean gone = what == For.SAVE && in == null, ask = gone || what == For.SAVE_AS;
         shooting = true;
         say(getString(R.string.backup_moment), TOP, 10_000);
         Shot.take(stage, videoWidth, videoHeight, zoom.step() == Zoom.Step.BARS ? Bars.NONE : bars.now(),
-                  called, in, ask, (picture, says) -> {
+                  called, ask ? null : in, ask, (picture, says) -> {
             shooting = false;
             bubbleGoes.run();
             if (isFinishing() || isDestroyed()) return;
-            if (picture == null) say(getString(R.string.report_failed, says), TOP, 4000);
+            if (picture == null) notSaved(what, ask, says);
             else if (ask) startActivityForResult(SaveActivity.picture(this, picture, called, true, gone), SAVE_PICTURE);
             else if (what == For.COPY) say(getString(R.string.shot_copied), TOP, 2000);
             else isSaved(picture, called, says);
         });
+    }
+
+    private void notSaved(For what, boolean asked, String why) {
+        Now.INSTANCE.note("the frame wasn't saved: " + why);
+        long needs = Shot.size(videoWidth, videoHeight), free = Spots.free(getCacheDir());
+        // It got full meanwhile, or that place takes nothing: another one may do
+        if (what == For.SAVE && !asked) shoot(For.SAVE_AS);
+        else if (free < needs)
+            new AlertDialog.Builder(this).setTitle(R.string.save_failed).setMessage(getString(R.string.save_too_little, Words.size(this, free)))
+                    .setPositiveButton(R.string.make_space, (d, which) -> Saving.makeSpace(this)).setNegativeButton(R.string.close, null).show();
+        else say(getString(R.string.report_failed, why), TOP, 4000);
     }
 
     private void isSaved(Uri picture, String called, String where) {

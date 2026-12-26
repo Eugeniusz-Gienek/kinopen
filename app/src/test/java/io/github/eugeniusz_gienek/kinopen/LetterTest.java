@@ -70,7 +70,10 @@ public class LetterTest {
         all.add("Zoo.mp4");
         assertEquals("[/S0, #1, 202511@2, 202512@30, 202601@58, Z72]", of(all.toArray(new String[0])));
         // A few days only: each one of them
-        assertEquals("[20260928@0, 20261001@9, 20261002@18]", of(IntStream.range(0, 27).mapToObj(n -> "VID_2026" + (n < 9 ? "0928" : n < 18 ? "1001" : "1002") + "_1" + n + ".mp4").toArray(String[]::new)));
+        assertEquals("[2026:0, 20260928@0, 20261001@9, 20261002@18]", of(IntStream.range(0, 27).mapToObj(n -> "VID_2026" + (n < 9 ? "0928" : n < 18 ? "1001" : "1002") + "_1" + n + ".mp4").toArray(String[]::new)));
+        // Months of one year, and days of one month
+        assertEquals("[2026:0, 202603@0, 202604@28, 202605@56]", of(filmed("%d%02d%02d_120630.mp4", 2026, 3, 70).toArray(new String[0])));
+        assertEquals("[2026:0, 202609:0, 20260901@0, 20260902@13]", of(IntStream.range(0, 26).mapToObj(n -> "2026090" + (1 + n / 13) + "_1200" + (10 + n) + ".mp4").toArray(String[]::new)));
         // Too few to need it
         assertEquals("[#0]", of(filmed("%d-%02d-%02d.mp4", 2025, 1, 20).toArray(new String[0])));
         // In no order: a concert each, and the date only somewhere behind the name

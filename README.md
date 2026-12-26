@@ -39,7 +39,7 @@ No ads, no account, no tracking.
 - **Letters next to long lists**, so you get from A to Z with one finger. Where the names are dates, as in a camera's folder, it's years and months instead. And it can ask before it plays something, if you often hit the wrong video
 - **One frame at a time** when it's paused, forward and back, exactly and as often as you tap. Or keep the button pressed. Save the frame as a picture in the video's own size, or copy it. Frames of HDR videos get the colours they should have, not grey or dark ones
 - **Share**: a video from the player or from any list, also one on a server, without saving it first. If you'd rather have it on the phone, that's one tap, too
-- **Saves where you want it**: on the phone, on a memory card or in any other folder, and you see how much space is left there. Kinopen remembers the place, so frames after that take just one tap. Keep the camera button pressed for another place
+- **Saves where you want it**: on the phone, on a memory card or in any other folder, and you see how much space is left there. For frames it asks the first time, and after that one tap is enough, unless there's no space left. Keep the camera button pressed for another place
 - Double tap to jump, hold for double speed, drag down for a small window
 - Turns with the phone if you want it to, or with a button
 - **Speaks 37 languages**, and not necessarily the phone's: you can choose another one in the settings. Something sounds odd in yours? Corrections are welcome

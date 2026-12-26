@@ -1,0 +1,4 @@
+- The first time you save a frame, it asks where. After that one tap is enough
+- If there's no space left at that place, it asks for another one, like a memory card, and nothing gets lost
+- The small window comes right away, also with 4K videos (Android 14 and newer)
+- Months next to a long list have their year above them

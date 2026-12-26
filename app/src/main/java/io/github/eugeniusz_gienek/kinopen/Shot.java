@@ -32,6 +32,9 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 /**
  * The picture that's on the screen, as a file or for the clipboard: as big as the video itself and not as the screen, and
@@ -52,6 +55,11 @@ final class Shot {
         int dot = video.lastIndexOf('.');
         String name = dot > 0 && video.length() - dot <= 6 ? video.substring(0, dot) : video;
         return Store.clean(name) + " " + Words.exactly(ms).replace(':', '-') + ".png";
+    }
+
+    /** How much space it may need, at most. Nearly always it's a lot less */
+    static long size(int width, int height) {
+        return 3L * width * height;
     }
 
     /**
@@ -141,9 +149,13 @@ final class Shot {
      * be somewhere, and the one before isn't in there anymore. The same goes for one that nobody has chosen a place for yet
      */
     private static File alone(Context app, String folder, Bitmap b, String name) throws IOException {
-        File dir = new File(app.getCacheDir(), folder);
-        File[] before = dir.listFiles();
-        if (before != null) for (File f : before) if (!f.delete()) Now.INSTANCE.later("an old picture stays");
+        List<File> places = new ArrayList<>(Arrays.asList(app.getExternalCacheDirs()));
+        places.add(app.getCacheDir());
+        for (File p : places) {
+            File[] before = p == null ? null : new File(p, folder).listFiles();
+            if (before != null) for (File f : before) if (!f.delete()) Now.INSTANCE.later("an old picture stays");
+        }
+        File dir = new File(Spots.moment(app, size(b.getWidth(), b.getHeight())), folder);
         if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException(dir.getName());
         File f = new File(dir, name);
         try (OutputStream out = new FileOutputStream(f)) {

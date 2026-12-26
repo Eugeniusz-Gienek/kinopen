@@ -77,6 +77,8 @@ public class StepsTest {
     public void empty() {
         app.getSharedPreferences("recent", Context.MODE_PRIVATE).edit().clear().commit();
         on.runOnMainSync(() -> Queue.of(app).clear());
+        // Asked and answered (see PlacesTest)
+        Spots.choose(app, Spots.byId(app, "phone", "a.png", true), true);
     }
 
     @After

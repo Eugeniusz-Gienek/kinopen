@@ -263,8 +263,11 @@ public class PlayingTest {
                 return stage.getWidth() == root.getWidth() || stage.getHeight() == root.getHeight();
             });
             showControls();
-            until("the controls, as big as before", () -> visible(R.id.settings)
-                    && Math.abs(activity.findViewById(R.id.settings).getWidth() - 48 * density * 1.5f) < 3);
+            until("the controls, as big as before", () -> {
+                // So many pixels are a lot of work for a test phone, and they can be gone again before anybody has looked
+                if (!visible(R.id.controls)) ((PlayerActivity) activity).tap();
+                return visible(R.id.settings) && Math.abs(activity.findViewById(R.id.settings).getWidth() - 48 * density * 1.5f) < 3;
+            });
             picture("4b-more-pixels");
             click(R.id.settings);
             assertTrue(main(() -> visible(R.id.sheet)));

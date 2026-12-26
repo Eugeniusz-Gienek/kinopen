@@ -105,6 +105,11 @@ final class Spots {
         return all;
     }
 
+    /** In bytes, without what the phone needs for itself */
+    static long free(File onPhone) {
+        return Math.max(0, free(onPhone, PHONE_NEEDS));
+    }
+
     private static long free(File in, long needs) {
         try {
             return Math.max(0, new StatFs(in.getPath()).getAvailableBytes() - needs);
@@ -161,6 +166,25 @@ final class Spots {
     static Spot byId(Context context, @Nullable String id, String name, boolean picture) {
         for (Spot s : all(context, name, picture)) if (s.id.equals(id)) return s;
         return null;
+    }
+
+    /** False: nobody has been asked yet, so it isn't known where they want it */
+    static boolean isChosen(Context context, boolean picture) {
+        return prefs(context).contains(picture ? PICTURE : VIDEO);
+    }
+
+    /** For what's only needed for a moment: Kinopen's own folder on the phone, or the one on a card if the phone is full */
+    static File moment(Context context, long size) {
+        File best = context.getCacheDir();
+        long most = free(best, PHONE_NEEDS);
+        if (most < size) for (File f : context.getExternalCacheDirs()) {
+            long free = f == null ? 0 : free(f, OTHERS_NEED);
+            // The phone's own is as full as the other one there. It's just told in another way
+            if (free <= most || Environment.isExternalStorageEmulated(f)) continue;
+            best = f;
+            most = free;
+        }
+        return best;
     }
 
     static void choose(Context context, Spot s, boolean picture) {

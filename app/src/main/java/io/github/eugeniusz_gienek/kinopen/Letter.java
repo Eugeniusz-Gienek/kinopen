@@ -48,8 +48,15 @@ final class Letter {
     final boolean folder;
     /** 20260904, or 0. And what of it counts: the day, the month or the year */
     final int date, unit;
+    /** The year or the month that all of the ones below it have in common */
+    final boolean common;
 
     private Letter(String is, int at, boolean folder, int date, int unit) {
+        this(is, at, folder, date, unit, false);
+    }
+
+    private Letter(String is, int at, boolean folder, int date, int unit, boolean common) {
+        this.common = common;
         this.is = is;
         this.at = at;
         this.folder = folder;
@@ -111,7 +118,13 @@ final class Letter {
             before = d;
         }
         if (with < (to - from) * 0.8f || days.size() < 2) return all;
-        int unit = days.size() <= MOST_DAYS ? DAY : months.size() <= MOST_MONTHS ? MONTH : YEAR, last = 0;
+        int unit = days.size() <= MOST_DAYS ? DAY : months.size() <= MOST_MONTHS ? MONTH : YEAR, last = 0, first = 0;
+        for (int d : is) if (first == 0) first = d;
+        // With years among them it's clear what the dots in between are. Without one, nobody knows which year it is
+        if (year(first) == year(before)) for (int n = from; n < to && all.isEmpty(); n++) if (is[n - from] != 0) {
+            all.add(new Letter("", n, false, first, YEAR, true));
+            if (month(first) == month(before)) all.add(new Letter("", n, false, first, MONTH, true));
+        }
         for (int n = from; n < to; n++) {
             int d = is[n - from] / unit;
             if (d == 0 || d == last) continue;
@@ -155,6 +168,6 @@ final class Letter {
     @NonNull
     @Override
     public String toString() {
-        return (folder ? "/" : "") + (date == 0 ? is : date / unit + "@") + at;
+        return (folder ? "/" : "") + (date == 0 ? is : date / unit + (common ? ":" : "@")) + at;
     }
 }

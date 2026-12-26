@@ -307,12 +307,30 @@ public class PlacesTest {
         return shell("ls " + folder);
     }
 
-    /** One tap is enough most of the time. If not: another name, another folder, and from then on it's that one */
+    /** The first time it's asked, and nothing is saved before that. Then one tap is enough. If not: another name, another folder, and from then on it's that one */
     @Test
     public void savesFramesElsewhere() throws Exception {
         Assume.assumeTrue(Build.VERSION.SDK_INT >= 29);
         paused();
-        on.runOnMainSync(() -> activity.findViewById(R.id.shot_save).performClick());
+        SaveActivity first = opens(SaveActivity.class, () -> activity.findViewById(R.id.shot_save).performClick());
+        SystemClock.sleep(1000);
+        picture("g0-first-time");
+        assertFalse(main(() -> first.findViewById(R.id.save_gone).isShown()));
+        assertFalse("Not before somebody has said where", listed("/sdcard/Pictures").contains("Kinopen"));
+        on.runOnMainSync(first::finish);
+        until("the player", () -> activity.hasWindowFocus());
+        SystemClock.sleep(500);
+        assertFalse("They didn't want it", listed("/sdcard/Pictures").contains("Kinopen") || activity.findViewById(R.id.saved).isShown());
+        SaveActivity a = opens(SaveActivity.class, () -> activity.findViewById(R.id.shot_save).performClick());
+        on.runOnMainSync(() -> a.findViewById(R.id.save).performClick());
+        assertEquals(app.getString(R.string.saved_in, phone("Pictures/Kinopen")), box());
+        // From now on it's known
+        shell("rm -r /sdcard/Pictures/Kinopen");
+        until("the player again", () -> activity.hasWindowFocus());
+        on.runOnMainSync(() -> {
+            activity.findViewById(R.id.saved_close).performClick();
+            activity.findViewById(R.id.shot_save).performClick();
+        });
         assertEquals(app.getString(R.string.saved_in, phone("Pictures/Kinopen")), box());
         picture("g1-saved");
         assertTrue(listed("/sdcard/Pictures/Kinopen"), listed("/sdcard/Pictures/Kinopen").contains("count 0-02.000.png"));
@@ -399,6 +417,35 @@ public class PlacesTest {
         picture("h3-folder-on-card");
         assertEquals(new File(CLIPS, "wide.mp4").length(), new File(Spots.byId(app, card.id, "wide.mp4", false).dir, "wide.mp4").length());
         on.runOnMainSync(folder::finish);
+
+        // The usual place is the phone, and that's full. Nothing goes wrong then, it's asked again, with the card as the first choice
+        until("the player", () -> activity.hasWindowFocus());
+        Spots.choose(app, Spots.byId(app, "phone", "a.png", true), true);
+        long free = new android.os.StatFs(app.getCacheDir().getPath()).getAvailableBytes();
+        assertTrue(picture.delete());
+        try {
+            shell("fallocate -l " + (free - 60_000_000) + " /data/local/tmp/full");
+            until("the phone is full", () -> !Spots.last(app, "a.png", true).takes(1_000_000));
+            until("the buttons", () -> {
+                if (!activity.findViewById(R.id.controls).isShown()) ((PlayerActivity) activity).tap();
+                return activity.findViewById(R.id.frames).isShown();
+            });
+            SaveActivity full = opens(SaveActivity.class, () -> activity.findViewById(R.id.shot_save).performClick());
+            until("the card", () -> ((RadioButton) ((RadioGroup) full.findViewById(R.id.save_places)).getChildAt(1)).isChecked());
+            assertTrue(main(() -> full.findViewById(R.id.save_make_space).isShown()));
+            picture("h5-phone-full");
+            on.runOnMainSync(() -> full.findViewById(R.id.save).performClick());
+            until("in front again", () -> activity.hasWindowFocus());
+            assertEquals(app.getString(R.string.saved_in, card.says()), box());
+        } finally {
+            shell("rm -f /data/local/tmp/full");
+        }
+        String[] there = card.dir.list();
+        assertTrue(String.join(", ", there == null ? new String[0] : there), there != null && there.length == 1 && there[0].startsWith("count 0-02"));
+        for (File c : app.getExternalCacheDirs()) if (c != null) {
+            String[] left = new File(c, "saving").list();
+            assertTrue(c.getPath(), left == null || left.length == 0);
+        }
 
         // Somebody takes it out: it isn't lost, and it isn't somewhere else without a word
         until("the player", () -> activity.hasWindowFocus());
