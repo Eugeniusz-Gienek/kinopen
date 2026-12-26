@@ -370,14 +370,16 @@ final class Previews {
             return;
         }
         // As big as it's kept, and never more than the wide view shows of a tall one
-        Bitmap b = shape >= 1 ? Bitmap.createBitmap(shape >= (float) WIDE / HIGH ? Math.round(HIGH * shape) : WIDE,
-                                                    shape >= (float) WIDE / HIGH ? HIGH : Math.round(WIDE / shape), Bitmap.Config.ARGB_8888)
-                   : Bitmap.createBitmap(HIGH, Math.round(HIGH / shape), Bitmap.Config.ARGB_8888);
+        boolean wide = shape >= (float) WIDE / HIGH;
+        Hdr.Copy copy = new Hdr.Copy(from.getHolder().getSurface(), shape < 1 ? HIGH : wide ? Math.round(HIGH * shape) : WIDE,
+                                     shape < 1 ? Math.round(HIGH / shape) : wide ? HIGH : Math.round(WIDE / shape));
         Context app = from.getContext().getApplicationContext();
         try {
-            PixelCopy.request(from, b, result -> {
+            PixelCopy.request(from, copy.into, result -> {
+                copy.over();
                 if (result != PixelCopy.SUCCESS) then.is(false);
                 else LOADERS.execute(() -> {
+                    Bitmap b = copy.picture();
                     boolean good = light(b) > DARK;
                     if (good) keep(app, origin, video, b, PLAYED);
                     MAIN.post(() -> then.is(good));
@@ -385,6 +387,7 @@ final class Previews {
             }, MAIN);
         } catch (IllegalArgumentException e) {
             // The surface went meanwhile
+            copy.over();
             then.is(false);
         }
     }

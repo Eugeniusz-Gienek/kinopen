@@ -19,9 +19,7 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.graphics.Bitmap;
-import android.graphics.ColorSpace;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.PixelCopy;
@@ -58,24 +56,24 @@ final class Shot {
 
     /**
      * Width and height: of the video. On the main thread, as is the answer. In: where to save it, or null for the clipboard.
-     * Later: it's just kept until somebody has chosen a place. Hdr: what kind of it the video is, or null
+     * Later: it's just kept until somebody has chosen a place
      */
-    static void take(SurfaceView from, int width, int height, Bars cut, @Nullable ColorSpace hdr, String name, @Nullable Spots.Spot in, boolean later, Then then) {
+    static void take(SurfaceView from, int width, int height, Bars cut, String name, @Nullable Spots.Spot in, boolean later, Then then) {
         Context app = from.getContext().getApplicationContext();
         if (width <= 0 || height <= 0 || !from.getHolder().getSurface().isValid()) {
             then.is(null, "");
             return;
         }
-        Bitmap all;
+        Hdr.Copy copy;
         try {
-            all = hdr == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE ? Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-                    : Bitmap.createBitmap(width, height, Bitmap.Config.RGBA_1010102, false, hdr);
+            copy = new Hdr.Copy(from.getHolder().getSurface(), width, height);
         } catch (OutOfMemoryError e) {
             then.is(null, String.valueOf(e.getMessage()));
             return;
         }
         try {
-            PixelCopy.request(from, all, result -> {
+            PixelCopy.request(from, copy.into, result -> {
+                copy.over();
                 if (result != PixelCopy.SUCCESS) {
                     then.is(null, "PixelCopy " + result);
                     return;
@@ -84,7 +82,7 @@ final class Shot {
                     Uri is = null;
                     String says;
                     try {
-                        Bitmap b = cut(hdr == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE ? all : Hdr.ordinary(all), cut);
+                        Bitmap b = cut(copy.picture(), cut);
                         // The video has nothing to see through, and it's smaller without that
                         b.setHasAlpha(false);
                         if (later) {
@@ -121,6 +119,7 @@ final class Shot {
             }, MAIN);
         } catch (IllegalArgumentException e) {
             // The surface went meanwhile
+            copy.over();
             then.is(null, String.valueOf(e.getMessage()));
         }
     }

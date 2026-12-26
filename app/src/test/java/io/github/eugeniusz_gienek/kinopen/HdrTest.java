@@ -42,6 +42,25 @@ public class HdrTest {
         assertArrayEquals(new int[]{0, 0, 0}, of(true, 0, 0, 0));
     }
 
+    /** 0.4707, 0.2981, 0.5 and 1, and then less than nothing, more than everything and nothing */
+    @Test
+    public void fromSixteenBits() {
+        int[] p = new int[2];
+        new Hdr.Curves(false).toTen(new int[]{0x34c53788, 0x3c003800, 0x40008001, 0x3c000000}, p);
+        assertArrayEquals(new int[]{482, 305, 512, 0, 1023, 0}, new int[]{p[0] & 1023, p[0] >> 10 & 1023, p[0] >> 20 & 1023, p[1] & 1023, p[1] >> 10 & 1023, p[1] >> 20 & 1023});
+    }
+
+    /** Older phones only have 8 bits for each colour */
+    @Test
+    public void fromEightBits() {
+        int[] p = {0xff000000 | 61 << 16 | 78 << 8 | 122, 0xffffffff, 0xff000000};
+        Hdr.deepen(p);
+        assertArrayEquals(new int[]{489, 313, 244}, new int[]{p[0] & 1023, p[0] >> 10 & 1023, p[0] >> 20 & 1023});
+        new Hdr.Curves(false).ordinary(p);
+        near(new int[]{200, 30, 30}, new int[]{p[0] & 255, p[0] >> 8 & 255, p[0] >> 16 & 255});
+        assertArrayEquals(new int[]{0xffffffff, 0xff000000}, new int[]{p[1], p[2]});
+    }
+
     /** White has a little room above it, and nothing is brighter than the brightest */
     @Test
     public void whiteIsBright() {

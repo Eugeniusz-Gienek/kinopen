@@ -152,6 +152,9 @@ final class Soft {
     /** To be used on one thread only, as everything with a screen */
     static native long screen();
 
+    /** What a surface says about its colours (android.hardware.DataSpace), or 0. Change: it says something else from now on */
+    static native int label(Surface surface, boolean change, int to);
+
     /** The phone's screen can show HDR. If not, its pictures are made ordinary ones */
     static volatile boolean bright;
 

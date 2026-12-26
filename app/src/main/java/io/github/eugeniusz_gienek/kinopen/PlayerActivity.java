@@ -198,7 +198,8 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         }
         setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
         panel = new Panel(this);
-        Soft.bright = !Panel.hdr(getWindowManager().getDefaultDisplay()).isEmpty();
+        // Before Android 14 nobody gets the values back from such a surface as they are, so no frame could be saved
+        Soft.bright = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && !Panel.hdr(getWindowManager().getDefaultDisplay()).isEmpty();
         meter = new Heat.Meter(this, this::showHeat);
         setContentView(R.layout.activity_player);
         root = findViewById(R.id.root);
@@ -1188,7 +1189,6 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         shooting = true;
         say(getString(R.string.backup_moment), TOP, 10_000);
         Shot.take(stage, videoWidth, videoHeight, zoom.step() == Zoom.Step.BARS ? Bars.NONE : bars.now(),
-                  Now.INSTANCE.videoDecoder != null && Now.INSTANCE.videoDecoder.startsWith(Soft.NAME) && !Soft.bright ? null : Hdr.of(Now.INSTANCE.videoFormat),
                   called, in, ask, (picture, says) -> {
             shooting = false;
             bubbleGoes.run();

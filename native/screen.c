@@ -196,6 +196,24 @@ JAVA(jlong, screen)(JNIEnv *env, jclass c) {
     return (jlong) (intptr_t) s;
 }
 
+/** What a surface says about its colours, 0 if it says nothing. Another: it says that from now on */
+JAVA(jint, label)(JNIEnv *env, jclass c, jobject surface, jboolean change, jint to) {
+    static int32_t (*get)(ANativeWindow *), (*set)(ANativeWindow *, int32_t);
+    if (!get || !set) {
+        void *windows = dlopen("libnativewindow.so", RTLD_NOW);
+        if (!windows) return ORDINARY;
+        *(void **) &get = dlsym(windows, "ANativeWindow_getBuffersDataSpace");
+        *(void **) &set = dlsym(windows, "ANativeWindow_setBuffersDataSpace");
+        if (!get || !set) return ORDINARY;
+    }
+    ANativeWindow *w = ANativeWindow_fromSurface(env, surface);
+    if (!w) return ORDINARY;
+    int now = get(w);
+    if (change) set(w, to);
+    ANativeWindow_release(w);
+    return now;
+}
+
 /** Lets go of the surface, so that somebody else can draw there */
 JAVA(void, leave)(JNIEnv *env, jclass c, jlong screen) {
     leave((Screen *) (intptr_t) screen);

@@ -109,7 +109,11 @@ public class StepsTest {
             PlayingTest.player().pause();
             PlayingTest.player().seekTo(ms);
         });
-        until("the buttons", () -> activity.findViewById(R.id.frames).isShown());
+        until("the buttons", () -> {
+            // They're gone again if it takes long to get there
+            if (PlayingTest.player().getPlaybackState() == androidx.media3.common.Player.STATE_READY && !activity.findViewById(R.id.controls).isShown()) ((PlayerActivity) activity).tap();
+            return activity.findViewById(R.id.frames).isShown();
+        });
         SystemClock.sleep(500);
     }
 
@@ -377,49 +381,58 @@ public class StepsTest {
     }
 
     /**
-     * What's red in an HDR video is red in the picture, too, and white is white: not grey, dark or neon. As on a phone whose
-     * screen can show HDR, where Android hands over the values, and as on one that can't
+     * What's red in an HDR video is red in the picture, too, and white is white: not grey, dark or neon. With a decoder of the
+     * phone, which doesn't tell what its colours mean, and with Kinopen's own, on a screen that can show HDR and on one that
+     * can't. And more than once: with some kinds of pictures only the first copy isn't empty
      */
     @Test
     public void savesHdrAsItsMeant() throws Exception {
-        Assume.assumeTrue(android.os.Build.VERSION.SDK_INT >= 34);
+        List<String> wrong = new ArrayList<>();
         try {
-            for (boolean bright : new boolean[]{true, false}) {
-                open("hdr.mp4", 2000);
+            for (String which : new String[]{"own, bright", "the phone's", "own, bright, again", "the phone's, again", "own"}) {
+                boolean own = which.startsWith("own"), bright = which.contains("bright");
+                if (bright && android.os.Build.VERSION.SDK_INT < 34) continue;
+                open(own ? "hdr.mp4" : "hdr-vp9.mp4", 2000);
                 Soft.bright = bright;
                 press(R.id.frame_on, 1);
                 until("all steps done", () -> PlayerService.steps().left() == 0 && PlayerService.steps().waitsMs() == 0);
                 SystemClock.sleep(1500);
+                assertEquals(Now.INSTANCE.videoDecoder, own, Now.INSTANCE.videoDecoder.startsWith(Soft.NAME));
                 press(R.id.shot_copy, 1);
                 until("it's copied", () -> says(R.string.shot_copied));
-                picture(bright ? "c5-hdr" : "c6-hdr-ordinary");
+                picture("c5-hdr-" + which.replaceAll("[^a-z]+", "-"));
                 try (InputStream in = app.getContentResolver().openInputStream(main(() -> app.getSystemService(ClipboardManager.class).getPrimaryClip()).getItemAt(0).getUri())) {
-                    chart(bright + "", BitmapFactory.decodeStream(in));
+                    Bitmap b = BitmapFactory.decodeStream(in);
+                    assertEquals(own ? "3840x2160" : "1920x1080", b.getWidth() + "x" + b.getHeight());
+                    chart(which + " (" + Now.INSTANCE.videoDecoder + ")", b, wrong);
                 }
                 close();
             }
         } finally {
             Soft.bright = false;
         }
+        assertTrue(String.join("\n", wrong), wrong.isEmpty());
     }
 
-    private static void chart(String which, Bitmap b) {
+    private static void chart(String which, Bitmap b, List<String> wrong) {
         int[][] patches = {{200, 30, 30}, {230, 130, 30}, {235, 205, 40}, {40, 150, 60}, {77, 208, 196}, {40, 80, 190}, {140, 60, 170}, {224, 172, 140}};
         StringBuilder is = new StringBuilder(which);
         int far = 0, last = 0;
-        assertEquals("3840x2160", b.getWidth() + "x" + b.getHeight());
         for (int n = 0; n < 8; n++) {
-            int x = 160 + n * 445 + 200, c = b.getPixel(x, 700), w = b.getPixel(x, 1260), h = b.getPixel(x, 1680), grey = Math.round(n * 255 / 7f);
+            int x = (160 + n * 445 + 200) * b.getWidth() / 3840, u = b.getHeight(), grey = Math.round(n * 255 / 7f);
+            int c = b.getPixel(x, 700 * u / 2160), w = b.getPixel(x, 1260 * u / 2160), h = b.getPixel(x, 1680 * u / 2160);
             is.append(String.format(java.util.Locale.ROOT, "; %d,%d,%d is %d,%d,%d; grey %d is %d,%d,%d; bright %d,%d,%d", patches[n][0], patches[n][1], patches[n][2], Color.red(c), Color.green(c), Color.blue(c),
                                     grey, Color.red(w), Color.green(w), Color.blue(w), Color.red(h), Color.green(h), Color.blue(h)));
             far = Math.max(far, Math.max(Math.abs(Color.red(c) - patches[n][0]), Math.max(Math.abs(Color.green(c) - patches[n][1]), Math.abs(Color.blue(c) - patches[n][2]))));
             // White leaves some room for what's brighter
             far = Math.max(far, Math.abs(Color.green(w) - Math.min(grey, 230)));
-            assertTrue(is.toString(), Color.green(h) >= last - 3);
-            last = Color.green(h);
+            // One colour can be off a little: the phone's decoder can have as few as 8 bits for each
+            int most = Math.max(Color.red(h), Math.max(Color.green(h), Color.blue(h)));
+            if (most < last - 3) far = 255;
+            last = most;
         }
         Log.i("KinopenNetwork", "Steps: HDR " + is);
-        assertTrue(is.toString(), far <= 25);
+        if (far > 25) wrong.add(is.toString());
     }
 
     /** As it's seen: without the bars if they're cut off */
