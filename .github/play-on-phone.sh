@@ -106,10 +106,11 @@ if [ -n "$playing" ]; then
         adb exec-out screencap -p > "pictures/90-full-$(tr -cd 'A-Za-z' <<< "${page%%content*}").png"
     done
     # And somebody who taps everything
-    adb shell monkey -p $app -p $app.network -s 7 --throttle 150 --pct-syskeys 0 --pct-anyevent 0 --ignore-security-exceptions 600 | grep -vE '^ *// *(Rej|Allow)' | tail -n 5
+    adb shell monkey -p $app -p $app.network --ignore-crashes -s 7 --throttle 150 --pct-syskeys 0 --pct-anyevent 0 --ignore-security-exceptions 600 | grep -vE '^ *// *(Rej|Allow)' | tail -n 5
     adb shell rm -f /data/local/tmp/full /data/local/tmp/fuller
     adb logcat -d -v time AndroidRuntime:E KinopenNetwork:V Kinopen:V '*:S' > pictures/full-errors.txt
-    if grep -q "FATAL EXCEPTION" pictures/full-errors.txt; then
+    # Some of Android's own parts don't get over it, like the one for Bluetooth. That's not what this is about
+    if grep -q "Process: $app" pictures/full-errors.txt; then
         echo "::error::It ends when the phone is full"; tail -n 200 pictures/full-errors.txt
         exit 1
     fi
