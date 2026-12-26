@@ -1,0 +1,4 @@
+- Share videos: from the player and from every list, also those on a server
+- When it's paused: one frame forward or back, as often as you like, exactly. Keep the button pressed to go on
+- Save the frame as a picture in the video's own size, or copy it
+- Save videos from a server to the phone

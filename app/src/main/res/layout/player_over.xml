@@ -46,6 +46,12 @@
                 android:visibility="gone" />
 
             <ImageButton
+                android:id="@+id/share"
+                style="@style/BarButton"
+                android:contentDescription="@string/report_share"
+                android:src="@drawable/ic_share" />
+
+            <ImageButton
                 android:id="@+id/close"
                 style="@style/BarButton"
                 android:contentDescription="@string/close"
@@ -89,6 +95,58 @@
             android:scaleType="fitCenter"
             android:src="@drawable/ic_next"
             android:visibility="gone" />
+
+        <!-- While it's paused: one picture back or on, and what to do with it -->
+        <LinearLayout
+            android:id="@+id/frames"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginBottom="108dp"
+            android:background="@drawable/bubble"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:visibility="gone">
+
+            <ImageButton
+                android:id="@+id/frame_back"
+                style="@style/BarButton"
+                android:contentDescription="@string/frame_back"
+                android:src="@drawable/ic_frame_back" />
+
+            <TextView
+                android:id="@+id/frame_time"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFeatureSettings="tnum"
+                android:gravity="center"
+                android:minWidth="84dp"
+                android:singleLine="true"
+                android:textColor="@android:color/white"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <ImageButton
+                android:id="@+id/frame_on"
+                style="@style/BarButton"
+                android:contentDescription="@string/frame_on"
+                android:src="@drawable/ic_frame_on" />
+
+            <ImageButton
+                android:id="@+id/shot_save"
+                style="@style/BarButton"
+                android:layout_marginStart="8dp"
+                android:contentDescription="@string/shot_save"
+                android:src="@drawable/ic_camera" />
+
+            <ImageButton
+                android:id="@+id/shot_copy"
+                style="@style/BarButton"
+                android:contentDescription="@string/shot_copy"
+                android:src="@drawable/ic_copy" />
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -201,6 +259,43 @@
         android:textColor="@android:color/white"
         android:textSize="17sp"
         android:textStyle="bold" />
+
+    <!-- A picture is saved. It goes by itself -->
+    <LinearLayout
+        android:id="@+id/saved"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginStart="24dp"
+        android:layout_marginTop="68dp"
+        android:layout_marginEnd="24dp"
+        android:background="@drawable/box"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/saved_text"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:textColor="@color/text"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/saved_share"
+            style="@style/TextAction"
+            android:paddingEnd="8dp"
+            android:text="@string/report_share" />
+
+        <ImageButton
+            android:id="@+id/saved_close"
+            style="@style/BarButton"
+            android:contentDescription="@string/close"
+            android:src="@drawable/ic_close" />
+    </LinearLayout>
 
     <!-- Part of the video can't be played -->
     <LinearLayout

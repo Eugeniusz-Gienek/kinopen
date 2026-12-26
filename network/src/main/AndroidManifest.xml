@@ -68,10 +68,12 @@
             </intent-filter>
         </activity>
 
+        <!-- Only for Kinopen. When somebody shares a video there, the app they choose may read this one file, and nothing else -->
         <provider
             android:name=".Shares"
             android:authorities="io.github.eugeniusz_gienek.kinopen.network"
             android:exported="true"
+            android:grantUriPermissions="true"
             android:permission="io.github.eugeniusz_gienek.kinopen.NETWORK" />
     </application>
 </manifest>

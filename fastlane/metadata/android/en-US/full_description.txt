@@ -6,6 +6,7 @@ Many phones with a 4K screen run it in a lower mode, and most players never ask 
 <li>Real 4K on phones that have the mode, and a button to compare while the video plays</li>
 <li>Every video as big as the screen lets it be. Two fingers fill the screen, and once more zoom in</li>
 <li>Black bars that are a part of the video get cut off</li>
+<li>One frame forward or back when it's paused, as often as you like. Save the frame as a picture, or copy it</li>
 <li>Your phone's hardware decoders first. Kinopen has some of its own for what the phone doesn't take, like DTS, AC-3, TrueHD or H.264 4:4:4</li>
 </ul>
 
@@ -28,6 +29,7 @@ Many phones with a 4K screen run it in a lower mode, and most players never ask 
 <b>And</b>
 
 <ul>
+<li>Share a video from the player or from any list, also one on a server</li>
 <li>Small window, double speed while you hold, double tap to jump, screen turning with a button or with the phone</li>
 <li>Keeps an eye on the temperature of your phone</li>
 <li>Settings, queue and playlists in one encrypted file for the next phone</li>

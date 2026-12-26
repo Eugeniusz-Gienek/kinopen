@@ -414,7 +414,7 @@ public class NetworkActivity extends Page {
         does.setVisibility(!there || folder == null || (found != null && found.problem != null) ? View.VISIBLE : View.GONE);
         does.setText(!there ? R.string.network_get : folder == null ? R.string.network_add : R.string.network_again);
         does.setOnClickListener(v -> {
-            if (!there) get();
+            if (!there) get(this);
             else if (folder == null) addon(Contract.FORM);
             else read();
         });
@@ -567,11 +567,11 @@ public class NetworkActivity extends Page {
     }
 
     /** Kinopen itself has no way to the internet, so the browser goes there */
-    private void get() {
+    static void get(android.app.Activity from) {
         try {
-            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(GET_IT)));
+            from.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(GET_IT)));
         } catch (ActivityNotFoundException e) {
-            Toast.makeText(this, GET_IT, Toast.LENGTH_LONG).show();
+            Toast.makeText(from, GET_IT, Toast.LENGTH_LONG).show();
         }
     }
 

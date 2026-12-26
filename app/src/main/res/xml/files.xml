@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What other apps can get from Kinopen, one file at a time and only if somebody shares it: videos on the phone or on a
+     memory card, and pictures on their way to the clipboard -->
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <root-path
+        name="phone"
+        path="storage/" />
+    <cache-path
+        name="pictures"
+        path="pictures/" />
+</paths>

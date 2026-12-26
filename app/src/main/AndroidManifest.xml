@@ -6,6 +6,11 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- For saving a video from a server to the phone while one does something else. Notifications are only asked for then -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Since Android 10 it isn't needed for files of one's own -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
     <!-- For Kinopen's own list of the videos on the phone. It's only asked for when somebody opens that -->
     <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
     <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
@@ -145,6 +150,22 @@
                 <data android:mimeType="video/*" />
             </intent-filter>
         </activity-alias>
+
+        <service
+            android:name=".Saving"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <!-- Nobody can just come and get something there: each time it's one file, for the app that somebody has chosen (see Share) -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/files" />
+        </provider>
 
         <!-- Open to the system's media controls, headphone buttons and so on (see its Callback for what they may do) -->
         <service

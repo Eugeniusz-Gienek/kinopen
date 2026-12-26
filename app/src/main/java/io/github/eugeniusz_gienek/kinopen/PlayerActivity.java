@@ -37,6 +37,7 @@ import android.os.SystemClock;
 import android.provider.OpenableColumns;
 import android.util.Rational;
 import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.SurfaceView;
 import android.view.View;
 import android.view.ViewGroup;
@@ -105,6 +106,9 @@ public class PlayerActivity extends Speaks implements Touches.Does {
     /** With the button it's the screen that goes first, but nobody waits for it longer than this */
     private static final long SHRINK_MS = 1500;
     private static final int PREVIEW_FROM_MS = 15_000, PREVIEW_AGAIN_MS = 6000, PREVIEW_TRIES = 8;
+    /** While a button is held, one picture after the other isn't quicker than that */
+    private static final long HOLD_MS = 70, SLOW_STEP_MS = 500, SAVED_MS = 7000;
+    private static final float FAINT = .35f;
     private static final int TOP = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
 
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -118,7 +122,12 @@ public class PlayerActivity extends Speaks implements Touches.Does {
     private View controls, busy, banner, problem, sheet, sheetBack;
     private TextView title, time, pill4k, pillDecoder, bubble, bannerText, problemText, sheetTitle;
     private ImageButton play, fill, turn, previous, next;
-    private View problemNext, queueButton;
+    private View problemNext, queueButton, frameBar, saved;
+    private TextView frameTime, savedText;
+    @Nullable private Uri savedPicture;
+    /** The button that's held: one picture after the other, back or on, until the finger goes */
+    private int holds;
+    private boolean shooting;
     private Entries entries;
     private SeekBar bar;
     private LinearLayout sheetRows;
@@ -237,6 +246,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         super.onStart();
         mine = ++starts;
         Queue.listen(queueChanged, true);
+        PlayerService.onSteps(stepped, true);
         connect(CONNECT_TRIES);
     }
 
@@ -297,7 +307,9 @@ public class PlayerActivity extends Speaks implements Touches.Does {
     protected void onStop() {
         super.onStop();
         Queue.listen(queueChanged, false);
+        holds = 0;
         letGo();
+        PlayerService.onSteps(stepped, false);
         panel.ask(false);
     }
 
@@ -987,6 +999,20 @@ public class PlayerActivity extends Speaks implements Touches.Does {
             goSmall(() -> say(getString(R.string.small_window_off), TOP));
         });
         findViewById(R.id.close).setOnClickListener(v -> finish());
+        findViewById(R.id.share).setOnClickListener(this::share);
+        frameBar = findViewById(R.id.frames);
+        frameTime = findViewById(R.id.frame_time);
+        stepper(findViewById(R.id.frame_back), -1);
+        stepper(findViewById(R.id.frame_on), 1);
+        findViewById(R.id.shot_save).setOnClickListener(v -> shoot(false));
+        findViewById(R.id.shot_copy).setOnClickListener(v -> shoot(true));
+        saved = findViewById(R.id.saved);
+        savedText = findViewById(R.id.saved_text);
+        findViewById(R.id.saved_close).setOnClickListener(v -> savedGoes.run());
+        findViewById(R.id.saved_share).setOnClickListener(v -> {
+            savedGoes.run();
+            if (savedPicture != null) Share.send(this, savedPicture, null, "image/png");
+        });
         findViewById(R.id.settings).setOnClickListener(v -> openSheet(this::mainSheet));
         fill.setOnClickListener(v -> {
             step(zoom.next());
@@ -1073,6 +1099,97 @@ public class PlayerActivity extends Speaks implements Touches.Does {
             controller.play();
         }
         showControls(true);
+    }
+
+    // ---- One picture at a time, while it's paused (see Steps)
+
+    @SuppressLint("ClickableViewAccessibility") // Only to see when the finger goes. A click is still a click
+    private void stepper(View button, int by) {
+        button.setOnClickListener(v -> PlayerService.step(by));
+        button.setOnLongClickListener(v -> {
+            holds = by;
+            stepOn.run();
+            return true;
+        });
+        button.setOnTouchListener((v, e) -> {
+            if (e.getActionMasked() == MotionEvent.ACTION_UP || e.getActionMasked() == MotionEvent.ACTION_CANCEL) holds = 0;
+            return false;
+        });
+    }
+
+    /** As quick as they come, but never one more than somebody has seen: it stops right there */
+    private final Runnable stepOn = new Runnable() {
+        @Override
+        public void run() {
+            main.removeCallbacks(this);
+            Steps s = PlayerService.steps();
+            if (holds == 0 || s == null) return;
+            if (s.left() == 0) PlayerService.step(holds);
+            main.postDelayed(this, HOLD_MS);
+        }
+    };
+
+    private final Steps.Told stepped = new Steps.Told() {
+        @Override
+        public void moved() {
+            update();
+        }
+
+        @Override
+        public void end(boolean last) {
+            holds = 0;
+            say(getString(last ? R.string.last_picture : R.string.first_picture), TOP);
+        }
+    };
+
+    /** Where the picture on the screen is in the video, or -1 if nobody goes through them one by one */
+    private long steppedTo() {
+        Steps s = PlayerService.steps();
+        long at = Frames.INSTANCE.shown();
+        return s == null || !s.active() || at == Frames.NONE ? -1 : Math.max(0, at / 1000);
+    }
+
+    private void shoot(boolean copy) {
+        Steps s = PlayerService.steps();
+        // Not the one before the one that's meant
+        if (controller == null || shooting || s != null && s.left() != 0) return;
+        if (!copy && !Store.allowed(this)) {
+            Saving.allowed(this, a -> shoot(false));
+            return;
+        }
+        shooting = true;
+        long at = Frames.INSTANCE.shown();
+        say(getString(R.string.backup_moment), TOP, 10_000);
+        Shot.take(stage, videoWidth, videoHeight, zoom.step() == Zoom.Step.BARS ? Bars.NONE : bars.now(),
+                  Shot.name(name, at == Frames.NONE ? controller.getCurrentPosition() : at / 1000), copy, (picture, says) -> {
+            shooting = false;
+            bubbleGoes.run();
+            if (isFinishing() || isDestroyed()) return;
+            if (picture == null) say(getString(R.string.report_failed, says), TOP, 4000);
+            else if (copy) say(getString(R.string.shot_copied), TOP, 2000);
+            else {
+                savedPicture = picture;
+                savedText.setText(getString(R.string.saved_in, says));
+                saved.setVisibility(View.VISIBLE);
+                main.removeCallbacks(savedGoes);
+                main.postDelayed(savedGoes, SAVED_MS);
+            }
+        });
+    }
+
+    private final Runnable savedGoes = () -> saved.setVisibility(View.GONE);
+
+    /** Paused for that: another app comes in front, and nobody wants to miss something */
+    private void share(View from) {
+        if (uri == null || controller == null) return;
+        controller.pause();
+        if (!Contract.isFile(uri)) {
+            Share.video(this, uri, name);
+            return;
+        }
+        PopupMenu menu = new PopupMenu(this, from, Gravity.END);
+        Share.choices(this, menu.getMenu(), uri, name);
+        menu.show();
     }
 
     private void showControls(boolean on) {
@@ -1184,7 +1301,10 @@ public class PlayerActivity extends Speaks implements Touches.Does {
     };
 
     private void update() {
-        boolean waiting = controller != null && controller.getPlaybackState() == Player.STATE_BUFFERING;
+        Steps steps = PlayerService.steps();
+        boolean stepping = steps != null && steps.active();
+        // From one picture to the next it's only worth to be said if it takes long
+        boolean waiting = controller != null && controller.getPlaybackState() == Player.STATE_BUFFERING && (!stepping || steps.waitsMs() > SLOW_STEP_MS);
         busy.setVisibility(waiting && !dragging ? View.VISIBLE : View.GONE);
         if (!controlsShown) return;
         boolean playing = controller != null && controller.isPlaying();
@@ -1193,12 +1313,19 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         play.setContentDescription(getString(ended ? R.string.play_again : playing ? R.string.pause : R.string.play));
         boolean stuck = problem.getVisibility() == View.VISIBLE, many = controller != null && controller.getMediaItemCount() > 1;
         play.setVisibility(waiting && !dragging || stuck ? View.GONE : View.VISIBLE);
+        // Whoever looks for the right picture wants to see it, and that's often a face in the middle
+        play.setAlpha(stepping ? FAINT : 1);
         previous.setVisibility(many && !stuck ? View.VISIBLE : View.GONE);
         next.setVisibility(many && !stuck ? View.VISIBLE : View.GONE);
         next.setEnabled(many && controller.hasNextMediaItem());
         next.setAlpha(next.isEnabled() ? 1 : 0.4f);
         problemNext.setVisibility(many && controller.hasNextMediaItem() ? View.VISIBLE : View.GONE);
         queueButton.setVisibility(Queue.of(this).playing() ? View.VISIBLE : View.GONE);
+        long at = steppedTo();
+        boolean paused = controller != null && videoWidth > 0 && !cover.on() && !stuck && !dragging && !inPip() && banner.getVisibility() != View.VISIBLE
+                         && (stepping || ended || controller.getPlaybackState() == Player.STATE_READY && !controller.getPlayWhenReady());
+        frameBar.setVisibility(paused ? View.VISIBLE : View.GONE);
+        if (paused) frameTime.setText(Words.exactly(at >= 0 ? at : Frames.INSTANCE.shown() == Frames.NONE ? controller.getCurrentPosition() : Frames.INSTANCE.shown() / 1000));
         fill.setVisibility(cover.on() ? View.GONE : View.VISIBLE);
         Zoom.Step next = zoom.next();
         fill.setImageResource(next == Zoom.Step.FILLS || zoom.step() == Zoom.Step.BARS ? R.drawable.ic_fill : R.drawable.ic_fit);
@@ -1206,8 +1333,9 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         if (!dragging && controller != null) {
             long length = Math.max(0, controller.getDuration());
             bar.setMax((int) Math.max(1, length));
-            bar.setProgress((int) controller.getCurrentPosition());
-            showTime(controller.getCurrentPosition());
+            if (at < 0) at = controller.getCurrentPosition();
+            bar.setProgress((int) at);
+            showTime(at);
         }
 
         boolean high = panel.isHigh();

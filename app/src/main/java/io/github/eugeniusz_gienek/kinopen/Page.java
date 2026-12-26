@@ -291,6 +291,7 @@ abstract class Page extends Speaks {
             toPlaylist(Collections.singletonList(e));
             return true;
         });
+        Share.choices(this, m, e.uri, e.name);
     }
 
     interface All {

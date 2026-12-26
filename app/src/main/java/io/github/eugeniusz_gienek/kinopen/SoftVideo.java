@@ -28,9 +28,12 @@ import androidx.media3.common.Format;
 import androidx.media3.common.MimeTypes;
 import androidx.media3.common.util.UnstableApi;
 import androidx.media3.decoder.CryptoConfig;
+import androidx.media3.decoder.DecoderException;
+import androidx.media3.decoder.DecoderInputBuffer;
 import androidx.media3.decoder.VideoDecoderOutputBuffer;
 import androidx.media3.exoplayer.ExoPlaybackException;
 import androidx.media3.exoplayer.RendererCapabilities;
+import androidx.media3.exoplayer.source.MediaSource;
 import androidx.media3.exoplayer.video.DecoderVideoRenderer;
 import androidx.media3.exoplayer.video.VideoFrameReleaseHelper;
 import androidx.media3.exoplayer.video.VideoRendererEventListener;
@@ -107,6 +110,28 @@ final class SoftVideo extends DecoderVideoRenderer {
         this.positionUs = positionUs;
         atUs = elapsedRealtimeUs;
         super.render(positionUs + (long) ((AHEAD_US + onTime.soonerNs() / 1000) * speed), elapsedRealtimeUs);
+        if (hasReadStreamToEnd()) Frames.INSTANCE.end();
+    }
+
+    // ---- For one picture at a time (see Frames)
+
+    @Override
+    protected void onStreamChanged(@NonNull Format[] formats, long startUs, long offsetUs, @NonNull MediaSource.MediaPeriodId id) throws ExoPlaybackException {
+        super.onStreamChanged(formats, startUs, offsetUs, id);
+        Frames.INSTANCE.stream(offsetUs);
+    }
+
+    @Override
+    protected void onQueueInputBuffer(@NonNull DecoderInputBuffer buffer) {
+        super.onQueueInputBuffer(buffer);
+        Frames.INSTANCE.comes(buffer.timeUs, getStreamOffsetUs());
+    }
+
+    @Override
+    protected void renderOutputBuffer(@NonNull VideoDecoderOutputBuffer buffer, long presentationTimeUs, @NonNull Format f) throws DecoderException {
+        long offset = buffer.timeUs - presentationTimeUs;
+        super.renderOutputBuffer(buffer, presentationTimeUs, f);
+        Frames.INSTANCE.shows(presentationTimeUs, offset);
     }
 
     @Override
@@ -136,6 +161,7 @@ final class SoftVideo extends DecoderVideoRenderer {
 
     @Override
     protected void onPositionReset(long positionUs, boolean joining, boolean toKeyFrame) throws ExoPlaybackException {
+        Frames.INSTANCE.restart(positionUs, getStreamOffsetUs(), toKeyFrame);
         super.onPositionReset(positionUs, joining, toKeyFrame);
         refreshes.onPositionReset();
         onTime.again();

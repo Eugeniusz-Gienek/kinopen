@@ -1,0 +1,143 @@
+/*
+ * Copyright 2026 Eugeniusz-Gienek
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package io.github.eugeniusz_gienek.kinopen;
+
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.net.Uri;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.PixelCopy;
+import android.view.SurfaceView;
+
+import androidx.annotation.Nullable;
+import androidx.core.content.FileProvider;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.OutputStream;
+
+/**
+ * The picture that's on the screen, as a file or for the clipboard: as big as the video itself and not as the screen, and
+ * without loss. Subtitles and buttons aren't in it, they're on layers of their own. Black bars that are cut off stay off.
+ */
+final class Shot {
+    private static final Handler MAIN = new Handler(Looper.getMainLooper());
+
+    interface Then {
+        /** Picture: where it is, for other apps. Null: it didn't work, and why */
+        void is(@Nullable Uri picture, String says);
+    }
+
+    private Shot() { }
+
+    /** "Band - Song 1-23.480.png" */
+    static String name(String video, long ms) {
+        int dot = video.lastIndexOf('.');
+        String name = dot > 0 && video.length() - dot <= 6 ? video.substring(0, dot) : video;
+        return Store.clean(name) + " " + Words.exactly(ms).replace(':', '-') + ".png";
+    }
+
+    /** Width and height: of the video. On the main thread, as is the answer. Copy: for the clipboard, otherwise as a file */
+    static void take(SurfaceView from, int width, int height, Bars cut, String name, boolean copy, Then then) {
+        Context app = from.getContext().getApplicationContext();
+        if (width <= 0 || height <= 0 || !from.getHolder().getSurface().isValid()) {
+            then.is(null, "");
+            return;
+        }
+        Bitmap all;
+        try {
+            all = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+        } catch (OutOfMemoryError e) {
+            then.is(null, String.valueOf(e.getMessage()));
+            return;
+        }
+        try {
+            PixelCopy.request(from, all, result -> {
+                if (result != PixelCopy.SUCCESS) {
+                    then.is(null, "PixelCopy " + result);
+                    return;
+                }
+                new Thread(() -> {
+                    Uri is = null;
+                    String says;
+                    try {
+                        Bitmap b = cut(all, cut);
+                        // The video has nothing to see through, and it's smaller without that
+                        b.setHasAlpha(false);
+                        if (copy) {
+                            is = forClipboard(app, b, name);
+                            says = "";
+                        } else {
+                            Store.Target t = Store.picture(app, name);
+                            try {
+                                write(b, t.out);
+                                is = t.done();
+                            } catch (IOException | RuntimeException e) {
+                                t.drop();
+                                throw e;
+                            }
+                            says = t.where;
+                        }
+                    } catch (IOException | RuntimeException | OutOfMemoryError e) {
+                        is = null;
+                        says = String.valueOf(e.getMessage());
+                    }
+                    Uri picture = is;
+                    String words = says;
+                    MAIN.post(() -> {
+                        if (copy && picture != null) {
+                            ClipboardManager board = app.getSystemService(ClipboardManager.class);
+                            if (board != null) board.setPrimaryClip(ClipData.newUri(app.getContentResolver(), name, picture));
+                        }
+                        then.is(picture, words);
+                    });
+                }, "shot").start();
+            }, MAIN);
+        } catch (IllegalArgumentException e) {
+            // The surface went meanwhile
+            then.is(null, String.valueOf(e.getMessage()));
+        }
+    }
+
+    private static Bitmap cut(Bitmap all, Bars bars) {
+        if (!bars.any()) return all;
+        int w = Math.max(1, Math.round(all.getWidth() * bars.across())), h = Math.max(1, Math.round(all.getHeight() * bars.down()));
+        int x = Math.min(all.getWidth() - w, Math.round(all.getWidth() * bars.left)), y = Math.min(all.getHeight() - h, Math.round(all.getHeight() * bars.top));
+        return Bitmap.createBitmap(all, x, y, w, h);
+    }
+
+    private static void write(Bitmap b, OutputStream to) throws IOException {
+        if (!b.compress(Bitmap.CompressFormat.PNG, 100, to)) throw new IOException("PNG");
+        to.flush();
+    }
+
+    /** The clipboard only holds an address, so the picture has to be somewhere. Just the last one: the one before isn't in there anymore */
+    private static Uri forClipboard(Context app, Bitmap b, String name) throws IOException {
+        File dir = new File(app.getCacheDir(), "pictures");
+        File[] before = dir.listFiles();
+        if (before != null) for (File f : before) if (!f.delete()) Now.INSTANCE.later("an old picture stays");
+        if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException(dir.getName());
+        File f = new File(dir, name);
+        try (OutputStream out = new FileOutputStream(f)) {
+            write(b, out);
+        }
+        return FileProvider.getUriForFile(app, Share.files(app), f);
+    }
+}

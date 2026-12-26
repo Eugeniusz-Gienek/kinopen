@@ -23,10 +23,13 @@ import android.os.SystemClock;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.OptIn;
+import androidx.media3.common.Format;
 import androidx.media3.common.util.UnstableApi;
 import androidx.media3.common.util.Util;
+import androidx.media3.decoder.DecoderInputBuffer;
 import androidx.media3.exoplayer.ExoPlaybackException;
 import androidx.media3.exoplayer.mediacodec.MediaCodecAdapter;
+import androidx.media3.exoplayer.source.MediaSource;
 import androidx.media3.exoplayer.video.MediaCodecVideoRenderer;
 
 import java.util.Arrays;
@@ -73,6 +76,30 @@ final class PhoneVideo extends MediaCodecVideoRenderer {
         this.positionUs = positionUs;
         atUs = elapsedRealtimeUs;
         super.render(positionUs + (long) (onTime.soonerNs() / 1000 * getPlaybackSpeed()), elapsedRealtimeUs);
+        if (hasReadStreamToEnd()) Frames.INSTANCE.end();
+    }
+
+    // ---- For one picture at a time (see Frames)
+
+    @Override
+    protected void onStreamChanged(@NonNull Format[] formats, long startUs, long offsetUs, @NonNull MediaSource.MediaPeriodId id) throws ExoPlaybackException {
+        super.onStreamChanged(formats, startUs, offsetUs, id);
+        Frames.INSTANCE.stream(offsetUs);
+    }
+
+    @Override
+    protected void onQueueInputBuffer(@NonNull DecoderInputBuffer buffer) throws ExoPlaybackException {
+        super.onQueueInputBuffer(buffer);
+        Frames.INSTANCE.comes(buffer.timeUs, getStreamOffsetUs());
+    }
+
+    /** The decoder can do without some of those that aren't to be seen, but they're there */
+    @Override
+    protected boolean shouldDiscardDecoderInputBuffer(@NonNull DecoderInputBuffer buffer) {
+        long at = buffer.timeUs;
+        boolean gone = super.shouldDiscardDecoderInputBuffer(buffer);
+        if (gone) Frames.INSTANCE.comes(at, getStreamOffsetUs());
+        return gone;
     }
 
     @Override
@@ -88,6 +115,7 @@ final class PhoneVideo extends MediaCodecVideoRenderer {
             }
         }
         super.renderOutputBufferV21(codec, index, presentationTimeUs, releaseTimeNs);
+        Frames.INSTANCE.shows(presentationTimeUs, getOutputStreamOffsetUs());
     }
 
     private void shown(long timeUs, long shownNs) {
@@ -107,6 +135,7 @@ final class PhoneVideo extends MediaCodecVideoRenderer {
 
     @Override
     protected void onPositionReset(long positionUs, boolean joining, boolean toKeyFrame) throws ExoPlaybackException {
+        Frames.INSTANCE.restart(positionUs, getStreamOffsetUs(), toKeyFrame);
         super.onPositionReset(positionUs, joining, toKeyFrame);
         again();
     }

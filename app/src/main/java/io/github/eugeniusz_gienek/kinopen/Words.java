@@ -45,6 +45,11 @@ final class Words {
                          : String.format(Locale.ROOT, "%d:%02d", s / 60, s % 60);
     }
 
+    /** "1:23.480", for one picture of a video */
+    static String exactly(long ms) {
+        return time(ms) + String.format(Locale.ROOT, ".%03d", Math.max(0, ms) % 1000);
+    }
+
     static String delay(Context context, int ms) {
         return ms == 0 ? context.getString(R.string.delay_none) : context.getString(R.string.delay_value, ms);
     }

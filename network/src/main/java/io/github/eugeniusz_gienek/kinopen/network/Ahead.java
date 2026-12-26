@@ -27,7 +27,7 @@ import java.util.Map;
  * Reads on while somebody watches, so that the next part is there before it's needed, and gets over a connection that
  * breaks. At first it reads nothing ahead: whoever wants to know just what kind of video it is doesn't need the rest.
  */
-final class Ahead {
+final class Ahead implements AutoCloseable {
     interface Opener {
         Connection.Source open() throws IOException;
 
@@ -120,7 +120,8 @@ final class Ahead {
         }
     }
 
-    void close() {
+    @Override
+    public void close() {
         synchronized (this) {
             if (closed) return;
             closed = true;

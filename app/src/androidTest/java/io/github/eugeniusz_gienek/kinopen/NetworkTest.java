@@ -58,6 +58,8 @@ public class NetworkTest {
 
     @Before
     public void isThere() {
+        // Android only keeps track of what opens from the first time on that somebody asks
+        windows();
         Assume.assumeTrue("Without the add-on", NetworkActivity.there(app));
         app.getSharedPreferences("recent", Context.MODE_PRIVATE).edit().clear().commit();
         for (String c : new String[]{Choices.WIDE, Choices.WIDE_THREE}) Choices.set(app, c, false);
@@ -291,9 +293,8 @@ public class NetworkTest {
     }
 
     private boolean press(String text) {
-        for (long until = SystemClock.uptimeMillis() + 10_000; SystemClock.uptimeMillis() < until; SystemClock.sleep(300))
-            for (android.view.accessibility.AccessibilityWindowInfo w : windows()) {
-                android.view.accessibility.AccessibilityNodeInfo root = w.getRoot();
+        for (long until = SystemClock.uptimeMillis() + 20_000; SystemClock.uptimeMillis() < until; SystemClock.sleep(300))
+            for (android.view.accessibility.AccessibilityNodeInfo root : windows()) {
                 if (root != null) for (android.view.accessibility.AccessibilityNodeInfo n : root.findAccessibilityNodeInfosByText(text)) {
                     if (n.getText() == null || !n.getText().toString().equalsIgnoreCase(text)) continue;
                     while (n != null && !n.isClickable()) n = n.getParent();
@@ -303,11 +304,16 @@ public class NetworkTest {
         return false;
     }
 
-    private List<android.view.accessibility.AccessibilityWindowInfo> windows() {
+    /** What's in each of them. Android's own list of them is sometimes an old one, so also the one in front */
+    private List<android.view.accessibility.AccessibilityNodeInfo> windows() {
+        if (android.os.Build.VERSION.SDK_INT >= 34) on.getUiAutomation().clearCache();
         android.accessibilityservice.AccessibilityServiceInfo i = on.getUiAutomation().getServiceInfo();
         i.flags |= android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS;
         on.getUiAutomation().setServiceInfo(i);
-        return on.getUiAutomation().getWindows();
+        List<android.view.accessibility.AccessibilityNodeInfo> all = new ArrayList<>();
+        all.add(on.getUiAutomation().getRootInActiveWindow());
+        for (android.view.accessibility.AccessibilityWindowInfo w : on.getUiAutomation().getWindows()) all.add(w.getRoot());
+        return all;
     }
 
     private void holds(String name) throws Exception {
@@ -458,6 +464,158 @@ public class NetworkTest {
 
     private String status() {
         return texts(activity.findViewById(R.id.status)).trim();
+    }
+
+    interface Shell {
+        String run(String command) throws Exception;
+    }
+
+    /** As if somebody had chosen that one. And: one that it isn't given */
+    static Intent toOther(String id, Intent chooser, android.net.Uri also) {
+        Intent i = chooser.getParcelableExtra(Intent.EXTRA_INTENT);
+        return i.setClassName(InstrumentationRegistry.getInstrumentation().getContext().getPackageName(), "io.github.eugeniusz_gienek.kinopen.OtherGets").putExtra(OtherGets.ALSO, also).putExtra(OtherGets.ID, id);
+    }
+
+    static String otherGot(String id, Shell shell) throws Exception {
+        String got = "";
+        for (int n = 0; n < 60 && !got.contains(id + " also "); n++) {
+            SystemClock.sleep(500);
+            got = shell.run("logcat -d -s " + OtherGets.TAG + ":I");
+        }
+        return got;
+    }
+
+    private static String sha(java.io.InputStream in) throws Exception {
+        java.security.MessageDigest d = java.security.MessageDigest.getInstance("SHA-256");
+        byte[] p = new byte[1 << 16];
+        for (int n; (n = in.read(p)) > 0; ) d.update(p, 0, n);
+        StringBuilder b = new StringBuilder();
+        for (byte x : d.digest()) b.append(String.format("%02x", x));
+        return b.toString();
+    }
+
+    /** Folders that were found by their whole way have it in their address */
+    private static android.net.Uri inside(android.net.Uri folder, String name) {
+        return io.github.eugeniusz_gienek.kinopen.common.Contract.inside(folder, io.github.eugeniusz_gienek.kinopen.common.Contract.isFromTop(folder)
+                ? io.github.eugeniusz_gienek.kinopen.common.Contract.path(folder) : null, name, false);
+    }
+
+    /** The other app reads it from the server through the add-on. It learns the name and the size, and not where it's from */
+    @Test
+    public void sharesFromAServer() throws Exception {
+        start(NetworkActivity.at(app, null, null));
+        into("Basement", NetworkActivity.class);
+        into("Clips", NetworkActivity.class);
+        until("the videos", () -> Cells.named(activity, "wide.mp4") != null);
+        String id = "server" + SystemClock.uptimeMillis();
+        android.net.Uri folder = activity.getIntent().getData();
+        android.net.Uri video = inside(folder, "wide.mp4"), other = inside(folder, "444.mp4");
+        on.runOnMainSync(() -> activity.startActivity(toOther(id, Share.intent(app, video, "wide.mp4", "video/mp4"), other)));
+        String got = otherGot(id, this::shell);
+        String is;
+        try (java.io.InputStream in = on.getContext().getAssets().open("wide.mp4")) {
+            is = sha(in);
+        }
+        assertTrue(got, got.contains("got _display_name=wide.mp4 _size=1114122 1114122 bytes " + is + " type video/mp4 as video/mp4"));
+        assertTrue(got, got.contains("also refused SecurityException"));
+        assertFalse(got, got.contains("origin"));
+
+        // In the player. It's paused first: the other app comes in front
+        into("wide.mp4", PlayerActivity.class);
+        plays();
+        on.runOnMainSync(() -> activity.findViewById(R.id.share).performClick());
+        SystemClock.sleep(1000);
+        assertFalse(main(() -> PlayingTest.player().getPlayWhenReady()));
+        picture("d0-player");
+        assertTrue(seen(app.getString(R.string.save_phone), 5));
+        on.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK);
+
+        // An address from a file manager can have a password in it: that one is never given away
+        on.runOnMainSync(() -> Share.video(activity, io.github.eugeniusz_gienek.kinopen.common.Contract.link("http://tester:a%20secret@10.0.2.2:8080/Clips/wide.mp4", "wide.mp4"), "wide.mp4"));
+        SystemClock.sleep(1000);
+        picture("d3-save-first");
+        assertTrue(press(app.getString(R.string.cancel)));
+    }
+
+    /** To the phone, with how far it is. And stopped in the middle, or without the file, nothing of it stays */
+    @Test
+    public void savesToThePhone() throws Exception {
+        start(NetworkActivity.at(app, null, null));
+        into("Basement", NetworkActivity.class);
+        until("the videos", () -> Cells.named(activity, "big.mkv") != null);
+        android.net.Uri folder = activity.getIntent().getData(), big = inside(folder, "big.mkv");
+        long size = 48L * 131072 * 8 + 3;
+        on.runOnMainSync(() -> {
+            ListView list = activity.findViewById(R.id.videos);
+            View v = Cells.named(activity, "big.mkv");
+            assertTrue(list.getOnItemLongClickListener().onItemLongClick(list, v, list.getPositionForView(v), 0));
+        });
+        picture("d4-menu");
+        assertTrue(press(app.getString(R.string.save_phone)));
+        assertTrue(seen(app.getString(R.string.watched_of, "", Words.size(app, size)).trim(), 30));
+        picture("d5-saving");
+        String saved = app.getString(R.string.saved_in, "Movies/Kinopen");
+        assertTrue("It's there", seen(saved, 120));
+        picture("d6-saved");
+        try (android.database.Cursor c = saved("big%")) {
+            assertEquals(1, c.getCount());
+            assertTrue(c.moveToFirst());
+            assertEquals(size, c.getLong(1));
+            try (java.io.InputStream a = app.getContentResolver().openInputStream(uri(c)); java.io.InputStream b = app.getContentResolver().openInputStream(big)) {
+                assertEquals(sha(b), sha(a));
+            }
+            app.getContentResolver().delete(uri(c), null, null);
+        }
+        assertTrue(press(app.getString(R.string.close)));
+
+        // Stopped
+        on.runOnMainSync(() -> Saving.start(activity, big, "big.mkv"));
+        assertTrue(press(app.getString(R.string.stop)));
+        SystemClock.sleep(3000);
+        try (android.database.Cursor c = saved("%big%")) {
+            assertEquals(0, c.getCount());
+        }
+        // In the background, and back
+        until("the page", () -> activity.hasWindowFocus());
+        on.runOnMainSync(() -> Saving.start(activity, big, "big.mkv"));
+        on.getUiAutomation().grantRuntimePermission(app.getPackageName(), android.os.Build.VERSION.SDK_INT >= 33 ? android.Manifest.permission.POST_NOTIFICATIONS : android.Manifest.permission.READ_EXTERNAL_STORAGE);
+        assertTrue(press(app.getString(R.string.in_background)));
+        assertTrue("It says when it's done", seen(saved, 120));
+        assertTrue(press(app.getString(R.string.close)));
+        try (android.database.Cursor c = saved("big%")) {
+            assertTrue(c.moveToFirst());
+            assertEquals(size, c.getLong(1));
+            app.getContentResolver().delete(uri(c), null, null);
+        }
+        // Gone meanwhile: it says why, and offers another try
+        until("the page", () -> activity.hasWindowFocus());
+        on.runOnMainSync(() -> Saving.start(activity, inside(folder, "nowhere.mp4"), "nowhere.mp4"));
+        assertTrue(seen(app.getString(R.string.try_again), 90));
+        picture("d7-not-saved");
+        assertTrue(press(app.getString(R.string.close)));
+        // Other tests count the folders
+        shell("rmdir /sdcard/Movies/Kinopen");
+    }
+
+    private boolean seen(String text, int seconds) {
+        for (long until = SystemClock.uptimeMillis() + seconds * 1000L; SystemClock.uptimeMillis() < until; SystemClock.sleep(300))
+            for (android.view.accessibility.AccessibilityNodeInfo root : windows()) {
+                if (root != null && !root.findAccessibilityNodeInfosByText(text).isEmpty()) return true;
+            }
+        return false;
+    }
+
+    private android.database.Cursor saved(String like) {
+        android.os.Bundle how = new android.os.Bundle();
+        how.putString(android.content.ContentResolver.QUERY_ARG_SQL_SELECTION, android.provider.MediaStore.MediaColumns.DISPLAY_NAME + " like ? and " + android.provider.MediaStore.MediaColumns.RELATIVE_PATH + "=?");
+        how.putStringArray(android.content.ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS, new String[]{like, "Movies/Kinopen/"});
+        // Also what isn't complete
+        how.putInt(android.provider.MediaStore.QUERY_ARG_MATCH_PENDING, android.provider.MediaStore.MATCH_INCLUDE);
+        return app.getContentResolver().query(android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI, new String[]{android.provider.MediaStore.MediaColumns._ID, android.provider.MediaStore.MediaColumns.SIZE}, how, null);
+    }
+
+    private static android.net.Uri uri(android.database.Cursor c) {
+        return android.net.Uri.withAppendedPath(android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI, c.getString(0));
     }
 
     /** The previews from before there was the wide view are too small for it. Those next to a video come again, the others are offered */

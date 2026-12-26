@@ -680,7 +680,7 @@ public class PlayingTest {
         return !player().getTrackSelectionParameters().disabledTrackTypes.contains(androidx.media3.common.C.TRACK_TYPE_VIDEO);
     }
 
-    private static androidx.media3.exoplayer.ExoPlayer player() {
+    static androidx.media3.exoplayer.ExoPlayer player() {
         try {
             java.lang.reflect.Field service = PlayerService.class.getDeclaredField("running"), player = PlayerService.class.getDeclaredField("player");
             service.setAccessible(true);

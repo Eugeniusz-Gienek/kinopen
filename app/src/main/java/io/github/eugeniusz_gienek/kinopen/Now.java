@@ -50,6 +50,8 @@ final class Now implements AnalyticsListener {
     /** The one it has right now, also between two videos */
     @Nullable String videoHeld;
     int dropped;
+    /** While somebody goes through it picture by picture, there's nothing new to say about each of them */
+    boolean quiet;
     private final List<String> events = new ArrayList<>();
     private long since;
 
@@ -142,7 +144,7 @@ final class Now implements AnalyticsListener {
 
     @Override
     public void onRenderedFirstFrame(@NonNull EventTime t, @NonNull Object output, long at) {
-        note("first picture shown");
+        if (!quiet) note("first picture shown");
     }
 
     @Override

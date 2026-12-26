@@ -37,6 +37,8 @@ No ads, no account, no tracking.
 - **Everything one tap away**: a row at the bottom of every page, with what you need most next to the thumb
 - **Wide view** for those who go by the picture: big previews, one per row in portrait, two or three in landscape. It's in the menu above each list, and in the settings
 - **Letters next to long lists**, so you get from A to Z with one finger. And it can ask before it plays something, if you often hit the wrong video
+- **One frame at a time** when it's paused, forward and back, exactly and as often as you tap. Or keep the button pressed. Save the frame as a picture in the video's own size, or copy it
+- **Share**: a video from the player or from any list, also one on a server, without saving it first. If you'd rather have it on the phone, that's one tap, too
 - Double tap to jump, hold for double speed, drag down for a small window
 - Turns with the phone if you want it to, or with a button
 - **Speaks 37 languages**, and not necessarily the phone's: you can choose another one in the settings. Something sounds odd in yours? Corrections are welcome
@@ -47,7 +49,7 @@ It has no internet permission. It asks to see your videos only for its own file 
 
 ## Videos on the network
 
-Kinopen can't go online, and that stays like this. If you want to play videos from a server, install the add-on **Kinopen Network** next to it. It has the internet permission, goes only to the servers you add and to videos you open from other apps, and gives what's on them to Kinopen and to no other app.
+Kinopen can't go online, and that stays like this. If you want to play videos from a server, install the add-on **Kinopen Network** next to it. It has the internet permission, goes only to the servers you add and to videos you open from other apps, and gives what's on them to Kinopen. Other apps only get a video that you share with them.
 
 - **SFTP**: any computer with SSH, with a password, a key file or neither. It shows you the server's fingerprint the first time and refuses any other one from then on
 - **SMB**: Windows shares, Samba, most network drives

@@ -33,6 +33,7 @@ import android.provider.OpenableColumns;
 import android.system.ErrnoException;
 import android.system.OsConstants;
 import android.util.Log;
+import android.webkit.MimeTypeMap;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -45,6 +46,7 @@ import org.json.JSONException;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.List;
+import java.util.Locale;
 
 /** What Kinopen sees of the servers. Only Kinopen: the permission for it goes to apps with the same signature alone */
 public class Shares extends ContentProvider {
@@ -91,6 +93,7 @@ public class Shares extends ContentProvider {
             for (Server s : Servers.all(app())) c.addRow(new Object[]{s.id, s.title(), s.about(), s.origin()});
             return c;
         }
+        if (Contract.isFile(uri) && !isKinopen(getCallingPackage())) return forOthers(uri);
         if (Contract.isFile(uri)) {
             Server of = server(uri);
             MatrixCursor c = new MatrixCursor(new String[]{OpenableColumns.DISPLAY_NAME, Contract.ORIGIN});
@@ -124,6 +127,24 @@ public class Shares extends ContentProvider {
         long ms = (System.nanoTime() - begin) / 1_000_000;
         if (ms > 3000) Log.w("KinopenNetwork", "It took " + ms + " ms to list a folder over " + (s == null ? "nothing" : s.kind));
         c.setExtras(more);
+        return c;
+    }
+
+    private static boolean isKinopen(@Nullable String who) {
+        return Contract.KINOPEN.equals(who) || Contract.ADDON.equals(who);
+    }
+
+    /** An app that somebody has shared this one with. Its name and its size are all it has to know */
+    private Cursor forOthers(Uri uri) {
+        MatrixCursor c = new MatrixCursor(new String[]{OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE});
+        Long size = null;
+        Server s = server(uri);
+        if (s != null) try (Ahead f = Connections.open(s, path(uri))) {
+            size = f.size();
+        } catch (IOException e) {
+            Log.w("KinopenNetwork", "No size: " + e);
+        }
+        c.addRow(new Object[]{uri.getLastPathSegment(), size});
         return c;
     }
 
@@ -256,7 +277,10 @@ public class Shares extends ContentProvider {
     @Nullable
     @Override
     public String getType(@NonNull Uri uri) {
-        return Contract.isFile(uri) ? "video/*" : null;
+        if (!Contract.isFile(uri)) return null;
+        String name = uri.getLastPathSegment(), end = name == null ? "" : name.substring(name.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);
+        String type = MimeTypeMap.getSingleton().getMimeTypeFromExtension(end);
+        return type != null && (type.startsWith("video/") || type.startsWith("audio/")) ? type : "video/*";
     }
 
     @Nullable

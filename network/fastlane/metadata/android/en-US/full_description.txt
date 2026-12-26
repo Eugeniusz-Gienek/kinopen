@@ -1,4 +1,4 @@
-Kinopen is a video player that can't go online, and that stays like this. If your videos are on a server or a network drive, this add-on gets them for it. It goes only to the servers you add and to videos you open from other apps, and gives what's there to Kinopen and to no other app.
+Kinopen is a video player that can't go online, and that stays like this. If your videos are on a server or a network drive, this add-on gets them for it. It goes only to the servers you add and to videos you open from other apps, and gives what's there to Kinopen. Other apps only get a video that you share with them.
 
 <ul>
 <li>SFTP: any computer with SSH, with a password, a key or neither. It remembers the server's fingerprint and refuses any other one</li>

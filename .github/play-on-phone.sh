@@ -40,7 +40,7 @@ adb logcat -c
 adb shell am instrument -w -r $app.test/androidx.test.runner.AndroidJUnitRunner | tee result.txt
 adb pull /sdcard/Android/data/$app/files/pictures/. pictures/ || true
 adb logcat -d -v time AndroidRuntime:E ExoPlayerImplInternal:E MediaCodecVideoRenderer:E KinopenNetwork:V '*:S' > pictures/errors.txt || true
-grep -h 'Previews: ' pictures/errors.txt
+grep -hE '(Previews|Steps): ' pictures/errors.txt
 if ! grep -q '^OK (' result.txt; then
     echo "::group::Errors on the phone"; cat pictures/errors.txt; echo "::endgroup::"
     # What the add-on was waiting for (NetworkTest asks it when something takes too long)

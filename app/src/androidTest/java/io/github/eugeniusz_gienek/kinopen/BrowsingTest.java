@@ -25,6 +25,7 @@ import android.app.Instrumentation;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
+import android.net.Uri;
 import android.os.Build;
 import android.view.View;
 import android.view.ViewGroup;
@@ -211,6 +212,41 @@ public class BrowsingTest {
         assertFalse(all, all.contains(app.getString(R.string.entry_missing)) || all.contains(app.getString(R.string.entry_not_allowed)));
         assertTrue(all, all.contains("song.mp3\n") && all.contains("wide.mp4\n"));
         picture("13b-playlist");
+    }
+
+    /** Another app gets the video that's shared, and nothing else */
+    @Test
+    public void sharesAVideo() throws Exception {
+        start(VideosActivity.at(app, CLIPS));
+        until("the videos", () -> !row("wide.mp4").isEmpty());
+        on.runOnMainSync(() -> {
+            ListView list = activity.findViewById(R.id.videos);
+            View v = Cells.named(activity, "wide.mp4");
+            assertTrue(list.getOnItemLongClickListener().onItemLongClick(list, v, list.getPositionForView(v), 0));
+        });
+        picture("d1-menu");
+        press(R.string.report_share);
+        Thread.sleep(2500);
+        picture("d2-share");
+        on.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK);
+        until("the list again", () -> activity.hasWindowFocus());
+
+        String id = "phone" + android.os.SystemClock.uptimeMillis();
+        Uri video = androidx.core.content.FileProvider.getUriForFile(app, Share.files(app), new File(CLIPS, "wide.mp4"));
+        Uri other = androidx.core.content.FileProvider.getUriForFile(app, Share.files(app), new File(CLIPS, "dts.mkv"));
+        on.runOnMainSync(() -> activity.startActivity(NetworkTest.toOther(id, Share.intent(app, video, "wide.mp4", "video/mp4"), other)));
+        String got = NetworkTest.otherGot(id, this::shell);
+        assertTrue(got, got.contains("_display_name=wide.mp4") && got.contains("_size=1114122") && got.contains(" 1114122 bytes ") && got.contains("type video/mp4 as video/mp4"));
+        assertTrue(got, got.contains("also refused SecurityException"));
+    }
+
+    private String shell(String command) throws Exception {
+        try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(new android.os.ParcelFileDescriptor.AutoCloseInputStream(
+                on.getUiAutomation().executeShellCommand(command))))) {
+            StringBuilder b = new StringBuilder();
+            for (String l; (l = r.readLine()) != null; ) b.append(l).append('\n');
+            return b.toString();
+        }
     }
 
     /** Big previews below each other, two or three next to each other when the phone lies, and folders over the whole width */

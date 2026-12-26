@@ -71,8 +71,43 @@ public class PlayerService extends MediaSessionService {
 
     /** While the position is dragged: quick pictures on the way, the exact one at the end */
     static void scrubbing(boolean on) {
-        if (running != null) running.player.setScrubbingModeEnabled(on);
+        if (running == null) return;
+        running.steps.leave();
+        running.player.setScrubbingModeEnabled(on);
     }
+
+    // ---- One picture at a time (see Steps)
+
+    private Steps steps;
+    /** The player's screen, if there is one */
+    @Nullable private static Steps.Told steppedOn;
+
+    static void step(int by) {
+        if (running != null) running.steps.step(by);
+    }
+
+    /** On: whoever wants to know. Off: only if nobody else has come since */
+    static void onSteps(Steps.Told who, boolean on) {
+        if (on) steppedOn = who;
+        else if (steppedOn == who) steppedOn = null;
+    }
+
+    @Nullable
+    static Steps steps() {
+        return running == null ? null : running.steps;
+    }
+
+    private static final Steps.Told TELL = new Steps.Told() {
+        @Override
+        public void moved() {
+            if (steppedOn != null) steppedOn.moved();
+        }
+
+        @Override
+        public void end(boolean last) {
+            if (steppedOn != null) steppedOn.end(last);
+        }
+    };
 
     /** Its screen is in front */
     static volatile boolean watched;
@@ -98,6 +133,7 @@ public class PlayerService extends MediaSessionService {
     static void onScreen(boolean on) {
         if (running == null) return;
         running.away = !on;
+        if (!on) running.steps.leave();
         running.main.removeCallbacks(running.rest);
         if (on) running.picture(true);
         else if (!running.player.isPlaying()) running.main.postDelayed(running.rest, letGoMs);
@@ -306,6 +342,7 @@ public class PlayerService extends MediaSessionService {
                 .setSeekBackIncrementMs(PlayerActivity.JUMP_MS)
                 .setSeekForwardIncrementMs(PlayerActivity.JUMP_MS)
                 .build();
+        steps = new Steps(player, TELL);
         player.addListener(listener);
         player.addAnalyticsListener(Now.INSTANCE);
 
@@ -357,6 +394,7 @@ public class PlayerService extends MediaSessionService {
     @Override
     public void onDestroy() {
         plays = false;
+        steps.leave();
         note();
         Queue.of(this).stopped();
         running = null;
@@ -429,8 +467,15 @@ public class PlayerService extends MediaSessionService {
             } else note();
         }
 
+        /** Whoever plays it has found the right place, or doesn't look for one anymore. It can be the headphones, too */
+        @Override
+        public void onPlayWhenReadyChanged(boolean play, int reason) {
+            if (play) steps.leave();
+        }
+
         @Override
         public void onMediaItemTransition(@Nullable MediaItem item, int reason) {
+            steps.leave();
             if (item == null) return;
             renderers.newVideo();
             if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO || reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT) {
@@ -443,6 +488,8 @@ public class PlayerService extends MediaSessionService {
         /** The one before was played to its end, or somebody has gone on: then it begins at its start the next time */
         @Override
         public void onPositionDiscontinuity(@NonNull Player.PositionInfo old, @NonNull Player.PositionInfo now, int reason) {
+            // Somebody jumps somewhere else, and doesn't want to be brought back
+            if (reason == Player.DISCONTINUITY_REASON_SEEK && !steps.sentTo(now.positionMs)) steps.leave();
             if (old.mediaItemIndex == now.mediaItemIndex || old.mediaItem == null || old.mediaItem.localConfiguration == null) return;
             if (reason == Player.DISCONTINUITY_REASON_AUTO_TRANSITION || reason == Player.DISCONTINUITY_REASON_SEEK)
                 Recent.update(PlayerService.this, old.mediaItem.localConfiguration.uri, 0, 0);
@@ -481,8 +528,12 @@ public class PlayerService extends MediaSessionService {
 
         @Override
         public void onPlaybackStateChanged(int state) {
-            if (state == Player.STATE_IDLE) Now.INSTANCE.note("stopped");
-            else if (state == Player.STATE_ENDED) {
+            if (state == Player.STATE_IDLE) {
+                steps.leave();
+                Now.INSTANCE.note("stopped");
+            } else if (steps.active()) {
+                if (state == Player.STATE_ENDED) steps.ended();
+            } else if (state == Player.STATE_ENDED) {
                 Now.INSTANCE.note("the end");
                 note();
                 Queue.of(PlayerService.this).ended();

@@ -1,0 +1,1 @@
+- Videos on your servers can be shared from Kinopen 1.2.0. The app you choose gets just this one, and not where it's from

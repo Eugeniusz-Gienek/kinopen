@@ -24,9 +24,19 @@ If a video doesn't play right, you can make a report about it. It has the file's
 
 The page "What this phone can do" shows your phone's name, model and chips, and its temperature. You can copy that, too, and it goes nowhere by itself.
 
+## Sharing and saving
+
+When you share a video, the app you choose gets to read this one file and nothing else. Frames you save go to "Pictures/Kinopen", and videos you save from a server to "Movies/Kinopen", where other apps with permission for your pictures and videos see them like any others. A frame you copy is kept in Kinopen's cache until you copy the next one, and only the app you paste it into can read it.
+
+An address that a file manager gives Kinopen can have a password in it, so Kinopen never passes it on. It saves the video to the phone first, if you want that.
+
 ## Permissions
 
-- Foreground service and wake lock: playing on in a small window, and with the screen locked if you switch that on.
+- Foreground service and wake lock: playing on in a small window, and with the screen locked if you switch that on. And saving a video from a server while you do something else.
+
+- Notifications: only to tell how far that is, and when it's done. It's asked for when you send it to the background for the first time, and it works without it.
+
+- Saving files: only on Android 9 and older. Newer ones don't need it.
 
 - Music: only if you want playlists on the phone. Android counts them as music, so Kinopen can't see them without it. It's asked for when you tap the line or the menu entry about that, and otherwise not at all.
 
@@ -38,9 +48,9 @@ It's a separate app, and nothing of this is there if you don't install it.
 
 - It connects to the servers you add yourself, and to nothing else, except when you open a video with an address in another app and choose Kinopen for it: then it gets that one video from there, and doesn't keep the address. The servers see what any server sees: your address in the network, the user name, and which files are read.
 - It keeps the servers' addresses, user names, passwords and keys on the phone, encrypted with a key in the Android Keystore. They don't go into Android's backup, only into the encrypted file with settings if you make one, and removing a server deletes them from the phone.
-- Only Kinopen can ask it for folders, videos and what goes into that file. Android checks that by the signature.
+- Only Kinopen can ask it for folders, videos and what goes into that file. Android checks that by the signature. When you share a video from a server, the app you choose may read this one video through the add-on. It gets the name and the size, and not where it's from.
 - Kinopen reads the beginning of the videos in a folder you open to show what they are, except on connections that cost money. Videos you've played appear in Kinopen's list with their address in the add-on, without user name and password.
-- Its permissions: internet, seeing if the connection is one that costs money, and keeping the Wi-Fi awake while a video plays.
+- Its permissions: internet, seeing if the connection is one that costs money, and keeping the Wi-Fi awake while a video plays or gets saved.
 
 ## Contact
 
