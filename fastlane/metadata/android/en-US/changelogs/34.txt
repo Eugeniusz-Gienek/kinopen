@@ -1,0 +1,5 @@
+- Subtitles! Files beside a video are found by themselves, on the phone and on servers: SRT, ASS, VTT, MicroDVD and more, also old ones with broken letters
+- A button at the top for all of them, also those inside the video
+- Size, color, font, place, and earlier or later. Kinopen remembers what you chose
+- After a jump the line that's being said is there at once
+- In landscape the buttons for single frames are in one row with the others

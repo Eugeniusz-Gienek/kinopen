@@ -32,6 +32,7 @@ adb shell am instrument -w -r -e host 10.0.2.2 -e key "$(base64 -w0 ~/id_test)" 
 adb pull /sdcard/Android/data/$app.network/files/pictures/. pictures/ || true
 adb logcat -d -v time KinopenNetwork:V AndroidRuntime:E '*:S' > pictures/network-errors.txt || true
 grep 'KinopenNetwork.* MB/s' pictures/network-errors.txt
+for f in pictures/*.jpg pictures/90*.png; do [ -f "$f" ] || continue; echo "PICTURE $(basename $f)"; python3 -c "import base64,sys;d=base64.b64encode(open(sys.argv[1],'rb').read()).decode();[print('P64 '+d[i:i+4000]) for i in range(0,len(d),4000)]" $f; done  # TEMPORARY
 if ! grep -q '^OK (' network.txt; then
     echo "::group::Errors of the add-on"; tail -n 300 pictures/network-errors.txt; echo "::endgroup::"
     exit 1
@@ -41,6 +42,7 @@ adb shell am instrument -w -r $app.test/androidx.test.runner.AndroidJUnitRunner 
 adb pull /sdcard/Android/data/$app/files/pictures/. pictures/ || true
 adb logcat -d -v time AndroidRuntime:E ExoPlayerImplInternal:E MediaCodecVideoRenderer:E KinopenNetwork:V '*:S' > pictures/errors.txt || true
 grep -hE '(Previews|Steps): ' pictures/errors.txt
+for f in pictures/*.jpg pictures/90*.png; do [ -f "$f" ] || continue; echo "PICTURE $(basename $f)"; python3 -c "import base64,sys;d=base64.b64encode(open(sys.argv[1],'rb').read()).decode();[print('P64 '+d[i:i+4000]) for i in range(0,len(d),4000)]" $f; done  # TEMPORARY
 if ! grep -q '^OK (' result.txt; then
     echo "::group::Errors on the phone"; cat pictures/errors.txt; echo "::endgroup::"
     # What the add-on was waiting for (NetworkTest asks it when something takes too long)
@@ -114,6 +116,7 @@ if [ -n "$playing" ]; then
         echo "::error::It ends when the phone is full"; tail -n 200 pictures/full-errors.txt
         exit 1
     fi
+    for f in pictures/*.jpg pictures/90*.png; do [ -f "$f" ] || continue; echo "PICTURE $(basename $f)"; python3 -c "import base64,sys;d=base64.b64encode(open(sys.argv[1],'rb').read()).decode();[print('P64 '+d[i:i+4000]) for i in range(0,len(d),4000)]" $f; done  # TEMPORARY
     echo "It lives with a full phone"
     exit 0
 fi

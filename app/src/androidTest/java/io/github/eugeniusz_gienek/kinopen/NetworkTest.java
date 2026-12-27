@@ -1019,4 +1019,29 @@ public class NetworkTest {
         assertFalse(main(() -> texts(activity.findViewById(R.id.message_part))).isEmpty());
         picture("55-gone");
     }
+
+    /** Beside a video on a server, and in a folder of their own there */
+    @Test
+    public void findsSubtitlesOnTheServer() throws Exception {
+        for (String c : new String[]{"subtitles", "subtitle_look"}) app.getSharedPreferences(c, Context.MODE_PRIVATE).edit().clear().commit();
+        start(NetworkActivity.at(app, null, null));
+        into("Basement", NetworkActivity.class);
+        into("odd", NetworkActivity.class);
+        into("Texts", NetworkActivity.class);
+        on.runOnMainSync(Now.INSTANCE::newVideo);
+        into("film.mp4", PlayerActivity.class);
+        plays();
+        PlayerActivity p = (PlayerActivity) activity;
+        Captions says = activity.findViewById(R.id.subtitles);
+        until("both of them", () -> p.subtitles().found().files.size() == 2);
+        // The phone speaks English, and nobody has asked for these languages
+        assertEquals("", main(says::shown));
+        on.runOnMainSync(() -> p.subtitles().file(p.subtitles().found().files.get(0)));
+        until("Polish ones, from before Unicode", () -> says.shown().equals("Zażółć gęślą jaźń"));
+        picture("s1-subtitles");
+        on.runOnMainSync(() -> p.subtitles().file(p.subtitles().found().files.get(1)));
+        until("the ones from the folder", () -> says.shown().equals("From the folder"));
+        assertEquals("de", main(() -> p.subtitles().file().language));
+        app.getSharedPreferences("subtitles", Context.MODE_PRIVATE).edit().clear().commit();
+    }
 }

@@ -29,6 +29,7 @@ No ads, no account, no tracking.
 - **Shows what a video is before you play it**: resolution, frame rate, codec, sound, and if your phone's hardware takes it. 4K and HDR videos have a mark on their preview. The file browser reads a folder only when you open it, there's no library that's always out of date. If you do want one with all your videos, start the search for it and choose the folders
 - **Hardware decoders first**, software only when there's no other way. Kinopen brings some of its own (FFmpeg) for what the phone doesn't take: DTS, AC-3 and TrueHD sound, H.264 in 4:4:4 or 10 bits, old formats
 - **Sound delay per Bluetooth device** (or one for all of them), never per video. Plus one for the 4K mode, where the screen itself takes a little longer
+- **Subtitles**, the ones inside a video and files beside it, on the phone and on your servers: SRT, ASS/SSA, VTT, SMI, and the old ones, MicroDVD, MPL2, TMPlayer and SubViewer. `Film.srt`, `Film.pl.srt`, `Film_eng.srt` or a folder called `Subs`, it finds them by itself. Files from before Unicode get the right letters. Choose the size, the color, the place on the screen and the font, also one of your own. They can come earlier or later, and there's a remedy for those that drift further away from the picture all the time. Kinopen goes on as you left it: off stays off, and Polish stays Polish
 - **Pictures on time**: where the phone tells when a picture really was on the screen, late ones are sent earlier
 - **Plays from your own server or network drive** (SFTP, SMB, NFS, WebDAV) with a small add-on, see below
 - **Shows where the sound goes**: Bluetooth, a cable, the phone's speaker or a screen, next to the temperature. With Bluetooth also how much charge the headphones have left, if they tell, and that can stay on the screen
@@ -48,7 +49,7 @@ No ads, no account, no tracking.
 - **Settings in a file** for the next phone, with your servers if you have the add-on. Encrypted with a password you choose (AES-256-GCM, PBKDF2)
 - Says it when a part of a video can't be played, with a report you can copy
 
-It has no internet permission. It asks to see your videos only for its own file browser, and you can use the phone's instead. For the charge of Bluetooth headphones it needs the one for nearby devices, and asks for it only if you tap on that. See [PRIVACY.md](PRIVACY.md).
+It has no internet permission. It asks to see your videos only for its own file browser, and you can use the phone's instead. Since Android 11 that covers the `.srt` files next to them, but no other subtitles: for those you allow the video's folder once, right in the player. For the charge of Bluetooth headphones it needs the one for nearby devices, and asks for it only if you tap on that. See [PRIVACY.md](PRIVACY.md).
 
 ## Videos on the network
 

@@ -17,6 +17,7 @@ package io.github.eugeniusz_gienek.kinopen;
 
 import android.content.Context;
 import android.os.Handler;
+import android.os.Looper;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -32,6 +33,7 @@ import androidx.media3.exoplayer.audio.ForwardingAudioSink;
 import androidx.media3.exoplayer.mediacodec.MediaCodecInfo;
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector;
 import androidx.media3.exoplayer.mediacodec.MediaCodecUtil;
+import androidx.media3.exoplayer.text.TextOutput;
 import androidx.media3.exoplayer.video.MediaCodecVideoRenderer;
 import androidx.media3.exoplayer.video.VideoRendererEventListener;
 
@@ -120,6 +122,13 @@ final class Renderers extends DefaultRenderersFactory {
                                        @NonNull ArrayList<Renderer> out) {
         super.buildAudioRenderers(context, mode, selector, fallback, sink, handler, listener, out);
         if (Soft.THERE) out.add(new SoftSound(handler, listener, sink));
+    }
+
+    @Override
+    protected void buildTextRenderers(@NonNull Context context, @NonNull TextOutput output, @NonNull Looper looper, int mode, @NonNull ArrayList<Renderer> out) {
+        // The first one that can do it gets it: the usual one is left for those of American television
+        out.add(new Inside.Taker());
+        super.buildTextRenderers(context, output, looper, mode, out);
     }
 
     @NonNull
