@@ -101,6 +101,11 @@
     <string name="heat_goes">तापमान बटनों के साथ हट जाएगा</string>
     <string name="charge_stays">चार्ज स्क्रीन पर बना रहेगा</string>
     <string name="charge_goes">चार्ज बटनों के साथ हट जाएगा</string>
+    <string name="battery_stays">बैटरी का स्तर स्क्रीन पर बना रहेगा</string>
+    <string name="battery_goes">बैटरी का स्तर बटनों के साथ हट जाएगा</string>
+    <string name="clock_stays">समय स्क्रीन पर बना रहेगा</string>
+    <string name="clock_goes">समय बटनों के साथ हट जाएगा</string>
+    <string name="charging">चार्ज हो रही है</string>
     <string name="charge_not_told">%s यह नहीं बताता कि उसमें कितना चार्ज है</string>
     <string name="charge_ask">कितना चार्ज बचा है?</string>
     <string name="charge_ask_about">Android यह सिर्फ़ उन ऐप्लिकेशन को बताता है जिनके पास “आस-पास के डिवाइस” की अनुमति है। Kinopen इसका इस्तेमाल किसी और काम के लिए नहीं करता और इंटरनेट से नहीं जुड़ सकता।</string>
@@ -169,6 +174,11 @@
     <string name="network_start_here">हमेशा इसी फ़ोल्डर से शुरू करें</string>
     <string name="network_starts">यह सर्वर अब से “%s” से शुरू होगा</string>
     <string name="network_start">शुरुआत</string>
+    <string name="match_title">Kinopen और उसका ऐड-ऑन मेल नहीं खाते</string>
+    <string name="match_about">Kinopen का वर्शन %1$s है और नेटवर्क के वीडियो वाले ऐड-ऑन का %2$s। ये दोनों सिर्फ़ एक ही वर्शन में साथ काम करते हैं, इसलिए आपके सर्वर के वीडियो को तब तक इंतज़ार करना होगा। तब तक यह संदेश हर बार दिखेगा।</string>
+    <string name="match_update_addon">ऐड-ऑन अपडेट करें</string>
+    <string name="match_update_app">Kinopen अपडेट करें</string>
+    <string name="match_remove">ऐड-ऑन हटाएँ</string>
     <string name="network_not_changed">यह नहीं हो सका। शायद ऐड-ऑन Kinopen से पुराना है: दोनों का एक ही वर्शन इंस्टॉल करें।</string>
     <string name="network_empty">यहाँ कोई वीडियो या फ़ोल्डर नहीं है</string>
     <string name="network_again">फिर से कोशिश करें</string>

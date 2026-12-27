@@ -60,7 +60,7 @@ final class Reading implements DataSource {
     static DataSource.Factory from(Context context) {
         Context app = context.getApplicationContext();
         DataSource.Factory others = new DefaultDataSource.Factory(app);
-        return () -> new Reading(others.createDataSource(), new Network(app.getContentResolver()));
+        return () -> new Reading(others.createDataSource(), new Network(app));
     }
 
     private final DataSource here, network;
@@ -120,6 +120,10 @@ final class Reading implements DataSource {
 
     /** Why the last video from the network couldn't be opened, in words for whoever wants to watch it. Null: it could */
     @Nullable static volatile String why;
+
+    private static void fits(Context context) throws FileNotFoundException {
+        if (Addon.otherVersion(context)) throw new FileNotFoundException(Addon.says(context));
+    }
 
     private static Held take(ContentResolver from, Uri uri) throws FileNotFoundException {
         synchronized (HELD) {
@@ -184,15 +188,15 @@ final class Reading implements DataSource {
     }
 
     private static final class Network extends BaseDataSource {
-        private final ContentResolver from;
+        private final Context app;
         @Nullable private Held held;
         @Nullable private Uri uri;
         private long at, left;
         private boolean broken;
 
-        Network(ContentResolver from) {
+        Network(Context app) {
             super(true);
-            this.from = from;
+            this.app = app;
         }
 
         @Override
@@ -201,7 +205,8 @@ final class Reading implements DataSource {
             broken = false;
             transferInitializing(what);
             try {
-                held = take(from, uri);
+                fits(app);
+                held = take(app.getContentResolver(), uri);
                 why = null;
             } catch (FileNotFoundException e) {
                 why = e.getMessage();
@@ -254,6 +259,7 @@ final class Reading implements DataSource {
 
     /** A small file from a server, all of it at once. Not on the main thread */
     static byte[] whole(Context context, Uri uri, long most) throws IOException {
+        fits(context);
         // As above: an add-on that ends mustn't end Kinopen, too
         try (ContentProviderClient addon = context.getContentResolver().acquireUnstableContentProviderClient(uri)) {
             ParcelFileDescriptor f = addon == null ? null : addon.openFile(uri, "r");

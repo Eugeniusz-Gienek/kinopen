@@ -112,6 +112,7 @@ public final class Saving extends Service {
 
     /** First of all it's asked where */
     static void start(Activity from, Uri video, String name) {
+        if (Addon.stops(from, video)) return;
         watch(from);
         from.startActivity(SaveActivity.video(from, video, name));
     }

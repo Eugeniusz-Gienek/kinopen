@@ -104,6 +104,11 @@
     <string name="heat_goes">Температура нестаје заједно са дугмадима</string>
     <string name="charge_stays">Напуњеност остаје на екрану</string>
     <string name="charge_goes">Напуњеност нестаје заједно са дугмадима</string>
+    <string name="battery_stays">Ниво батерије остаје на екрану</string>
+    <string name="battery_goes">Ниво батерије нестаје заједно са дугмадима</string>
+    <string name="clock_stays">Време остаје на екрану</string>
+    <string name="clock_goes">Време нестаје заједно са дугмадима</string>
+    <string name="charging">пуни се</string>
     <string name="charge_not_told">%s не говори колико је напуњен</string>
     <string name="charge_ask">Колико је батерије остало?</string>
     <string name="charge_ask_about">Android то говори само апликацијама са дозволом „Уређаји у близини“. Kinopen је не користи ни за шта друго и не може на интернет.</string>
@@ -172,6 +177,11 @@
     <string name="network_start_here">Увек почни у овој фасцикли</string>
     <string name="network_starts">Овај сервер одсад почиње у „%s“</string>
     <string name="network_start">почетак</string>
+    <string name="match_title">Kinopen и додатак се не слажу</string>
+    <string name="match_about">Kinopen има верзију %1$s, а додатак за видео-снимке на мрежи %2$s. Раде заједно само у истој верзији, па снимци са ваших сервера морају да сачекају док не буду исте. До тада ће се ова порука појављивати сваки пут.</string>
+    <string name="match_update_addon">Ажурирај додатак</string>
+    <string name="match_update_app">Ажурирај Kinopen</string>
+    <string name="match_remove">Уклони додатак</string>
     <string name="network_not_changed">Није успело. Можда је додатак старији од Kinopen-а: инсталирајте исту верзију оба.</string>
     <string name="network_empty">Овде нема видеа ни фасцикли</string>
     <string name="network_again">Покушај поново</string>

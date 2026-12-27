@@ -101,6 +101,11 @@
     <string name="heat_goes">A hőmérséklet a gombokkal együtt eltűnik</string>
     <string name="charge_stays">A töltöttség a képernyőn marad</string>
     <string name="charge_goes">A töltöttség a gombokkal együtt eltűnik</string>
+    <string name="battery_stays">Az akkumulátor szintje a képernyőn marad</string>
+    <string name="battery_goes">Az akkumulátor szintje a gombokkal együtt eltűnik</string>
+    <string name="clock_stays">Az idő a képernyőn marad</string>
+    <string name="clock_goes">Az idő a gombokkal együtt eltűnik</string>
+    <string name="charging">töltődik</string>
     <string name="charge_not_told">Ez az eszköz nem árulja el a töltöttségét: %s</string>
     <string name="charge_ask">Mennyi töltés maradt?</string>
     <string name="charge_ask_about">Az Android ezt csak a „Közeli eszközök” engedéllyel rendelkező alkalmazásoknak mondja el. A Kinopen semmi másra nem használja, és nem tud az internetre csatlakozni.</string>
@@ -169,6 +174,11 @@
     <string name="network_start_here">Mindig ebben a mappában kezdjen</string>
     <string name="network_starts">Ez a szerver mostantól itt kezd: „%s”</string>
     <string name="network_start">a kezdet</string>
+    <string name="match_title">A Kinopen és a kiegészítő nem illik össze</string>
+    <string name="match_about">A Kinopen verziója %1$s, a hálózati videókhoz való kiegészítőé %2$s. Csak azonos verzióval működnek együtt, így a szervereiden lévő videóknak várniuk kell, amíg a kettő egyforma nem lesz. Addig ez az üzenet minden alkalommal megjelenik.</string>
+    <string name="match_update_addon">Kiegészítő frissítése</string>
+    <string name="match_update_app">Kinopen frissítése</string>
+    <string name="match_remove">Kiegészítő eltávolítása</string>
     <string name="network_not_changed">Ez nem sikerült. Lehet, hogy a kiegészítő régebbi, mint a Kinopen: telepítsd mindkettőből ugyanazt a verziót.</string>
     <string name="network_empty">Itt nincsenek videók és mappák</string>
     <string name="network_again">Újra</string>

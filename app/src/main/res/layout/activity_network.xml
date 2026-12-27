@@ -92,6 +92,14 @@
             android:textColor="@color/on_accent"
             android:textSize="18sp"
             android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/message_remove"
+            style="@style/TextAction"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="8dp"
+            android:text="@string/match_remove"
+            android:visibility="gone" />
     </LinearLayout>
 
     <TextView

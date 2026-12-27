@@ -3,6 +3,10 @@
     <string name="permission">Spela videor från dina servrar</string>
     <string name="permission_about">För Kinopen: bläddra i mapparna på servrarna i Kinopen Network och spela videorna där. Andra appar kan inte få det.</string>
     <string name="about">Spelar videor från din egen server eller nätverksdisk i Kinopen. Appen går bara till de servrar du lägger till här och till videor du öppnar från andra appar, och ingen annanstans.</string>
+    <string name="match_title">Kinopen och tillägget passar inte ihop</string>
+    <string name="match_about">Kinopen har version %1$s och tillägget för videor på nätverket har %2$s. De fungerar bara ihop i samma version, så videor från dina servrar får vänta tills båda är lika. Till dess kommer det här meddelandet varje gång.</string>
+    <string name="match_update_addon">Uppdatera tillägget</string>
+    <string name="match_update_app">Uppdatera Kinopen</string>
     <string name="no_kinopen">Kinopen finns inte på telefonen än. Det här är bara ett tillägg till den.</string>
     <string name="servers">Servrar</string>
     <string name="no_servers">Inga än.</string>

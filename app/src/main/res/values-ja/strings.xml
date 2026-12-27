@@ -98,6 +98,11 @@
     <string name="heat_goes">温度はボタンと一緒に消えます</string>
     <string name="charge_stays">充電残量を画面に表示し続けます</string>
     <string name="charge_goes">充電残量はボタンと一緒に消えます</string>
+    <string name="battery_stays">電池残量を画面に表示し続けます</string>
+    <string name="battery_goes">電池残量はボタンと一緒に消えます</string>
+    <string name="clock_stays">時刻を画面に表示し続けます</string>
+    <string name="clock_goes">時刻はボタンと一緒に消えます</string>
+    <string name="charging">充電中</string>
     <string name="charge_not_told">%sは充電残量を知らせません</string>
     <string name="charge_ask">充電はあとどれくらい？</string>
     <string name="charge_ask_about">Androidは「付近のデバイス」の権限があるアプリにだけ残量を知らせます。Kinopenはほかの目的には使わず、インターネットにも接続できません。</string>
@@ -166,6 +171,11 @@
     <string name="network_start_here">いつもこのフォルダから始める</string>
     <string name="network_starts">このサーバーは今後「%s」から始まります</string>
     <string name="network_start">開始位置</string>
+    <string name="match_title">Kinopenとアドオンのバージョンが違います</string>
+    <string name="match_about">Kinopenのバージョンは%1$s、ネットワーク動画用アドオンは%2$sです。同じバージョンでしか一緒に動かないため、揃うまでサーバーの動画は再生できません。それまでこのメッセージは毎回表示されます。</string>
+    <string name="match_update_addon">アドオンを更新</string>
+    <string name="match_update_app">Kinopenを更新</string>
+    <string name="match_remove">アドオンを削除</string>
     <string name="network_not_changed">うまくいきませんでした。アドオンがKinopenより古いのかもしれません。両方とも同じバージョンをインストールしてください。</string>
     <string name="network_empty">ここには動画もフォルダもありません</string>
     <string name="network_again">もう一度試す</string>

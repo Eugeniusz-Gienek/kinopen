@@ -45,6 +45,7 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import io.github.eugeniusz_gienek.kinopen.common.Contract;
 import io.github.eugeniusz_gienek.kinopen.common.Language;
+import io.github.eugeniusz_gienek.kinopen.common.Match;
 
 import java.io.FileNotFoundException;
 import java.util.ArrayList;
@@ -71,15 +72,11 @@ public class NetworkActivity extends Page {
         return new Intent(from, NetworkActivity.class).setData(folder).putExtra(TITLE, title);
     }
 
-    static boolean there(Context context) {
-        return context.getPackageManager().resolveContentProvider(Contract.ADDON, 0) != null;
-    }
-
     /** The add-on has no choice of its own: it speaks as Kinopen does */
     static void speak(Context context) {
         Context app = context.getApplicationContext();
         String language = Language.now(app);
-        if (language.equals(spoken) || !there(app)) return;
+        if (language.equals(spoken) || !Addon.works(app)) return;
         spoken = language;
         new Thread(() -> {
             try {
@@ -269,9 +266,9 @@ public class NetworkActivity extends Page {
         Making.listen(made, true);
         // The servers can have changed while the add-on was in front
         found = folder == null ? null : OPENED.get(folder);
-        if (found == null && there(this)) read();
+        if (found == null && Addon.works(this)) read();
         show();
-        if (found != null && SystemClock.elapsedRealtime() - found.at > LOOK_AGAIN_MS && there(this)) read(true);
+        if (found != null && SystemClock.elapsedRealtime() - found.at > LOOK_AGAIN_MS && Addon.works(this)) read(true);
     }
 
     void read() {
@@ -392,9 +389,10 @@ public class NetworkActivity extends Page {
     }
 
     private void show() {
-        boolean there = there(this);
+        // The add-on is there, but it isn't the one for this Kinopen: as good as none, with another way out
+        boolean there = Addon.works(this), other = Addon.otherVersion(this);
         int by = Choices.sort(this);
-        List<Item> now = found == null ? new ArrayList<>() : new ArrayList<>(found.items);
+        List<Item> now = found == null || !there ? new ArrayList<>() : new ArrayList<>(found.items);
         if (choosing != null) now.removeIf(i -> i.list);
         if (folder != null) now.sort(order(by));
         shown = now;
@@ -406,19 +404,24 @@ public class NetworkActivity extends Page {
         where.setVisibility(same ? View.GONE : View.VISIBLE);
 
         boolean empty = there && found != null && now.isEmpty() && found.problem == null;
-        String says = !there ? getString(R.string.network_get_about) : found == null ? null : found.problem != null ? found.problem
+        String says = other ? Addon.says(this) : !there ? getString(R.string.network_get_about) : found == null ? null : found.problem != null ? found.problem
                 : empty ? getString(folder == null ? R.string.network_no_servers : R.string.network_empty) : null;
         TextView message = findViewById(R.id.message);
         message.setText(says);
         findViewById(R.id.message_part).setVisibility(says == null ? View.GONE : View.VISIBLE);
         Button does = findViewById(R.id.message_does);
         does.setVisibility(!there || folder == null || (found != null && found.problem != null) ? View.VISIBLE : View.GONE);
-        does.setText(!there ? R.string.network_get : folder == null ? R.string.network_add : R.string.network_again);
+        Match match = Match.now(this);
+        does.setText(other ? match.addonIsOlder() ? R.string.match_update_addon : R.string.match_update_app : !there ? R.string.network_get : folder == null ? R.string.network_add : R.string.network_again);
         does.setOnClickListener(v -> {
-            if (!there) get(this);
+            if (other) match.update(this);
+            else if (!there) get(this);
             else if (folder == null) addon(Contract.FORM);
             else read();
         });
+        View remove = findViewById(R.id.message_remove);
+        remove.setVisibility(other ? View.VISIBLE : View.GONE);
+        remove.setOnClickListener(v -> Match.remove(this));
         View servers = findViewById(R.id.servers);
         servers.setVisibility(there && folder == null && !now.isEmpty() && choosing == null ? View.VISIBLE : View.GONE);
         servers.setOnClickListener(v -> addon(Contract.START));

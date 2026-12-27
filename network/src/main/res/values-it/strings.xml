@@ -3,6 +3,10 @@
     <string name="permission">Riproduci video dai tuoi server</string>
     <string name="permission_about">Per Kinopen: sfogliare le cartelle dei server in Kinopen Network e riprodurre i video che contengono. Le altre app non possono averlo.</string>
     <string name="about">Riproduce in Kinopen i video del tuo server o disco di rete. Questa app va solo verso i server che aggiungi qui e i video che apri da altre app, e da nessun\'altra parte.</string>
+    <string name="match_title">Kinopen e il componente non corrispondono</string>
+    <string name="match_about">Kinopen ha la versione %1$s, il componente per i video in rete la %2$s. Funzionano insieme solo nella stessa versione, quindi i video dai tuoi server devono aspettare finché non sono uguali. Fino ad allora questo messaggio tornerà ogni volta.</string>
+    <string name="match_update_addon">Aggiorna il componente</string>
+    <string name="match_update_app">Aggiorna Kinopen</string>
     <string name="no_kinopen">Kinopen non è ancora su questo telefono. Questo è solo un suo componente.</string>
     <string name="servers">Server</string>
     <string name="no_servers">Ancora nessuno.</string>

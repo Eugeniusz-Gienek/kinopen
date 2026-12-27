@@ -104,6 +104,11 @@
     <string name="heat_goes">Temperatūra pazūd kopā ar pogām</string>
     <string name="charge_stays">Uzlādes līmenis paliek ekrānā</string>
     <string name="charge_goes">Uzlādes līmenis pazūd kopā ar pogām</string>
+    <string name="battery_stays">Akumulatora līmenis paliek ekrānā</string>
+    <string name="battery_goes">Akumulatora līmenis pazūd kopā ar pogām</string>
+    <string name="clock_stays">Pulkstenis paliek ekrānā</string>
+    <string name="clock_goes">Pulkstenis pazūd kopā ar pogām</string>
+    <string name="charging">uzlādējas</string>
     <string name="charge_not_told">%s nepasaka, cik tajā ir uzlādes</string>
     <string name="charge_ask">Cik uzlādes atlicis?</string>
     <string name="charge_ask_about">Android to pasaka tikai lietotnēm ar atļauju “Tuvumā esošas ierīces”. Kinopen to neizmanto nekam citam un nevar pieslēgties internetam.</string>
@@ -172,6 +177,11 @@
     <string name="network_start_here">Vienmēr sākt šajā mapē</string>
     <string name="network_starts">Turpmāk šis serveris sākas mapē „%s”</string>
     <string name="network_start">sākums</string>
+    <string name="match_title">Kinopen un papildinājums nesader</string>
+    <string name="match_about">Kinopen versija ir %1$s, bet tīkla video papildinājumam %2$s. Kopā tie darbojas tikai ar vienu un to pašu versiju, tāpēc video no jūsu serveriem jāgaida, līdz abas sakrīt. Līdz tam šis ziņojums parādīsies katru reizi.</string>
+    <string name="match_update_addon">Atjaunināt papildinājumu</string>
+    <string name="match_update_app">Atjaunināt Kinopen</string>
+    <string name="match_remove">Noņemt papildinājumu</string>
     <string name="network_not_changed">Tas neizdevās. Varbūt papildinājums ir vecāks par Kinopen: instalējiet abiem vienu un to pašu versiju.</string>
     <string name="network_empty">Šeit nav ne video, ne mapju</string>
     <string name="network_again">Mēģināt vēlreiz</string>

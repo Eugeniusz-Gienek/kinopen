@@ -111,7 +111,7 @@ public class SettingsActivity extends Page {
                 else askToSearch(null);
             });
         }
-        if (NetworkActivity.there(this)) kept();
+        if (Addon.installed(this)) kept();
         heading(R.string.heat, 20, 28);
         int warn = Choices.warnFrom(this), alert = Choices.alertFrom(this);
         onOff(R.string.heat_warn, R.string.heat_warn_about, Choices.HEAT_WARN);

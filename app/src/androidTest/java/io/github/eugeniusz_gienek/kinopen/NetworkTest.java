@@ -60,7 +60,7 @@ public class NetworkTest {
     public void isThere() {
         // Android only keeps track of what opens from the first time on that somebody asks
         windows();
-        Assume.assumeTrue("Without the add-on", NetworkActivity.there(app));
+        Assume.assumeTrue("Without the add-on", Addon.installed(app));
         app.getSharedPreferences("recent", Context.MODE_PRIVATE).edit().clear().commit();
         for (String c : new String[]{Choices.WIDE, Choices.WIDE_THREE}) Choices.set(app, c, false);
     }
@@ -715,6 +715,8 @@ public class NetworkTest {
         activity = Cells.turn(on, activity, android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
         open.add(activity);
         until("the videos lying", () -> Cells.named(activity, "Album") != null && activity.findViewById(R.id.letters).isShown());
+        // Nobody is that quick after turning it, and a slow phone is still busy with the new page
+        SystemClock.sleep(1500);
         View letters = activity.findViewById(R.id.letters);
         float step = (letters.getHeight() - letters.getPaddingTop() - letters.getPaddingBottom()) / 29f;
         touch(letters, android.view.MotionEvent.ACTION_DOWN, letters.getPaddingTop() + step * 14.5f);

@@ -101,6 +101,11 @@
     <string name="heat_goes">De temperatuur verdwijnt met de knoppen</string>
     <string name="charge_stays">Het batterijniveau blijft in beeld</string>
     <string name="charge_goes">Het batterijniveau verdwijnt met de knoppen</string>
+    <string name="battery_stays">Het batterijniveau blijft in beeld</string>
+    <string name="battery_goes">Het batterijniveau verdwijnt met de knoppen</string>
+    <string name="clock_stays">De tijd blijft in beeld</string>
+    <string name="clock_goes">De tijd verdwijnt met de knoppen</string>
+    <string name="charging">wordt opgeladen</string>
     <string name="charge_not_told">%s vertelt niet hoe vol de batterij is</string>
     <string name="charge_ask">Hoeveel batterij is er nog?</string>
     <string name="charge_ask_about">Android vertelt dat alleen aan apps met het recht ‘Apparaten in de buurt’. Kinopen gebruikt het nergens anders voor en kan niet online.</string>
@@ -169,6 +174,11 @@
     <string name="network_start_here">Altijd in deze map beginnen</string>
     <string name="network_starts">Deze server begint voortaan in ‘%s’</string>
     <string name="network_start">het begin</string>
+    <string name="match_title">Kinopen en de add-on passen niet bij elkaar</string>
+    <string name="match_about">Kinopen heeft versie %1$s, de add-on voor video\'s op het netwerk heeft %2$s. Ze werken alleen samen in dezelfde versie, dus video\'s van je servers moeten wachten tot beide gelijk zijn. Tot dan komt deze melding elke keer terug.</string>
+    <string name="match_update_addon">Add-on bijwerken</string>
+    <string name="match_update_app">Kinopen bijwerken</string>
+    <string name="match_remove">Add-on verwijderen</string>
     <string name="network_not_changed">Dat lukte niet. Misschien is de add-on ouder dan Kinopen: installeer van beide dezelfde versie.</string>
     <string name="network_empty">Hier zijn geen video\'s en geen mappen</string>
     <string name="network_again">Opnieuw proberen</string>

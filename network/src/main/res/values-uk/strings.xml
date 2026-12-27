@@ -3,6 +3,10 @@
     <string name="permission">Відтворення відео з ваших серверів</string>
     <string name="permission_about">Для Kinopen: перегляд папок на серверах у Kinopen Network і відтворення відео з них. Інші застосунки не можуть цього отримати.</string>
     <string name="about">Відтворює в Kinopen відео з вашого сервера або мережевого диска. Цей застосунок з\'єднується лише із серверами, які ви тут додасте, і з відео, які ви відкриєте з інших застосунків, і більше ні з чим.</string>
+    <string name="match_title">Kinopen і доповнення не збігаються</string>
+    <string name="match_about">Kinopen має версію %1$s, а доповнення для відео в мережі — %2$s. Вони працюють разом лише в однаковій версії, тож відео з ваших серверів мусять зачекати, поки обидві не стануть однаковими. Доти це повідомлення з\'являтиметься щоразу.</string>
+    <string name="match_update_addon">Оновити доповнення</string>
+    <string name="match_update_app">Оновити Kinopen</string>
     <string name="no_kinopen">На цьому телефоні ще немає Kinopen. Це лише доповнення до нього.</string>
     <string name="servers">Сервери</string>
     <string name="no_servers">Ще жодного.</string>

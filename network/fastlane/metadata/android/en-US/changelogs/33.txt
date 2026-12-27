@@ -1,0 +1,1 @@
+- Kinopen and this add-on only work together in the same version now. If they differ, both say so and lead to the right one

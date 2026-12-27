@@ -241,7 +241,7 @@ public class PlaylistActivity extends Page implements Entries.Does {
     private void addVideos(View at) {
         if (own == null) return;
         Intent phone = VideosActivity.at(this, Choices.folder(this));
-        boolean library = Choices.on(this, Choices.LIBRARY), network = NetworkActivity.there(this);
+        boolean library = Choices.on(this, Choices.LIBRARY), network = Addon.installed(this);
         if (!library && !network) {
             choose(phone);
             return;

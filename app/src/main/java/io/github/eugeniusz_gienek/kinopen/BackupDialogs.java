@@ -77,7 +77,9 @@ final class BackupDialogs {
     // ---- To a file
 
     void save() {
-        askPassword(R.string.backup_save, NetworkActivity.there(page) ? R.string.backup_save_servers : R.string.backup_save_about, true, password -> {
+        // Without a word about it, the servers would be missing in the file
+        if (Addon.warn(page)) return;
+        askPassword(R.string.backup_save, Addon.installed(page) ? R.string.backup_save_servers : R.string.backup_save_about, true, password -> {
             AlertDialog moment = moment();
             work(() -> {
                 byte[] all = Backup.all(page.getApplicationContext());
@@ -112,6 +114,7 @@ final class BackupDialogs {
     // ---- And back
 
     void load() {
+        if (Addon.warn(page)) return;
         pick(new Intent(Intent.ACTION_OPEN_DOCUMENT), LOAD);
     }
 

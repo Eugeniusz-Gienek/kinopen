@@ -114,6 +114,11 @@
     <string name="heat_goes">The temperature goes with the buttons</string>
     <string name="charge_stays">The charge stays on the screen</string>
     <string name="charge_goes">The charge goes with the buttons</string>
+    <string name="battery_stays">The battery level stays on the screen</string>
+    <string name="battery_goes">The battery level goes with the buttons</string>
+    <string name="clock_stays">The time stays on the screen</string>
+    <string name="clock_goes">The time goes with the buttons</string>
+    <string name="charging">charging</string>
     <string name="charge_not_told">%s doesn\'t tell how much charge it has</string>
     <string name="charge_ask">How much charge is left?</string>
     <string name="charge_ask_about">Android only tells that to apps with the permission for nearby devices. Kinopen uses it for nothing else, and it can\'t go online.</string>
@@ -189,6 +194,11 @@
     <string name="network_start_here">Always start in this folder</string>
     <string name="network_starts">This server starts in “%s” from now on</string>
     <string name="network_start">the start</string>
+    <string name="match_title">Kinopen and its add-on don\'t match</string>
+    <string name="match_about">Kinopen has version %1$s, the add-on for videos on the network has %2$s. They only work together in the same version, so videos from your servers have to wait until both are the same. This message comes back each time until then.</string>
+    <string name="match_update_addon">Update the add-on</string>
+    <string name="match_update_app">Update Kinopen</string>
+    <string name="match_remove">Remove the add-on</string>
     <string name="network_not_changed">That didn\'t work. Maybe the add-on is older than Kinopen: install the same version of both.</string>
     <string name="network_empty">No videos and no folders here</string>
     <string name="network_again">Try again</string>

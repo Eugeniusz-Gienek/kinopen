@@ -98,6 +98,11 @@
     <string name="heat_goes">溫度會隨按鈕一起隱藏</string>
     <string name="charge_stays">電量會一直顯示在螢幕上</string>
     <string name="charge_goes">電量會隨按鈕一起隱藏</string>
+    <string name="battery_stays">手機電量會一直顯示在螢幕上</string>
+    <string name="battery_goes">手機電量會隨按鈕一起隱藏</string>
+    <string name="clock_stays">時間會一直顯示在螢幕上</string>
+    <string name="clock_goes">時間會隨按鈕一起隱藏</string>
+    <string name="charging">充電中</string>
     <string name="charge_not_told">%s不提供電量資訊</string>
     <string name="charge_ask">還剩多少電量？</string>
     <string name="charge_ask_about">Android 只會把電量告訴擁有「鄰近裝置」權限的應用程式。Kinopen 不會用於其他用途，也無法連上網際網路。</string>
@@ -166,6 +171,11 @@
     <string name="network_start_here">一律從此資料夾開始</string>
     <string name="network_starts">此伺服器今後從「%s」開始</string>
     <string name="network_start">起始位置</string>
+    <string name="match_title">Kinopen 與附加元件不相符</string>
+    <string name="match_about">Kinopen 的版本是 %1$s，網路影片附加元件的版本是 %2$s。只有版本相同時兩者才能一起運作，因此在版本一致之前，無法播放伺服器上的影片。在此之前，每次都會顯示此訊息。</string>
+    <string name="match_update_addon">更新附加元件</string>
+    <string name="match_update_app">更新 Kinopen</string>
+    <string name="match_remove">移除附加元件</string>
     <string name="network_not_changed">未能完成。附加元件可能比 Kinopen 舊：請安裝兩者的相同版本。</string>
     <string name="network_empty">這裡沒有影片，也沒有資料夾</string>
     <string name="network_again">重試</string>

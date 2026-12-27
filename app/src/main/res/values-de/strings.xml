@@ -101,6 +101,11 @@
     <string name="heat_goes">Die Temperatur verschwindet mit den Knöpfen</string>
     <string name="charge_stays">Der Ladestand bleibt auf dem Bildschirm</string>
     <string name="charge_goes">Der Ladestand verschwindet mit den Knöpfen</string>
+    <string name="battery_stays">Der Akkustand bleibt auf dem Bildschirm</string>
+    <string name="battery_goes">Der Akkustand verschwindet mit den Knöpfen</string>
+    <string name="clock_stays">Die Uhrzeit bleibt auf dem Bildschirm</string>
+    <string name="clock_goes">Die Uhrzeit verschwindet mit den Knöpfen</string>
+    <string name="charging">lädt</string>
     <string name="charge_not_told">%s verrät seinen Ladestand nicht</string>
     <string name="charge_ask">Wie voll ist der Akku noch?</string>
     <string name="charge_ask_about">Android sagt das nur Apps mit der Berechtigung „Geräte in der Nähe“. Kinopen nutzt sie für nichts anderes und kann nicht ins Internet.</string>
@@ -169,6 +174,11 @@
     <string name="network_start_here">Immer in diesem Ordner anfangen</string>
     <string name="network_starts">Dieser Server fängt ab jetzt in „%s“ an</string>
     <string name="network_start">den Anfang</string>
+    <string name="match_title">Kinopen und die Erweiterung passen nicht zusammen</string>
+    <string name="match_about">Kinopen hat Version %1$s, die Erweiterung für Videos im Netzwerk hat %2$s. Sie arbeiten nur in derselben Version zusammen. Bis beide gleich sind, müssen Videos von deinen Servern also warten, und diese Meldung kommt jedes Mal wieder.</string>
+    <string name="match_update_addon">Erweiterung aktualisieren</string>
+    <string name="match_update_app">Kinopen aktualisieren</string>
+    <string name="match_remove">Erweiterung entfernen</string>
     <string name="network_not_changed">Das hat nicht geklappt. Vielleicht ist die Erweiterung älter als Kinopen: Installiere von beiden dieselbe Version.</string>
     <string name="network_empty">Keine Videos und keine Ordner hier</string>
     <string name="network_again">Noch einmal versuchen</string>

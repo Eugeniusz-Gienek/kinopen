@@ -104,6 +104,11 @@
     <string name="heat_goes">Temperatura dispare odată cu butoanele</string>
     <string name="charge_stays">Nivelul de încărcare rămâne pe ecran</string>
     <string name="charge_goes">Nivelul de încărcare dispare odată cu butoanele</string>
+    <string name="battery_stays">Nivelul bateriei rămâne pe ecran</string>
+    <string name="battery_goes">Nivelul bateriei dispare odată cu butoanele</string>
+    <string name="clock_stays">Ora rămâne pe ecran</string>
+    <string name="clock_goes">Ora dispare odată cu butoanele</string>
+    <string name="charging">se încarcă</string>
     <string name="charge_not_told">%s nu spune cât de încărcat este</string>
     <string name="charge_ask">Câtă baterie a mai rămas?</string>
     <string name="charge_ask_about">Android le spune asta doar aplicațiilor cu permisiunea „Dispozitive din apropiere”. Kinopen nu o folosește la nimic altceva și nu se poate conecta la internet.</string>
@@ -172,6 +177,11 @@
     <string name="network_start_here">Începe mereu în acest dosar</string>
     <string name="network_starts">De acum, acest server începe în „%s”</string>
     <string name="network_start">început</string>
+    <string name="match_title">Kinopen și suplimentul nu se potrivesc</string>
+    <string name="match_about">Kinopen are versiunea %1$s, iar suplimentul pentru videoclipuri din rețea are %2$s. Funcționează împreună doar cu aceeași versiune, așa că videoclipurile de pe serverele tale trebuie să aștepte până când sunt la fel. Până atunci, mesajul acesta revine de fiecare dată.</string>
+    <string name="match_update_addon">Actualizează suplimentul</string>
+    <string name="match_update_app">Actualizează Kinopen</string>
+    <string name="match_remove">Elimină suplimentul</string>
     <string name="network_not_changed">Nu a mers. Poate că suplimentul e mai vechi decât Kinopen: instalează aceeași versiune pentru ambele.</string>
     <string name="network_empty">Nu sunt videoclipuri și nici dosare aici</string>
     <string name="network_again">Încearcă din nou</string>

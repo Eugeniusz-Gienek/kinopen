@@ -101,6 +101,11 @@
     <string name="heat_goes">Temperaturen forsvinder med knapperne</string>
     <string name="charge_stays">Opladningen bliver på skærmen</string>
     <string name="charge_goes">Opladningen forsvinder med knapperne</string>
+    <string name="battery_stays">Batteriniveauet bliver på skærmen</string>
+    <string name="battery_goes">Batteriniveauet forsvinder med knapperne</string>
+    <string name="clock_stays">Klokken bliver på skærmen</string>
+    <string name="clock_goes">Klokken forsvinder med knapperne</string>
+    <string name="charging">oplader</string>
     <string name="charge_not_told">%s fortæller ikke, hvor meget strøm der er tilbage</string>
     <string name="charge_ask">Hvor meget strøm er der tilbage?</string>
     <string name="charge_ask_about">Android fortæller det kun til apps med tilladelsen »Enheder i nærheden«. Kinopen bruger den ikke til andet og kan ikke gå på nettet.</string>
@@ -169,6 +174,11 @@
     <string name="network_start_here">Begynd altid i denne mappe</string>
     <string name="network_starts">Denne server begynder i „%s“ fra nu af</string>
     <string name="network_start">begyndelsen</string>
+    <string name="match_title">Kinopen og tilføjelsen passer ikke sammen</string>
+    <string name="match_about">Kinopen har version %1$s, og tilføjelsen til videoer på netværket har %2$s. De virker kun sammen i samme version, så videoer fra dine servere må vente, til de er ens. Indtil da kommer denne besked hver gang.</string>
+    <string name="match_update_addon">Opdater tilføjelsen</string>
+    <string name="match_update_app">Opdater Kinopen</string>
+    <string name="match_remove">Fjern tilføjelsen</string>
     <string name="network_not_changed">Det virkede ikke. Måske er tilføjelsen ældre end Kinopen: installér samme version af begge.</string>
     <string name="network_empty">Ingen videoer og ingen mapper her</string>
     <string name="network_again">Prøv igen</string>

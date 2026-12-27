@@ -53,7 +53,7 @@ public class BackupTest {
     }
 
     private int servers() {
-        if (!NetworkActivity.there(app)) return 0;
+        if (!Addon.installed(app)) return 0;
         try (Cursor c = app.getContentResolver().query(Contract.servers(), null, null, null, null)) {
             return c == null ? 0 : c.getCount();
         }

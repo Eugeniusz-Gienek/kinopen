@@ -32,6 +32,7 @@ No ads, no account, no tracking.
 - **Pictures on time**: where the phone tells when a picture really was on the screen, late ones are sent earlier
 - **Plays from your own server or network drive** (SFTP, SMB, NFS, WebDAV) with a small add-on, see below
 - **Shows where the sound goes**: Bluetooth, a cable, the phone's speaker or a screen, next to the temperature. With Bluetooth also how much charge the headphones have left, if they tell, and that can stay on the screen
+- **The time and the battery** next to the buttons, or all the time if you tap on them. So a long movie doesn't end with an empty phone or a missed appointment
 - **Watches the temperature**: shown next to the buttons, or all the time if you pin it, with a hint when the phone gets warm and an alert when it gets too hot. From how many degrees on is up to you
 - **Playlists**: create one and tick the videos for it, in the phone's folders, in the library and on servers. Or long-press a video or a whole folder anywhere and add it. Reorder them with one finger, swipe one away, take that back. M3U files open from the phone and from servers, and yours can be saved as such. If there's music in a playlist it plays, too, with its cover, or you switch that off
 - **A queue**: "Play all" for a folder, or a long press on a video for "Play next" and "Add to the queue". You can put it in another order while it plays, shuffle it and save it. It waits where you left it, and tapping a single video never replaces it
@@ -51,7 +52,7 @@ It has no internet permission. It asks to see your videos only for its own file 
 
 ## Videos on the network
 
-Kinopen can't go online, and that stays like this. If you want to play videos from a server, install the add-on **Kinopen Network** next to it. It has the internet permission, goes only to the servers you add and to videos you open from other apps, and gives what's on them to Kinopen. Other apps only get a video that you share with them.
+Kinopen can't go online, and that stays like this. If you want to play videos from a server, install the add-on **Kinopen Network** next to it. It has the internet permission, goes only to the servers you add and to videos you open from other apps, and gives what's on them to Kinopen. Other apps only get a video that you share with them. The two only work together in the same version. If they ever differ, both say so and lead to the right one.
 
 - **SFTP**: any computer with SSH, with a password, a key file or neither. It shows you the server's fingerprint the first time and refuses any other one from then on
 - **SMB**: Windows shares, Samba, most network drives

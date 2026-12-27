@@ -101,6 +101,11 @@
     <string name="heat_goes">Temperatuur kaob koos nuppudega</string>
     <string name="charge_stays">Laetuse tase jääb ekraanile</string>
     <string name="charge_goes">Laetuse tase kaob koos nuppudega</string>
+    <string name="battery_stays">Aku tase jääb ekraanile</string>
+    <string name="battery_goes">Aku tase kaob koos nuppudega</string>
+    <string name="clock_stays">Kellaaeg jääb ekraanile</string>
+    <string name="clock_goes">Kellaaeg kaob koos nuppudega</string>
+    <string name="charging">laeb</string>
     <string name="charge_not_told">%s ei ütle, kui palju sellel akut on</string>
     <string name="charge_ask">Kui palju akut on alles?</string>
     <string name="charge_ask_about">Android ütleb seda ainult rakendustele, millel on luba „Lähedalasuvad seadmed“. Kinopen ei kasuta seda millekski muuks ega saa internetti minna.</string>
@@ -169,6 +174,11 @@
     <string name="network_start_here">Alusta alati sellest kaustast</string>
     <string name="network_starts">See server algab nüüdsest kaustast „%s“</string>
     <string name="network_start">algus</string>
+    <string name="match_title">Kinopen ja selle lisa ei sobi kokku</string>
+    <string name="match_about">Kinopeni versioon on %1$s ja võrgus olevate videote lisal %2$s. Need töötavad koos ainult sama versiooniga, nii et sinu serverite videod peavad ootama, kuni mõlemad on samad. Seni ilmub see teade iga kord.</string>
+    <string name="match_update_addon">Uuenda lisa</string>
+    <string name="match_update_app">Uuenda Kinopenit</string>
+    <string name="match_remove">Eemalda lisa</string>
     <string name="network_not_changed">See ei õnnestunud. Võib-olla on lisa Kinopenist vanem: paigalda mõlemast sama versioon.</string>
     <string name="network_empty">Siin pole videoid ega kaustu</string>
     <string name="network_again">Proovi uuesti</string>

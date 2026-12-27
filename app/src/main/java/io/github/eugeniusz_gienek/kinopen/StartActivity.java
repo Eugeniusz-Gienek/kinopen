@@ -195,7 +195,7 @@ public class StartActivity extends Page {
     }
 
     private boolean mayRead(Uri uri) {
-        if (Contract.isOurs(uri)) return NetworkActivity.there(this);
+        if (Contract.isOurs(uri)) return Addon.installed(this);
         if (ContentResolver.SCHEME_FILE.equals(uri.getScheme())) return uri.getPath() != null && new File(uri.getPath()).canRead() || waits(uri) != null;
         for (android.content.UriPermission p : getContentResolver().getPersistedUriPermissions())
             if (p.isReadPermission() && p.getUri().equals(uri)) return true;

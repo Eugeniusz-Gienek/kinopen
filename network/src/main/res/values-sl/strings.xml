@@ -3,6 +3,10 @@
     <string name="permission">Predvajanje videoposnetkov z vaših strežnikov</string>
     <string name="permission_about">Za Kinopen: brskanje po mapah strežnikov v Kinopen Network in predvajanje tamkajšnjih videoposnetkov. Druge aplikacije tega ne morejo dobiti.</string>
     <string name="about">V Kinopen predvaja videoposnetke z vašega strežnika ali omrežnega diska. Ta aplikacija se povezuje samo s strežniki, ki jih dodate tu, in z videoposnetki, ki jih odprete iz drugih aplikacij, in nikamor drugam.</string>
+    <string name="match_title">Kinopen in dodatek se ne ujemata</string>
+    <string name="match_about">Kinopen ima različico %1$s, dodatek za videe v omrežju pa %2$s. Skupaj delujeta samo v isti različici, zato morajo videi z vaših strežnikov počakati, da bosta enaki. Do takrat se bo to sporočilo pojavilo vsakič.</string>
+    <string name="match_update_addon">Posodobi dodatek</string>
+    <string name="match_update_app">Posodobi Kinopen</string>
     <string name="no_kinopen">Aplikacije Kinopen še ni v tem telefonu. To je samo dodatek zanjo.</string>
     <string name="servers">Strežniki</string>
     <string name="no_servers">Še nobenega.</string>

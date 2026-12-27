@@ -98,6 +98,11 @@
     <string name="heat_goes">Suhu hilang bersama tombol</string>
     <string name="charge_stays">Daya baterai tetap tampil di layar</string>
     <string name="charge_goes">Daya baterai hilang bersama tombol</string>
+    <string name="battery_stays">Level baterai tetap tampil di layar</string>
+    <string name="battery_goes">Level baterai hilang bersama tombol</string>
+    <string name="clock_stays">Jam tetap tampil di layar</string>
+    <string name="clock_goes">Jam hilang bersama tombol</string>
+    <string name="charging">sedang diisi</string>
     <string name="charge_not_told">%s tidak memberi tahu sisa dayanya</string>
     <string name="charge_ask">Berapa sisa dayanya?</string>
     <string name="charge_ask_about">Android hanya memberitahukannya ke aplikasi dengan izin “Perangkat di sekitar”. Kinopen tidak memakainya untuk hal lain, dan tidak bisa terhubung ke internet.</string>
@@ -166,6 +171,11 @@
     <string name="network_start_here">Selalu mulai di folder ini</string>
     <string name="network_starts">Mulai sekarang server ini dimulai di “%s”</string>
     <string name="network_start">awal</string>
+    <string name="match_title">Kinopen dan add-on-nya tidak cocok</string>
+    <string name="match_about">Kinopen memakai versi %1$s, sedangkan add-on untuk video di jaringan %2$s. Keduanya hanya bekerja bersama dalam versi yang sama, jadi video dari servermu harus menunggu sampai keduanya sama. Sampai saat itu, pesan ini muncul setiap kali.</string>
+    <string name="match_update_addon">Perbarui add-on</string>
+    <string name="match_update_app">Perbarui Kinopen</string>
+    <string name="match_remove">Hapus add-on</string>
     <string name="network_not_changed">Tidak berhasil. Mungkin add-on lebih lama dari Kinopen: pasang versi yang sama untuk keduanya.</string>
     <string name="network_empty">Tidak ada video dan folder di sini</string>
     <string name="network_again">Coba lagi</string>

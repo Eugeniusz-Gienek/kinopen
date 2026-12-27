@@ -26,6 +26,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import io.github.eugeniusz_gienek.kinopen.common.Contract;
+import io.github.eugeniusz_gienek.kinopen.common.Match;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -35,6 +36,8 @@ import java.util.List;
 
 /** The servers. Watching happens in Kinopen */
 public class StartActivity extends Page {
+    private AlertDialog warning;
+
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -77,6 +80,24 @@ public class StartActivity extends Page {
         });
         menu.show();
         return true;
+    }
+
+    /** Each time, until it's done */
+    @Override
+    protected void onStart() {
+        super.onStart();
+        Match m = Match.now(this);
+        if (m.fits()) return;
+        if (warning != null) warning.dismiss();
+        warning = new AlertDialog.Builder(this).setTitle(R.string.match_title).setMessage(Problem.says(this))
+                .setPositiveButton(m.addonIsOlder() ? R.string.match_update_addon : R.string.match_update_app, (d, which) -> m.update(this))
+                .setNegativeButton(R.string.close, null).show();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (warning != null) warning.dismiss();
+        super.onDestroy();
     }
 
     @Override

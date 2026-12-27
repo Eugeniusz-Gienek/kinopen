@@ -39,6 +39,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import io.github.eugeniusz_gienek.kinopen.common.Contract;
+import io.github.eugeniusz_gienek.kinopen.common.Match;
 import io.github.eugeniusz_gienek.kinopen.common.Language;
 
 import org.json.JSONException;
@@ -111,6 +112,7 @@ public class Shares extends ContentProvider {
         Server s = server(uri);
         long begin = System.nanoTime();
         try {
+            fits();
             if (s == null) throw new Problem(Problem.What.GONE, null);
             more.putString(Contract.ORIGIN, s.origin());
             more.putString(Contract.TOP_NAME, Server.SMB.equals(s.kind) ? app().getString(R.string.all_shares) : "/");
@@ -128,6 +130,11 @@ public class Shares extends ContentProvider {
         if (ms > 3000) Log.w("KinopenNetwork", "It took " + ms + " ms to list a folder over " + (s == null ? "nothing" : s.kind));
         c.setExtras(more);
         return c;
+    }
+
+    /** A Kinopen from before 1.3.1 doesn't look at that itself, but it shows what's said here */
+    private void fits() throws Problem {
+        if (!Match.now(app()).fits()) throw new Problem(Problem.What.OTHER_VERSION, null);
     }
 
     private static boolean isKinopen(@Nullable String who) {
@@ -157,6 +164,7 @@ public class Shares extends ContentProvider {
         HandlerThread thread = null;
         Ahead file = null;
         try {
+            if (isKinopen(getCallingPackage())) fits();
             file = Connections.open(s, path(uri));
             thread = new HandlerThread("file");
             thread.start();

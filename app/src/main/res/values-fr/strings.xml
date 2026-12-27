@@ -104,6 +104,11 @@
     <string name="heat_goes">La température disparaît avec les boutons</string>
     <string name="charge_stays">La charge reste à l\'écran</string>
     <string name="charge_goes">La charge disparaît avec les boutons</string>
+    <string name="battery_stays">Le niveau de la batterie reste à l\'écran</string>
+    <string name="battery_goes">Le niveau de la batterie disparaît avec les boutons</string>
+    <string name="clock_stays">L\'heure reste à l\'écran</string>
+    <string name="clock_goes">L\'heure disparaît avec les boutons</string>
+    <string name="charging">en charge</string>
     <string name="charge_not_told">%s ne dit pas combien de charge il lui reste</string>
     <string name="charge_ask">Combien de charge reste-t-il ?</string>
     <string name="charge_ask_about">Android ne le dit qu\'aux applications ayant l\'autorisation « Appareils à proximité ». Kinopen ne s\'en sert pour rien d\'autre et ne peut pas aller sur Internet.</string>
@@ -172,6 +177,11 @@
     <string name="network_start_here">Toujours commencer dans ce dossier</string>
     <string name="network_starts">Ce serveur commence désormais dans « %s »</string>
     <string name="network_start">le début</string>
+    <string name="match_title">Kinopen et son module ne correspondent pas</string>
+    <string name="match_about">Kinopen est en version %1$s et le module pour les vidéos du réseau en version %2$s. Ils ne fonctionnent ensemble que dans la même version : les vidéos de vos serveurs attendront donc qu\'elles soient identiques. D\'ici là, ce message reviendra à chaque fois.</string>
+    <string name="match_update_addon">Mettre à jour le module</string>
+    <string name="match_update_app">Mettre à jour Kinopen</string>
+    <string name="match_remove">Supprimer le module</string>
     <string name="network_not_changed">Cela n\'a pas marché. Le module est peut-être plus ancien que Kinopen : installez la même version des deux.</string>
     <string name="network_empty">Aucune vidéo ni aucun dossier ici</string>
     <string name="network_again">Réessayer</string>

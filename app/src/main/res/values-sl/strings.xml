@@ -107,6 +107,11 @@
     <string name="heat_goes">Temperatura izgine skupaj z gumbi</string>
     <string name="charge_stays">Napolnjenost ostane na zaslonu</string>
     <string name="charge_goes">Napolnjenost izgine skupaj z gumbi</string>
+    <string name="battery_stays">Raven baterije ostane na zaslonu</string>
+    <string name="battery_goes">Raven baterije izgine skupaj z gumbi</string>
+    <string name="clock_stays">Ura ostane na zaslonu</string>
+    <string name="clock_goes">Ura izgine skupaj z gumbi</string>
+    <string name="charging">se polni</string>
     <string name="charge_not_told">%s ne pove, kako napolnjen je</string>
     <string name="charge_ask">Koliko baterije je še ostalo?</string>
     <string name="charge_ask_about">Android to pove samo aplikacijam z dovoljenjem »Naprave v bližini«. Kinopen ga ne uporablja za nič drugega in nima dostopa do interneta.</string>
@@ -175,6 +180,11 @@
     <string name="network_start_here">Vedno začni v tej mapi</string>
     <string name="network_starts">Ta strežnik se odslej začne v »%s«</string>
     <string name="network_start">začetek</string>
+    <string name="match_title">Kinopen in dodatek se ne ujemata</string>
+    <string name="match_about">Kinopen ima različico %1$s, dodatek za videe v omrežju pa %2$s. Skupaj delujeta samo v isti različici, zato morajo videi z vaših strežnikov počakati, da bosta enaki. Do takrat se bo to sporočilo pojavilo vsakič.</string>
+    <string name="match_update_addon">Posodobi dodatek</string>
+    <string name="match_update_app">Posodobi Kinopen</string>
+    <string name="match_remove">Odstrani dodatek</string>
     <string name="network_not_changed">Ni uspelo. Morda je dodatek starejši od aplikacije Kinopen: namestite isto različico obeh.</string>
     <string name="network_empty">Tu ni videoposnetkov in ne map</string>
     <string name="network_again">Poskusi znova</string>

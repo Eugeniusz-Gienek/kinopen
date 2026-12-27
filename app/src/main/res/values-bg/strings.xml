@@ -101,6 +101,11 @@
     <string name="heat_goes">Температурата изчезва заедно с бутоните</string>
     <string name="charge_stays">Зарядът остава на екрана</string>
     <string name="charge_goes">Зарядът изчезва заедно с бутоните</string>
+    <string name="battery_stays">Нивото на батерията остава на екрана</string>
+    <string name="battery_goes">Нивото на батерията изчезва заедно с бутоните</string>
+    <string name="clock_stays">Часът остава на екрана</string>
+    <string name="clock_goes">Часът изчезва заедно с бутоните</string>
+    <string name="charging">зарежда се</string>
     <string name="charge_not_told">%s не съобщава колко заряд има</string>
     <string name="charge_ask">Колко заряд остава?</string>
     <string name="charge_ask_about">Android казва това само на приложения с разрешението „Устройства в близост“. Kinopen не го използва за нищо друго и няма достъп до интернет.</string>
@@ -169,6 +174,11 @@
     <string name="network_start_here">Винаги да започва от тази папка</string>
     <string name="network_starts">Отсега този сървър започва от „%s“</string>
     <string name="network_start">началото</string>
+    <string name="match_title">Kinopen и добавката не съвпадат</string>
+    <string name="match_about">Kinopen е версия %1$s, а добавката за видеа в мрежата е %2$s. Работят заедно само с една и съща версия, затова видеата от сървърите ви ще почакат, докато станат еднакви. Дотогава това съобщение ще се появява всеки път.</string>
+    <string name="match_update_addon">Обновяване на добавката</string>
+    <string name="match_update_app">Обновяване на Kinopen</string>
+    <string name="match_remove">Премахване на добавката</string>
     <string name="network_not_changed">Не се получи. Може би добавката е по-стара от Kinopen: инсталирайте една и съща версия на двете.</string>
     <string name="network_empty">Тук няма видеоклипове и папки</string>
     <string name="network_again">Нов опит</string>

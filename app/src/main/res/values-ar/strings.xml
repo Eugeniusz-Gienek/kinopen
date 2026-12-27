@@ -113,6 +113,11 @@
     <string name="heat_goes">تختفي درجة الحرارة مع الأزرار</string>
     <string name="charge_stays">يبقى مستوى الشحن على الشاشة</string>
     <string name="charge_goes">يختفي مستوى الشحن مع الأزرار</string>
+    <string name="battery_stays">يبقى مستوى البطارية على الشاشة</string>
+    <string name="battery_goes">يختفي مستوى البطارية مع الأزرار</string>
+    <string name="clock_stays">تبقى الساعة على الشاشة</string>
+    <string name="clock_goes">تختفي الساعة مع الأزرار</string>
+    <string name="charging">قيد الشحن</string>
     <string name="charge_not_told">لا يُخبر %s بمستوى شحنه</string>
     <string name="charge_ask">كم بقي من الشحن؟</string>
     <string name="charge_ask_about">لا يُخبر Android بذلك إلا التطبيقات التي لديها إذن «الأجهزة المجاورة». لا يستخدمه Kinopen لأي شيء آخر، ولا يمكنه الاتصال بالإنترنت.</string>
@@ -181,6 +186,11 @@
     <string name="network_start_here">البدء دائمًا في هذا المجلد</string>
     <string name="network_starts">يبدأ هذا الخادم من الآن في «%s»</string>
     <string name="network_start">البداية</string>
+    <string name="match_title">Kinopen وإضافته غير متوافقين</string>
+    <string name="match_about">إصدار Kinopen هو %1$s وإصدار إضافة فيديوهات الشبكة هو %2$s. لا يعملان معًا إلا بالإصدار نفسه، لذلك على الفيديوهات من خوادمك أن تنتظر حتى يتطابقا. ستعود هذه الرسالة في كل مرة حتى ذلك الحين.</string>
+    <string name="match_update_addon">تحديث الإضافة</string>
+    <string name="match_update_app">تحديث Kinopen</string>
+    <string name="match_remove">إزالة الإضافة</string>
     <string name="network_not_changed">لم ينجح ذلك. ربما الإضافة أقدم من Kinopen: ثبّت الإصدار نفسه من كليهما.</string>
     <string name="network_empty">لا فيديوهات ولا مجلدات هنا</string>
     <string name="network_again">المحاولة مرة أخرى</string>

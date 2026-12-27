@@ -20,11 +20,13 @@ import android.net.ConnectivityManager;
 
 import androidx.annotation.Nullable;
 
+import io.github.eugeniusz_gienek.kinopen.common.Match;
+
 import java.io.IOException;
 
 /** Why it doesn't work, in a way that somebody can do something about it */
 final class Problem extends IOException {
-    enum What { REACH, LOGIN, KEY, NEW_IDENTITY, OTHER_IDENTITY, GONE, DENIED, NOT_LET_IN, NO_SHARES, NO_JUMPING, OTHER }
+    enum What { REACH, LOGIN, KEY, NEW_IDENTITY, OTHER_IDENTITY, GONE, DENIED, NOT_LET_IN, NO_SHARES, NO_JUMPING, OTHER_VERSION, OTHER }
 
     final What what;
     /** What the library or the server said, or the server's fingerprint */
@@ -60,6 +62,11 @@ final class Problem extends IOException {
         return new Problem(What.OTHER, e.getMessage() == null ? e.toString() : e.getMessage(), e);
     }
 
+    static String says(Context c) {
+        Match m = Match.now(c);
+        return c.getString(R.string.match_about, m.kinopen, m.addon);
+    }
+
     private static boolean offline(Context c) {
         ConnectivityManager m = c.getSystemService(ConnectivityManager.class);
         return m != null && m.getActiveNetwork() == null;
@@ -77,6 +84,7 @@ final class Problem extends IOException {
             case NOT_LET_IN: return c.getString(R.string.problem_not_let_in);
             case NO_SHARES: return c.getString(R.string.problem_no_shares);
             case NO_JUMPING: return c.getString(R.string.problem_no_jumping);
+            case OTHER_VERSION: return says(c);
             default: return c.getString(R.string.problem_other, detail);
         }
     }

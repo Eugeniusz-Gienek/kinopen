@@ -3,6 +3,10 @@
     <string name="permission">تشغيل فيديوهات من خوادمك</string>
     <string name="permission_about">لـ Kinopen: تصفح مجلدات الخوادم في Kinopen Network وتشغيل الفيديوهات فيها. لا يمكن لتطبيقات أخرى الحصول على ذلك.</string>
     <string name="about">يشغّل في Kinopen فيديوهات من خادمك أو قرص الشبكة لديك. لا يتصل هذا التطبيق إلا بالخوادم التي تضيفها هنا وبالفيديوهات التي تفتحها من تطبيقات أخرى، ولا بأي مكان آخر.</string>
+    <string name="match_title">Kinopen وإضافته غير متوافقين</string>
+    <string name="match_about">إصدار Kinopen هو %1$s وإصدار إضافة فيديوهات الشبكة هو %2$s. لا يعملان معًا إلا بالإصدار نفسه، لذلك على الفيديوهات من خوادمك أن تنتظر حتى يتطابقا. ستعود هذه الرسالة في كل مرة حتى ذلك الحين.</string>
+    <string name="match_update_addon">تحديث الإضافة</string>
+    <string name="match_update_app">تحديث Kinopen</string>
     <string name="no_kinopen">لا يوجد Kinopen على هذا الهاتف بعد. هذه مجرد إضافة له.</string>
     <string name="servers">الخوادم</string>
     <string name="no_servers">لا يوجد بعد.</string>

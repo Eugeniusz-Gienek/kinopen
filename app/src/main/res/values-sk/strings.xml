@@ -107,6 +107,11 @@
     <string name="heat_goes">Teplota zmizne spolu s tlačidlami</string>
     <string name="charge_stays">Stav nabitia zostane na obrazovke</string>
     <string name="charge_goes">Stav nabitia zmizne spolu s tlačidlami</string>
+    <string name="battery_stays">Stav batérie zostane na obrazovke</string>
+    <string name="battery_goes">Stav batérie zmizne spolu s tlačidlami</string>
+    <string name="clock_stays">Čas zostane na obrazovke</string>
+    <string name="clock_goes">Čas zmizne spolu s tlačidlami</string>
+    <string name="charging">nabíja sa</string>
     <string name="charge_not_told">%s neprezrádza, ako je nabité</string>
     <string name="charge_ask">Koľko energie zostáva?</string>
     <string name="charge_ask_about">Android to povie iba aplikáciám s povolením „Zariadenia v okolí“. Kinopen ho na nič iné nepoužíva a na internet sa nepripojí.</string>
@@ -175,6 +180,11 @@
     <string name="network_start_here">Vždy začínať v tomto priečinku</string>
     <string name="network_starts">Tento server odteraz začína v „%s“</string>
     <string name="network_start">začiatok</string>
+    <string name="match_title">Kinopen a doplnok k sebe nepatria</string>
+    <string name="match_about">Kinopen má verziu %1$s a doplnok pre videá v sieti %2$s. Fungujú spolu iba v rovnakej verzii, takže videá z vašich serverov musia počkať, kým nebudú obe rovnaké. Dovtedy sa táto správa objaví zakaždým.</string>
+    <string name="match_update_addon">Aktualizovať doplnok</string>
+    <string name="match_update_app">Aktualizovať Kinopen</string>
+    <string name="match_remove">Odstrániť doplnok</string>
     <string name="network_not_changed">Nepodarilo sa to. Doplnok je možno starší než Kinopen: nainštalujte rovnakú verziu oboch.</string>
     <string name="network_empty">Nie sú tu žiadne videá ani priečinky</string>
     <string name="network_again">Skúsiť znova</string>

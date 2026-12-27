@@ -3,6 +3,10 @@
     <string name="permission">Reproducir vídeos de tus servidores</string>
     <string name="permission_about">Para Kinopen: recorrer las carpetas de los servidores de Kinopen Network y reproducir sus vídeos. Otras aplicaciones no pueden tenerlo.</string>
     <string name="about">Reproduce en Kinopen vídeos de tu propio servidor o disco de red. Esta aplicación solo va a los servidores que añades aquí y a los vídeos que abres desde otras aplicaciones, y a ningún otro sitio.</string>
+    <string name="match_title">Kinopen y su complemento no coinciden</string>
+    <string name="match_about">Kinopen tiene la versión %1$s y el complemento para vídeos de la red tiene la %2$s. Solo funcionan juntos con la misma versión, así que los vídeos de tus servidores tienen que esperar hasta que sean iguales. Hasta entonces, este mensaje volverá cada vez.</string>
+    <string name="match_update_addon">Actualizar el complemento</string>
+    <string name="match_update_app">Actualizar Kinopen</string>
     <string name="no_kinopen">Kinopen aún no está en este teléfono. Esto es solo un complemento para él.</string>
     <string name="servers">Servidores</string>
     <string name="no_servers">Aún ninguno.</string>

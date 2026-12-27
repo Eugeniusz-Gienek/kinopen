@@ -101,6 +101,11 @@
     <string name="heat_goes">Lämpötila katoaa painikkeiden mukana</string>
     <string name="charge_stays">Varaustaso pysyy näytöllä</string>
     <string name="charge_goes">Varaustaso katoaa painikkeiden mukana</string>
+    <string name="battery_stays">Akun varaus pysyy näytöllä</string>
+    <string name="battery_goes">Akun varaus katoaa painikkeiden mukana</string>
+    <string name="clock_stays">Kellonaika pysyy näytöllä</string>
+    <string name="clock_goes">Kellonaika katoaa painikkeiden mukana</string>
+    <string name="charging">latautuu</string>
     <string name="charge_not_told">%s ei kerro varaustasoaan</string>
     <string name="charge_ask">Paljonko virtaa on jäljellä?</string>
     <string name="charge_ask_about">Android kertoo sen vain sovelluksille, joilla on lupa ”Lähellä olevat laitteet”. Kinopen ei käytä sitä mihinkään muuhun, eikä se pääse nettiin.</string>
@@ -169,6 +174,11 @@
     <string name="network_start_here">Aloita aina tästä kansiosta</string>
     <string name="network_starts">Tämä palvelin alkaa nyt kohdasta ”%s”</string>
     <string name="network_start">alku</string>
+    <string name="match_title">Kinopen ja lisäosa eivät sovi yhteen</string>
+    <string name="match_about">Kinopenin versio on %1$s ja verkkovideoiden lisäosan %2$s. Ne toimivat yhdessä vain samassa versiossa, joten palvelimiesi videot odottavat, kunnes versiot ovat samat. Siihen asti tämä viesti tulee joka kerta.</string>
+    <string name="match_update_addon">Päivitä lisäosa</string>
+    <string name="match_update_app">Päivitä Kinopen</string>
+    <string name="match_remove">Poista lisäosa</string>
     <string name="network_not_changed">Se ei onnistunut. Ehkä lisäosa on vanhempi kuin Kinopen: asenna molemmista sama versio.</string>
     <string name="network_empty">Täällä ei ole videoita eikä kansioita</string>
     <string name="network_again">Yritä uudelleen</string>

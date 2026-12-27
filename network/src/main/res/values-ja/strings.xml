@@ -3,6 +3,10 @@
     <string name="permission">サーバーの動画を再生</string>
     <string name="permission_about">Kinopen用: Kinopen Networkにあるサーバーのフォルダを開き、動画を再生します。他のアプリには許可されません。</string>
     <string name="about">自分のサーバーやネットワークドライブの動画をKinopenで再生します。このアプリは、ここで追加したサーバーと、ほかのアプリから開いた動画にだけ接続します。</string>
+    <string name="match_title">Kinopenとアドオンのバージョンが違います</string>
+    <string name="match_about">Kinopenのバージョンは%1$s、ネットワーク動画用アドオンは%2$sです。同じバージョンでしか一緒に動かないため、揃うまでサーバーの動画は再生できません。それまでこのメッセージは毎回表示されます。</string>
+    <string name="match_update_addon">アドオンを更新</string>
+    <string name="match_update_app">Kinopenを更新</string>
     <string name="no_kinopen">このスマートフォンにはまだKinopenがありません。これはそのアドオンです。</string>
     <string name="servers">サーバー</string>
     <string name="no_servers">まだありません。</string>

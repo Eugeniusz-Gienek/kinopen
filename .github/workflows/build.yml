@@ -171,6 +171,11 @@ jobs:
           if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$name" ]; then
             echo "::error::Tag $GITHUB_REF_NAME doesn't match versionName $name"; exit 1
           fi
+          # They only work together in the same version (see Match.java)
+          code2=$(sed -n 's/^ *versionCode \([0-9]*\)$/\1/p' network/build.gradle)
+          if [ "$name $code" != "$addon $code2" ]; then
+            echo "::error::Kinopen is $name ($code), and the add-on is $addon ($code2)"; exit 1
+          fi
           echo "VERSION_NAME=$name" >> "$GITHUB_ENV"
           echo "VERSION_CODE=$code" >> "$GITHUB_ENV"
           echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/kinopen.p12"

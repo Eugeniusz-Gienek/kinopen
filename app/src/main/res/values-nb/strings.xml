@@ -101,6 +101,11 @@
     <string name="heat_goes">Temperaturen forsvinner med knappene</string>
     <string name="charge_stays">Batterinivået blir på skjermen</string>
     <string name="charge_goes">Batterinivået forsvinner med knappene</string>
+    <string name="battery_stays">Batterinivået blir på skjermen</string>
+    <string name="battery_goes">Batterinivået forsvinner med knappene</string>
+    <string name="clock_stays">Klokken blir på skjermen</string>
+    <string name="clock_goes">Klokken forsvinner med knappene</string>
+    <string name="charging">lader</string>
     <string name="charge_not_told">%s forteller ikke hvor mye strøm som er igjen</string>
     <string name="charge_ask">Hvor mye strøm er igjen?</string>
     <string name="charge_ask_about">Android forteller det bare til apper med tillatelsen «Enheter i nærheten». Kinopen bruker den ikke til noe annet og kan ikke gå på nettet.</string>
@@ -169,6 +174,11 @@
     <string name="network_start_here">Start alltid i denne mappen</string>
     <string name="network_starts">Denne serveren starter i «%s» fra nå av</string>
     <string name="network_start">starten</string>
+    <string name="match_title">Kinopen og tillegget passer ikke sammen</string>
+    <string name="match_about">Kinopen har versjon %1$s, og tillegget for videoer på nettverket har %2$s. De virker bare sammen i samme versjon, så videoer fra serverne dine må vente til begge er like. Til da kommer denne meldingen hver gang.</string>
+    <string name="match_update_addon">Oppdater tillegget</string>
+    <string name="match_update_app">Oppdater Kinopen</string>
+    <string name="match_remove">Fjern tillegget</string>
     <string name="network_not_changed">Det gikk ikke. Kanskje tillegget er eldre enn Kinopen: installer samme versjon av begge.</string>
     <string name="network_empty">Ingen videoer og ingen mapper her</string>
     <string name="network_again">Prøv igjen</string>

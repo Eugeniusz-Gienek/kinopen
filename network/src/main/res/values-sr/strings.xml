@@ -3,6 +3,10 @@
     <string name="permission">Пуштање видеа са ваших сервера</string>
     <string name="permission_about">За Kinopen: прегледање фасцикли на серверима у Kinopen Network и пуштање видеа са њих. Друге апликације не могу то да добију.</string>
     <string name="about">У Kinopen-у пушта видее са вашег сервера или мрежног диска. Ова апликација се повезује само са серверима које овде додате и са видеима које отворите из других апликација, и ни са чим другим.</string>
+    <string name="match_title">Kinopen и додатак се не слажу</string>
+    <string name="match_about">Kinopen има верзију %1$s, а додатак за видео-снимке на мрежи %2$s. Раде заједно само у истој верзији, па снимци са ваших сервера морају да сачекају док не буду исте. До тада ће се ова порука појављивати сваки пут.</string>
+    <string name="match_update_addon">Ажурирај додатак</string>
+    <string name="match_update_app">Ажурирај Kinopen</string>
     <string name="no_kinopen">Kinopen још није на овом телефону. Ово је само додатак за њега.</string>
     <string name="servers">Сервери</string>
     <string name="no_servers">Још ниједан.</string>

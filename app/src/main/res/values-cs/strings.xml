@@ -107,6 +107,11 @@
     <string name="heat_goes">Teplota zmizí spolu s tlačítky</string>
     <string name="charge_stays">Stav nabití zůstane na obrazovce</string>
     <string name="charge_goes">Stav nabití zmizí spolu s tlačítky</string>
+    <string name="battery_stays">Stav baterie zůstane na obrazovce</string>
+    <string name="battery_goes">Stav baterie zmizí spolu s tlačítky</string>
+    <string name="clock_stays">Čas zůstane na obrazovce</string>
+    <string name="clock_goes">Čas zmizí spolu s tlačítky</string>
+    <string name="charging">nabíjí se</string>
     <string name="charge_not_told">%s nesděluje, jak je nabité</string>
     <string name="charge_ask">Kolik zbývá energie?</string>
     <string name="charge_ask_about">Android to řekne jen aplikacím s oprávněním „Zařízení v okolí“. Kinopen ho k ničemu jinému nepoužívá a k internetu se nepřipojí.</string>
@@ -175,6 +180,11 @@
     <string name="network_start_here">Vždy začínat v této složce</string>
     <string name="network_starts">Tento server odteď začíná v „%s“</string>
     <string name="network_start">začátek</string>
+    <string name="match_title">Kinopen a doplněk k sobě nepatří</string>
+    <string name="match_about">Kinopen má verzi %1$s a doplněk pro videa v síti %2$s. Fungují spolu jen ve stejné verzi, takže videa z vašich serverů musí počkat, dokud nebudou obě stejné. Do té doby se tato zpráva objeví pokaždé.</string>
+    <string name="match_update_addon">Aktualizovat doplněk</string>
+    <string name="match_update_app">Aktualizovat Kinopen</string>
+    <string name="match_remove">Odebrat doplněk</string>
     <string name="network_not_changed">Nepovedlo se to. Doplněk je možná starší než Kinopen: nainstalujte stejnou verzi obou.</string>
     <string name="network_empty">Nejsou tu žádná videa ani složky</string>
     <string name="network_again">Zkusit znovu</string>

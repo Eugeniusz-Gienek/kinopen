@@ -107,6 +107,11 @@
     <string name="heat_goes">Температура зникає разом із кнопками</string>
     <string name="charge_stays">Заряд лишається на екрані</string>
     <string name="charge_goes">Заряд зникає разом із кнопками</string>
+    <string name="battery_stays">Заряд батареї лишається на екрані</string>
+    <string name="battery_goes">Заряд батареї зникає разом із кнопками</string>
+    <string name="clock_stays">Час лишається на екрані</string>
+    <string name="clock_goes">Час зникає разом із кнопками</string>
+    <string name="charging">заряджається</string>
     <string name="charge_not_told">%s не повідомляє, скільки має заряду</string>
     <string name="charge_ask">Скільки заряду лишилося?</string>
     <string name="charge_ask_about">Android каже це лише застосункам із дозволом «Пристрої поблизу». Kinopen не використовує його ні для чого іншого й не має доступу до інтернету.</string>
@@ -175,6 +180,11 @@
     <string name="network_start_here">Завжди починати в цій папці</string>
     <string name="network_starts">Відтепер цей сервер починається з «%s»</string>
     <string name="network_start">початок</string>
+    <string name="match_title">Kinopen і доповнення не збігаються</string>
+    <string name="match_about">Kinopen має версію %1$s, а доповнення для відео в мережі — %2$s. Вони працюють разом лише в однаковій версії, тож відео з ваших серверів мусять зачекати, поки обидві не стануть однаковими. Доти це повідомлення з\'являтиметься щоразу.</string>
+    <string name="match_update_addon">Оновити доповнення</string>
+    <string name="match_update_app">Оновити Kinopen</string>
+    <string name="match_remove">Видалити доповнення</string>
     <string name="network_not_changed">Не вийшло. Можливо, доповнення старіше за Kinopen: встановіть однакову версію обох.</string>
     <string name="network_empty">Тут немає ні відео, ні папок</string>
     <string name="network_again">Спробувати ще раз</string>

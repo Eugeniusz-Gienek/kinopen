@@ -3,6 +3,10 @@
     <string name="permission">播放您伺服器上的影片</string>
     <string name="permission_about">供 Kinopen 使用：瀏覽 Kinopen Network 中伺服器的資料夾並播放其中的影片。其他應用程式無法獲得此權限。</string>
     <string name="about">在 Kinopen 中播放您自己的伺服器或網路硬碟上的影片。此應用程式只連線您在這裡新增的伺服器和您從其他應用程式開啟的影片，不會連線其他地方。</string>
+    <string name="match_title">Kinopen 與附加元件不相符</string>
+    <string name="match_about">Kinopen 的版本是 %1$s，網路影片附加元件的版本是 %2$s。只有版本相同時兩者才能一起運作，因此在版本一致之前，無法播放伺服器上的影片。在此之前，每次都會顯示此訊息。</string>
+    <string name="match_update_addon">更新附加元件</string>
+    <string name="match_update_app">更新 Kinopen</string>
     <string name="no_kinopen">這支手機上還沒有 Kinopen。這只是它的附加元件。</string>
     <string name="servers">伺服器</string>
     <string name="no_servers">還沒有。</string>

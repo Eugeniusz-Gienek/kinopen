@@ -145,7 +145,7 @@ public class LanguageTest {
         // The phone still speaks English, and so do its buttons
         assertEquals("Always", PhoneWords.always(app));
         assertEquals("Reset app preferences", PhoneWords.resetApps(app));
-        if (NetworkActivity.there(app)) {
+        if (Addon.installed(app)) {
             String says = null;
             for (int n = 0; n < 50 && !"Tego już tam nie ma.".equals(says); n++) {
                 Thread.sleep(200);

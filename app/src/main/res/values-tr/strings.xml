@@ -101,6 +101,11 @@
     <string name="heat_goes">Sıcaklık düğmelerle birlikte kaybolur</string>
     <string name="charge_stays">Şarj düzeyi ekranda kalır</string>
     <string name="charge_goes">Şarj düzeyi düğmelerle birlikte kaybolur</string>
+    <string name="battery_stays">Pil düzeyi ekranda kalır</string>
+    <string name="battery_goes">Pil düzeyi düğmelerle birlikte kaybolur</string>
+    <string name="clock_stays">Saat ekranda kalır</string>
+    <string name="clock_goes">Saat düğmelerle birlikte kaybolur</string>
+    <string name="charging">şarj oluyor</string>
     <string name="charge_not_told">%s ne kadar şarjı olduğunu söylemiyor</string>
     <string name="charge_ask">Ne kadar şarj kaldı?</string>
     <string name="charge_ask_about">Android bunu yalnızca “Yakındaki cihazlar” iznine sahip uygulamalara söyler. Kinopen bu izni başka hiçbir şey için kullanmaz ve internete bağlanamaz.</string>
@@ -169,6 +174,11 @@
     <string name="network_start_here">Her zaman bu klasörden başla</string>
     <string name="network_starts">Bu sunucu artık “%s” içinden başlıyor</string>
     <string name="network_start">başlangıç</string>
+    <string name="match_title">Kinopen ve eklentisi uyuşmuyor</string>
+    <string name="match_about">Kinopen sürümü %1$s, ağdaki videolar için olan eklentinin sürümü ise %2$s. Yalnızca aynı sürümde birlikte çalışırlar; bu yüzden sunucularındaki videolar ikisi aynı olana kadar beklemek zorunda. O zamana kadar bu mesaj her seferinde görünür.</string>
+    <string name="match_update_addon">Eklentiyi güncelle</string>
+    <string name="match_update_app">Kinopen\'i güncelle</string>
+    <string name="match_remove">Eklentiyi kaldır</string>
     <string name="network_not_changed">Olmadı. Belki eklenti Kinopen\'den eskidir: ikisinin de aynı sürümünü yükle.</string>
     <string name="network_empty">Burada video veya klasör yok</string>
     <string name="network_again">Yeniden dene</string>

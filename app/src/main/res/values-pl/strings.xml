@@ -107,6 +107,11 @@
     <string name="heat_goes">Temperatura znika razem z przyciskami</string>
     <string name="charge_stays">Poziom naładowania zostaje na ekranie</string>
     <string name="charge_goes">Poziom naładowania znika razem z przyciskami</string>
+    <string name="battery_stays">Poziom baterii zostaje na ekranie</string>
+    <string name="battery_goes">Poziom baterii znika razem z przyciskami</string>
+    <string name="clock_stays">Godzina zostaje na ekranie</string>
+    <string name="clock_goes">Godzina znika razem z przyciskami</string>
+    <string name="charging">ładuje się</string>
     <string name="charge_not_told">%s nie podaje poziomu naładowania</string>
     <string name="charge_ask">Ile zostało baterii?</string>
     <string name="charge_ask_about">Android mówi to tylko aplikacjom z uprawnieniem „Urządzenia w pobliżu”. Kinopen nie używa go do niczego innego i nie ma dostępu do internetu.</string>
@@ -175,6 +180,11 @@
     <string name="network_start_here">Zawsze zaczynaj w tym folderze</string>
     <string name="network_starts">Od teraz ten serwer zaczyna się w „%s”</string>
     <string name="network_start">początek</string>
+    <string name="match_title">Kinopen i dodatek nie pasują do siebie</string>
+    <string name="match_about">Kinopen ma wersję %1$s, a dodatek do filmów w sieci %2$s. Działają razem tylko w tej samej wersji, więc filmy z Twoich serwerów muszą poczekać, aż obie będą takie same. Do tego czasu ten komunikat będzie wracał za każdym razem.</string>
+    <string name="match_update_addon">Zaktualizuj dodatek</string>
+    <string name="match_update_app">Zaktualizuj Kinopen</string>
+    <string name="match_remove">Usuń dodatek</string>
     <string name="network_not_changed">Nie udało się. Być może dodatek jest starszy niż Kinopen: zainstaluj tę samą wersję obu aplikacji.</string>
     <string name="network_empty">Nie ma tu filmów ani folderów</string>
     <string name="network_again">Spróbuj ponownie</string>

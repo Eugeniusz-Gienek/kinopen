@@ -170,7 +170,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
     private long hideAt;
     private String bannerSays;
 
-    private TextView heat, heatPinned, heatText;
+    private TextView heatText;
     private View heatAlert;
     private Heat.Meter meter;
     /** For the whole app: turning the phone isn't a reason to say it again */
@@ -179,7 +179,10 @@ public class PlayerActivity extends Speaks implements Touches.Does {
     private int level = Heat.FINE;
 
     private View pills;
-    private TextView charge, chargePinned;
+    /** As in the style */
+    private static final int PILL_DP = 13;
+    private Pill charge, heat, battery, clock;
+    private long minute = -1;
     private Ears.Watch ears;
     @Nullable private Ears.Reading heard;
     private static final int ASK_CHARGE = 41;
@@ -304,6 +307,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         bars.on(Choices.on(this, Choices.CUT_BARS));
         main.removeCallbacks(tick);
         main.post(tick);
+        minute = -1;
         meter.start();
         ears.start();
     }
@@ -660,6 +664,8 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         if (e == null) return;
         showControls(true);
         problemText.setText(why(e));
+        // There's something one can do about that
+        if (inFront) Addon.stops(this, uri);
     }
 
     private String why(PlaybackException e) {
@@ -1004,11 +1010,11 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         pill4k = findViewById(R.id.pill_4k);
         pillDecoder = findViewById(R.id.pill_decoder);
         bubble = findViewById(R.id.bubble);
-        heat = findViewById(R.id.heat);
-        heatPinned = findViewById(R.id.heat_pinned);
         pills = findViewById(R.id.pills);
-        charge = findViewById(R.id.charge);
-        chargePinned = findViewById(R.id.charge_pinned);
+        charge = new Pill(R.id.charge, R.id.charge_pinned, Choices.CHARGE_PINNED, R.string.charge_stays, R.string.charge_goes);
+        heat = new Pill(R.id.heat, R.id.heat_pinned, Choices.HEAT_PINNED, R.string.heat_stays, R.string.heat_goes);
+        battery = new Pill(R.id.battery, R.id.battery_pinned, Choices.BATTERY_PINNED, R.string.battery_stays, R.string.battery_goes);
+        clock = new Pill(R.id.clock, R.id.clock_pinned, Choices.CLOCK_PINNED, R.string.clock_stays, R.string.clock_goes);
         placePills();
         heatAlert = findViewById(R.id.heat_alert);
         heatText = findViewById(R.id.heat_text);
@@ -1073,13 +1079,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
             decidePanel();
             showControls(true);
         });
-        for (View h : new View[]{heat, heatPinned}) h.setOnClickListener(v -> {
-            boolean pin = !Choices.on(this, Choices.HEAT_PINNED);
-            Choices.set(this, Choices.HEAT_PINNED, pin);
-            showHeat(reading);
-            say(getString(pin ? R.string.heat_stays : R.string.heat_goes), TOP);
-        });
-        for (View c : new View[]{charge, chargePinned}) c.setOnClickListener(v -> chargeTapped());
+        charge.up.setOnClickListener(v -> chargeTapped());
         findViewById(R.id.heat_dismiss).setOnClickListener(v -> heatAlert.setVisibility(View.GONE));
         findViewById(R.id.heat_pause).setOnClickListener(v -> {
             heatAlert.setVisibility(View.GONE);
@@ -1087,6 +1087,8 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         });
         if (reading != null) showHeat(reading);
         showCharge(heard);
+        minute = -1;
+        showClock();
         pillDecoder.setOnClickListener(v -> openSheet(this::detailsSheet));
         findViewById(R.id.banner_details).setOnClickListener(v -> openSheet(this::detailsSheet));
         findViewById(R.id.banner_close).setOnClickListener(v -> {
@@ -1271,8 +1273,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         controlsShown = on;
         hideAt = SystemClock.uptimeMillis() + HIDE_MS;
         controls.setVisibility(on ? View.VISIBLE : View.GONE);
-        heatPinned.setVisibility(!on && reading != null && reading.isThere() && Choices.on(this, Choices.HEAT_PINNED) ? View.VISIBLE : View.GONE);
-        chargePinned.setVisibility(!on && heard != null && heard.charge >= 0 && Choices.on(this, Choices.CHARGE_PINNED) ? View.VISIBLE : View.GONE);
+        for (Pill p : new Pill[]{charge, heat, battery, clock}) p.place();
         update();
     }
 
@@ -1283,18 +1284,11 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         reading = r;
         int warn = Choices.warnFrom(this), alert = Choices.alertFrom(this);
         level = Heat.level(r, warn, alert);
-        boolean pinned = Choices.on(this, Choices.HEAT_PINNED);
         String says = Float.isNaN(r.battery) ? getString(level == Heat.HOT ? R.string.heat_hot : level == Heat.WARM ? R.string.heat_warm : R.string.heat_fine)
                 : Words.degrees(this, r.battery);
-        for (TextView t : new TextView[]{heat, heatPinned}) {
-            t.setText(says);
-            t.setContentDescription(getString(R.string.heat_battery) + ": " + says);
-            boolean marked = pinned && t == heat;
-            t.setSelected(marked);
-            t.setTextColor(getColor(marked ? R.color.on_accent : level == Heat.HOT ? R.color.danger : level == Heat.WARM ? R.color.software : R.color.text));
-        }
-        heat.setVisibility(r.isThere() ? View.VISIBLE : View.GONE);
-        heatPinned.setVisibility(r.isThere() && pinned && !controlsShown ? View.VISIBLE : View.GONE);
+        if (r.isThere()) heat.show(true, says, getString(R.string.heat) + ": " + says, 0, level == Heat.HOT ? R.color.danger : level == Heat.WARM ? R.color.software : R.color.text);
+        else heat.gone();
+        showBattery(r);
         // It's better now
         if (level < Heat.HOT) heatAlert.setVisibility(View.GONE);
 
@@ -1311,11 +1305,95 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         }
     }
 
+    // ---- The small ones at the top: they're there with the buttons, and if somebody wants that, also without them
+
+    private final class Pill {
+        /** The one with the buttons, and the one that stays. That one is at the same place, so nothing jumps */
+        final TextView up, stay;
+        private final String choice;
+        private final int stays, goes;
+        private boolean there, can;
+        private int icon, color;
+
+        Pill(int up, int stay, String choice, int stays, int goes) {
+            this.up = findViewById(up);
+            this.stay = findViewById(stay);
+            this.choice = choice;
+            this.stays = stays;
+            this.goes = goes;
+            for (View v : new View[]{this.up, this.stay}) v.setOnClickListener(x -> turn());
+        }
+
+        /** Can: there's something that's worth to stay */
+        void show(boolean can, String text, String about, int icon, int color) {
+            there = true;
+            this.can = can;
+            this.icon = icon;
+            this.color = color;
+            for (TextView t : new TextView[]{up, stay}) {
+                t.setText(text);
+                t.setContentDescription(about);
+                t.setCompoundDrawablePadding(text.isEmpty() || icon == 0 ? 0 : Math.round(4 * getResources().getDisplayMetrics().density));
+            }
+            place();
+        }
+
+        void gone() {
+            there = false;
+            place();
+        }
+
+        private boolean on() {
+            return can && Choices.on(PlayerActivity.this, choice);
+        }
+
+        void place() {
+            for (TextView t : new TextView[]{up, stay}) {
+                boolean marked = t == up && on();
+                int c = getColor(marked ? R.color.on_accent : color == 0 ? R.color.text : color);
+                t.setSelected(marked);
+                t.setTextColor(c);
+                t.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0);
+                t.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(c));
+            }
+            up.setVisibility(there ? View.VISIBLE : View.GONE);
+            // The room stays taken, for the others beside it
+            stay.setVisibility(!there ? View.GONE : on() && !controlsShown ? View.VISIBLE : View.INVISIBLE);
+        }
+
+        void turn() {
+            boolean pin = !Choices.on(PlayerActivity.this, choice);
+            Choices.set(PlayerActivity.this, choice, pin);
+            place();
+            say(getString(pin ? stays : goes), TOP);
+        }
+    }
+
+    /** Whoever watches a long movie doesn't see the ones of the phone */
+    private void showBattery(Heat.Reading r) {
+        if (r.level < 0) {
+            battery.gone();
+            return;
+        }
+        String says = Words.percent(this, r.level);
+        battery.show(true, says, getString(R.string.heat_battery) + ": " + says + (r.charging ? ", " + getString(R.string.charging) : ""),
+                     r.charging ? R.drawable.ic_battery_charging : r.level <= 25 ? R.drawable.ic_battery_low : r.level <= 65 ? R.drawable.ic_battery_half : R.drawable.ic_battery,
+                     r.charging || r.level > Ears.LOW ? R.color.text : r.level > Ears.EMPTY ? R.color.software : R.color.danger);
+    }
+
+    private void showClock() {
+        long now = System.currentTimeMillis();
+        if (now / 60_000 == minute) return;
+        minute = now / 60_000;
+        String says = Words.clock(this, new java.util.Date(now));
+        clock.show(true, says, says, 0, R.color.text);
+    }
+
     // ---- Where the sound goes, and how much charge that has
 
     /** On a narrow screen there's a row of their own for them. The ones that stay are at the same place */
     private void placePills() {
-        boolean narrow = getResources().getConfiguration().screenWidthDp < 480;
+        boolean narrow = getResources().getConfiguration().screenWidthDp < 600;
         LinearLayout row = findViewById(R.id.top_row);
         ViewGroup to = narrow ? findViewById(R.id.pills_below) : row;
         float dp = getResources().getDisplayMetrics().density;
@@ -1327,7 +1405,19 @@ public class PlayerActivity extends Speaks implements Touches.Does {
             p.topMargin = narrow ? Math.round(4 * dp) : 0;
             to.addView(pills, narrow ? 0 : row.indexOfChild(findViewById(R.id.share)), p);
         }
-        View stay = findViewById(R.id.pinned);
+        ViewGroup stay = findViewById(R.id.pinned);
+        // Four of them are a lot for a narrow one
+        int beside = Math.round((narrow ? 8 : 12) * dp), between = Math.round((narrow ? 4 : 8) * dp);
+        for (ViewGroup g : new ViewGroup[]{(ViewGroup) pills, stay}) for (int n = 0; n < g.getChildCount(); n++) {
+            View v = g.getChildAt(n);
+            v.setPaddingRelative(beside, 0, beside, 0);
+            // With big letters the time would be cut off
+            if (narrow) ((TextView) v).setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, PILL_DP * Math.min(1.15f, getResources().getConfiguration().fontScale));
+            else ((TextView) v).setTextSize(PILL_DP);
+            LinearLayout.LayoutParams l = (LinearLayout.LayoutParams) v.getLayoutParams();
+            l.setMarginStart(between);
+            v.setLayoutParams(l);
+        }
         FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) stay.getLayoutParams();
         // In narrow ones below the buttons, in wide ones in the middle of them and beside the last two
         p.topMargin = Math.round((narrow ? 8 + 48 + 4 : 8 + 8) * dp);
@@ -1338,33 +1428,19 @@ public class PlayerActivity extends Speaks implements Touches.Does {
     private void showCharge(@Nullable Ears.Reading r) {
         if (r == null) return;
         heard = r;
-        boolean told = r.charge >= 0, pinned = Choices.on(this, Choices.CHARGE_PINNED);
+        boolean told = r.charge >= 0;
         // It could be there, and there's a way to get it
         String says = told ? Words.percent(this, r.charge) : r.charge == Ears.MAY_NOT && !Choices.on(this, Choices.CHARGE_ASKED) ? "?" : "";
         int icon = r.kind == Ears.Kind.BLUETOOTH ? R.drawable.ic_to_bluetooth : r.kind == Ears.Kind.CABLE ? R.drawable.ic_to_headphones
                 : r.kind == Ears.Kind.SCREEN ? R.drawable.ic_to_screen : R.drawable.ic_to_speaker;
-        for (TextView t : new TextView[]{charge, chargePinned}) {
-            t.setText(says);
-            t.setContentDescription(getString(R.string.output_now, outputName(r.to)) + (told ? ", " + says : ""));
-            boolean marked = told && pinned && t == charge;
-            t.setSelected(marked);
-            int color = getColor(marked ? R.color.on_accent : !told || r.charge > Ears.LOW ? R.color.text : r.charge > Ears.EMPTY ? R.color.software : R.color.danger);
-            t.setTextColor(color);
-            t.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0);
-            t.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(color));
-            t.setCompoundDrawablePadding(says.isEmpty() ? 0 : Math.round(4 * getResources().getDisplayMetrics().density));
-        }
-        charge.setVisibility(View.VISIBLE);
-        chargePinned.setVisibility(told && pinned && !controlsShown ? View.VISIBLE : View.GONE);
+        charge.show(told, says, getString(R.string.output_now, outputName(r.to)) + (told ? ", " + says : ""), icon,
+                    !told || r.charge > Ears.LOW ? R.color.text : r.charge > Ears.EMPTY ? R.color.software : R.color.danger);
     }
 
     private void chargeTapped() {
         if (heard == null) return;
         if (heard.charge >= 0) {
-            boolean pin = !Choices.on(this, Choices.CHARGE_PINNED);
-            Choices.set(this, Choices.CHARGE_PINNED, pin);
-            showCharge(heard);
-            say(getString(pin ? R.string.charge_stays : R.string.charge_goes), TOP);
+            charge.turn();
         } else if (heard.charge == Ears.MAY_NOT) {
             new AlertDialog.Builder(this).setTitle(R.string.charge_ask).setMessage(R.string.charge_ask_about)
                     .setPositiveButton(R.string.access_allow, (d, which) -> allowCharge()).setNegativeButton(R.string.cancel, null)
@@ -1444,6 +1520,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
             SoundDelay.screen(PlayerActivity.this, panel.isHigh());
             decidePanel();
             panel.insist();
+            showClock();
             if (!panel.now().equals(screenSize)) Now.INSTANCE.note("screen " + (screenSize = panel.now()));
             if (controlsShown && controller != null && controller.isPlaying() && !dragging && sheetNow == null
                 && SystemClock.uptimeMillis() > hideAt) showControls(false);

@@ -3,6 +3,10 @@
     <string name="permission">Videók lejátszása a szervereidről</string>
     <string name="permission_about">A Kinopenhez: a Kinopen Network szervereinek mappáiban böngészés és az ott lévő videók lejátszása. Más alkalmazás ezt nem kaphatja meg.</string>
     <string name="about">A saját szerveredről vagy hálózati meghajtódról játszik le videókat a Kinopenben. Ez az alkalmazás csak az itt hozzáadott szerverekhez és a más alkalmazásokból megnyitott videókhoz kapcsolódik, máshová nem.</string>
+    <string name="match_title">A Kinopen és a kiegészítő nem illik össze</string>
+    <string name="match_about">A Kinopen verziója %1$s, a hálózati videókhoz való kiegészítőé %2$s. Csak azonos verzióval működnek együtt, így a szervereiden lévő videóknak várniuk kell, amíg a kettő egyforma nem lesz. Addig ez az üzenet minden alkalommal megjelenik.</string>
+    <string name="match_update_addon">Kiegészítő frissítése</string>
+    <string name="match_update_app">Kinopen frissítése</string>
     <string name="no_kinopen">A Kinopen még nincs ezen a telefonon. Ez csak egy kiegészítő hozzá.</string>
     <string name="servers">Szerverek</string>
     <string name="no_servers">Még nincs.</string>

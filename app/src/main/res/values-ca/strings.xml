@@ -104,6 +104,11 @@
     <string name="heat_goes">La temperatura se\'n va amb els botons</string>
     <string name="charge_stays">La càrrega es queda a la pantalla</string>
     <string name="charge_goes">La càrrega se\'n va amb els botons</string>
+    <string name="battery_stays">El nivell de la bateria es queda a la pantalla</string>
+    <string name="battery_goes">El nivell de la bateria se\'n va amb els botons</string>
+    <string name="clock_stays">L\'hora es queda a la pantalla</string>
+    <string name="clock_goes">L\'hora se\'n va amb els botons</string>
+    <string name="charging">carregant-se</string>
     <string name="charge_not_told">%s no diu quanta càrrega té</string>
     <string name="charge_ask">Quanta càrrega queda?</string>
     <string name="charge_ask_about">L\'Android només ho diu a les aplicacions amb el permís «Dispositius propers». El Kinopen no el fa servir per a res més, i no es pot connectar a internet.</string>
@@ -172,6 +177,11 @@
     <string name="network_start_here">Comença sempre en aquesta carpeta</string>
     <string name="network_starts">A partir d\'ara aquest servidor comença a «%s»</string>
     <string name="network_start">l\'inici</string>
+    <string name="match_title">El Kinopen i el complement no coincideixen</string>
+    <string name="match_about">El Kinopen té la versió %1$s i el complement per a vídeos de la xarxa té la %2$s. Només funcionen junts amb la mateixa versió, així que els vídeos dels teus servidors han d\'esperar fins que siguin iguals. Fins llavors, aquest missatge tornarà cada vegada.</string>
+    <string name="match_update_addon">Actualitza el complement</string>
+    <string name="match_update_app">Actualitza el Kinopen</string>
+    <string name="match_remove">Suprimeix el complement</string>
     <string name="network_not_changed">No ha funcionat. Potser el complement és més antic que el Kinopen: instal·la la mateixa versió de tots dos.</string>
     <string name="network_empty">Aquí no hi ha vídeos ni carpetes</string>
     <string name="network_again">Torna-ho a provar</string>

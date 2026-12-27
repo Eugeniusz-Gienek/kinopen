@@ -3,6 +3,10 @@
     <string name="permission">Reproduir vídeos dels teus servidors</string>
     <string name="permission_about">Per al Kinopen: recórrer les carpetes dels servidors del Kinopen Network i reproduir-ne els vídeos. Les altres aplicacions no ho poden tenir.</string>
     <string name="about">Reprodueix al Kinopen vídeos del teu propi servidor o disc de xarxa. Aquesta aplicació només va als servidors que hi afegeixes i als vídeos que obres des d\'altres aplicacions, i enlloc més.</string>
+    <string name="match_title">El Kinopen i el complement no coincideixen</string>
+    <string name="match_about">El Kinopen té la versió %1$s i el complement per a vídeos de la xarxa té la %2$s. Només funcionen junts amb la mateixa versió, així que els vídeos dels teus servidors han d\'esperar fins que siguin iguals. Fins llavors, aquest missatge tornarà cada vegada.</string>
+    <string name="match_update_addon">Actualitza el complement</string>
+    <string name="match_update_app">Actualitza el Kinopen</string>
     <string name="no_kinopen">El Kinopen encara no és en aquest telèfon. Això només n\'és un complement.</string>
     <string name="servers">Servidors</string>
     <string name="no_servers">Encara cap.</string>

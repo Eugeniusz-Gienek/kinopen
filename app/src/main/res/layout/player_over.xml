@@ -62,7 +62,7 @@
                         android:visibility="gone" />
                 </LinearLayout>
 
-                <!-- Where the sound goes, and the temperature. On a narrow screen they're below, or there's no room for the name -->
+                <!-- Where the sound goes, the temperature, the battery and the time. On a narrow screen they're below, or there's no room for the name -->
                 <LinearLayout
                     android:id="@+id/pills"
                     android:layout_width="wrap_content"
@@ -77,6 +77,16 @@
 
                     <TextView
                         android:id="@+id/heat"
+                        style="@style/Pill"
+                        android:visibility="gone" />
+
+                    <TextView
+                        android:id="@+id/battery"
+                        style="@style/Pill"
+                        android:visibility="gone" />
+
+                    <TextView
+                        android:id="@+id/clock"
                         style="@style/Pill"
                         android:visibility="gone" />
                 </LinearLayout>
@@ -287,6 +297,18 @@
 
         <TextView
             android:id="@+id/heat_pinned"
+            style="@style/Pill"
+            android:background="@drawable/bubble"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/battery_pinned"
+            style="@style/Pill"
+            android:background="@drawable/bubble"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/clock_pinned"
             style="@style/Pill"
             android:background="@drawable/bubble"
             android:visibility="gone" />

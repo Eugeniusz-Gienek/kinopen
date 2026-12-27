@@ -115,6 +115,15 @@ final class Words {
         return Math.round(f ? celsius * 9 / 5 + 32 : celsius) + (f ? " °F" : " °C");
     }
 
+    /** As the clock at the top of the phone has it, with 12 or 24 hours. With words for the time of day it's in Kinopen's language */
+    static String clock(Context context, Date at) {
+        String set = android.provider.Settings.System.getString(context.getContentResolver(), android.provider.Settings.System.TIME_12_24);
+        // Not set: as usual where the phone is from, even if Kinopen speaks another language
+        boolean all = set == null ? android.text.format.DateFormat.getBestDateTimePattern(Language.phones(context).get(0), "jm").contains("H") : set.equals("24");
+        Locale speaks = context.getResources().getConfiguration().getLocales().get(0);
+        return new java.text.SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(speaks, all ? "Hm" : "hm"), speaks).format(at);
+    }
+
     static String percent(Context context, int percent) {
         return NumberFormat.getPercentInstance(context.getResources().getConfiguration().getLocales().get(0)).format(percent / 100.0);
     }

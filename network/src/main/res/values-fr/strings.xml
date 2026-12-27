@@ -3,6 +3,10 @@
     <string name="permission">Lire les vidéos de vos serveurs</string>
     <string name="permission_about">Pour Kinopen : parcourir les dossiers des serveurs de Kinopen Network et y lire les vidéos. Les autres applications ne peuvent pas l\'obtenir.</string>
     <string name="about">Lit dans Kinopen les vidéos de votre propre serveur ou disque réseau. Cette application ne va que vers les serveurs que vous ajoutez ici et les vidéos que vous ouvrez depuis d\'autres applications, et nulle part ailleurs.</string>
+    <string name="match_title">Kinopen et son module ne correspondent pas</string>
+    <string name="match_about">Kinopen est en version %1$s et le module pour les vidéos du réseau en version %2$s. Ils ne fonctionnent ensemble que dans la même version : les vidéos de vos serveurs attendront donc qu\'elles soient identiques. D\'ici là, ce message reviendra à chaque fois.</string>
+    <string name="match_update_addon">Mettre à jour le module</string>
+    <string name="match_update_app">Mettre à jour Kinopen</string>
     <string name="no_kinopen">Kinopen n\'est pas encore sur ce téléphone. Ceci n\'est qu\'un module pour lui.</string>
     <string name="servers">Serveurs</string>
     <string name="no_servers">Aucun pour l\'instant.</string>

@@ -104,6 +104,11 @@
     <string name="heat_goes">A temperatura desaparece com os botões</string>
     <string name="charge_stays">A carga fica no ecrã</string>
     <string name="charge_goes">A carga desaparece com os botões</string>
+    <string name="battery_stays">O nível da bateria fica no ecrã</string>
+    <string name="battery_goes">O nível da bateria desaparece com os botões</string>
+    <string name="clock_stays">A hora fica no ecrã</string>
+    <string name="clock_goes">A hora desaparece com os botões</string>
+    <string name="charging">a carregar</string>
     <string name="charge_not_told">%s não indica quanta carga tem</string>
     <string name="charge_ask">Quanta carga resta?</string>
     <string name="charge_ask_about">O Android só o diz a aplicações com a autorização «Dispositivos próximos». O Kinopen não a usa para mais nada e não consegue ligar-se à Internet.</string>
@@ -172,6 +177,11 @@
     <string name="network_start_here">Sempre começar nesta pasta</string>
     <string name="network_starts">A partir de agora este servidor começa em “%s”</string>
     <string name="network_start">o início</string>
+    <string name="match_title">O Kinopen e o suplemento não correspondem</string>
+    <string name="match_about">O Kinopen tem a versão %1$s e o suplemento para vídeos na rede tem a %2$s. Só funcionam juntos na mesma versão, por isso os vídeos dos teus servidores têm de esperar até serem iguais. Até lá, esta mensagem volta sempre.</string>
+    <string name="match_update_addon">Atualizar o suplemento</string>
+    <string name="match_update_app">Atualizar o Kinopen</string>
+    <string name="match_remove">Remover o suplemento</string>
     <string name="network_not_changed">Não resultou. Talvez o suplemento seja mais antigo do que o Kinopen: instale a mesma versão dos dois.</string>
     <string name="network_empty">Não há vídeos nem pastas aqui</string>
     <string name="network_again">Tentar de novo</string>

@@ -3,6 +3,10 @@
     <string name="permission">Video atskaņošana no jūsu serveriem</string>
     <string name="permission_about">Kinopen: pārlūkot Kinopen Network serveru mapes un atskaņot tajās esošos video. Citas lietotnes to nevar iegūt.</string>
     <string name="about">Atskaņo Kinopen lietotnē video no jūsu servera vai tīkla diska. Šī lietotne savienojas tikai ar šeit pievienotajiem serveriem un video, ko atverat no citām lietotnēm, un nekur citur.</string>
+    <string name="match_title">Kinopen un papildinājums nesader</string>
+    <string name="match_about">Kinopen versija ir %1$s, bet tīkla video papildinājumam %2$s. Kopā tie darbojas tikai ar vienu un to pašu versiju, tāpēc video no jūsu serveriem jāgaida, līdz abas sakrīt. Līdz tam šis ziņojums parādīsies katru reizi.</string>
+    <string name="match_update_addon">Atjaunināt papildinājumu</string>
+    <string name="match_update_app">Atjaunināt Kinopen</string>
     <string name="no_kinopen">Kinopen šajā tālrunī vēl nav. Šis ir tikai tā papildinājums.</string>
     <string name="servers">Serveri</string>
     <string name="no_servers">Vēl nav.</string>

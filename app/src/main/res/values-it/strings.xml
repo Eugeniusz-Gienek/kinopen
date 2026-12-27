@@ -104,6 +104,11 @@
     <string name="heat_goes">La temperatura sparisce con i pulsanti</string>
     <string name="charge_stays">La carica resta sullo schermo</string>
     <string name="charge_goes">La carica sparisce con i pulsanti</string>
+    <string name="battery_stays">Il livello della batteria resta sullo schermo</string>
+    <string name="battery_goes">Il livello della batteria sparisce con i pulsanti</string>
+    <string name="clock_stays">L\'ora resta sullo schermo</string>
+    <string name="clock_goes">L\'ora sparisce con i pulsanti</string>
+    <string name="charging">in carica</string>
     <string name="charge_not_told">%s non dice quanta carica ha</string>
     <string name="charge_ask">Quanta carica resta?</string>
     <string name="charge_ask_about">Android lo dice solo alle app con l\'autorizzazione «Dispositivi nelle vicinanze». Kinopen non la usa per nient\'altro e non può andare su internet.</string>
@@ -172,6 +177,11 @@
     <string name="network_start_here">Inizia sempre da questa cartella</string>
     <string name="network_starts">D\'ora in poi questo server inizia da «%s»</string>
     <string name="network_start">l\'inizio</string>
+    <string name="match_title">Kinopen e il componente non corrispondono</string>
+    <string name="match_about">Kinopen ha la versione %1$s, il componente per i video in rete la %2$s. Funzionano insieme solo nella stessa versione, quindi i video dai tuoi server devono aspettare finché non sono uguali. Fino ad allora questo messaggio tornerà ogni volta.</string>
+    <string name="match_update_addon">Aggiorna il componente</string>
+    <string name="match_update_app">Aggiorna Kinopen</string>
+    <string name="match_remove">Rimuovi il componente</string>
     <string name="network_not_changed">Non ha funzionato. Forse il componente è più vecchio di Kinopen: installa la stessa versione di entrambi.</string>
     <string name="network_empty">Qui non ci sono né video né cartelle</string>
     <string name="network_again">Riprova</string>

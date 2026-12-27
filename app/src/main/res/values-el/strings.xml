@@ -101,6 +101,11 @@
     <string name="heat_goes">Η θερμοκρασία φεύγει μαζί με τα κουμπιά</string>
     <string name="charge_stays">Η φόρτιση μένει στην οθόνη</string>
     <string name="charge_goes">Η φόρτιση φεύγει μαζί με τα κουμπιά</string>
+    <string name="battery_stays">Η στάθμη της μπαταρίας μένει στην οθόνη</string>
+    <string name="battery_goes">Η στάθμη της μπαταρίας φεύγει μαζί με τα κουμπιά</string>
+    <string name="clock_stays">Η ώρα μένει στην οθόνη</string>
+    <string name="clock_goes">Η ώρα φεύγει μαζί με τα κουμπιά</string>
+    <string name="charging">φορτίζει</string>
     <string name="charge_not_told">Το %s δεν λέει πόση φόρτιση έχει</string>
     <string name="charge_ask">Πόση φόρτιση απομένει;</string>
     <string name="charge_ask_about">Το Android το λέει μόνο σε εφαρμογές με την άδεια «Συσκευές σε κοντινή απόσταση». Το Kinopen δεν τη χρησιμοποιεί για τίποτα άλλο και δεν μπορεί να συνδεθεί στο διαδίκτυο.</string>
@@ -169,6 +174,11 @@
     <string name="network_start_here">Έναρξη πάντα από αυτόν τον φάκελο</string>
     <string name="network_starts">Αυτός ο διακομιστής ξεκινά πλέον από το «%s»</string>
     <string name="network_start">η αρχή</string>
+    <string name="match_title">Το Kinopen και το πρόσθετο δεν ταιριάζουν</string>
+    <string name="match_about">Το Kinopen έχει την έκδοση %1$s και το πρόσθετο για βίντεο στο δίκτυο την %2$s. Συνεργάζονται μόνο στην ίδια έκδοση, οπότε τα βίντεο από τους διακομιστές σου πρέπει να περιμένουν μέχρι να γίνουν ίδιες. Ως τότε αυτό το μήνυμα θα εμφανίζεται κάθε φορά.</string>
+    <string name="match_update_addon">Ενημέρωση του πρόσθετου</string>
+    <string name="match_update_app">Ενημέρωση του Kinopen</string>
+    <string name="match_remove">Αφαίρεση του πρόσθετου</string>
     <string name="network_not_changed">Δεν πέτυχε. Ίσως το πρόσθετο είναι παλιότερο από το Kinopen: εγκατάστησε την ίδια έκδοση και για τα δύο.</string>
     <string name="network_empty">Εδώ δεν υπάρχουν βίντεο ούτε φάκελοι</string>
     <string name="network_again">Νέα προσπάθεια</string>

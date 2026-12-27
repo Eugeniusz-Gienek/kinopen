@@ -327,6 +327,87 @@ public class PlayingTest {
         }
     }
 
+    /** In a long movie nobody sees the ones of the phone */
+    @Test
+    public void saysTheTimeAndHowFullTheBatteryIs() throws Exception {
+        String hours = android.provider.Settings.System.getString(app.getContentResolver(), android.provider.Settings.System.TIME_12_24);
+        String[] pinned = {Choices.CHARGE_PINNED, Choices.HEAT_PINNED, Choices.BATTERY_PINNED, Choices.CLOCK_PINNED};
+        for (String p : pinned) Choices.set(app, p, false);
+        java.util.Date afternoon = new java.util.GregorianCalendar(2026, 11, 27, 14, 16).getTime();
+        try {
+            shell("settings put system time_12_24 24");
+            until("24 hours", () -> Words.clock(app, afternoon).equals("14:16"));
+            shell("settings put system time_12_24 12");
+            until("12 hours", () -> Words.clock(app, afternoon).matches("2:16\\s[Pp].?[Mm].?"));
+            shell("dumpsys battery unplug");
+            shell("dumpsys battery set status 3");
+            shell("dumpsys battery set level 57");
+            play("wide.mp4");
+            until("landscape", () -> activity.findViewById(R.id.root).getWidth() > activity.findViewById(R.id.root).getHeight());
+            showControls();
+            until("the battery", () -> visible(R.id.battery) && about(R.id.battery).equals(app.getString(R.string.heat_battery) + ": " + Words.percent(app, 57)));
+            assertTrue(main(() -> visible(R.id.clock) && texts(activity.findViewById(R.id.clock)).matches("(?s)\\d+:\\d\\d\\s[AaPp].?[Mm].?\\s*")));
+            assertTrue("In this order", main(() -> left(R.id.charge) < left(R.id.heat) && left(R.id.heat) < left(R.id.battery) && left(R.id.battery) < left(R.id.clock)));
+            // The battery stays, the time goes
+            click(R.id.battery);
+            until("it says so", () -> texts(activity.findViewById(R.id.bubble)).startsWith(app.getString(R.string.battery_stays)) && activity.findViewById(R.id.battery).isSelected());
+            hideControls();
+            until("only the battery", () -> visible(R.id.battery_pinned) && !visible(R.id.clock_pinned) && !visible(R.id.heat_pinned));
+            showControls();
+            click(R.id.clock);
+            until("it says so, too", () -> texts(activity.findViewById(R.id.bubble)).startsWith(app.getString(R.string.clock_stays)));
+            int battery = main(() -> left(R.id.battery)), clock = main(() -> left(R.id.clock));
+            picture("t1-time");
+            hideControls();
+            until("both", () -> visible(R.id.battery_pinned) && visible(R.id.clock_pinned));
+            assertTrue("At the same place", main(() -> Math.abs(left(R.id.battery_pinned) - battery) <= 2 && Math.abs(left(R.id.clock_pinned) - clock) <= 2));
+            SystemClock.sleep(1500);
+            picture("t2-time-stays");
+
+            shell("dumpsys battery set level 9");
+            until("nearly empty", () -> about(R.id.battery_pinned).contains(Words.percent(app, 9)) && color(R.id.battery_pinned) == app.getColor(R.color.danger));
+            shell("dumpsys battery set ac 1");
+            shell("dumpsys battery set status 2");
+            until("charging", () -> about(R.id.battery_pinned).endsWith(app.getString(R.string.charging)) && color(R.id.battery_pinned) == app.getColor(R.color.text));
+            SystemClock.sleep(500);
+            picture("t3-charging");
+
+            // All four of them at their longest on a narrow screen
+            for (String p : pinned) Choices.set(app, p, true);
+            shell("dumpsys battery set level 100");
+            headphones(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, 100);
+            main(() -> {
+                activity.setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+                return null;
+            });
+            until("portrait", () -> activity.findViewById(R.id.root).getWidth() < activity.findViewById(R.id.root).getHeight());
+            showControls();
+            until("full", () -> about(R.id.battery).contains(Words.percent(app, 100)));
+            for (int id : new int[]{R.id.charge, R.id.heat, R.id.battery, R.id.clock}) assertTrue(activity.getResources().getResourceEntryName(id), main(() -> {
+                TextView t = activity.findViewById(id);
+                return left(id) >= 0 && left(id) + t.getWidth() <= activity.findViewById(R.id.root).getWidth() && t.getLineCount() == 1
+                        && t.getLayout().getLineWidth(0) <= t.getWidth() - t.getCompoundPaddingLeft() - t.getCompoundPaddingRight() + 1;
+            }));
+            picture("t4-narrow");
+            hideControls();
+            until("all of them", () -> visible(R.id.charge_pinned) && visible(R.id.heat_pinned) && visible(R.id.battery_pinned) && visible(R.id.clock_pinned));
+            picture("t5-narrow-stays");
+        } finally {
+            Ears.pretended = null;
+            shell("dumpsys battery reset");
+            shell(hours == null ? "settings delete system time_12_24" : "settings put system time_12_24 " + hours);
+            for (String p : pinned) Choices.set(app, p, false);
+        }
+    }
+
+    private String about(int id) {
+        return String.valueOf(activity.findViewById(id).getContentDescription());
+    }
+
+    private int color(int id) {
+        return ((TextView) activity.findViewById(id)).getCurrentTextColor();
+    }
+
     /** What Android really has to say about it: it isn't in its documentation, so it could go away one day */
     @Test
     public void androidTellsTheCharge() throws Exception {

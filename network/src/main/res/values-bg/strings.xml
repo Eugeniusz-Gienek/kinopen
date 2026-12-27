@@ -3,6 +3,10 @@
     <string name="permission">Пускане на видео от вашите сървъри</string>
     <string name="permission_about">За Kinopen: разглеждане на папките на сървърите в Kinopen Network и пускане на видеоклиповете там. Други приложения не могат да получат това.</string>
     <string name="about">Пуска в Kinopen видео от ваш сървър или мрежов диск. Това приложение се свързва само със сървърите, които добавите тук, и с видеото, което отваряте от други приложения, и с нищо друго.</string>
+    <string name="match_title">Kinopen и добавката не съвпадат</string>
+    <string name="match_about">Kinopen е версия %1$s, а добавката за видеа в мрежата е %2$s. Работят заедно само с една и съща версия, затова видеата от сървърите ви ще почакат, докато станат еднакви. Дотогава това съобщение ще се появява всеки път.</string>
+    <string name="match_update_addon">Обновяване на добавката</string>
+    <string name="match_update_app">Обновяване на Kinopen</string>
     <string name="no_kinopen">Kinopen още го няма на този телефон. Това е само добавка към него.</string>
     <string name="servers">Сървъри</string>
     <string name="no_servers">Още няма.</string>

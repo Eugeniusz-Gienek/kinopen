@@ -3,6 +3,10 @@
     <string name="permission">Prehrávanie videí z vašich serverov</string>
     <string name="permission_about">Pre Kinopen: prechádzanie priečinkov na serveroch v Kinopen Network a prehrávanie videí z nich. Iné aplikácie to dostať nemôžu.</string>
     <string name="about">Prehráva v Kinopen videá z vášho servera alebo sieťového disku. Táto aplikácia sa pripája len k serverom, ktoré tu pridáte, a k videám, ktoré otvoríte z iných aplikácií, a nikam inam.</string>
+    <string name="match_title">Kinopen a doplnok k sebe nepatria</string>
+    <string name="match_about">Kinopen má verziu %1$s a doplnok pre videá v sieti %2$s. Fungujú spolu iba v rovnakej verzii, takže videá z vašich serverov musia počkať, kým nebudú obe rovnaké. Dovtedy sa táto správa objaví zakaždým.</string>
+    <string name="match_update_addon">Aktualizovať doplnok</string>
+    <string name="match_update_app">Aktualizovať Kinopen</string>
     <string name="no_kinopen">Kinopen v tomto telefóne zatiaľ nie je. Toto je len doplnok k nemu.</string>
     <string name="servers">Servery</string>
     <string name="no_servers">Zatiaľ žiadne.</string>

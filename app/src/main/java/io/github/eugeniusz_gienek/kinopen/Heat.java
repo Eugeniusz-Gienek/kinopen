@@ -42,8 +42,17 @@ final class Heat {
         final float battery, cpu, gpu;
         /** PowerManager.THERMAL_STATUS_*, or -1: not known */
         final int status;
+        /** How full the battery is in percent, or -1. Comes along with its temperature */
+        final int level;
+        final boolean charging;
 
         Reading(float battery, float cpu, float gpu, int status) {
+            this(battery, cpu, gpu, status, -1, false);
+        }
+
+        Reading(float battery, float cpu, float gpu, int status, int level, boolean charging) {
+            this.level = level;
+            this.charging = charging;
             this.battery = battery;
             this.cpu = cpu;
             this.gpu = gpu;
@@ -73,7 +82,12 @@ final class Heat {
             PowerManager p = context.getSystemService(PowerManager.class);
             if (p != null) status = p.getCurrentThermalStatus();
         }
-        return new Reading(tenths == 0 ? Float.NaN : tenths / 10f, hottest(chips(false)), hottest(chips(true)), status);
+        int full = b == null ? -1 : b.getIntExtra(BatteryManager.EXTRA_LEVEL, -1), of = b == null ? 0 : b.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
+        int does = b == null ? 0 : b.getIntExtra(BatteryManager.EXTRA_STATUS, 0);
+        // Full, and still at the cable: it doesn't get any emptier
+        boolean charging = does == BatteryManager.BATTERY_STATUS_CHARGING || does == BatteryManager.BATTERY_STATUS_FULL && b.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0;
+        return new Reading(tenths == 0 ? Float.NaN : tenths / 10f, hottest(chips(false)), hottest(chips(true)), status,
+                           full < 0 || of <= 0 ? -1 : Math.round(100f * full / of), charging);
     }
 
     // ---- What Linux calls thermal zones

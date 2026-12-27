@@ -3,6 +3,10 @@
     <string name="permission">Afspil videoer fra dine servere</string>
     <string name="permission_about">Til Kinopen: gennemse mapperne på serverne i Kinopen Network og afspil videoerne der. Andre apps kan ikke få det.</string>
     <string name="about">Afspiller videoer fra din egen server eller netværksdisk i Kinopen. Appen går kun til de servere, du tilføjer her, og til videoer, du åbner fra andre apps, og ingen andre steder hen.</string>
+    <string name="match_title">Kinopen og tilføjelsen passer ikke sammen</string>
+    <string name="match_about">Kinopen har version %1$s, og tilføjelsen til videoer på netværket har %2$s. De virker kun sammen i samme version, så videoer fra dine servere må vente, til de er ens. Indtil da kommer denne besked hver gang.</string>
+    <string name="match_update_addon">Opdater tilføjelsen</string>
+    <string name="match_update_app">Opdater Kinopen</string>
     <string name="no_kinopen">Kinopen er ikke på denne telefon endnu. Dette er kun en tilføjelse til den.</string>
     <string name="servers">Servere</string>
     <string name="no_servers">Ingen endnu.</string>

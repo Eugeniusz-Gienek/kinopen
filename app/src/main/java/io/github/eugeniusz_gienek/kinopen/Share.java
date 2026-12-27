@@ -80,6 +80,7 @@ final class Share {
                 return;
             }
         } else if (Contract.isOurs(video)) {
+            if (Addon.warn(from)) return;
             ProviderInfo addon = from.getPackageManager().resolveContentProvider(Contract.ADDON, 0);
             if (addon == null || !addon.grantUriPermissions) {
                 new AlertDialog.Builder(from).setTitle(R.string.share_addon_title).setMessage(R.string.share_addon)

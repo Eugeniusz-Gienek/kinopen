@@ -46,9 +46,12 @@ import androidx.test.platform.app.InstrumentationRegistry;
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry;
 import androidx.test.runner.lifecycle.Stage;
 
+import io.github.eugeniusz_gienek.kinopen.common.Contract;
 import io.github.eugeniusz_gienek.kinopen.common.Language;
+import io.github.eugeniusz_gienek.kinopen.common.Match;
 
 import org.junit.After;
+import org.junit.Assume;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -187,6 +190,86 @@ public class PagesTest {
 
     private static Entry clip(String name) {
         return new Entry(Uri.fromFile(new File(CLIPS, name)), new File(name).getName(), null, 0);
+    }
+
+    // ---- An add-on that isn't for this Kinopen
+
+    /** In a question that's in front, too */
+    private void seen(String text) throws Exception {
+        for (int n = 0; n < 50; n++) {
+            AccessibilityNodeInfo root = on.getUiAutomation().getRootInActiveWindow();
+            if (root != null) for (AccessibilityNodeInfo i : root.findAccessibilityNodeInfosByText(text)) if (text.equalsIgnoreCase(String.valueOf(i.getText()))) return;
+            Thread.sleep(200);
+        }
+        picture("failed-pages-seen");
+        throw new AssertionError("Not to be seen: " + text);
+    }
+
+    private void leaveAndOpen() throws Exception {
+        on.getUiAutomation().performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME);
+        for (int n = 0; n < 50 && main(() -> front() != null); n++) Thread.sleep(200);
+        Thread.sleep(1000);
+        on.getUiAutomation().executeShellCommand("am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n " + app.getPackageName() + "/.StartActivity").close();
+    }
+
+    /** Each time Kinopen is opened, and nothing from a server until they're the same */
+    @Test
+    public void warnsAboutAnAddonThatDoesntMatch() throws Exception {
+        Assume.assumeTrue("Without the add-on", Addon.installed(app));
+        Match m = Match.now(app);
+        assertEquals("Android tells about the other one", BuildConfig.VERSION_NAME + " " + BuildConfig.VERSION_NAME, m.kinopen + " " + m.addon);
+        assertTrue(m.fits() && Addon.works(app));
+        Uri video = Contract.inside(Contract.server("nobody"), null, "From a server.mp4", false);
+        Recent.note(app, video, "From a server.mp4", 0, 60_000);
+        String says = app.getString(R.string.match_about, BuildConfig.VERSION_NAME, "1.2.0");
+        try {
+            Match.pretended = "1.2.0 28";
+            start(new Intent(app, StartActivity.class));
+            seen(says);
+            seen(app.getString(R.string.match_remove));
+            picture("n1-other-version");
+            tapText(app.getString(R.string.close));
+            // It's still in the list, but it doesn't play
+            until("the list", () -> is(StartActivity.class) && front().hasWindowFocus() && said(R.id.recent).contains("From a server.mp4"));
+            on.runOnMainSync(() -> ((ViewGroup) front().findViewById(R.id.recent)).getChildAt(0).performClick());
+            seen(says);
+            tapText(app.getString(R.string.close));
+            until("still there", () -> is(StartActivity.class) && front().hasWindowFocus());
+
+            // Once is enough while one looks around
+            click(R.id.nav_network);
+            until("the page about it", () -> is(NetworkActivity.class) && said(R.id.message).equals(says + "\n") && said(R.id.message_does).equals(app.getString(R.string.match_update_addon) + "\n")
+                                             && said(R.id.message_remove).equals(app.getString(R.string.match_remove) + "\n") && said(R.id.servers).isEmpty());
+            picture("n2-network-page");
+            assertTrue("No question in front of it", main(() -> front().hasWindowFocus()));
+
+            // But next time it's there again
+            leaveAndOpen();
+            seen(says);
+            tapText(app.getString(R.string.close));
+            // The other way round it's Kinopen that has to be updated
+            Match.pretended = "9.0.0 999";
+            leaveAndOpen();
+            seen(app.getString(R.string.match_about, BuildConfig.VERSION_NAME, "9.0.0"));
+            seen(app.getString(R.string.match_update_app));
+            tapText(app.getString(R.string.close));
+
+            try {
+                Reading.whole(app, video, 1000);
+                throw new AssertionError("It was read");
+            } catch (java.io.FileNotFoundException e) {
+                assertEquals(Addon.says(app), e.getMessage());
+            }
+        } finally {
+            Match.pretended = null;
+        }
+        // Everything is fine again, without a word
+        leaveAndOpen();
+        until("the start page", () -> front() != null && front().hasWindowFocus());
+        Thread.sleep(1000);
+        assertTrue(main(() -> front().hasWindowFocus()));
+        start(NetworkActivity.at(app, null, null));
+        until("the servers, or none", () -> is(NetworkActivity.class) && !said(R.id.message).contains("1.2.0") && !said(R.id.message).contains("9.0.0") && said(R.id.message_remove).isEmpty());
     }
 
     // ---- The row at the bottom
@@ -473,7 +556,7 @@ public class PagesTest {
         picture("d3-empty");
         File list = Playlists.all(app).get(0).file;
         click(R.id.add_videos);
-        if (NetworkActivity.there(app)) {
+        if (Addon.installed(app)) {
             picture("d4-where-from");
             tapText(app.getString(R.string.playlist_from_phone));
         }

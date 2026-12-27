@@ -107,6 +107,11 @@
     <string name="heat_goes">Temperatūra dingsta kartu su mygtukais</string>
     <string name="charge_stays">Įkrova lieka ekrane</string>
     <string name="charge_goes">Įkrova dingsta kartu su mygtukais</string>
+    <string name="battery_stays">Baterijos lygis lieka ekrane</string>
+    <string name="battery_goes">Baterijos lygis dingsta kartu su mygtukais</string>
+    <string name="clock_stays">Laikas lieka ekrane</string>
+    <string name="clock_goes">Laikas dingsta kartu su mygtukais</string>
+    <string name="charging">įkraunama</string>
     <string name="charge_not_told">%s nepraneša, kiek turi įkrovos</string>
     <string name="charge_ask">Kiek liko įkrovos?</string>
     <string name="charge_ask_about">„Android“ tai pasako tik programoms, turinčioms leidimą „Netoliese esantys įrenginiai“. „Kinopen“ jo niekam kitam nenaudoja ir negali prisijungti prie interneto.</string>
@@ -175,6 +180,11 @@
     <string name="network_start_here">Visada pradėti šiame aplanke</string>
     <string name="network_starts">Nuo šiol šis serveris prasideda „%s“</string>
     <string name="network_start">pradžia</string>
+    <string name="match_title">Kinopen ir jo priedas nedera</string>
+    <string name="match_about">Kinopen versija yra %1$s, o tinklo vaizdo įrašų priedo – %2$s. Kartu jie veikia tik su ta pačia versija, todėl įrašai iš jūsų serverių turi palaukti, kol abi sutaps. Iki tol šis pranešimas pasirodys kiekvieną kartą.</string>
+    <string name="match_update_addon">Atnaujinti priedą</string>
+    <string name="match_update_app">Atnaujinti Kinopen</string>
+    <string name="match_remove">Pašalinti priedą</string>
     <string name="network_not_changed">Nepavyko. Gal priedas senesnis už Kinopen: įdiekite tą pačią abiejų versiją.</string>
     <string name="network_empty">Čia nėra nei vaizdo įrašų, nei aplankų</string>
     <string name="network_again">Bandyti dar kartą</string>

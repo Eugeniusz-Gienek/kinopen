@@ -3,6 +3,10 @@
     <string name="permission">Videos von deinen Servern abspielen</string>
     <string name="permission_about">Für Kinopen: durch die Ordner der Server in Kinopen Network blättern und die Videos dort abspielen. Andere Apps können das nicht bekommen.</string>
     <string name="about">Spielt Videos von deinem eigenen Server oder Netzlaufwerk in Kinopen ab. Diese App geht nur zu den Servern, die du hier hinzufügst, und zu Videos, die du aus anderen Apps öffnest, und sonst nirgendwohin.</string>
+    <string name="match_title">Kinopen und die Erweiterung passen nicht zusammen</string>
+    <string name="match_about">Kinopen hat Version %1$s, die Erweiterung für Videos im Netzwerk hat %2$s. Sie arbeiten nur in derselben Version zusammen. Bis beide gleich sind, müssen Videos von deinen Servern also warten, und diese Meldung kommt jedes Mal wieder.</string>
+    <string name="match_update_addon">Erweiterung aktualisieren</string>
+    <string name="match_update_app">Kinopen aktualisieren</string>
     <string name="no_kinopen">Kinopen ist noch nicht auf diesem Handy. Das hier ist nur eine Erweiterung dafür.</string>
     <string name="servers">Server</string>
     <string name="no_servers">Noch keine.</string>

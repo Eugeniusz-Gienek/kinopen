@@ -1,3 +1,5 @@
 - The player shows where the sound goes: Bluetooth, a cable, the phone's speaker or a screen
 - With Bluetooth also the charge of the headphones, if they tell. Tap it, and it stays on the screen like the temperature
+- The time and the phone's battery are at the top, too, and stay there if you tap on them
 - In portrait there's more room for the video's name
+- If Kinopen and its add-on for videos on the network have different versions, it says so and leads to the right one

@@ -70,6 +70,7 @@ abstract class Page extends Speaks {
     @Override
     protected void onCreate(@Nullable Bundle state) {
         super.onCreate(state);
+        Addon.watch(this);
         choosing = Choosing.of(this);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) getWindow().setDecorFitsSystemWindows(false);
         toSave = state == null ? null : state.getString(LIST);
@@ -224,6 +225,7 @@ abstract class Page extends Speaks {
 
     /** One that somebody has tapped in a list. Whoever often hits the wrong one can have Kinopen ask first */
     void tapped(Uri uri, String name, CharSequence about) {
+        if (Addon.stops(this, uri)) return;
         if (!Choices.on(this, Choices.ASK_PLAY)) {
             play(uri);
             return;
@@ -260,6 +262,7 @@ abstract class Page extends Speaks {
             Toast.makeText(this, R.string.folder_none, Toast.LENGTH_SHORT).show();
             return;
         }
+        if (Addon.stops(this, these.get(from).uri)) return;
         Runnable now = () -> {
             q.put(these, from, called);
             goOn();

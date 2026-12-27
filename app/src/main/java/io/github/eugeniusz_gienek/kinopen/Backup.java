@@ -97,7 +97,7 @@ final class Backup {
 
     /** Empty without the add-on, or with one that can't do it yet */
     private static Bundle servers(Context context, String what, @Nullable Bundle more) {
-        if (!NetworkActivity.there(context)) return Bundle.EMPTY;
+        if (!Addon.works(context)) return Bundle.EMPTY;
         try {
             Bundle b = context.getContentResolver().call(new Uri.Builder().scheme(ContentResolver.SCHEME_CONTENT).authority(Contract.ADDON).build(), what, null, more);
             return b == null ? Bundle.EMPTY : b;
