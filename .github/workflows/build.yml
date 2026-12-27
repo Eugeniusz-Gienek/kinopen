@@ -2,7 +2,8 @@
 #
 # On main, and with "Run workflow" in the Actions tab, also a signed APK as a download of that run.
 # Releases: push a tag like v1.0.0 (it has to match versionName in app/build.gradle). The signed APK goes to a
-# GitHub release, with the notes from fastlane/metadata/android/en-US/changelogs/<versionCode>.txt.
+# GitHub release, with the notes from fastlane/metadata/android/en-US/changelogs/<versionCode>.txt. That's the last
+# step, so nothing gets released if one of the videos didn't play.
 #
 # Signing uses two repository secrets: KINOPEN_KEYSTORE_BASE64 (the PKCS12 keystore, base64, key alias "kinopen")
 # and KINOPEN_KEYSTORE_PASSWORD.
@@ -130,8 +131,9 @@ jobs:
     needs: build
     if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    outputs:
+      name: ${{ steps.build.outputs.name }}
+      code: ${{ steps.build.outputs.code }}
     env:
       KEYSTORE: ${{ secrets.KINOPEN_KEYSTORE_BASE64 }}
       PASSWORD: ${{ secrets.KINOPEN_KEYSTORE_PASSWORD }}
@@ -163,6 +165,7 @@ jobs:
         if: steps.key.outputs.there && steps.native.outputs.cache-hit != 'true'
         run: native/build.sh && network/native/build.sh
       - name: Build
+        id: build
         if: steps.key.outputs.there
         run: |
           name=$(sed -n 's/^ *versionName "\(.*\)"$/\1/p' app/build.gradle)
@@ -176,8 +179,8 @@ jobs:
           if [ "$name $code" != "$addon $code2" ]; then
             echo "::error::Kinopen is $name ($code), and the add-on is $addon ($code2)"; exit 1
           fi
-          echo "VERSION_NAME=$name" >> "$GITHUB_ENV"
-          echo "VERSION_CODE=$code" >> "$GITHUB_ENV"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
           echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/kinopen.p12"
           export KINOPEN_STORE_FILE="$RUNNER_TEMP/kinopen.p12" KINOPEN_STORE_PASSWORD="$PASSWORD"
           export KINOPEN_KEY_PASSWORD="$PASSWORD" KINOPEN_KEY_ALIAS=kinopen
@@ -195,13 +198,32 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: steps.key.outputs.there
         with:
-          name: kinopen-${{ env.VERSION_NAME }}
+          name: kinopen-${{ steps.build.outputs.name }}
           path: out/*
+
+  release:
+    name: Release
+    # Not before all the videos have played, here or (the very same commit) on main
+    needs: [build, phone, signed]
+    if: >-
+      !cancelled() && startsWith(github.ref, 'refs/tags/v') && needs.signed.result == 'success' &&
+      (needs.phone.result == 'success' || needs.build.outputs.played == 'yes')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: kinopen-${{ needs.signed.outputs.name }}
+          path: out
       - name: Publish the release
-        if: steps.key.outputs.there && startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION_NAME: ${{ needs.signed.outputs.name }}
+          VERSION_CODE: ${{ needs.signed.outputs.code }}
         run: |
+          (cd out && sha256sum --check SHA256SUMS)
           notes="fastlane/metadata/android/en-US/changelogs/${VERSION_CODE}.txt"
           if [ -f "$notes" ]; then set -- --notes-file "$notes"; else set -- --generate-notes; fi
           gh release create "$GITHUB_REF_NAME" out/* --title "Kinopen $VERSION_NAME" --verify-tag "$@"
