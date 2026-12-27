@@ -30,6 +30,10 @@ When you share a video, the app you choose gets to read this one file and nothin
 
 An address that a file manager gives Kinopen can have a password in it, so Kinopen never passes it on. It saves the video to the phone first, if you want that.
 
+## Subtitles
+
+Kinopen looks for files with subtitles in the folder of the video that's open, and in a folder like "Subs" in there. It remembers which ones you chose for a video, and when they should come. If you allow a folder for that, Kinopen can read what's in it, looks only for subtitles there, and changes nothing. You can take that back in the phone's settings for the app. A font of your own is copied into the app.
+
 ## Permissions
 
 - Foreground service and wake lock: playing on in a small window, and with the screen locked if you switch that on. And saving a video from a server while you do something else.

@@ -55,38 +55,42 @@ final class Files extends ForwardingExtractorsFactory {
     /** Subtitles may stay a little longer */
     private static final long ENOUGH_US = 1_000_000;
 
+    /** For playing it: the subtitles are kept on the way (see Inside) */
+    private final boolean keeps;
+
     Files() {
-        this(new DefaultExtractorsFactory());
+        this(new DefaultExtractorsFactory(), true);
     }
 
-    private Files(DefaultExtractorsFactory reading) {
+    private Files(DefaultExtractorsFactory reading, boolean keeps) {
         super(reading);
+        this.keeps = keeps;
     }
 
     /** Only what kind of video it is. Where each picture is in the file doesn't matter, which saves a lot of time and memory */
     static Files forFacts() {
         return new Files(new DefaultExtractorsFactory().setMp4ExtractorFlags(Mp4Extractor.FLAG_OMIT_TRACK_SAMPLE_TABLE)
-                                 .setMatroskaExtractorFlags(MatroskaExtractor.FLAG_DISABLE_SEEK_FOR_CUES));
+                                 .setMatroskaExtractorFlags(MatroskaExtractor.FLAG_DISABLE_SEEK_FOR_CUES), false);
     }
 
     @NonNull
     @Override
     public Extractor[] createExtractors() {
-        return wrapped(super.createExtractors());
+        return wrapped(super.createExtractors(), null);
     }
 
     @NonNull
     @Override
     public Extractor[] createExtractors(@NonNull Uri uri, @NonNull Map<String, List<String>> headers) {
-        return wrapped(super.createExtractors(uri, headers));
+        return wrapped(super.createExtractors(uri, headers), uri);
     }
 
-    private static Extractor[] wrapped(Extractor[] all) {
+    private Extractor[] wrapped(Extractor[] all, @Nullable Uri of) {
         for (int n = 0; n < all.length; n++) {
             all[n] = new ForwardingExtractor(all[n]) {
                 @Override
                 public void init(@NonNull ExtractorOutput output) {
-                    super.init(new Output(output));
+                    super.init(new Output(output, keeps ? of : null));
                 }
 
                 private ExtractorInput from;
@@ -155,8 +159,12 @@ final class Files extends ForwardingExtractorsFactory {
         private long longest = C.TIME_UNSET;
         private long cutAt = C.TIME_UNSET;
 
-        Output(ExtractorOutput to) {
+        /** Null: nobody wants to see its subtitles */
+        @Nullable private final Uri of;
+
+        Output(ExtractorOutput to, @Nullable Uri of) {
             super(to);
+            this.of = of;
         }
 
         @NonNull
@@ -173,7 +181,7 @@ final class Files extends ForwardingExtractorsFactory {
                 };
             }
             if (type != C.TRACK_TYPE_TEXT) return to;
-            return new ForwardingTrackOutput(to) {
+            return new ForwardingTrackOutput(of == null ? to : Inside.listening(of, to)) {
                 @Override
                 public void sampleMetadata(long timeUs, int flags, int size, int offset, @Nullable CryptoData crypto) {
                     // Nobody will get to see it

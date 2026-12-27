@@ -55,6 +55,11 @@ http://example.org/somewhere.mp4
 ../../notes.txt
 ../../Clips/444.mp4
 M3U
+# Subtitles, one from the days before Unicode and one in a folder of its own
+sudo mkdir -p "$home/Videos/odd/Texts/Subs"
+sudo cp app/src/androidTest/assets/wide.mp4 "$home/Videos/odd/Texts/film.mp4"
+printf '1\r\n00:00:00,000 --> 00:00:59,000\r\nZażółć gęślą jaźń\r\n' | iconv -f UTF-8 -t CP1250 | sudo tee "$home/Videos/odd/Texts/film.pl.srt" > /dev/null
+printf '{0}{1475}From the folder\n' | sudo tee "$home/Videos/odd/Texts/Subs/2_German.sub" > /dev/null
 # A long list, with one that nobody can get a picture out of
 sudo mkdir -p "$home/Videos/odd/Many/Album" "$home/Videos/odd/Many/Zoo"
 for name in {A..Z}" clip" "2 fast" "Łódź"; do sudo cp app/src/androidTest/assets/wide.mp4 "$home/Videos/odd/Many/$name.mp4"; done

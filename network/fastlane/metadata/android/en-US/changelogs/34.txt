@@ -1,0 +1,1 @@
+- Goes with Kinopen 1.4.0, which finds subtitles beside the videos on your servers, too

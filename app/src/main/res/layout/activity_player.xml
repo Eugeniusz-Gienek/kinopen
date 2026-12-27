@@ -17,7 +17,7 @@
             android:layout_height="match_parent"
             android:layout_gravity="center" />
 
-        <androidx.media3.ui.SubtitleView
+        <io.github.eugeniusz_gienek.kinopen.Captions
             android:id="@+id/subtitles"
             android:layout_width="match_parent"
             android:layout_height="match_parent" />

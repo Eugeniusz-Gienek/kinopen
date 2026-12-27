@@ -37,7 +37,7 @@ import java.util.concurrent.FutureTask;
 /** All settings in one piece, with the servers of the add-on if there's one. It only leaves the phone sealed with a password */
 final class Backup {
     private static final String VERSION = "version", CHOICES = "choices", DELAYS = "sound_delays", SERVERS = "servers", LANGUAGE = "language",
-            QUEUE = "queue", PLAYLISTS = "playlists";
+            QUEUE = "queue", PLAYLISTS = "playlists", LOOK = "subtitles";
 
     /** What came back */
     static final class Back {
@@ -52,6 +52,8 @@ final class Backup {
     static byte[] all(Context context) throws JSONException {
         JSONObject o = new JSONObject().put(VERSION, 1).put(CHOICES, Choices.save(context)).put(DELAYS, SoundDelay.save(context))
                 .put(LANGUAGE, Language.now(context)).put(PLAYLISTS, Playlists.backup(context)).put(QUEUE, queue(context, null));
+        JSONObject look = CaptionLook.save(context);
+        if (look != null) o.put(LOOK, look);
         String servers = servers(context, Contract.GIVE_ALL, null).getString(Contract.ALL);
         if (servers != null) o.put(SERVERS, servers);
         return o.toString().getBytes(StandardCharsets.UTF_8);
@@ -61,6 +63,7 @@ final class Backup {
         JSONObject o = new JSONObject(new String(all, StandardCharsets.UTF_8));
         Choices.load(context, o.getJSONObject(CHOICES));
         SoundDelay.load(context, o.getJSONObject(DELAYS));
+        CaptionLook.load(context, o.optJSONObject(LOOK));
         if (o.has(PLAYLISTS)) Playlists.back(context, o.getJSONArray(PLAYLISTS));
         if (o.has(QUEUE)) queue(context, o.getJSONObject(QUEUE));
         Back b = new Back();

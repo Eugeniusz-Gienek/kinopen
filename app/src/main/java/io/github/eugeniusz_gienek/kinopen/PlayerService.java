@@ -367,7 +367,7 @@ public class PlayerService extends MediaSessionService {
     public void onCreate() {
         super.onCreate();
         player = new ExoPlayer.Builder(this, renderers = new Renderers(this))
-                .setMediaSourceFactory(new DefaultMediaSourceFactory(Reading.from(this), new Files()))
+                .setMediaSourceFactory(new DefaultMediaSourceFactory(Reading.from(this), new Files()).setSubtitleParserFactory(Inside.PARSERS))
                 .setAudioAttributes(new AudioAttributes.Builder().setUsage(C.USAGE_MEDIA)
                                             .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
                 .setHandleAudioBecomingNoisy(true)

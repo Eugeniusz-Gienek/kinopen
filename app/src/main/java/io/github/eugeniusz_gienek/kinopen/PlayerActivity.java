@@ -27,6 +27,7 @@ import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.database.Cursor;
+import android.graphics.RectF;
 import android.media.AudioDeviceInfo;
 import android.net.Uri;
 import android.os.Build;
@@ -62,6 +63,7 @@ import androidx.media3.common.Format;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.MediaMetadata;
 import androidx.media3.common.PlaybackException;
+import androidx.media3.common.PlaybackParameters;
 import androidx.media3.common.Player;
 import androidx.media3.common.TrackSelectionOverride;
 import androidx.media3.common.Tracks;
@@ -70,7 +72,6 @@ import androidx.media3.common.text.CueGroup;
 import androidx.media3.common.util.UnstableApi;
 import androidx.media3.session.MediaController;
 import androidx.media3.session.SessionToken;
-import androidx.media3.ui.SubtitleView;
 
 import com.google.common.util.concurrent.ListenableFuture;
 
@@ -121,19 +122,24 @@ public class PlayerActivity extends Speaks implements Touches.Does {
     private Touches touches;
     private FrameLayout root, picture, holder;
     private SurfaceView stage;
-    private SubtitleView subtitles;
+    private Captions captions;
+    private Subtitles subtitles;
+    private SubtitleSheets subtitleSheets;
 
     // From player_over.xml, new ones each time it's made again
     private View controls, busy, banner, problem, sheet, sheetBack;
     private TextView title, where, time, pill4k, pillDecoder, bubble, bannerText, problemText, sheetTitle;
     private ImageButton play, fill, turn, previous, next;
-    private View problemNext, queueButton, frameBar, saved;
+    private View problemNext, queueButton, frameBar, saved, buttons;
+    private ImageButton captionsButton;
     private TextView frameTime, savedText;
     @Nullable private Uri savedPicture;
     private String savedName = "";
     /** The button that's held: one picture after the other, back or on, until the finger goes */
     private int holds;
     private boolean shooting;
+    /** The button in the middle is in front of the subtitles */
+    private boolean inTheWay;
     private Entries entries;
     private SeekBar bar;
     private LinearLayout sheetRows;
@@ -193,7 +199,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
     private boolean previewWanted;
     private int previewTries;
     private long previewAt;
-    private Runnable sheetNow;
+    private Runnable sheetNow, sheetUp = this::mainSheet;
     private String toSave;
     private Object backCallback;
 
@@ -222,12 +228,12 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         picture = findViewById(R.id.picture);
         holder = findViewById(R.id.holder);
         stage = findViewById(R.id.stage);
-        subtitles = findViewById(R.id.subtitles);
+        captions = findViewById(R.id.subtitles);
+        subtitles = new Subtitles(this, subtitleHost, captions);
+        subtitleSheets = new SubtitleSheets(this, subtitles, captions);
         cover = new Cover(this);
         bars = new BlackBars(this, stage, this::cut);
         bars.on(Choices.on(this, Choices.CUT_BARS));
-        subtitles.setUserDefaultStyle();
-        subtitles.setUserDefaultTextSize();
         touches = new Touches(this);
         setTouches();
         root.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
@@ -290,6 +296,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
             controller.addListener(listener);
             controller.setVideoSurfaceView(stage);
             PlayerService.onScreen(true);
+            subtitles.run(true);
             // Without a video of its own it's the way back to what's playing
             if (getIntent().getData() == null && !getIntent().hasExtra(QUEUE) && controller.getMediaItemCount() > 0) opened = true;
             if (!opened || controller.getMediaItemCount() == 0) open();
@@ -344,6 +351,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
 
     private void letGo() {
         main.removeCallbacks(tick);
+        subtitles.run(false);
         touches.forget();
         if (controller != null) {
             controller.removeListener(listener);
@@ -400,6 +408,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         if (first != null) {
             name = first.name;
             called = first.title;
+            subtitles.video(asked, name);
             // The way through the controller takes a moment longer, but it will say the same
             if (!PlayerService.playQueue(starts)) finish();
             showTitle();
@@ -416,6 +425,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
                 if (controller == null || !asked.equals(uri)) return;
                 name = found;
                 if (!real.equals(asked)) fresh(real);
+                subtitles.video(real, name);
                 if (!PlayerService.playOne(real, name, at, starts)) {
                     finish();
                     return;
@@ -453,6 +463,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
             place();
             if (cover.on()) showCover();
         }
+        subtitles.video(now, name);
         showTitle();
         String skipped = PlayerService.skipped();
         if (skipped != null) say(getString(R.string.queue_skipped, skipped), TOP, 3000);
@@ -471,6 +482,63 @@ public class PlayerActivity extends Speaks implements Touches.Does {
             where.setText(says);
             where.setVisibility(says.isEmpty() ? View.GONE : View.VISIBLE);
         });
+    }
+
+    private final Subtitles.Host subtitleHost = new Subtitles.Host() {
+        @Nullable
+        @Override
+        public MediaController player() {
+            return controller;
+        }
+
+        @Override
+        public long position() {
+            long stepped = steppedTo();
+            return stepped >= 0 ? stepped : controller == null ? 0 : controller.getCurrentPosition();
+        }
+
+        @Override
+        public void subtitlesChanged() {
+            showCaptionsButton();
+            if (sheetNow != null && entries == null) sheetNow.run();
+        }
+
+        @Override
+        public void tell(String what) {
+            PlayerActivity.this.tell(what);
+        }
+    };
+
+    /** Only if there's something to choose from. In the settings it's always there */
+    private void showCaptionsButton() {
+        boolean there = subtitles.any() && !cover.on();
+        if ((captionsButton.getVisibility() == View.VISIBLE) != there) {
+            captionsButton.setVisibility(there ? View.VISIBLE : View.GONE);
+            placePills();
+        }
+        captionsButton.setColorFilter(getColor(subtitles.on() ? R.color.accent : R.color.text));
+    }
+
+    void tell(String what) {
+        say(what, TOP, 5000);
+    }
+
+    Subtitles subtitles() {
+        return subtitles;
+    }
+
+    @Nullable
+    MediaController player() {
+        return controller;
+    }
+
+    @Nullable
+    Uri video() {
+        return uri;
+    }
+
+    ViewGroup sheetRows() {
+        return sheetRows;
     }
 
     private void queueChanged() {
@@ -518,13 +586,14 @@ public class PlayerActivity extends Speaks implements Touches.Does {
 
         @Override
         public void onCues(@NonNull CueGroup cues) {
-            subtitles.setCues(cues.cues);
+            subtitles.handed(cues.cues);
         }
 
         @Override
         public void onTracksChanged(@NonNull Tracks tracks) {
             sounds(tracks);
             checkTracks(tracks);
+            subtitles.tracks(tracks);
             if (sheetNow != null) sheetNow.run();
         }
 
@@ -535,6 +604,17 @@ public class PlayerActivity extends Speaks implements Touches.Does {
             hideAt = SystemClock.uptimeMillis() + HIDE_MS;
             updatePip();
             update();
+            subtitles.again();
+        }
+
+        @Override
+        public void onPositionDiscontinuity(@NonNull Player.PositionInfo old, @NonNull Player.PositionInfo now, int reason) {
+            subtitles.again();
+        }
+
+        @Override
+        public void onPlaybackParametersChanged(@NonNull PlaybackParameters how) {
+            subtitles.again();
         }
 
         @Override
@@ -625,8 +705,8 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         showTitle();
         sounds(controller.getCurrentTracks());
         sized(controller.getVideoSize());
-        subtitles.setCues(controller.getCurrentCues().cues);
         checkTracks(controller.getCurrentTracks());
+        subtitles.tracks(controller.getCurrentTracks());
         showProblem();
         // Was open when the screen was left: it may have been made again meanwhile, without a player to ask
         if (sheetNow != null) openSheet(sheetNow);
@@ -731,12 +811,56 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         updatePip();
     }
 
+    /** Within what one sees of the picture, and above the buttons */
+    private void placeCaptions() {
+        int w = root.getWidth(), h = root.getHeight();
+        if (cover.on() || videoWidth <= 0 || w <= 0 || h <= 0) captions.picture(new RectF(), new RectF());
+        else {
+            Zoom z = inPip() ? inSmall : zoom;
+            Fit f = Fit.inside(videoWidth, videoHeight, w, h);
+            float wide = f.width * z.all() / 2, high = f.height * z.all() / 2, x = w / 2f + z.offsetX(), y = h / 2f + z.offsetY();
+            int[] v = z.visible();
+            captions.picture(new RectF(x - wide, y - high, x + wide, y + high), new RectF(v[0], v[1], v[2], v[3]));
+        }
+        int clear = Integer.MAX_VALUE;
+        if (controlsShown && !inPip()) for (View v : new View[]{frameBar, buttons}) if (v.getVisibility() == View.VISIBLE && v.getHeight() > 0) {
+            int[] at = new int[2], from = new int[2];
+            v.getLocationInWindow(at);
+            captions.getLocationInWindow(from);
+            clear = Math.min(clear, at[1] - from[1]);
+        }
+        captions.clear(clear);
+        // Whoever has stopped it may want to read them
+        int[] at = new int[2], from = new int[2];
+        play.getLocationInWindow(at);
+        captions.getLocationInWindow(from);
+        inTheWay = controlsShown && frameBar.getVisibility() == View.VISIBLE
+                   && captions.covers(at[0] - from[0], at[1] - from[1], at[0] - from[0] + play.getWidth(), at[1] - from[1] + play.getHeight());
+        fadePlay();
+    }
+
+    private void fadePlay() {
+        Steps s = PlayerService.steps();
+        play.setAlpha(inTheWay || s != null && s.active() ? FAINT : 1);
+    }
+
+    /** In one row with the other buttons if there's room, so more of the picture is free. And of what's written on it */
+    private void placeFrameBar() {
+        float dp = getResources().getDisplayMetrics().density;
+        FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) frameBar.getLayoutParams();
+        int above = Math.round((root.getWidth() >= (Queue.of(this).playing() ? 950 : 900) * dp ? 52 : 108) * dp);
+        if (p.bottomMargin == above) return;
+        p.bottomMargin = above;
+        frameBar.setLayoutParams(p);
+    }
+
     /** What the small window doesn't show either */
     private Bars shownBars() {
         return zoom.step() == Zoom.Step.BARS ? Bars.NONE : bars.now();
     }
 
     private void show(boolean smoothly) {
+        placeCaptions();
         Zoom z = inPip() ? inSmall : zoom;
         float scale = z.all(), x = z.offsetX(), y = z.offsetY();
         stage.animate().cancel();
@@ -1034,6 +1158,17 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         findViewById(R.id.repeat).setOnClickListener(v -> Queue.of(this).repeat(!Queue.of(this).repeats()));
         entries = null;
         fill = findViewById(R.id.fill);
+        buttons = findViewById(R.id.buttons);
+        // The first time they're there, nobody knows yet how high they are
+        buttons.addOnLayoutChangeListener((v, l, t, right, b, ol, ot, or, ob) -> {
+            if (t != ot || b != ob) root.post(this::placeCaptions);
+        });
+        captionsButton = findViewById(R.id.captions);
+        captionsButton.setOnClickListener(v -> {
+            // There may be new ones beside it by now
+            subtitles.look(true);
+            openSheet(subtitleSheets::choose);
+        });
         turn = findViewById(R.id.turn);
         turn.setVisibility(Choices.on(this, Choices.TURNS) ? View.GONE : View.VISIBLE);
         turn.setOnClickListener(v -> turnOver());
@@ -1102,7 +1237,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         });
         findViewById(R.id.problem_copy).setOnClickListener(v -> report(this::copy));
         findViewById(R.id.problem_close).setOnClickListener(v -> finish());
-        sheetBack.setOnClickListener(v -> openSheet(this::mainSheet));
+        sheetBack.setOnClickListener(v -> openSheet(sheetUp));
         findViewById(R.id.sheet_close).setOnClickListener(v -> closeSheet());
         bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
@@ -1110,6 +1245,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
                 if (!fromUser || controller == null) return;
                 showTime(progress);
                 controller.seekTo(progress);
+                subtitles.again();
             }
 
             @Override
@@ -1126,6 +1262,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
             }
         });
 
+        showCaptionsButton();
         showTitle();
         controls.setVisibility(controlsShown ? View.VISIBLE : View.GONE);
         showBanner();
@@ -1186,6 +1323,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         @Override
         public void moved() {
             update();
+            subtitles.again();
         }
 
         @Override
@@ -1275,6 +1413,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         controls.setVisibility(on ? View.VISIBLE : View.GONE);
         for (Pill p : new Pill[]{charge, heat, battery, clock}) p.place();
         update();
+        placeCaptions();
     }
 
     // ---- The temperature
@@ -1403,7 +1542,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
                                                     : new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             p.setMarginEnd(Math.round(4 * dp));
             p.topMargin = narrow ? Math.round(4 * dp) : 0;
-            to.addView(pills, narrow ? 0 : row.indexOfChild(findViewById(R.id.share)), p);
+            to.addView(pills, narrow ? 0 : row.indexOfChild(findViewById(R.id.captions)), p);
         }
         ViewGroup stay = findViewById(R.id.pinned);
         // Four of them are a lot for a narrow one
@@ -1419,9 +1558,9 @@ public class PlayerActivity extends Speaks implements Touches.Does {
             v.setLayoutParams(l);
         }
         FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) stay.getLayoutParams();
-        // In narrow ones below the buttons, in wide ones in the middle of them and beside the last two
+        // In narrow ones below the buttons, in wide ones in the middle of them and beside the last ones
         p.topMargin = Math.round((narrow ? 8 + 48 + 4 : 8 + 8) * dp);
-        p.setMarginEnd(Math.round((narrow ? 12 + 4 : 12 + 2 * 48 + 4) * dp));
+        p.setMarginEnd(Math.round((narrow ? 12 + 4 : 12 + (captionsButton != null && captionsButton.getVisibility() == View.VISIBLE ? 3 : 2) * 48 + 4) * dp));
         stay.setLayoutParams(p);
     }
 
@@ -1527,6 +1666,8 @@ public class PlayerActivity extends Speaks implements Touches.Does {
             else update();
             takePreview();
             whichVideo();
+            subtitles.again();
+            if (controlsShown) placeCaptions();
             // Not while it's on its way to the small window or back
             if (controller != null && videoWidth > 0 && controller.isPlaying() && !dragging && !inPip() && SystemClock.uptimeMillis() > calmUntil)
                 bars.look(controller.getCurrentPosition(), controller.getDuration(), SystemClock.uptimeMillis());
@@ -1548,7 +1689,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         boolean stuck = problem.getVisibility() == View.VISIBLE, many = controller != null && controller.getMediaItemCount() > 1;
         play.setVisibility(waiting && !dragging || stuck ? View.GONE : View.VISIBLE);
         // Whoever looks for the right picture wants to see it, and that's often a face in the middle
-        play.setAlpha(stepping ? FAINT : 1);
+        fadePlay();
         previous.setVisibility(many && !stuck ? View.VISIBLE : View.GONE);
         next.setVisibility(many && !stuck ? View.VISIBLE : View.GONE);
         next.setEnabled(many && controller.hasNextMediaItem());
@@ -1558,6 +1699,8 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         long at = steppedTo();
         boolean paused = controller != null && videoWidth > 0 && !cover.on() && !stuck && !dragging && !inPip() && banner.getVisibility() != View.VISIBLE
                          && (stepping || ended || controller.getPlaybackState() == Player.STATE_READY && !controller.getPlayWhenReady());
+        placeFrameBar();
+        if ((frameBar.getVisibility() == View.VISIBLE) != paused) root.post(this::placeCaptions);
         frameBar.setVisibility(paused ? View.VISIBLE : View.GONE);
         if (paused) frameTime.setText(Words.exactly(at >= 0 ? at : Frames.INSTANCE.shown() == Frames.NONE ? controller.getCurrentPosition() : Frames.INSTANCE.shown() / 1000));
         fill.setVisibility(cover.on() ? View.GONE : View.VISIBLE);
@@ -1610,14 +1753,14 @@ public class PlayerActivity extends Speaks implements Touches.Does {
 
     // ---- The box on the side
 
-    private void openSheet(Runnable content) {
+    void openSheet(Runnable content) {
         sheetNow = content;
         sheet.setVisibility(View.VISIBLE);
         content.run();
         listenForBack(true);
     }
 
-    private void closeSheet() {
+    void closeSheet() {
         sheetNow = null;
         sheet.setVisibility(View.GONE);
         listenForBack(false);
@@ -1644,7 +1787,14 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         else super.onBackPressed();
     }
 
+    /** One level below another one: that's where the arrow leads */
+    void sheet(int titleId, Runnable up) {
+        sheet(titleId, false);
+        sheetUp = up;
+    }
+
     private void sheet(int titleId, boolean isMain) {
+        sheetUp = this::mainSheet;
         sheetTitle.setText(titleId);
         sheetBack.setVisibility(isMain ? View.GONE : View.VISIBLE);
         sheetRows.removeAllViews();
@@ -1692,7 +1842,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         entries.show(Entries.of(q), q.at());
     }
 
-    private void row(String text, @Nullable String detail, boolean checked, @Nullable Runnable does) {
+    void row(String text, @Nullable String detail, boolean checked, @Nullable Runnable does) {
         View row = getLayoutInflater().inflate(R.layout.row, sheetRows, false);
         ((TextView) row.findViewById(R.id.row_title)).setText(text);
         TextView d = row.findViewById(R.id.row_detail);
@@ -1713,11 +1863,11 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         });
     }
 
-    private void mainSheet() {
+    void mainSheet() {
         if (controller == null) return;
         sheet(R.string.settings, true);
-        row(getString(R.string.subtitles), selected(C.TRACK_TYPE_TEXT), false, () -> openSheet(() -> tracksSheet(C.TRACK_TYPE_TEXT)));
-        row(getString(R.string.sound_track), selected(C.TRACK_TYPE_AUDIO), false, () -> openSheet(() -> tracksSheet(C.TRACK_TYPE_AUDIO)));
+        row(getString(R.string.subtitles), subtitleSheets.now(), false, captionsButton::performClick);
+        row(getString(R.string.sound_track), selectedSound(), false, () -> openSheet(this::soundSheet));
         row(getString(R.string.sound_delay), Words.delay(this, SoundDelay.now()), false,
             () -> openSheet(this::delaySheet));
         row(getString(R.string.speed), speed(controller.getPlaybackParameters().speed), false, () -> openSheet(this::speedSheet));
@@ -1727,20 +1877,16 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         row(getString(R.string.details), null, false, () -> openSheet(this::detailsSheet));
     }
 
-    /** What's chosen of a kind, in words */
-    private String selected(int type) {
-        boolean any = false;
+    /** What's chosen, in words */
+    private String selectedSound() {
         for (Tracks.Group g : controller.getCurrentTracks().getGroups()) {
-            if (g.getType() != type) continue;
-            for (int n = 0; n < g.length; n++) {
-                any = true;
-                if (g.isTrackSelected(n)) return trackName(g.getTrackFormat(n), 0);
-            }
+            if (g.getType() != C.TRACK_TYPE_AUDIO) continue;
+            for (int n = 0; n < g.length; n++) if (g.isTrackSelected(n)) return trackName(g.getTrackFormat(n), 0);
         }
-        return getString(any ? R.string.off : R.string.none);
+        return getString(controller.getCurrentTracks().containsType(C.TRACK_TYPE_AUDIO) ? R.string.off : R.string.none);
     }
 
-    private String trackName(Format f, int number) {
+    String trackName(Format f, int number) {
         List<String> parts = new ArrayList<>();
         if (f.label != null && !f.label.isEmpty()) parts.add(f.label);
         String what = f.channelCount > 0 ? Tech.audio(f) : Tech.language(f.language);
@@ -1748,35 +1894,26 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         return parts.isEmpty() ? getString(R.string.track_number, Math.max(1, number)) : String.join(" · ", parts);
     }
 
-    private void tracksSheet(int type) {
+    private void soundSheet() {
         if (controller == null) return;
-        sheet(type == C.TRACK_TYPE_TEXT ? R.string.subtitles : R.string.sound_track, false);
-        boolean some = false;
+        sheet(R.string.sound_track, false);
         int number = 0;
         List<Runnable> rows = new ArrayList<>();
         for (Tracks.Group g : controller.getCurrentTracks().getGroups()) {
-            if (g.getType() != type) continue;
+            if (g.getType() != C.TRACK_TYPE_AUDIO) continue;
             for (int n = 0; n < g.length; n++) {
                 int track = n;
                 boolean can = g.isTrackSupported(n), on = g.isTrackSelected(n);
-                some |= on;
                 String called = trackName(g.getTrackFormat(n), ++number);
                 rows.add(() -> row(can ? called : getString(R.string.track_unplayable, called), null, on, !can ? null : () -> {
                     if (controller == null) return;
                     controller.setTrackSelectionParameters(controller.getTrackSelectionParameters().buildUpon()
-                            .setTrackTypeDisabled(type, false)
+                            .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, false)
                             .setOverrideForType(new TrackSelectionOverride(g.getMediaTrackGroup(), track)).build());
                     closeSheet();
                 }));
             }
         }
-        if (type == C.TRACK_TYPE_TEXT && number > 0)
-            row(getString(R.string.off), null, !some, () -> {
-                if (controller == null) return;
-                controller.setTrackSelectionParameters(controller.getTrackSelectionParameters().buildUpon()
-                        .clearOverridesOfType(type).setTrackTypeDisabled(type, true).build());
-                closeSheet();
-            });
         for (Runnable r : rows) r.run();
         if (number == 0) row(getString(R.string.none), null, false, null);
     }
@@ -1972,6 +2109,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         super.onActivityResult(request, result, data);
         if (request == SAVE_PICTURE && result == RESULT_OK && data != null && data.getData() != null)
             isSaved(data.getData(), String.valueOf(data.getStringExtra(SaveActivity.CALLED)), String.valueOf(data.getStringExtra(SaveActivity.WHERE)));
+        if (subtitleSheets.picked(request, result, data)) return;
         if (request != SAVE || result != RESULT_OK || data == null || data.getData() == null || toSave == null) return;
         String said;
         try (OutputStream o = getContentResolver().openOutputStream(data.getData())) {
