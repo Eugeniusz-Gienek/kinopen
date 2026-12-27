@@ -16,6 +16,13 @@ Many phones with a 4K screen run it in a lower mode, and most players never ask 
 <li>Delay for each pair of Bluetooth headphones or one for all, earlier or later. Set it once and not for every single video</li>
 </ul>
 
+<b>Subtitles</b>
+
+<ul>
+<li>From inside the video, or files beside it, on the phone and on servers: SRT, ASS, VTT and older kinds like MicroDVD, also from before Unicode</li>
+<li>Your size, color, font and place on the screen. Earlier or later, and a remedy for those that drift away</li>
+</ul>
+
 <b>Finding videos</b>
 
 <ul>

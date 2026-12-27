@@ -91,6 +91,14 @@
                         android:visibility="gone" />
                 </LinearLayout>
 
+                <!-- Only if there are some -->
+                <ImageButton
+                    android:id="@+id/captions"
+                    style="@style/BarButton"
+                    android:contentDescription="@string/subtitles"
+                    android:src="@drawable/ic_captions"
+                    android:visibility="gone" />
+
                 <ImageButton
                     android:id="@+id/share"
                     style="@style/BarButton"
@@ -213,6 +221,7 @@
 
             <!-- What the thumb needs most is where it can reach it -->
             <LinearLayout
+                android:id="@+id/buttons"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
                 android:gravity="center_vertical"
