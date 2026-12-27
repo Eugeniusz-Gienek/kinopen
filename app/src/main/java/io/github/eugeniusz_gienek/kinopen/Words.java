@@ -28,6 +28,7 @@ import io.github.eugeniusz_gienek.kinopen.common.Language;
 
 import java.io.File;
 import java.text.DateFormat;
+import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
@@ -112,6 +113,10 @@ final class Words {
         if (Float.isNaN(celsius)) return "?";
         boolean f = Arrays.asList("US", "BS", "BZ", "KY", "PW", "FM", "MH", "LR").contains(Language.phones(context).get(0).getCountry());
         return Math.round(f ? celsius * 9 / 5 + 32 : celsius) + (f ? " °F" : " °C");
+    }
+
+    static String percent(Context context, int percent) {
+        return NumberFormat.getPercentInstance(context.getResources().getConfiguration().getLocales().get(0)).format(percent / 100.0);
     }
 
     static String size(Context context, long bytes) {

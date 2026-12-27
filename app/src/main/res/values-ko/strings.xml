@@ -96,6 +96,11 @@
     <string name="heat_hot">뜨거움</string>
     <string name="heat_stays">온도가 화면에 계속 표시됩니다</string>
     <string name="heat_goes">온도가 버튼과 함께 사라집니다</string>
+    <string name="charge_stays">충전량이 화면에 계속 표시됩니다</string>
+    <string name="charge_goes">충전량이 버튼과 함께 사라집니다</string>
+    <string name="charge_not_told">%s 기기는 충전량을 알려 주지 않습니다</string>
+    <string name="charge_ask">충전이 얼마나 남았나요?</string>
+    <string name="charge_ask_about">Android는 ‘근처 기기’ 권한이 있는 앱에만 충전량을 알려 줍니다. Kinopen은 다른 용도로 사용하지 않으며 인터넷에 연결할 수도 없습니다.</string>
     <string name="heat_warning">휴대전화가 따뜻해지고 있습니다: %s</string>
     <string name="heat_alert_title">휴대전화가 너무 뜨겁습니다</string>
     <string name="heat_alert">현재 %s입니다. 잠시 쉬게 하세요. 몇 분간 일시중지하고, 충전기를 뽑고, 햇빛을 피하거나 케이스를 벗기세요.</string>

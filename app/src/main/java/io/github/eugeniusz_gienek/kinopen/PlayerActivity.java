@@ -178,6 +178,13 @@ public class PlayerActivity extends Speaks implements Touches.Does {
     @Nullable private Heat.Reading reading;
     private int level = Heat.FINE;
 
+    private View pills;
+    private TextView charge, chargePinned;
+    private Ears.Watch ears;
+    @Nullable private Ears.Reading heard;
+    private static final int ASK_CHARGE = 41;
+    private long askedCharge;
+
     /** For the preview of a video from the network */
     @Nullable private String origin;
     private boolean previewWanted;
@@ -206,6 +213,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         // Before Android 14 nobody gets the values back from such a surface as they are, so no frame could be saved
         Soft.bright = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && !Panel.hdr(getWindowManager().getDefaultDisplay()).isEmpty();
         meter = new Heat.Meter(this, this::showHeat);
+        ears = new Ears.Watch(this, this::showCharge);
         setContentView(R.layout.activity_player);
         root = findViewById(R.id.root);
         picture = findViewById(R.id.picture);
@@ -297,6 +305,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         main.removeCallbacks(tick);
         main.post(tick);
         meter.start();
+        ears.start();
     }
 
     @Override
@@ -304,6 +313,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         super.onPause();
         inFront = goingSmall = false;
         meter.stop();
+        ears.stop();
         if (mine == starts) PlayerService.watched = false;
         smallOrNot();
         decidePanel();
@@ -357,6 +367,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         super.onConfigurationChanged(changed);
         // In 4K everything is made of more pixels: the controls have to be, too
         if (changed.densityDpi != density) makeOver();
+        else placePills();
         place();
     }
 
@@ -995,6 +1006,10 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         bubble = findViewById(R.id.bubble);
         heat = findViewById(R.id.heat);
         heatPinned = findViewById(R.id.heat_pinned);
+        pills = findViewById(R.id.pills);
+        charge = findViewById(R.id.charge);
+        chargePinned = findViewById(R.id.charge_pinned);
+        placePills();
         heatAlert = findViewById(R.id.heat_alert);
         heatText = findViewById(R.id.heat_text);
         play = findViewById(R.id.play);
@@ -1064,12 +1079,14 @@ public class PlayerActivity extends Speaks implements Touches.Does {
             showHeat(reading);
             say(getString(pin ? R.string.heat_stays : R.string.heat_goes), TOP);
         });
+        for (View c : new View[]{charge, chargePinned}) c.setOnClickListener(v -> chargeTapped());
         findViewById(R.id.heat_dismiss).setOnClickListener(v -> heatAlert.setVisibility(View.GONE));
         findViewById(R.id.heat_pause).setOnClickListener(v -> {
             heatAlert.setVisibility(View.GONE);
             if (controller != null) controller.pause();
         });
         if (reading != null) showHeat(reading);
+        showCharge(heard);
         pillDecoder.setOnClickListener(v -> openSheet(this::detailsSheet));
         findViewById(R.id.banner_details).setOnClickListener(v -> openSheet(this::detailsSheet));
         findViewById(R.id.banner_close).setOnClickListener(v -> {
@@ -1255,6 +1272,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         hideAt = SystemClock.uptimeMillis() + HIDE_MS;
         controls.setVisibility(on ? View.VISIBLE : View.GONE);
         heatPinned.setVisibility(!on && reading != null && reading.isThere() && Choices.on(this, Choices.HEAT_PINNED) ? View.VISIBLE : View.GONE);
+        chargePinned.setVisibility(!on && heard != null && heard.charge >= 0 && Choices.on(this, Choices.CHARGE_PINNED) ? View.VISIBLE : View.GONE);
         update();
     }
 
@@ -1291,6 +1309,87 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         } else if (news != Heat.FINE && Choices.on(this, Choices.HEAT_WARN)) {
             say(getString(R.string.heat_warning, says), TOP, 4000);
         }
+    }
+
+    // ---- Where the sound goes, and how much charge that has
+
+    /** On a narrow screen there's a row of their own for them. The ones that stay are at the same place */
+    private void placePills() {
+        boolean narrow = getResources().getConfiguration().screenWidthDp < 480;
+        LinearLayout row = findViewById(R.id.top_row);
+        ViewGroup to = narrow ? findViewById(R.id.pills_below) : row;
+        float dp = getResources().getDisplayMetrics().density;
+        if (pills.getParent() != to) {
+            ((ViewGroup) pills.getParent()).removeView(pills);
+            ViewGroup.MarginLayoutParams p = narrow ? new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                                                    : new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            p.setMarginEnd(Math.round(4 * dp));
+            p.topMargin = narrow ? Math.round(4 * dp) : 0;
+            to.addView(pills, narrow ? 0 : row.indexOfChild(findViewById(R.id.share)), p);
+        }
+        View stay = findViewById(R.id.pinned);
+        FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) stay.getLayoutParams();
+        // In narrow ones below the buttons, in wide ones in the middle of them and beside the last two
+        p.topMargin = Math.round((narrow ? 8 + 48 + 4 : 8 + 8) * dp);
+        p.setMarginEnd(Math.round((narrow ? 12 + 4 : 12 + 2 * 48 + 4) * dp));
+        stay.setLayoutParams(p);
+    }
+
+    private void showCharge(@Nullable Ears.Reading r) {
+        if (r == null) return;
+        heard = r;
+        boolean told = r.charge >= 0, pinned = Choices.on(this, Choices.CHARGE_PINNED);
+        // It could be there, and there's a way to get it
+        String says = told ? Words.percent(this, r.charge) : r.charge == Ears.MAY_NOT && !Choices.on(this, Choices.CHARGE_ASKED) ? "?" : "";
+        int icon = r.kind == Ears.Kind.BLUETOOTH ? R.drawable.ic_to_bluetooth : r.kind == Ears.Kind.CABLE ? R.drawable.ic_to_headphones
+                : r.kind == Ears.Kind.SCREEN ? R.drawable.ic_to_screen : R.drawable.ic_to_speaker;
+        for (TextView t : new TextView[]{charge, chargePinned}) {
+            t.setText(says);
+            t.setContentDescription(getString(R.string.output_now, outputName(r.to)) + (told ? ", " + says : ""));
+            boolean marked = told && pinned && t == charge;
+            t.setSelected(marked);
+            int color = getColor(marked ? R.color.on_accent : !told || r.charge > Ears.LOW ? R.color.text : r.charge > Ears.EMPTY ? R.color.software : R.color.danger);
+            t.setTextColor(color);
+            t.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0);
+            t.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(color));
+            t.setCompoundDrawablePadding(says.isEmpty() ? 0 : Math.round(4 * getResources().getDisplayMetrics().density));
+        }
+        charge.setVisibility(View.VISIBLE);
+        chargePinned.setVisibility(told && pinned && !controlsShown ? View.VISIBLE : View.GONE);
+    }
+
+    private void chargeTapped() {
+        if (heard == null) return;
+        if (heard.charge >= 0) {
+            boolean pin = !Choices.on(this, Choices.CHARGE_PINNED);
+            Choices.set(this, Choices.CHARGE_PINNED, pin);
+            showCharge(heard);
+            say(getString(pin ? R.string.charge_stays : R.string.charge_goes), TOP);
+        } else if (heard.charge == Ears.MAY_NOT) {
+            new AlertDialog.Builder(this).setTitle(R.string.charge_ask).setMessage(R.string.charge_ask_about)
+                    .setPositiveButton(R.string.access_allow, (d, which) -> allowCharge()).setNegativeButton(R.string.cancel, null)
+                    // Known now. From here on there's just the icon, and it can still be tapped
+                    .setOnDismissListener(d -> {
+                        Choices.set(this, Choices.CHARGE_ASKED, true);
+                        showCharge(heard);
+                    }).show();
+        } else say(heard.to.bluetooth ? getString(R.string.charge_not_told, outputName(heard.to)) : getString(R.string.output_now, outputName(heard.to)), TOP, 2500);
+    }
+
+    private void allowCharge() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return;
+        askedCharge = SystemClock.uptimeMillis();
+        requestPermissions(new String[]{android.Manifest.permission.BLUETOOTH_CONNECT}, ASK_CHARGE);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int request, @NonNull String[] permissions, @NonNull int[] results) {
+        super.onRequestPermissionsResult(request, permissions, results);
+        // An empty answer: it was interrupted
+        if (request != ASK_CHARGE || results.length == 0) return;
+        if (Ears.allowed(this)) ears.ask();
+        // Nobody can say no that fast: after two of them Android doesn't ask anymore, and only its settings are left
+        else if (SystemClock.uptimeMillis() - askedCharge < 400) startActivity(Access.settings(this));
     }
 
     private boolean software() {

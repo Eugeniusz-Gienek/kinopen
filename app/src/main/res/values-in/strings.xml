@@ -96,6 +96,11 @@
     <string name="heat_hot">Panas</string>
     <string name="heat_stays">Suhu tetap tampil di layar</string>
     <string name="heat_goes">Suhu hilang bersama tombol</string>
+    <string name="charge_stays">Daya baterai tetap tampil di layar</string>
+    <string name="charge_goes">Daya baterai hilang bersama tombol</string>
+    <string name="charge_not_told">%s tidak memberi tahu sisa dayanya</string>
+    <string name="charge_ask">Berapa sisa dayanya?</string>
+    <string name="charge_ask_about">Android hanya memberitahukannya ke aplikasi dengan izin “Perangkat di sekitar”. Kinopen tidak memakainya untuk hal lain, dan tidak bisa terhubung ke internet.</string>
     <string name="heat_warning">Ponsel mulai hangat: %s</string>
     <string name="heat_alert_title">Ponsel terlalu panas</string>
     <string name="heat_alert">Suhunya %s. Istirahatkan dulu: jeda beberapa menit, cabut pengisi daya, dan jauhkan dari matahari atau lepas casingnya.</string>

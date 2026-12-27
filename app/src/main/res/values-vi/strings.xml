@@ -96,6 +96,11 @@
     <string name="heat_hot">Nóng</string>
     <string name="heat_stays">Nhiệt độ luôn hiện trên màn hình</string>
     <string name="heat_goes">Nhiệt độ ẩn cùng các nút</string>
+    <string name="charge_stays">Mức pin luôn hiện trên màn hình</string>
+    <string name="charge_goes">Mức pin ẩn cùng các nút</string>
+    <string name="charge_not_told">%s không cho biết còn bao nhiêu pin</string>
+    <string name="charge_ask">Còn bao nhiêu pin?</string>
+    <string name="charge_ask_about">Android chỉ cho các ứng dụng có quyền “Thiết bị ở gần” biết điều đó. Kinopen không dùng quyền này cho việc gì khác và không thể kết nối Internet.</string>
     <string name="heat_warning">Điện thoại đang nóng lên: %s</string>
     <string name="heat_alert_title">Điện thoại quá nóng</string>
     <string name="heat_alert">Máy đang ở %s. Hãy cho máy nghỉ: tạm dừng vài phút, rút sạc và để tránh nắng hoặc tháo ốp lưng.</string>

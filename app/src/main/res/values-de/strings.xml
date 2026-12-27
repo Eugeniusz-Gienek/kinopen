@@ -99,6 +99,11 @@
     <string name="heat_hot">Heiß</string>
     <string name="heat_stays">Die Temperatur bleibt auf dem Bildschirm</string>
     <string name="heat_goes">Die Temperatur verschwindet mit den Knöpfen</string>
+    <string name="charge_stays">Der Ladestand bleibt auf dem Bildschirm</string>
+    <string name="charge_goes">Der Ladestand verschwindet mit den Knöpfen</string>
+    <string name="charge_not_told">%s verrät seinen Ladestand nicht</string>
+    <string name="charge_ask">Wie voll ist der Akku noch?</string>
+    <string name="charge_ask_about">Android sagt das nur Apps mit der Berechtigung „Geräte in der Nähe“. Kinopen nutzt sie für nichts anderes und kann nicht ins Internet.</string>
     <string name="heat_warning">Das Handy wird warm: %s</string>
     <string name="heat_alert_title">Das Handy ist zu heiß</string>
     <string name="heat_alert">Es hat %s. Gönn ihm eine Pause: Halte das Video ein paar Minuten an, zieh das Ladekabel ab und nimm das Handy aus der Sonne oder aus der Hülle.</string>

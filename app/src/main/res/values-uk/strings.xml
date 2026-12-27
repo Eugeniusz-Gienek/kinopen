@@ -105,6 +105,11 @@
     <string name="heat_hot">Гарячий</string>
     <string name="heat_stays">Температура лишається на екрані</string>
     <string name="heat_goes">Температура зникає разом із кнопками</string>
+    <string name="charge_stays">Заряд лишається на екрані</string>
+    <string name="charge_goes">Заряд зникає разом із кнопками</string>
+    <string name="charge_not_told">%s не повідомляє, скільки має заряду</string>
+    <string name="charge_ask">Скільки заряду лишилося?</string>
+    <string name="charge_ask_about">Android каже це лише застосункам із дозволом «Пристрої поблизу». Kinopen не використовує його ні для чого іншого й не має доступу до інтернету.</string>
     <string name="heat_warning">Телефон нагрівається: %s</string>
     <string name="heat_alert_title">Телефон надто гарячий</string>
     <string name="heat_alert">Уже %s. Дайте йому відпочити: призупиніть відео на кілька хвилин, від\'єднайте зарядку, заберіть телефон із сонця або вийміть із чохла.</string>

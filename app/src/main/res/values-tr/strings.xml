@@ -99,6 +99,11 @@
     <string name="heat_hot">Sıcak</string>
     <string name="heat_stays">Sıcaklık ekranda kalır</string>
     <string name="heat_goes">Sıcaklık düğmelerle birlikte kaybolur</string>
+    <string name="charge_stays">Şarj düzeyi ekranda kalır</string>
+    <string name="charge_goes">Şarj düzeyi düğmelerle birlikte kaybolur</string>
+    <string name="charge_not_told">%s ne kadar şarjı olduğunu söylemiyor</string>
+    <string name="charge_ask">Ne kadar şarj kaldı?</string>
+    <string name="charge_ask_about">Android bunu yalnızca “Yakındaki cihazlar” iznine sahip uygulamalara söyler. Kinopen bu izni başka hiçbir şey için kullanmaz ve internete bağlanamaz.</string>
     <string name="heat_warning">Telefon ısınıyor: %s</string>
     <string name="heat_alert_title">Telefon çok sıcak</string>
     <string name="heat_alert">Sıcaklığı %s. Biraz dinlendir: birkaç dakika duraklat, şarjdan çıkar ve güneşten ya da kılıfından uzaklaştır.</string>

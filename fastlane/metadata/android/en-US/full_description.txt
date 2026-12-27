@@ -31,6 +31,7 @@ Many phones with a 4K screen run it in a lower mode, and most players never ask 
 <ul>
 <li>Share a video from the player or from any list, also one on a server</li>
 <li>Small window, double speed while you hold, double tap to jump, screen turning with a button or with the phone</li>
+<li>Shows where the sound goes, and the charge of Bluetooth headphones</li>
 <li>Keeps an eye on the temperature of your phone</li>
 <li>Settings, queue and playlists in one encrypted file for the next phone</li>
 <li>Translated. Follows your phone's language, or pick one just for the app</li>

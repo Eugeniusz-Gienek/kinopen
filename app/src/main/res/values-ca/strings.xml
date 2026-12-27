@@ -102,6 +102,11 @@
     <string name="heat_hot">Calent</string>
     <string name="heat_stays">La temperatura es queda a la pantalla</string>
     <string name="heat_goes">La temperatura se\'n va amb els botons</string>
+    <string name="charge_stays">La càrrega es queda a la pantalla</string>
+    <string name="charge_goes">La càrrega se\'n va amb els botons</string>
+    <string name="charge_not_told">%s no diu quanta càrrega té</string>
+    <string name="charge_ask">Quanta càrrega queda?</string>
+    <string name="charge_ask_about">L\'Android només ho diu a les aplicacions amb el permís «Dispositius propers». El Kinopen no el fa servir per a res més, i no es pot connectar a internet.</string>
     <string name="heat_warning">El telèfon s\'escalfa: %s</string>
     <string name="heat_alert_title">El telèfon està massa calent</string>
     <string name="heat_alert">És a %s. Dona-li un respir: fes una pausa d\'uns minuts, desendolla\'l i treu-lo del sol o de la funda.</string>

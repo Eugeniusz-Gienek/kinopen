@@ -99,6 +99,11 @@
     <string name="heat_hot">Kuuma</string>
     <string name="heat_stays">Lämpötila pysyy näytöllä</string>
     <string name="heat_goes">Lämpötila katoaa painikkeiden mukana</string>
+    <string name="charge_stays">Varaustaso pysyy näytöllä</string>
+    <string name="charge_goes">Varaustaso katoaa painikkeiden mukana</string>
+    <string name="charge_not_told">%s ei kerro varaustasoaan</string>
+    <string name="charge_ask">Paljonko virtaa on jäljellä?</string>
+    <string name="charge_ask_about">Android kertoo sen vain sovelluksille, joilla on lupa ”Lähellä olevat laitteet”. Kinopen ei käytä sitä mihinkään muuhun, eikä se pääse nettiin.</string>
     <string name="heat_warning">Puhelin lämpenee: %s</string>
     <string name="heat_alert_title">Puhelin on liian kuuma</string>
     <string name="heat_alert">Lämpötila on %s. Anna sen levätä: keskeytä muutamaksi minuutiksi, irrota laturi ja ota puhelin pois auringosta tai kotelosta.</string>

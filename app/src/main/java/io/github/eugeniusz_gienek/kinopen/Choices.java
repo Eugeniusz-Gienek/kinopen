@@ -29,7 +29,7 @@ import java.io.File;
 final class Choices {
     private static final String FILE = "player";
     static final String SOUND_WHEN_LOCKED = "sound_when_locked", TURNS = "turns_with_phone", PHONES_PICKER = "phones_picker", LIBRARY = "library",
-            HEAT_PINNED = "heat_pinned", HEAT_WARN = "heat_warn", HEAT_ALERT = "heat_alert", CUT_BARS = "cut_bars",
+            HEAT_PINNED = "heat_pinned", CHARGE_PINNED = "charge_pinned", CHARGE_ASKED = "charge_asked", HEAT_WARN = "heat_warn", HEAT_ALERT = "heat_alert", CUT_BARS = "cut_bars",
             LETTERS = "letters", ASK_PLAY = "ask_play", SKIP_MUSIC = "skip_music", WIDE = "wide", WIDE_THREE = "wide_three";
     /** Android never offers "Always" for Kinopen (see MakeDefault) */
     static final String STUCK = "opens_videos_stuck";
@@ -99,7 +99,7 @@ final class Choices {
 
     // ---- For a backup. Where the phone's folders were left, or what Android does on this phone, doesn't belong in there
 
-    private static final String[] TO_KEEP = {SOUND_WHEN_LOCKED, TURNS, PHONES_PICKER, LIBRARY, HEAT_PINNED, HEAT_WARN, HEAT_ALERT, CUT_BARS, LETTERS, ASK_PLAY, SKIP_MUSIC, WIDE, WIDE_THREE};
+    private static final String[] TO_KEEP = {SOUND_WHEN_LOCKED, TURNS, PHONES_PICKER, LIBRARY, HEAT_PINNED, CHARGE_PINNED, HEAT_WARN, HEAT_ALERT, CUT_BARS, LETTERS, ASK_PLAY, SKIP_MUSIC, WIDE, WIDE_THREE};
 
     static JSONObject save(Context context) throws JSONException {
         JSONObject o = new JSONObject();

@@ -40,6 +40,8 @@ An address that a file manager gives Kinopen can have a password in it, so Kinop
 
 - Music: only if you want playlists on the phone. Android counts them as music, so Kinopen can't see them without it. It's asked for when you tap the line or the menu entry about that, and otherwise not at all.
 
+- Nearby devices: only for the charge of Bluetooth headphones and speakers. It's asked for when you tap the question mark next to the Bluetooth symbol in the player, and otherwise not at all. Kinopen looks for the device the sound goes to, and doesn't search for others or connect to any. The charge isn't kept anywhere.
+
 - Videos: only for Kinopen's own list of them. It's asked for when you open that list for the first time. From Android 14 on you can also pick some of them only. If you say no, you can still open videos with the phone's file picker or from a file manager, and Kinopen sees only those.
 
 ## The add-on Kinopen Network

@@ -102,6 +102,11 @@
     <string name="heat_hot">Karsts</string>
     <string name="heat_stays">Temperatūra paliek ekrānā</string>
     <string name="heat_goes">Temperatūra pazūd kopā ar pogām</string>
+    <string name="charge_stays">Uzlādes līmenis paliek ekrānā</string>
+    <string name="charge_goes">Uzlādes līmenis pazūd kopā ar pogām</string>
+    <string name="charge_not_told">%s nepasaka, cik tajā ir uzlādes</string>
+    <string name="charge_ask">Cik uzlādes atlicis?</string>
+    <string name="charge_ask_about">Android to pasaka tikai lietotnēm ar atļauju “Tuvumā esošas ierīces”. Kinopen to neizmanto nekam citam un nevar pieslēgties internetam.</string>
     <string name="heat_warning">Tālrunis sasilst: %s</string>
     <string name="heat_alert_title">Tālrunis ir par karstu</string>
     <string name="heat_alert">Tas ir %s. Ļaujiet tam atpūsties: uz dažām minūtēm pauzējiet, atvienojiet lādētāju un noņemiet no saules vai izņemiet no vāciņa.</string>

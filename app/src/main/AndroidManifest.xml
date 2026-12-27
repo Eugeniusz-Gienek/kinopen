@@ -17,6 +17,10 @@
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
     <!-- For playlists on the phone and the music in them. Only asked for when somebody wants that -->
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <!-- For the charge of headphones and speakers on Bluetooth, next to the temperature. Only asked for when somebody taps that -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
     <!-- Videos from the network come from an add-on that only talks to Kinopen. The same is in there, so it doesn't matter
          which one comes first. Only apps with the same signature get it -->
     <permission

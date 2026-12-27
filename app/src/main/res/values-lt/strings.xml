@@ -105,6 +105,11 @@
     <string name="heat_hot">Karštas</string>
     <string name="heat_stays">Temperatūra lieka ekrane</string>
     <string name="heat_goes">Temperatūra dingsta kartu su mygtukais</string>
+    <string name="charge_stays">Įkrova lieka ekrane</string>
+    <string name="charge_goes">Įkrova dingsta kartu su mygtukais</string>
+    <string name="charge_not_told">%s nepraneša, kiek turi įkrovos</string>
+    <string name="charge_ask">Kiek liko įkrovos?</string>
+    <string name="charge_ask_about">„Android“ tai pasako tik programoms, turinčioms leidimą „Netoliese esantys įrenginiai“. „Kinopen“ jo niekam kitam nenaudoja ir negali prisijungti prie interneto.</string>
     <string name="heat_warning">Telefonas šyla: %s</string>
     <string name="heat_alert_title">Telefonas per karštas</string>
     <string name="heat_alert">Jau %s. Leiskite jam pailsėti: kelioms minutėms pristabdykite, atjunkite įkroviklį ir patraukite nuo saulės arba išimkite iš dėklo.</string>

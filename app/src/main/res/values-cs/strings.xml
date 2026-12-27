@@ -105,6 +105,11 @@
     <string name="heat_hot">Horký</string>
     <string name="heat_stays">Teplota zůstane na obrazovce</string>
     <string name="heat_goes">Teplota zmizí spolu s tlačítky</string>
+    <string name="charge_stays">Stav nabití zůstane na obrazovce</string>
+    <string name="charge_goes">Stav nabití zmizí spolu s tlačítky</string>
+    <string name="charge_not_told">%s nesděluje, jak je nabité</string>
+    <string name="charge_ask">Kolik zbývá energie?</string>
+    <string name="charge_ask_about">Android to řekne jen aplikacím s oprávněním „Zařízení v okolí“. Kinopen ho k ničemu jinému nepoužívá a k internetu se nepřipojí.</string>
     <string name="heat_warning">Telefon se zahřívá: %s</string>
     <string name="heat_alert_title">Telefon je příliš horký</string>
     <string name="heat_alert">Má %s. Dejte mu oddech: na pár minut pozastavte, odpojte nabíječku a vezměte ho ze slunce nebo z pouzdra.</string>

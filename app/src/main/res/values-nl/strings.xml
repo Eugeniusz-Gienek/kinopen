@@ -99,6 +99,11 @@
     <string name="heat_hot">Heet</string>
     <string name="heat_stays">De temperatuur blijft in beeld</string>
     <string name="heat_goes">De temperatuur verdwijnt met de knoppen</string>
+    <string name="charge_stays">Het batterijniveau blijft in beeld</string>
+    <string name="charge_goes">Het batterijniveau verdwijnt met de knoppen</string>
+    <string name="charge_not_told">%s vertelt niet hoe vol de batterij is</string>
+    <string name="charge_ask">Hoeveel batterij is er nog?</string>
+    <string name="charge_ask_about">Android vertelt dat alleen aan apps met het recht ‘Apparaten in de buurt’. Kinopen gebruikt het nergens anders voor en kan niet online.</string>
     <string name="heat_warning">De telefoon wordt warm: %s</string>
     <string name="heat_alert_title">De telefoon is te heet</string>
     <string name="heat_alert">Hij is %s. Gun hem rust: pauzeer een paar minuten, haal hem van de lader en uit de zon of uit zijn hoesje.</string>

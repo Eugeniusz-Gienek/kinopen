@@ -102,6 +102,11 @@
     <string name="heat_hot">Vruć</string>
     <string name="heat_stays">Temperatura ostaje na ekranu</string>
     <string name="heat_goes">Temperatura nestaje zajedno sa dugmadima</string>
+    <string name="charge_stays">Napunjenost ostaje na ekranu</string>
+    <string name="charge_goes">Napunjenost nestaje zajedno sa dugmadima</string>
+    <string name="charge_not_told">%s ne govori koliko je napunjen</string>
+    <string name="charge_ask">Koliko je baterije ostalo?</string>
+    <string name="charge_ask_about">Android to govori samo aplikacijama sa dozvolom „Uređaji u blizini“. Kinopen je ne koristi ni za šta drugo i ne može na internet.</string>
     <string name="heat_warning">Telefon se zagreva: %s</string>
     <string name="heat_alert_title">Telefon je previše vruć</string>
     <string name="heat_alert">Došao je do %s. Dajte mu predah: pauzirajte nekoliko minuta, isključite punjač i sklonite ga sa sunca ili iz maske.</string>

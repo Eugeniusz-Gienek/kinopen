@@ -1,0 +1,3 @@
+- The player shows where the sound goes: Bluetooth, a cable, the phone's speaker or a screen
+- With Bluetooth also the charge of the headphones, if they tell. Tap it, and it stays on the screen like the temperature
+- In portrait there's more room for the video's name

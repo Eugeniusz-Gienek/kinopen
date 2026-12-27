@@ -99,6 +99,11 @@
     <string name="heat_hot">बहुत गर्म</string>
     <string name="heat_stays">तापमान स्क्रीन पर बना रहेगा</string>
     <string name="heat_goes">तापमान बटनों के साथ हट जाएगा</string>
+    <string name="charge_stays">चार्ज स्क्रीन पर बना रहेगा</string>
+    <string name="charge_goes">चार्ज बटनों के साथ हट जाएगा</string>
+    <string name="charge_not_told">%s यह नहीं बताता कि उसमें कितना चार्ज है</string>
+    <string name="charge_ask">कितना चार्ज बचा है?</string>
+    <string name="charge_ask_about">Android यह सिर्फ़ उन ऐप्लिकेशन को बताता है जिनके पास “आस-पास के डिवाइस” की अनुमति है। Kinopen इसका इस्तेमाल किसी और काम के लिए नहीं करता और इंटरनेट से नहीं जुड़ सकता।</string>
     <string name="heat_warning">फ़ोन गर्म हो रहा है: %s</string>
     <string name="heat_alert_title">फ़ोन बहुत गर्म है</string>
     <string name="heat_alert">यह %s पर है। इसे आराम दें: कुछ मिनट के लिए रोकें, चार्जर हटाएँ और इसे धूप से दूर रखें या कवर निकालें।</string>

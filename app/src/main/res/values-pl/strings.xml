@@ -105,6 +105,11 @@
     <string name="heat_hot">Gorący</string>
     <string name="heat_stays">Temperatura zostaje na ekranie</string>
     <string name="heat_goes">Temperatura znika razem z przyciskami</string>
+    <string name="charge_stays">Poziom naładowania zostaje na ekranie</string>
+    <string name="charge_goes">Poziom naładowania znika razem z przyciskami</string>
+    <string name="charge_not_told">%s nie podaje poziomu naładowania</string>
+    <string name="charge_ask">Ile zostało baterii?</string>
+    <string name="charge_ask_about">Android mówi to tylko aplikacjom z uprawnieniem „Urządzenia w pobliżu”. Kinopen nie używa go do niczego innego i nie ma dostępu do internetu.</string>
     <string name="heat_warning">Telefon się nagrzewa: %s</string>
     <string name="heat_alert_title">Telefon jest za gorący</string>
     <string name="heat_alert">Ma już %s. Daj mu odpocząć: wstrzymaj film na kilka minut, odłącz ładowarkę, zabierz telefon ze słońca albo wyjmij go z etui.</string>

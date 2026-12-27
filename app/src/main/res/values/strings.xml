@@ -112,6 +112,11 @@
     <string name="heat_hot">Hot</string>
     <string name="heat_stays">The temperature stays on the screen</string>
     <string name="heat_goes">The temperature goes with the buttons</string>
+    <string name="charge_stays">The charge stays on the screen</string>
+    <string name="charge_goes">The charge goes with the buttons</string>
+    <string name="charge_not_told">%s doesn\'t tell how much charge it has</string>
+    <string name="charge_ask">How much charge is left?</string>
+    <string name="charge_ask_about">Android only tells that to apps with the permission for nearby devices. Kinopen uses it for nothing else, and it can\'t go online.</string>
     <string name="heat_warning">The phone is getting warm: %s</string>
     <string name="heat_alert_title">The phone is too hot</string>
     <string name="heat_alert">It\'s at %s. Give it a break: pause for a few minutes, unplug it, and take it out of the sun or its case.</string>

@@ -25,8 +25,10 @@ import android.app.Instrumentation;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
+import android.media.AudioDeviceInfo;
 import android.net.Uri;
 import android.os.SystemClock;
+import android.util.Log;
 import android.view.InputDevice;
 import android.view.MotionEvent;
 import android.view.View;
@@ -38,6 +40,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
 import org.junit.After;
+import org.junit.Assume;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -194,6 +197,13 @@ public class PlayingTest {
         });
     }
 
+    private void hideControls() throws Exception {
+        until("no controls", () -> {
+            if (visible(R.id.controls)) ((PlayerActivity) activity).tap();
+            return !visible(R.id.controls);
+        });
+    }
+
     private void shell(String command) throws IOException {
         try (InputStream in = new android.os.ParcelFileDescriptor.AutoCloseInputStream(
                 on.getUiAutomation().executeShellCommand(command))) {
@@ -242,6 +252,119 @@ public class PlayingTest {
             shell("dumpsys battery reset");
             Choices.set(app, Choices.HEAT_PINNED, false);
         }
+    }
+
+    /** Left of the temperature. The test phone has no headphones, so they're made up here, but the speaker is a real one */
+    @Test
+    public void showsWhereTheSoundGoes() throws Exception {
+        Choices.set(app, Choices.CHARGE_PINNED, false);
+        Choices.set(app, Choices.CHARGE_ASKED, false);
+        Choices.set(app, Choices.HEAT_PINNED, false);
+        try {
+            play("wide.mp4");
+            until("landscape", () -> activity.findViewById(R.id.root).getWidth() > activity.findViewById(R.id.root).getHeight());
+            until("the speaker", () -> visible(R.id.charge) && texts(activity.findViewById(R.id.charge)).trim().isEmpty()
+                    && String.valueOf(activity.findViewById(R.id.charge).getContentDescription()).equals(app.getString(R.string.output_now, app.getString(R.string.output_phone))));
+            click(R.id.charge);
+            until("said", () -> texts(activity.findViewById(R.id.bubble)).startsWith(app.getString(R.string.output_now, app.getString(R.string.output_phone))));
+
+            headphones(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, 80);
+            showControls();
+            assertTrue(main(() -> left(R.id.charge) < left(R.id.heat) && left(R.id.heat) < left(R.id.share)));
+            assertTrue(main(() -> String.valueOf(activity.findViewById(R.id.charge).getContentDescription()).contains(called)));
+            picture("e1-charge");
+            click(R.id.charge);
+            until("it stays", () -> texts(activity.findViewById(R.id.bubble)).startsWith(app.getString(R.string.charge_stays)) && activity.findViewById(R.id.charge).isSelected());
+            click(R.id.heat);
+            int at = main(() -> left(R.id.charge)), high = main(() -> top(R.id.charge));
+            hideControls();
+            until("the pinned one", () -> visible(R.id.charge_pinned) && visible(R.id.heat_pinned) && !visible(R.id.charge));
+            assertTrue("At the same place", main(() -> Math.abs(left(R.id.charge_pinned) - at) <= 2 && Math.abs(top(R.id.charge_pinned) - high) <= 2));
+            SystemClock.sleep(1500);
+            picture("e2-charge-stays");
+            headphones(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, 10);
+            assertEquals(app.getColor(R.color.danger), (int) main(() -> ((TextView) activity.findViewById(R.id.charge_pinned)).getCurrentTextColor()));
+            // Nothing to show anymore
+            headphones(AudioDeviceInfo.TYPE_WIRED_HEADPHONES, Ears.UNKNOWN);
+            until("no charge", () -> !visible(R.id.charge_pinned) && visible(R.id.heat_pinned));
+
+            // It doesn't tell: that's what a tap says
+            headphones(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, Ears.UNKNOWN);
+            showControls();
+            click(R.id.charge);
+            until("that it doesn't tell", () -> texts(activity.findViewById(R.id.bubble)).startsWith(app.getString(R.string.charge_not_told, called)));
+
+            // It may not ask: a question mark, and the way out
+            headphones(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, Ears.MAY_NOT);
+            showControls();
+            assertTrue(main(() -> texts(activity.findViewById(R.id.charge)).startsWith("?")));
+            click(R.id.charge);
+            until("the question", () -> !activity.hasWindowFocus());
+            SystemClock.sleep(500);
+            picture("e3-charge-ask");
+            on.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK);
+            until("just the icon", () -> activity.hasWindowFocus() && texts(activity.findViewById(R.id.charge)).trim().isEmpty());
+
+            // A narrow screen: below, so there's room for the name
+            headphones(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, 80);
+            main(() -> {
+                activity.setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+                return null;
+            });
+            until("portrait", () -> activity.findViewById(R.id.root).getWidth() < activity.findViewById(R.id.root).getHeight());
+            showControls();
+            until("below", () -> top(R.id.charge) >= top(R.id.close) + activity.findViewById(R.id.close).getHeight());
+            assertTrue(main(() -> activity.findViewById(R.id.title).getWidth() > activity.findViewById(R.id.root).getWidth() / 3));
+            int x = main(() -> left(R.id.charge)), y = main(() -> top(R.id.charge));
+            picture("e4-charge-portrait");
+            hideControls();
+            until("there, too", () -> visible(R.id.charge_pinned) && Math.abs(left(R.id.charge_pinned) - x) <= 2 && Math.abs(top(R.id.charge_pinned) - y) <= 2);
+            picture("e5-charge-portrait-stays");
+        } finally {
+            Ears.pretended = null;
+            Choices.set(app, Choices.CHARGE_PINNED, false);
+            Choices.set(app, Choices.HEAT_PINNED, false);
+        }
+    }
+
+    /** What Android really has to say about it: it isn't in its documentation, so it could go away one day */
+    @Test
+    public void androidTellsTheCharge() throws Exception {
+        Assume.assumeTrue(android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P);
+        assertEquals(int.class, android.bluetooth.BluetoothDevice.class.getMethod("getBatteryLevel").getReturnType());
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S)
+            shell("pm grant " + app.getPackageName() + " android.permission.BLUETOOTH_CONNECT");
+        until("allowed", () -> Ears.allowed(app));
+        android.bluetooth.BluetoothAdapter a = app.getSystemService(android.bluetooth.BluetoothManager.class).getAdapter();
+        Assume.assumeNotNull(a);
+        // Nobody has ever heard of this one, so there's no charge, but no complaint either
+        Object is = android.bluetooth.BluetoothDevice.class.getMethod("getBatteryLevel").invoke(a.getRemoteDevice("00:11:22:33:44:55"));
+        Log.i("KinopenNetwork", "Charge of nobody: " + is);
+        assertTrue(String.valueOf(is), (Integer) is < 0);
+        assertEquals(Ears.UNKNOWN, Ears.charge(a.getRemoteDevice("00:11:22:33:44:55")));
+        assertEquals(Ears.Kind.SPEAKER, Ears.read(app).kind);
+    }
+
+    private String called = "";
+
+    /** Other ones each time, so it's clear which ones are shown */
+    private void headphones(int type, int charge) throws Exception {
+        called = "Ears " + SystemClock.uptimeMillis();
+        Ears.pretended = new Ears.Reading(new SoundDelay.Output(called, type), charge);
+        until("the headphones", () -> String.valueOf(activity.findViewById(R.id.charge).getContentDescription()).equals(
+                app.getString(R.string.output_now, called) + (charge >= 0 ? ", " + Words.percent(activity, charge) : "")));
+    }
+
+    private int left(int id) {
+        int[] at = new int[2];
+        activity.findViewById(id).getLocationInWindow(at);
+        return at[0];
+    }
+
+    private int top(int id) {
+        int[] at = new int[2];
+        activity.findViewById(id).getLocationInWindow(at);
+        return at[1];
     }
 
     /** What happens when a phone turns its panel to 4K and back in the middle of a video */
@@ -492,9 +615,9 @@ public class PlayingTest {
         }
         close();
 
-        // It's known now. No waiting, and nothing to say
+        // It's known now, so there's nothing to look for and nothing to say
         playLying("bars.mp4");
-        assertTrue(main(() -> String.join("\n", Now.INSTANCE.events())), main(this::cut));
+        until("without bars, as known", this::cut);
         assertFalse(happened("black bars at"));
 
         // Somebody likes this one better with its bars, and later changes his mind

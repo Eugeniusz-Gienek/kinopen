@@ -53,10 +53,17 @@ final class SoundDelay {
         final String name;
         final boolean bluetooth;
         final int type;
+        /** How Bluetooth calls it, or empty */
+        final String address;
 
         Output(String name, int type) {
+            this(name, type, "");
+        }
+
+        Output(String name, int type, String address) {
             this.name = name;
             this.type = type;
+            this.address = address;
             this.bluetooth = isBluetooth(type);
         }
 
@@ -101,7 +108,7 @@ final class SoundDelay {
         if (best == null) return new Output("", AudioDeviceInfo.TYPE_BUILTIN_SPEAKER);
         // Built in: the "product name" is the phone's
         String name = rank(best.getType()) == 0 || best.getProductName() == null ? "" : best.getProductName().toString();
-        return new Output(name, best.getType());
+        return new Output(name, best.getType(), isBluetooth(best.getType()) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P ? best.getAddress() : "");
     }
 
     /** Older phones don't say which one is in use: it's the one that was plugged in or connected on top */

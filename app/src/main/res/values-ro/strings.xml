@@ -102,6 +102,11 @@
     <string name="heat_hot">Fierbinte</string>
     <string name="heat_stays">Temperatura rămâne pe ecran</string>
     <string name="heat_goes">Temperatura dispare odată cu butoanele</string>
+    <string name="charge_stays">Nivelul de încărcare rămâne pe ecran</string>
+    <string name="charge_goes">Nivelul de încărcare dispare odată cu butoanele</string>
+    <string name="charge_not_told">%s nu spune cât de încărcat este</string>
+    <string name="charge_ask">Câtă baterie a mai rămas?</string>
+    <string name="charge_ask_about">Android le spune asta doar aplicațiilor cu permisiunea „Dispozitive din apropiere”. Kinopen nu o folosește la nimic altceva și nu se poate conecta la internet.</string>
     <string name="heat_warning">Telefonul se încălzește: %s</string>
     <string name="heat_alert_title">Telefonul e prea fierbinte</string>
     <string name="heat_alert">A ajuns la %s. Lasă-l să se odihnească: pune pauză câteva minute, scoate-l de la încărcat și ia-l din soare sau scoate-l din husă.</string>

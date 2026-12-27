@@ -99,6 +99,11 @@
     <string name="heat_hot">Varm</string>
     <string name="heat_stays">Temperaturen blir på skjermen</string>
     <string name="heat_goes">Temperaturen forsvinner med knappene</string>
+    <string name="charge_stays">Batterinivået blir på skjermen</string>
+    <string name="charge_goes">Batterinivået forsvinner med knappene</string>
+    <string name="charge_not_told">%s forteller ikke hvor mye strøm som er igjen</string>
+    <string name="charge_ask">Hvor mye strøm er igjen?</string>
+    <string name="charge_ask_about">Android forteller det bare til apper med tillatelsen «Enheter i nærheten». Kinopen bruker den ikke til noe annet og kan ikke gå på nettet.</string>
     <string name="heat_warning">Telefonen blir varm: %s</string>
     <string name="heat_alert_title">Telefonen er for varm</string>
     <string name="heat_alert">Den er på %s. Gi den en pause: stans videoen noen minutter, koble fra laderen, og ta den vekk fra solen eller ut av dekselet.</string>

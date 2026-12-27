@@ -99,6 +99,11 @@
     <string name="heat_hot">Het</string>
     <string name="heat_stays">Temperaturen stannar på skärmen</string>
     <string name="heat_goes">Temperaturen försvinner med knapparna</string>
+    <string name="charge_stays">Batterinivån stannar på skärmen</string>
+    <string name="charge_goes">Batterinivån försvinner med knapparna</string>
+    <string name="charge_not_told">%s berättar inte hur mycket batteri som är kvar</string>
+    <string name="charge_ask">Hur mycket batteri är kvar?</string>
+    <string name="charge_ask_about">Android berättar det bara för appar med behörigheten ”Enheter i närheten”. Kinopen använder den inte till något annat och kan inte gå ut på nätet.</string>
     <string name="heat_warning">Telefonen blir varm: %s</string>
     <string name="heat_alert_title">Telefonen är för het</string>
     <string name="heat_alert">Den är %s. Låt den vila: pausa några minuter, dra ur laddaren och ta bort den från solen eller ur skalet.</string>

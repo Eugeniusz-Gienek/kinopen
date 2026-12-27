@@ -111,6 +111,11 @@
     <string name="heat_hot">ساخن</string>
     <string name="heat_stays">تبقى درجة الحرارة على الشاشة</string>
     <string name="heat_goes">تختفي درجة الحرارة مع الأزرار</string>
+    <string name="charge_stays">يبقى مستوى الشحن على الشاشة</string>
+    <string name="charge_goes">يختفي مستوى الشحن مع الأزرار</string>
+    <string name="charge_not_told">لا يُخبر %s بمستوى شحنه</string>
+    <string name="charge_ask">كم بقي من الشحن؟</string>
+    <string name="charge_ask_about">لا يُخبر Android بذلك إلا التطبيقات التي لديها إذن «الأجهزة المجاورة». لا يستخدمه Kinopen لأي شيء آخر، ولا يمكنه الاتصال بالإنترنت.</string>
     <string name="heat_warning">الهاتف يسخن: %s</string>
     <string name="heat_alert_title">الهاتف ساخن جدًا</string>
     <string name="heat_alert">وصل إلى %s. امنحه راحة: أوقف الفيديو بضع دقائق، وافصل الشاحن، وأبعده عن الشمس أو أخرجه من غطائه.</string>

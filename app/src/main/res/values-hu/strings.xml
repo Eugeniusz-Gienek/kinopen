@@ -99,6 +99,11 @@
     <string name="heat_hot">Forró</string>
     <string name="heat_stays">A hőmérséklet a képernyőn marad</string>
     <string name="heat_goes">A hőmérséklet a gombokkal együtt eltűnik</string>
+    <string name="charge_stays">A töltöttség a képernyőn marad</string>
+    <string name="charge_goes">A töltöttség a gombokkal együtt eltűnik</string>
+    <string name="charge_not_told">Ez az eszköz nem árulja el a töltöttségét: %s</string>
+    <string name="charge_ask">Mennyi töltés maradt?</string>
+    <string name="charge_ask_about">Az Android ezt csak a „Közeli eszközök” engedéllyel rendelkező alkalmazásoknak mondja el. A Kinopen semmi másra nem használja, és nem tud az internetre csatlakozni.</string>
     <string name="heat_warning">A telefon melegszik: %s</string>
     <string name="heat_alert_title">A telefon túl forró</string>
     <string name="heat_alert">Már %s. Hagyd pihenni: szüneteltesd pár percre, húzd ki a töltőt, és vidd ki a napról vagy vedd ki a tokjából.</string>

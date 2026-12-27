@@ -99,6 +99,11 @@
     <string name="heat_hot">Kuum</string>
     <string name="heat_stays">Temperatuur jääb ekraanile</string>
     <string name="heat_goes">Temperatuur kaob koos nuppudega</string>
+    <string name="charge_stays">Laetuse tase jääb ekraanile</string>
+    <string name="charge_goes">Laetuse tase kaob koos nuppudega</string>
+    <string name="charge_not_told">%s ei ütle, kui palju sellel akut on</string>
+    <string name="charge_ask">Kui palju akut on alles?</string>
+    <string name="charge_ask_about">Android ütleb seda ainult rakendustele, millel on luba „Lähedalasuvad seadmed“. Kinopen ei kasuta seda millekski muuks ega saa internetti minna.</string>
     <string name="heat_warning">Telefon soojeneb: %s</string>
     <string name="heat_alert_title">Telefon on liiga kuum</string>
     <string name="heat_alert">See on %s. Anna sellele puhkust: peata mõneks minutiks, võta laadijast ja vii päikese käest ära või võta ümbrisest välja.</string>

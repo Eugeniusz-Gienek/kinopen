@@ -96,6 +96,11 @@
     <string name="heat_hot">燙</string>
     <string name="heat_stays">溫度會一直顯示在螢幕上</string>
     <string name="heat_goes">溫度會隨按鈕一起隱藏</string>
+    <string name="charge_stays">電量會一直顯示在螢幕上</string>
+    <string name="charge_goes">電量會隨按鈕一起隱藏</string>
+    <string name="charge_not_told">%s不提供電量資訊</string>
+    <string name="charge_ask">還剩多少電量？</string>
+    <string name="charge_ask_about">Android 只會把電量告訴擁有「鄰近裝置」權限的應用程式。Kinopen 不會用於其他用途，也無法連上網際網路。</string>
     <string name="heat_warning">手機正在變熱：%s</string>
     <string name="heat_alert_title">手機過熱</string>
     <string name="heat_alert">已達 %s。讓它休息一下：暫停幾分鐘，拔掉充電器，避開陽光或取下保護殼。</string>

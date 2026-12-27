@@ -102,6 +102,11 @@
     <string name="heat_hot">Chaud</string>
     <string name="heat_stays">La température reste à l\'écran</string>
     <string name="heat_goes">La température disparaît avec les boutons</string>
+    <string name="charge_stays">La charge reste à l\'écran</string>
+    <string name="charge_goes">La charge disparaît avec les boutons</string>
+    <string name="charge_not_told">%s ne dit pas combien de charge il lui reste</string>
+    <string name="charge_ask">Combien de charge reste-t-il ?</string>
+    <string name="charge_ask_about">Android ne le dit qu\'aux applications ayant l\'autorisation « Appareils à proximité ». Kinopen ne s\'en sert pour rien d\'autre et ne peut pas aller sur Internet.</string>
     <string name="heat_warning">Le téléphone chauffe : %s</string>
     <string name="heat_alert_title">Le téléphone est trop chaud</string>
     <string name="heat_alert">Il est à %s. Laissez-le souffler : mettez en pause quelques minutes, débranchez-le, éloignez-le du soleil ou sortez-le de sa coque.</string>

@@ -99,6 +99,11 @@
     <string name="heat_hot">Καυτό</string>
     <string name="heat_stays">Η θερμοκρασία μένει στην οθόνη</string>
     <string name="heat_goes">Η θερμοκρασία φεύγει μαζί με τα κουμπιά</string>
+    <string name="charge_stays">Η φόρτιση μένει στην οθόνη</string>
+    <string name="charge_goes">Η φόρτιση φεύγει μαζί με τα κουμπιά</string>
+    <string name="charge_not_told">Το %s δεν λέει πόση φόρτιση έχει</string>
+    <string name="charge_ask">Πόση φόρτιση απομένει;</string>
+    <string name="charge_ask_about">Το Android το λέει μόνο σε εφαρμογές με την άδεια «Συσκευές σε κοντινή απόσταση». Το Kinopen δεν τη χρησιμοποιεί για τίποτα άλλο και δεν μπορεί να συνδεθεί στο διαδίκτυο.</string>
     <string name="heat_warning">Το τηλέφωνο ζεσταίνεται: %s</string>
     <string name="heat_alert_title">Το τηλέφωνο είναι πολύ ζεστό</string>
     <string name="heat_alert">Έφτασε τους %s. Άσε το να ξεκουραστεί: κάνε παύση για λίγα λεπτά, βγάλ\' το από τη φόρτιση, από τον ήλιο ή από τη θήκη του.</string>

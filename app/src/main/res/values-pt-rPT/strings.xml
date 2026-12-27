@@ -102,6 +102,11 @@
     <string name="heat_hot">Quente</string>
     <string name="heat_stays">A temperatura fica no ecrã</string>
     <string name="heat_goes">A temperatura desaparece com os botões</string>
+    <string name="charge_stays">A carga fica no ecrã</string>
+    <string name="charge_goes">A carga desaparece com os botões</string>
+    <string name="charge_not_told">%s não indica quanta carga tem</string>
+    <string name="charge_ask">Quanta carga resta?</string>
+    <string name="charge_ask_about">O Android só o diz a aplicações com a autorização «Dispositivos próximos». O Kinopen não a usa para mais nada e não consegue ligar-se à Internet.</string>
     <string name="heat_warning">O telemóvel está a aquecer: %s</string>
     <string name="heat_alert_title">O telemóvel está demasiado quente</string>
     <string name="heat_alert">Está a %s. Dê-lhe descanso: ponha em pausa uns minutos, desligue-o da corrente e tire-o do sol ou da capa.</string>
