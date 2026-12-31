@@ -59,6 +59,13 @@ adb shell sm partition "$(adb shell sm list-disks | head -n 1 | tr -d '\r')" pub
 adb shell sm list-volumes
 adb shell am instrument -w -r -e class $app.PlacesTest#savesToACard $app.test/androidx.test.runner.AndroidJUnitRunner | tee -a places.txt
 adb shell sm set-virtual-disk false
+# Taking the card away can cut the connection to the phone for a moment
+sleep 5
+for try in $(seq 1 12); do
+    timeout 10 adb shell true && break
+    adb reconnect offline > /dev/null 2>&1
+    sleep 5
+done
 adb pull /sdcard/Android/data/$app/files/pictures/. pictures/ || true
 if [ "$(grep -c '^OK (1 test)' places.txt)" != 2 ] || grep -q 'INSTRUMENTATION_STATUS_CODE: -[34]' places.txt; then
     echo "::group::Errors on the phone"; adb logcat -d -v time AndroidRuntime:E Kinopen:V KinopenNetwork:V '*:S'; echo "::endgroup::"
