@@ -260,7 +260,12 @@
     <string name="turns_about">Ei: leveät videot vaaka-asennossa, korkeat pystyssä. Soittimessa on painike niiden kääntämiseen</string>
     <string name="cut_bars">Rajaa mustat palkit pois</string>
     <string name="cut_bars_about">Jos videossa on ne alusta loppuun. Alun logosta tai lopputeksteistä voi jäädä ylä- ja alareuna pois. Jos palkit tulevat ja menevät, mitään ei rajata</string>
-    <string name="sound_when_locked_about">Ei: puhelimen lukitseminen keskeyttää videon</string>
+    <string name="wave">Ääniaalto</string>
+    <string name="wave_about">Liukusäädin näyttää, kuinka kova videon ääni on, joten hiljaiset kohdat näkyvät. Ei: pelkkä viiva</string>
+    <string name="leaving">Toisessa sovelluksessa tai kun näyttö on lukittu</string>
+    <string name="leaving_small">Pieni ikkuna, muuten tauko</string>
+    <string name="leaving_small_sound">Pieni ikkuna, muuten vain ääni</string>
+    <string name="leaving_sound">Vain ääni</string>
     <string name="ask_play">Kysy aina ennen toistoa</string>
     <string name="ask_play_about">Kun napautat videota luettelossa. Hyvä, jos sormi osuu usein väärään</string>
     <string name="ask_play_title">Toistetaanko tämä video?</string>
@@ -374,7 +379,6 @@
     <string name="sound_track">Ääniraita</string>
     <string name="speed">Nopeus</string>
     <string name="sound_delay">Äänen viive</string>
-    <string name="sound_when_locked">Ääni jatkuu, kun näyttö on lukittu</string>
     <string name="small_window">Pieni ikkuna</string>
     <string name="small_window_off">Pienet ikkunat on poistettu Kinopenilta käytöstä puhelimen asetuksissa</string>
     <string name="details">Tekniset tiedot</string>

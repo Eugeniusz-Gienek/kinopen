@@ -68,6 +68,8 @@ public class PlayingTest {
         app.getSharedPreferences("bars", Context.MODE_PRIVATE).edit().clear().commit();
         Choices.set(app, Choices.TURNS, false);
         Choices.set(app, Choices.CUT_BARS, true);
+        Choices.set(app, Choices.WAVE, true);
+        Choices.leaving(app, Choices.LEAVING_SMALL);
     }
 
     @After
@@ -1022,6 +1024,111 @@ public class PlayingTest {
         until("a picture", () -> happened("first picture shown") && !happened("stopped"));
         until("the note about the sound", () -> visible(R.id.banner));
         picture("6-no-sound");
+    }
+
+    private WaveBar bar() {
+        return activity.findViewById(R.id.bar);
+    }
+
+    /** Ten seconds quiet, ten loud, ten in between, and the slider shows it */
+    @Test
+    public void showsHowLoudItIs() throws Exception {
+        on.runOnMainSync(() -> Waves.clear(app));
+        play("loud.mkv");
+        until("the wave", () -> bar().wave() != null && bar().wave().state() == Wave.State.DONE);
+        float[] b = main(() -> bar().wave().bars(3));
+        assertTrue(java.util.Arrays.toString(b), b[0] < 0.3f && b[1] > 0.9f && b[2] > b[0] + 0.1f && b[2] < 0.7f);
+        SystemClock.sleep(1500);
+        showControls();
+        picture("f1-wave");
+        // Somebody likes the line better
+        Choices.set(app, Choices.WAVE, false);
+        until("a line", () -> !bar().isWave());
+        showControls();
+        picture("f2-no-wave");
+        Choices.set(app, Choices.WAVE, true);
+        until("the wave again", () -> bar().isWave() && bar().wave().state() == Wave.State.DONE);
+        // Right to left, where people read like that
+        on.runOnMainSync(() -> bar().setLayoutDirection(View.LAYOUT_DIRECTION_RTL));
+        SystemClock.sleep(1000);
+        showControls();
+        picture("f3-wave-mirrored");
+        close();
+
+        // With Kinopen's own decoder, without any, only sound, and what nothing on this phone can play
+        for (String name : new String[]{"dts.mkv", "pcm.mp4", "song.mp3", "plain.ogg"}) {
+            play(name);
+            until("the wave of " + name, () -> bar().wave() != null && bar().wave().state() == Wave.State.DONE);
+            float[] all = main(() -> bar().wave().bars(10));
+            int some = 0;
+            for (float v : all) if (v > 0.2f) some++;
+            assertTrue(name + " " + java.util.Arrays.toString(all), some >= 5);
+            if (name.equals("song.mp3")) {
+                showControls();
+                picture("f4-song");
+            }
+            close();
+        }
+        play("wma.mkv");
+        until("no wave, but a line", () -> bar().wave() != null && bar().wave().state() == Wave.State.NONE && !bar().isWave());
+        showControls();
+        picture("f5-none");
+        close();
+        assertEquals("kept for the next time", 5, new File(app.getCacheDir(), "waves").list().length);
+    }
+
+    /** To another app, or with the screen off: as set */
+    @Test
+    public void goesOnAsSet() throws Exception {
+        assertFalse("locked: a pause", away(Choices.LEAVING_SMALL, true, false));
+        assertTrue("locked: its sound", away(Choices.LEAVING_SMALL_SOUND, true, false));
+        assertTrue("locked: its sound, too", away(Choices.LEAVING_SOUND, true, false));
+        boolean can = main(() -> app.getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_PICTURE_IN_PICTURE));
+        if (can) {
+            assertTrue("small", away(Choices.LEAVING_SMALL, false, true));
+            assertTrue("small, too", away(Choices.LEAVING_SMALL_SOUND, false, true));
+        }
+        assertTrue("only its sound", away(Choices.LEAVING_SOUND, false, false));
+        // Without a small window, switched off in the phone's settings
+        shell("appops set " + app.getPackageName() + " PICTURE_IN_PICTURE ignore");
+        try {
+            assertFalse("a pause", away(Choices.LEAVING_SMALL, false, false));
+            assertTrue("its sound", away(Choices.LEAVING_SMALL_SOUND, false, false));
+        } finally {
+            shell("appops set " + app.getPackageName() + " PICTURE_IN_PICTURE allow");
+        }
+        // It was a switch before, only for the locked screen
+        app.getSharedPreferences("player", Context.MODE_PRIVATE).edit().remove("leaving").putBoolean("sound_when_locked", true).commit();
+        assertEquals(Choices.LEAVING_SMALL_SOUND, Choices.leaving(app));
+        app.getSharedPreferences("player", Context.MODE_PRIVATE).edit().putBoolean("sound_when_locked", false).commit();
+        assertEquals(Choices.LEAVING_SMALL, Choices.leaving(app));
+    }
+
+    /** Whether it goes on meanwhile */
+    private boolean away(String set, boolean locked, boolean small) throws Exception {
+        Choices.leaving(app, set);
+        play("wide.mp4");
+        until("a picture", () -> happened("first picture shown") && !happened("stopped"));
+        until("playing", this::ready);
+        SystemClock.sleep(1500);
+        Activity was = activity;
+        if (locked) shell("input keyevent 223");
+        else shell("am start -W -n com.android.settings/.Settings");
+        SystemClock.sleep(4000);
+        String what = set + (locked ? ", locked" : ", another app");
+        assertEquals("a small window: " + what, small, main(was::isInPictureInPictureMode));
+        boolean goesOn = main(PlayerService::playing);
+        picture("g-" + what.replace(", ", "-").replace(' ', '-') + (small ? "-small" : ""));
+        if (locked) {
+            shell("input keyevent 224");
+            shell("wm dismiss-keyguard");
+        }
+        app.startActivity(new Intent(app, PlayerActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        until("back: " + what, () -> was.hasWindowFocus() && !visible(R.id.problem));
+        assertEquals("the same after it: " + what, goesOn, main(PlayerService::playing));
+        close();
+        SystemClock.sleep(500);
+        return goesOn;
     }
 
     /** DTS: the phone's decoder if it has one, or Kinopen's */

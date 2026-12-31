@@ -266,7 +266,12 @@
     <string name="turns_about">Izklopljeno: široki videoposnetki ležeče, visoki pokončno. V predvajalniku je gumb za obračanje</string>
     <string name="cut_bars">Obreži črne pasove</string>
     <string name="cut_bars_about">Če jih ima videoposnetek od začetka do konca. Logotip na začetku ali napisi na koncu lahko izgubijo zgornji in spodnji del. Kjer se pasovi pojavljajo in izginjajo, se nič ne obreže</string>
-    <string name="sound_when_locked_about">Izklopljeno: zaklep telefona začasno ustavi videoposnetek</string>
+    <string name="wave">Zvočni val</string>
+    <string name="wave_about">Drsnik kaže, kako glasen je videoposnetek, zato se vidijo tihi deli. Izklopljeno: samo črta</string>
+    <string name="leaving">V drugi aplikaciji ali ko je zaslon zaklenjen</string>
+    <string name="leaving_small">Majhno okno, sicer premor</string>
+    <string name="leaving_small_sound">Majhno okno, sicer samo zvok</string>
+    <string name="leaving_sound">Samo zvok</string>
     <string name="ask_play">Vedno vprašaj pred predvajanjem</string>
     <string name="ask_play_about">Ko se na seznamu dotaknete videoposnetka. Prav pride, če prst pogosto zgreši</string>
     <string name="ask_play_title">Predvajam ta videoposnetek?</string>
@@ -380,7 +385,6 @@
     <string name="sound_track">Zvočni posnetek</string>
     <string name="speed">Hitrost</string>
     <string name="sound_delay">Zamik zvoka</string>
-    <string name="sound_when_locked">Ohrani zvok, ko je zaslon zaklenjen</string>
     <string name="small_window">Majhno okno</string>
     <string name="small_window_off">Majhna okna so za Kinopen izklopljena v nastavitvah telefona</string>
     <string name="details">Tehnične podrobnosti</string>

@@ -272,7 +272,12 @@
     <string name="turns_about">متوقف: الفيديوهات العريضة تُعرض أفقيًا والطويلة عموديًا. وفي المشغّل زر لتدويرها</string>
     <string name="cut_bars">قص الأشرطة السوداء</string>
     <string name="cut_bars_about">إذا كانت في الفيديو من بدايته إلى نهايته. قد يُقتطع أعلى وأسفل الشعار في البداية أو أسماء العاملين في النهاية. وحيث تظهر الأشرطة وتختفي لا يُقص شيء</string>
-    <string name="sound_when_locked_about">متوقف: قفل الهاتف يوقف الفيديو مؤقتًا</string>
+    <string name="wave">شكل موجة الصوت</string>
+    <string name="wave_about">يُظهر شريط الموضع مدى ارتفاع صوت الفيديو، فترى أجزاءه الهادئة. متوقف: مجرد خط</string>
+    <string name="leaving">في تطبيق آخر أو عند قفل الشاشة</string>
+    <string name="leaving_small">نافذة صغيرة، وإلا إيقاف مؤقت</string>
+    <string name="leaving_small_sound">نافذة صغيرة، وإلا الصوت فقط</string>
+    <string name="leaving_sound">الصوت فقط</string>
     <string name="ask_play">السؤال دائمًا قبل التشغيل</string>
     <string name="ask_play_about">عند النقر على فيديو في قائمة. مفيد لمن يصيب إصبعه الفيديو الخطأ كثيرًا</string>
     <string name="ask_play_title">تشغيل هذا الفيديو؟</string>
@@ -386,7 +391,6 @@
     <string name="sound_track">المسار الصوتي</string>
     <string name="speed">السرعة</string>
     <string name="sound_delay">تأخير الصوت</string>
-    <string name="sound_when_locked">إبقاء الصوت عند قفل الشاشة</string>
     <string name="small_window">نافذة صغيرة</string>
     <string name="small_window_off">النوافذ الصغيرة متوقفة لـ Kinopen في إعدادات الهاتف</string>
     <string name="details">التفاصيل التقنية</string>

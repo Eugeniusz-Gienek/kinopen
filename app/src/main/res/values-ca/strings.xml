@@ -263,7 +263,12 @@
     <string name="turns_about">Desactivat: els vídeos amples en horitzontal, els alts en vertical. Al reproductor hi ha un botó per girar-los</string>
     <string name="cut_bars">Retalla les franges negres</string>
     <string name="cut_bars_about">Si el vídeo en té del principi al final. Un logotip al principi o els crèdits poden perdre la part de dalt i de baix. On les franges van i venen, no es retalla res</string>
-    <string name="sound_when_locked_about">Desactivat: blocar el telèfon posa el vídeo en pausa</string>
+    <string name="wave">Forma d\'ona</string>
+    <string name="wave_about">El control lliscant mostra com de fort sona el vídeo, i així es veuen les parts tranquil·les. Desactivat: només una línia</string>
+    <string name="leaving">En una altra aplicació o amb la pantalla blocada</string>
+    <string name="leaving_small">Finestra petita, o bé pausa</string>
+    <string name="leaving_small_sound">Finestra petita, o bé només el so</string>
+    <string name="leaving_sound">Només el so</string>
     <string name="ask_play">Pregunta sempre abans de reproduir</string>
     <string name="ask_play_about">Quan toques un vídeo en una llista. Va bé si el dit sovint en toca un altre</string>
     <string name="ask_play_title">Vols reproduir aquest vídeo?</string>
@@ -377,7 +382,6 @@
     <string name="sound_track">Pista de so</string>
     <string name="speed">Velocitat</string>
     <string name="sound_delay">Retard del so</string>
-    <string name="sound_when_locked">Mantén el so amb la pantalla blocada</string>
     <string name="small_window">Finestra petita</string>
     <string name="small_window_off">Les finestres petites estan desactivades per al Kinopen a la configuració del telèfon</string>
     <string name="details">Detalls tècnics</string>

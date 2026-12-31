@@ -105,6 +105,7 @@ public class BackupTest {
             waiting.add(on.addMonitor(f, there, true));
         }
         Choices.set(app, Choices.TURNS, true);
+        Choices.leaving(app, Choices.LEAVING_SOUND);
         app.getSharedPreferences("sound_delay", Context.MODE_PRIVATE).edit().putInt(HEADPHONES, 120).putInt("full_size", -15).commit();
         int servers = servers();
         java.util.List<Entry> list = java.util.Arrays.asList(new Entry(Uri.parse("file:///a.mp4"), "a.mp4", "A, or b", 61_000), new Entry(Uri.parse("file:///b.mp3"), "b.mp3", null, 0));
@@ -135,6 +136,7 @@ public class BackupTest {
 
         // Everything's different afterwards
         Choices.set(app, Choices.TURNS, false);
+        Choices.leaving(app, Choices.LEAVING_SMALL);
         app.getSharedPreferences("sound_delay", Context.MODE_PRIVATE).edit().clear().putInt("bluetooth", 40).commit();
         for (Playlists.Saved s : Playlists.all(app)) assertTrue(s.file.delete());
         on.runOnMainSync(() -> Queue.of(app).clear());
@@ -157,6 +159,8 @@ public class BackupTest {
         tap(R.string.go_on);
         find(servers > 0 ? app.getString(R.string.backup_loaded_servers, servers) : app.getString(R.string.backup_loaded_about));
         assertTrue(Choices.on(app, Choices.TURNS));
+        assertEquals(Choices.LEAVING_SOUND, Choices.leaving(app));
+        Choices.leaving(app, Choices.LEAVING_SMALL);
         Playlists.Saved back = Playlists.all(app).get(0);
         assertEquals("In the backup 2", back.name + " " + back.count);
         assertTrue(back.file.delete());

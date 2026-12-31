@@ -141,7 +141,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
     /** The button in the middle is in front of the subtitles */
     private boolean inTheWay;
     private Entries entries;
-    private SeekBar bar;
+    private WaveBar bar;
     private LinearLayout sheetRows;
     private int density;
 
@@ -169,6 +169,8 @@ public class PlayerActivity extends Speaks implements Touches.Does {
     private boolean inFront, own, highAllowed = true, controlsShown = true, dragging;
     /** In the small window, as far as this screen is set up for it, and about to go there */
     private boolean small, goingSmall;
+    /** It has been in the small window since it was in front the last time: closing that one is a goodbye */
+    private boolean wasSmall;
     private long calmUntil;
     private String screenSize = "";
     /** While holding: the speed to go back to (0: not holding) */
@@ -310,6 +312,9 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         inFront = PlayerService.watched = true;
         fullScreen();
         smallOrNot();
+        wasSmall = false;
+        // What's chosen for leaving may have changed
+        updatePip();
         decidePanel();
         bars.on(Choices.on(this, Choices.CUT_BARS));
         main.removeCallbacks(tick);
@@ -356,9 +361,9 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         if (controller != null) {
             controller.removeListener(listener);
             if (mine == starts) {
-                // Closed: that's it. Left some other way, or the small window was closed: paused. Locked: as set
+                // Closed: that's it. The small window was closed: paused. Left some other way, or locked: as set
                 if (isFinishing()) PlayerService.close();
-                else if (!screenLocked() || !Choices.on(this, Choices.SOUND_WHEN_LOCKED)) controller.pause();
+                else if (!soundGoesOn()) controller.pause();
                 controller.clearVideoSurfaceView(stage);
                 PlayerService.onScreen(false);
             }
@@ -381,6 +386,10 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         if (changed.densityDpi != density) makeOver();
         else placePills();
         place();
+    }
+
+    private boolean soundGoesOn() {
+        return (screenLocked() || !wasSmall) && !Choices.leaving(this).equals(Choices.LEAVING_SMALL);
     }
 
     private boolean screenLocked() {
@@ -923,6 +932,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
     private void smallOrNot() {
         if (small == inPip()) return;
         small = !small;
+        wasSmall |= small;
         Now.INSTANCE.note(small ? "small window" : "back from the small window");
         holder.setVisibility(small ? View.GONE : View.VISIBLE);
         if (small) closeSheet();
@@ -955,7 +965,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
             } else if (stage.getGlobalVisibleRect(at)) b.setSourceRectHint(at);
         } else if (cover.on()) b.setAspectRatio(new Rational(16, 9));
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            b.setAutoEnterEnabled(playingVideo());
+            b.setAutoEnterEnabled(playingVideo() && !Choices.leaving(this).equals(Choices.LEAVING_SOUND));
             b.setSeamlessResizeEnabled(true);
         }
         return b.build();
@@ -1020,7 +1030,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
     protected void onUserLeaveHint() {
         super.onUserLeaveHint();
         // Newer ones do it by themselves (see pipParams)
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) enterPip(true);
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S && !Choices.leaving(this).equals(Choices.LEAVING_SOUND)) enterPip(true);
     }
 
     @Override
@@ -1268,6 +1278,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         showBanner();
         showProblem();
         if (sheetNow != null) openSheet(sheetNow);
+        followWave();
         update();
     }
 
@@ -1666,6 +1677,7 @@ public class PlayerActivity extends Speaks implements Touches.Does {
             else update();
             takePreview();
             whichVideo();
+            followWave();
             subtitles.again();
             if (controlsShown) placeCaptions();
             // Not while it's on its way to the small window or back
@@ -1727,6 +1739,29 @@ public class PlayerActivity extends Speaks implements Touches.Does {
             pillDecoder.setContentDescription(getString(hardware ? R.string.decoder_hardware : R.string.decoder_software));
             pillDecoder.setTextColor(getColor(hardware ? R.color.hardware : R.color.software));
         }
+    }
+
+    /** So long the player can do without anything new, from the phone and from a server */
+    private static final long EASY_MS = 2000, EASY_NETWORK_MS = 8000;
+
+    /** How loud it is where, on the slider. It's made while the video plays, when the player has enough for a while */
+    private void followWave() {
+        MediaItem now = controller == null || controller.isCurrentMediaItemLive() ? null : controller.getCurrentMediaItem();
+        Uri of = now == null ? null : now.requestMetadata.mediaUri;
+        long length = now == null ? 0 : controller.getDuration();
+        if (of == null || length <= 0 || !Choices.on(this, Choices.WAVE)) {
+            Waves.leave();
+            bar.wave(null);
+            return;
+        }
+        boolean far = Contract.isFile(of);
+        Context app = getApplicationContext();
+        // The same video from another place, or under another address the next time, is still the same
+        bar.wave(Waves.of(app, PlayerService.fileName(now) + "|" + length, of, Reading.beside(app, "wave"), Files.beside(), length, far,
+                          () -> far ? Making.metered(app, of) : Place.isCloud(app, of), !far || Choices.keep(app) != Kept.NOTHING));
+        long loaded = controller.getBufferedPosition();
+        if (controller.getPlaybackState() == Player.STATE_ENDED || controller.getPlaybackState() == Player.STATE_READY
+            && (loaded - controller.getCurrentPosition() >= (far ? EASY_NETWORK_MS : EASY_MS) || loaded >= length - 1000)) Waves.easy();
     }
 
     private void showTime(long at) {
@@ -1873,8 +1908,20 @@ public class PlayerActivity extends Speaks implements Touches.Does {
         row(getString(R.string.speed), speed(controller.getPlaybackParameters().speed), false, () -> openSheet(this::speedSheet));
         toggle(R.string.turns, Choices.TURNS, this::turn);
         toggle(R.string.cut_bars, Choices.CUT_BARS, () -> bars.on(Choices.on(this, Choices.CUT_BARS)));
-        toggle(R.string.sound_when_locked, Choices.SOUND_WHEN_LOCKED, null);
+        toggle(R.string.wave, Choices.WAVE, this::followWave);
+        row(getString(R.string.leaving), getString(Choices.leavingWords(Choices.leaving(this))), false, () -> openSheet(this::leavingSheet));
         row(getString(R.string.details), null, false, () -> openSheet(this::detailsSheet));
+    }
+
+    private void leavingSheet() {
+        sheet(R.string.leaving, false);
+        String now = Choices.leaving(this);
+        for (String what : Choices.LEAVING)
+            row(getString(Choices.leavingWords(what)), null, what.equals(now), () -> {
+                Choices.leaving(this, what);
+                updatePip();
+                closeSheet();
+            });
     }
 
     /** What's chosen, in words */

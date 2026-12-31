@@ -185,7 +185,7 @@ final class Making {
     }
 
     /** The add-on knows it without asking the server */
-    private static boolean metered(Context app, Uri video) {
+    static boolean metered(Context app, Uri video) {
         try (Cursor c = app.getContentResolver().query(video, null, null, null, null)) {
             return c != null && c.getExtras().getBoolean(Contract.METERED);
         } catch (RuntimeException e) {

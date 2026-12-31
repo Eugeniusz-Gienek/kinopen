@@ -263,7 +263,12 @@
     <string name="turns_about">Izslēgts: plati video guleniski, augsti vertikāli. Atskaņotājā ir poga to pagriešanai</string>
     <string name="cut_bars">Nogriezt melnās joslas</string>
     <string name="cut_bars_about">Ja tās video ir no sākuma līdz beigām. Logotips sākumā vai titri beigās var zaudēt augšu un apakšu. Kur joslas parādās un pazūd, nekas netiek nogriezts</string>
-    <string name="sound_when_locked_about">Izslēgts: tālruņa bloķēšana pauzē video</string>
+    <string name="wave">Skaņas vilnis</string>
+    <string name="wave_about">Slīdnis rāda, cik skaļš ir video, tāpēc redzamas klusās vietas. Izslēgts: tikai līnija</string>
+    <string name="leaving">Citā lietotnē vai kad ekrāns bloķēts</string>
+    <string name="leaving_small">Mazs logs, citādi pauze</string>
+    <string name="leaving_small_sound">Mazs logs, citādi tikai skaņa</string>
+    <string name="leaving_sound">Tikai skaņa</string>
     <string name="ask_play">Vienmēr jautāt pirms atskaņošanas</string>
     <string name="ask_play_about">Kad pieskaraties video sarakstā. Noder, ja pirksts bieži trāpa nepareizajam</string>
     <string name="ask_play_title">Atskaņot šo video?</string>
@@ -377,7 +382,6 @@
     <string name="sound_track">Skaņas celiņš</string>
     <string name="speed">Ātrums</string>
     <string name="sound_delay">Skaņas aizkave</string>
-    <string name="sound_when_locked">Skaņa turpinās, kad ekrāns bloķēts</string>
     <string name="small_window">Mazs logs</string>
     <string name="small_window_off">Mazie logi Kinopen ir izslēgti tālruņa iestatījumos</string>
     <string name="details">Tehniskā informācija</string>

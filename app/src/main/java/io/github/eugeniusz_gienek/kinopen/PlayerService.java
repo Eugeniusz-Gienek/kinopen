@@ -120,6 +120,11 @@ public class PlayerService extends MediaSessionService {
         return watched || plays;
     }
 
+    /** Also when nobody sees it */
+    static boolean playing() {
+        return plays;
+    }
+
     /** For so long after a video was closed the system may still say "stop", and mean that one */
     static final long LEFTOVERS_MS = 10_000;
     private static long closed = -LEFTOVERS_MS;

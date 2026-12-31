@@ -67,6 +67,11 @@ final class Files extends ForwardingExtractorsFactory {
         this.keeps = keeps;
     }
 
+    /** For somebody who reads it while it plays. The subtitles are the player's */
+    static Files beside() {
+        return new Files(new DefaultExtractorsFactory(), false);
+    }
+
     /** Only what kind of video it is. Where each picture is in the file doesn't matter, which saves a lot of time and memory */
     static Files forFacts() {
         return new Files(new DefaultExtractorsFactory().setMp4ExtractorFlags(Mp4Extractor.FLAG_OMIT_TRACK_SAMPLE_TABLE)

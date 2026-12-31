@@ -257,7 +257,12 @@
     <string name="turns_about">꺼짐: 넓은 동영상은 가로, 긴 동영상은 세로로 재생. 플레이어에 돌리는 버튼이 있습니다</string>
     <string name="cut_bars">검은 띠 잘라내기</string>
     <string name="cut_bars_about">동영상의 처음부터 끝까지 띠가 있을 때. 시작 부분의 로고나 끝부분의 자막은 위아래가 잘릴 수 있습니다. 띠가 나타났다 사라지는 동영상은 자르지 않습니다</string>
-    <string name="sound_when_locked_about">꺼짐: 휴대전화를 잠그면 동영상이 일시중지됩니다</string>
+    <string name="wave">소리 파형</string>
+    <string name="wave_about">슬라이더에 동영상의 소리 크기가 나타나 조용한 부분을 볼 수 있습니다. 꺼짐: 선만 표시</string>
+    <string name="leaving">다른 앱을 쓰거나 화면이 잠겼을 때</string>
+    <string name="leaving_small">작은 창, 안 되면 일시중지</string>
+    <string name="leaving_small_sound">작은 창, 안 되면 소리만</string>
+    <string name="leaving_sound">소리만</string>
     <string name="ask_play">재생하기 전에 항상 묻기</string>
     <string name="ask_play_about">목록에서 동영상을 탭할 때. 자주 잘못 누를 때 좋습니다</string>
     <string name="ask_play_title">이 동영상을 재생할까요?</string>
@@ -371,7 +376,6 @@
     <string name="sound_track">오디오 트랙</string>
     <string name="speed">속도</string>
     <string name="sound_delay">소리 지연</string>
-    <string name="sound_when_locked">화면이 잠겨도 소리 유지</string>
     <string name="small_window">작은 창</string>
     <string name="small_window_off">휴대전화 설정에서 Kinopen의 작은 창이 꺼져 있습니다</string>
     <string name="details">기술 세부정보</string>

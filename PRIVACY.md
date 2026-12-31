@@ -9,6 +9,7 @@ Kinopen plays videos that are on your phone. It doesn't collect anything about y
 - Sound delays you set, with the names of the headphones or speakers they're for.
 - A few settings.
 - Whether a video you played has black bars, so Kinopen doesn't have to look again. That's kept under a number made from the video's name, length and size, not under the name itself.
+- How loud a video is where, for the waveform on the slider. That's about 1 kB for each video you played, in Android's cache folder, and also under such a number.
 - Details and small previews of videos on servers, if you use the add-on. They're in Android's cache folder, you set how much there may be, and you can delete all of it in the settings.
 - If you let it search for the library: where your videos are on the phone and what kind of video each one is. Switching the library off in the settings deletes that.
 
@@ -36,7 +37,7 @@ Kinopen looks for files with subtitles in the folder of the video that's open, a
 
 ## Permissions
 
-- Foreground service and wake lock: playing on in a small window, and with the screen locked if you switch that on. And saving a video from a server while you do something else.
+- Foreground service and wake lock: playing on in a small window, and with the screen locked or in another app if you choose that. And saving a video from a server while you do something else.
 
 - Notifications: only to tell how far that is, and when it's done. It's asked for when you send it to the background for the first time, and it works without it.
 

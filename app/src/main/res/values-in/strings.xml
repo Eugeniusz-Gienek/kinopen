@@ -257,7 +257,12 @@
     <string name="turns_about">Nonaktif: video lebar mendatar, video tinggi tegak. Di pemutar ada tombol untuk memutarnya</string>
     <string name="cut_bars">Potong bilah hitam</string>
     <string name="cut_bars_about">Kalau video punya bilah dari awal sampai akhir. Logo di awal atau nama kru di akhir bisa kehilangan bagian atas dan bawahnya. Kalau bilahnya muncul dan hilang, tidak ada yang dipotong</string>
-    <string name="sound_when_locked_about">Nonaktif: mengunci ponsel menjeda video</string>
+    <string name="wave">Gelombang suara</string>
+    <string name="wave_about">Bilah posisi menunjukkan seberapa keras suara video, jadi bagian yang tenang terlihat. Nonaktif: hanya garis</string>
+    <string name="leaving">Di aplikasi lain atau saat layar terkunci</string>
+    <string name="leaving_small">Jendela kecil, atau jeda</string>
+    <string name="leaving_small_sound">Jendela kecil, atau suaranya saja</string>
+    <string name="leaving_sound">Suaranya saja</string>
     <string name="ask_play">Selalu tanya sebelum memutar</string>
     <string name="ask_play_about">Saat kamu mengetuk video di daftar. Berguna kalau jari sering salah pencet</string>
     <string name="ask_play_title">Putar video ini?</string>
@@ -371,7 +376,6 @@
     <string name="sound_track">Trek audio</string>
     <string name="speed">Kecepatan</string>
     <string name="sound_delay">Penundaan suara</string>
-    <string name="sound_when_locked">Pertahankan suara saat layar terkunci</string>
     <string name="small_window">Jendela kecil</string>
     <string name="small_window_off">Jendela kecil dinonaktifkan untuk Kinopen di setelan ponsel</string>
     <string name="details">Detail teknis</string>

@@ -285,7 +285,12 @@
     <string name="turns_about">Off: wide videos play in landscape, tall ones in portrait. The player has a button to turn them</string>
     <string name="cut_bars">Cut off black bars</string>
     <string name="cut_bars_about">If a video has them from beginning to end. A logo at the start or the credits may lose their top and bottom. Where the bars come and go, nothing is cut off</string>
-    <string name="sound_when_locked_about">Off: locking the phone pauses the video</string>
+    <string name="wave">Waveform</string>
+    <string name="wave_about">The slider shows how loud the video is, so you can see its quiet parts. Off: just a line</string>
+    <string name="leaving">In another app, or with the screen locked</string>
+    <string name="leaving_small">Small window, or a pause</string>
+    <string name="leaving_small_sound">Small window, or just the sound</string>
+    <string name="leaving_sound">Just the sound</string>
     <string name="ask_play">Always ask before playing</string>
     <string name="ask_play_about">When you tap a video in a list. Good if your finger often hits the wrong one</string>
     <string name="ask_play_title">Play this video?</string>
@@ -417,7 +422,6 @@
     <string name="sound_track">Sound track</string>
     <string name="speed">Speed</string>
     <string name="sound_delay">Sound delay</string>
-    <string name="sound_when_locked">Keep the sound when the screen is locked</string>
     <string name="small_window">Small window</string>
     <string name="small_window_off">Small windows are switched off for Kinopen in the phone\'s settings</string>
     <string name="details">Technical details</string>

@@ -260,7 +260,12 @@
     <string name="turns_about">Av: breda videor visas liggande, höga stående. Spelaren har en knapp för att vända dem</string>
     <string name="cut_bars">Skär bort svarta fält</string>
     <string name="cut_bars_about">Om en video har dem från början till slut. En logga i början eller eftertexterna kan förlora sin över- och underkant. Där fälten kommer och går skärs inget bort</string>
-    <string name="sound_when_locked_about">Av: videon pausas när telefonen låses</string>
+    <string name="wave">Ljudvåg</string>
+    <string name="wave_about">Reglaget visar hur högt ljudet i videon är, så att du ser de tysta partierna. Av: bara en linje</string>
+    <string name="leaving">I en annan app eller när skärmen är låst</string>
+    <string name="leaving_small">Litet fönster, annars paus</string>
+    <string name="leaving_small_sound">Litet fönster, annars bara ljudet</string>
+    <string name="leaving_sound">Bara ljudet</string>
     <string name="ask_play">Fråga alltid före uppspelning</string>
     <string name="ask_play_about">När du trycker på en video i en lista. Bra om fingret ofta träffar fel</string>
     <string name="ask_play_title">Spela den här videon?</string>
@@ -374,7 +379,6 @@
     <string name="sound_track">Ljudspår</string>
     <string name="speed">Hastighet</string>
     <string name="sound_delay">Ljudfördröjning</string>
-    <string name="sound_when_locked">Behåll ljudet när skärmen är låst</string>
     <string name="small_window">Litet fönster</string>
     <string name="small_window_off">Små fönster är avstängda för Kinopen i telefonens inställningar</string>
     <string name="details">Tekniska detaljer</string>

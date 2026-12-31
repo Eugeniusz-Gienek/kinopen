@@ -1,0 +1,2 @@
+- The slider shows the sound: a waveform, so you see where a song gets loud and where it's quiet. It's made while you watch and kept for the next time. If you like the line better, there's a switch in the player and in the settings
+- When you go to another app or lock the phone: one setting for both now. The small window or a pause, the small window or just the sound, or just the sound in any case

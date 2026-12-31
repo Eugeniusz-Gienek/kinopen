@@ -187,6 +187,15 @@ public class NetworkTest {
             into("wide.mp4", PlayerActivity.class);
             plays();
             if (first) picture("53-playing");
+            // Read from the server a second time, next to the player
+            on.runOnMainSync(() -> Waves.clear(app));
+            WaveBar bar = activity.findViewById(R.id.bar);
+            main(() -> {
+                Waves.leave();
+                return true;
+            });
+            until("the wave, from " + server, () -> bar.wave() != null && bar.wave().state() == Wave.State.DONE);
+            plays();
             // Far ahead and back, as fast as somebody can tap
             for (int n = 0; n < 6; n++) {
                 boolean ahead = n < 3;

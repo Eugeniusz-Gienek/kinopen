@@ -263,7 +263,12 @@
     <string name="turns_about">No: i video larghi in orizzontale, quelli alti in verticale. Nel lettore c\'è un pulsante per girarli</string>
     <string name="cut_bars">Taglia le bande nere</string>
     <string name="cut_bars_about">Se il video le ha dall\'inizio alla fine. Un logo all\'inizio o i titoli di coda possono perdere la parte alta e quella bassa. Dove le bande vanno e vengono, non si taglia nulla</string>
-    <string name="sound_when_locked_about">No: bloccare il telefono mette in pausa il video</string>
+    <string name="wave">Forma d\'onda</string>
+    <string name="wave_about">Il cursore mostra quanto è forte l\'audio del video, così si vedono le parti tranquille. No: solo una linea</string>
+    <string name="leaving">In un\'altra app o a schermo bloccato</string>
+    <string name="leaving_small">Finestra piccola, altrimenti pausa</string>
+    <string name="leaving_small_sound">Finestra piccola, altrimenti solo l\'audio</string>
+    <string name="leaving_sound">Solo l\'audio</string>
     <string name="ask_play">Chiedi sempre prima di riprodurre</string>
     <string name="ask_play_about">Quando tocchi un video in un elenco. Utile se il dito finisce spesso su quello sbagliato</string>
     <string name="ask_play_title">Riprodurre questo video?</string>
@@ -377,7 +382,6 @@
     <string name="sound_track">Traccia audio</string>
     <string name="speed">Velocità</string>
     <string name="sound_delay">Ritardo dell\'audio</string>
-    <string name="sound_when_locked">Mantieni l\'audio a schermo bloccato</string>
     <string name="small_window">Finestra piccola</string>
     <string name="small_window_off">Le finestre piccole sono disattivate per Kinopen nelle impostazioni del telefono</string>
     <string name="details">Dettagli tecnici</string>

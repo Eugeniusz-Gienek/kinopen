@@ -266,7 +266,12 @@
     <string name="turns_about">Vypnuto: široká videa na šířku, vysoká na výšku. V přehrávači je tlačítko pro otočení</string>
     <string name="cut_bars">Oříznout černé pruhy</string>
     <string name="cut_bars_about">Když je video má od začátku do konce. Logo na začátku nebo titulky na konci můžou přijít o horní a dolní okraj. Kde se pruhy objevují a mizí, nic se neořízne</string>
-    <string name="sound_when_locked_about">Vypnuto: zamknutí telefonu video pozastaví</string>
+    <string name="wave">Zvuková vlna</string>
+    <string name="wave_about">Posuvník ukazuje, jak je video hlasité, takže jsou vidět tichá místa. Vypnuto: jen čára</string>
+    <string name="leaving">V jiné aplikaci nebo se zamčenou obrazovkou</string>
+    <string name="leaving_small">Malé okno, jinak pozastavit</string>
+    <string name="leaving_small_sound">Malé okno, jinak jen zvuk</string>
+    <string name="leaving_sound">Jen zvuk</string>
     <string name="ask_play">Vždy se zeptat před přehráním</string>
     <string name="ask_play_about">Po klepnutí na video v seznamu. Hodí se, když se prst často netrefí</string>
     <string name="ask_play_title">Přehrát toto video?</string>
@@ -380,7 +385,6 @@
     <string name="sound_track">Zvuková stopa</string>
     <string name="speed">Rychlost</string>
     <string name="sound_delay">Zpoždění zvuku</string>
-    <string name="sound_when_locked">Nechat hrát zvuk i po zamčení obrazovky</string>
     <string name="small_window">Malé okno</string>
     <string name="small_window_off">Malá okna jsou pro Kinopen v nastavení telefonu vypnutá</string>
     <string name="details">Technické podrobnosti</string>

@@ -266,7 +266,12 @@
     <string name="turns_about">Wyłączone: szerokie filmy w poziomie, wysokie w pionie. W odtwarzaczu jest przycisk do obracania</string>
     <string name="cut_bars">Obcinaj czarne pasy</string>
     <string name="cut_bars_about">Jeśli film ma je od początku do końca. Logo na początku albo napisy końcowe mogą stracić górę i dół. Tam, gdzie pasy pojawiają się i znikają, nic nie jest obcinane</string>
-    <string name="sound_when_locked_about">Wyłączone: zablokowanie telefonu wstrzymuje film</string>
+    <string name="wave">Fala dźwięku</string>
+    <string name="wave_about">Suwak pokazuje, jak głośny jest film, więc widać ciche fragmenty. Wyłączone: sama linia</string>
+    <string name="leaving">W innej aplikacji albo po zablokowaniu ekranu</string>
+    <string name="leaving_small">Małe okno, a jeśli się nie da, pauza</string>
+    <string name="leaving_small_sound">Małe okno, a jeśli się nie da, sam dźwięk</string>
+    <string name="leaving_sound">Sam dźwięk</string>
     <string name="ask_play">Zawsze pytaj przed odtworzeniem</string>
     <string name="ask_play_about">Po dotknięciu filmu na liście. Przydatne, gdy palec często trafia nie w ten</string>
     <string name="ask_play_title">Odtworzyć ten film?</string>
@@ -380,7 +385,6 @@
     <string name="sound_track">Ścieżka dźwiękowa</string>
     <string name="speed">Prędkość</string>
     <string name="sound_delay">Opóźnienie dźwięku</string>
-    <string name="sound_when_locked">Dźwięk gra dalej po zablokowaniu ekranu</string>
     <string name="small_window">Małe okno</string>
     <string name="small_window_off">Małe okna są wyłączone dla Kinopen w ustawieniach telefonu</string>
     <string name="details">Szczegóły techniczne</string>

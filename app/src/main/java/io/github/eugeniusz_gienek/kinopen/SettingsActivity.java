@@ -85,7 +85,8 @@ public class SettingsActivity extends Page {
         heading(R.string.settings_player, 20, 20);
         onOff(R.string.turns, R.string.turns_about, Choices.TURNS);
         onOff(R.string.cut_bars, R.string.cut_bars_about, Choices.CUT_BARS);
-        onOff(R.string.sound_when_locked, R.string.sound_when_locked_about, Choices.SOUND_WHEN_LOCKED);
+        onOff(R.string.wave, R.string.wave_about, Choices.WAVE);
+        leaving();
         heading(R.string.settings_files, 20, 28);
         opensVideos();
         onOff(R.string.ask_play, R.string.ask_play_about, Choices.ASK_PLAY);
@@ -153,6 +154,20 @@ public class SettingsActivity extends Page {
         });
     }
 
+    /** A video that plays while somebody goes to another app or locks the phone */
+    private void leaving() {
+        String now = Choices.leaving(this);
+        setting(getString(R.string.leaving), getString(Choices.leavingWords(now)), null, () -> {
+            String[] all = new String[Choices.LEAVING.length];
+            for (int n = 0; n < all.length; n++) all[n] = getString(Choices.leavingWords(Choices.LEAVING[n]));
+            new AlertDialog.Builder(this).setTitle(R.string.leaving).setSingleChoiceItems(all, Arrays.asList(Choices.LEAVING).indexOf(now), (d, which) -> {
+                Choices.leaving(this, Choices.LEAVING[which]);
+                d.dismiss();
+                show();
+            }).setNegativeButton(R.string.cancel, null).show();
+        });
+    }
+
     /** One step after the other: nobody hits 43 °C on a slider */
     private void chooseHeat(int title, int from, int to, int now, int usual, IntConsumer then) {
         String[] all = new String[to - from + 1];
@@ -177,12 +192,14 @@ public class SettingsActivity extends Page {
             new AlertDialog.Builder(this).setTitle(R.string.keep).setSingleChoiceItems(all, now, (d, which) -> {
                 Choices.keep(this, Kept.LIMITS[which]);
                 Kept.changed(getApplicationContext(), this::showIfThere);
+                if (Kept.LIMITS[which] == Kept.NOTHING) Waves.clear(this);
                 d.dismiss();
                 show();
             }).setNeutralButton(R.string.keep_clear, (d, which) -> {
                 Previews.clear();
                 Facts.clear();
                 Kept.clear(getApplicationContext(), this::showIfThere);
+                Waves.clear(this);
             }).setNegativeButton(R.string.cancel, null).show();
         });
         if (limit != Kept.NOTHING) Kept.size(getApplicationContext(), bytes ->

@@ -263,7 +263,12 @@
     <string name="turns_about">Искључено: широки видеи су водоравно, високи усправно. У плејеру је дугме за окретање</string>
     <string name="cut_bars">Одсеци црне траке</string>
     <string name="cut_bars_about">Ако их видео има од почетка до краја. Лого на почетку или одјавна шпица могу да изгубе горњи и доњи део. Где се траке појављују и нестају, ништа се не сече</string>
-    <string name="sound_when_locked_about">Искључено: закључавање телефона паузира видео</string>
+    <string name="wave">Таласни облик звука</string>
+    <string name="wave_about">Клизач показује колико је видео гласан, па видиш тихе делове. Искључено: само линија</string>
+    <string name="leaving">У другој апликацији или кад је екран закључан</string>
+    <string name="leaving_small">Мали прозор, а иначе пауза</string>
+    <string name="leaving_small_sound">Мали прозор, а иначе само звук</string>
+    <string name="leaving_sound">Само звук</string>
     <string name="ask_play">Увек питај пре пуштања</string>
     <string name="ask_play_about">Када додирнете видео на листи. Корисно ако прст често погоди погрешан</string>
     <string name="ask_play_title">Пустити овај видео?</string>
@@ -377,7 +382,6 @@
     <string name="sound_track">Звучни запис</string>
     <string name="speed">Брзина</string>
     <string name="sound_delay">Кашњење звука</string>
-    <string name="sound_when_locked">Задржи звук кад је екран закључан</string>
     <string name="small_window">Мали прозор</string>
     <string name="small_window_off">Мали прозори су искључени за Kinopen у подешавањима телефона</string>
     <string name="details">Технички детаљи</string>

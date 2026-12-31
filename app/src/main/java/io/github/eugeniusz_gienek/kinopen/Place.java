@@ -82,6 +82,12 @@ final class Place {
         return ContentResolver.SCHEME_CONTENT.equals(uri.getScheme()) && !Contract.isOurs(uri);
     }
 
+    /** Another app may have to get it from the internet first. Not on the main thread */
+    static boolean isCloud(Context context, Uri uri) {
+        String authority = String.valueOf(uri.getAuthority());
+        return isForeign(uri) && !authority.startsWith("com.android.") && DocumentsContract.isDocumentUri(context, uri);
+    }
+
     /** To play it, and to come back to it. Not on the main thread: that can take a moment */
     static Uri real(Context context, Uri uri) {
         if (!isForeign(uri)) return uri;

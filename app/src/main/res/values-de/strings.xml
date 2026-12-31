@@ -260,7 +260,12 @@
     <string name="turns_about">Aus: Breite Videos laufen im Querformat, hohe im Hochformat. Zum Drehen gibt es im Player einen Knopf</string>
     <string name="cut_bars">Schwarze Balken abschneiden</string>
     <string name="cut_bars_about">Wenn ein Video sie von Anfang bis Ende hat. Ein Logo am Anfang oder der Abspann verliert dabei vielleicht oben und unten etwas. Wo die Balken kommen und gehen, wird nichts abgeschnitten</string>
-    <string name="sound_when_locked_about">Aus: Wenn du das Handy sperrst, hält das Video an</string>
+    <string name="wave">Wellenform</string>
+    <string name="wave_about">Der Regler zeigt, wie laut das Video ist, so siehst du die leisen Stellen. Aus: nur eine Linie</string>
+    <string name="leaving">In einer anderen App oder bei gesperrtem Bildschirm</string>
+    <string name="leaving_small">Kleines Fenster, sonst Pause</string>
+    <string name="leaving_small_sound">Kleines Fenster, sonst nur der Ton</string>
+    <string name="leaving_sound">Nur der Ton</string>
     <string name="ask_play">Vor dem Abspielen immer fragen</string>
     <string name="ask_play_about">Wenn du in einer Liste auf ein Video tippst. Gut, wenn der Finger oft das falsche trifft</string>
     <string name="ask_play_title">Dieses Video abspielen?</string>
@@ -374,7 +379,6 @@
     <string name="sound_track">Tonspur</string>
     <string name="speed">Geschwindigkeit</string>
     <string name="sound_delay">Tonverzögerung</string>
-    <string name="sound_when_locked">Ton weiterlaufen lassen, wenn der Bildschirm gesperrt ist</string>
     <string name="small_window">Kleines Fenster</string>
     <string name="small_window_off">Kleine Fenster sind für Kinopen in den Einstellungen des Handys ausgeschaltet</string>
     <string name="details">Technische Details</string>

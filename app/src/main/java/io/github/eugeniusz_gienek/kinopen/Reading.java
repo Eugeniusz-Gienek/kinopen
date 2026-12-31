@@ -60,7 +60,17 @@ final class Reading implements DataSource {
     static DataSource.Factory from(Context context) {
         Context app = context.getApplicationContext();
         DataSource.Factory others = new DefaultDataSource.Factory(app);
-        return () -> new Reading(others.createDataSource(), new Network(app));
+        return () -> new Reading(others.createDataSource(), new Network(app, null));
+    }
+
+    /**
+     * For somebody who reads the video that's playing now a second time. The add-on reads ahead from where an open file was
+     * read last, so one for two places at once would be slow for both: this one gets its own
+     */
+    static DataSource.Factory beside(Context context, String who) {
+        Context app = context.getApplicationContext();
+        DataSource.Factory others = new DefaultDataSource.Factory(app);
+        return () -> new Reading(others.createDataSource(), new Network(app, who));
     }
 
     private final DataSource here, network;
@@ -116,6 +126,7 @@ final class Reading implements DataSource {
     }
 
     private static final int REST_MS = 5000;
+    /** By what's open, and who it's for if it isn't the player */
     private static final Map<Uri, Held> HELD = new HashMap<>();
 
     /** Why the last video from the network couldn't be opened, in words for whoever wants to watch it. Null: it could */
@@ -125,9 +136,9 @@ final class Reading implements DataSource {
         if (Addon.otherVersion(context)) throw new FileNotFoundException(Addon.says(context));
     }
 
-    private static Held take(ContentResolver from, Uri uri) throws FileNotFoundException {
+    private static Held take(ContentResolver from, Uri uri, Uri key) throws FileNotFoundException {
         synchronized (HELD) {
-            Held h = HELD.get(uri);
+            Held h = HELD.get(key);
             if (h != null) {
                 h.users++;
                 return h;
@@ -150,26 +161,26 @@ final class Reading implements DataSource {
             throw new FileNotFoundException(uri.getLastPathSegment());
         }
         synchronized (HELD) {
-            Held h = HELD.get(uri), mine = new Held(addon, f);
-            if (h == null) HELD.put(uri, h = mine);
+            Held h = HELD.get(key), mine = new Held(addon, f);
+            if (h == null) HELD.put(key, h = mine);
             else shut(mine);
             h.users++;
             return h;
         }
     }
 
-    private static void leave(Uri uri, Held h, boolean broken) {
+    private static void leave(Uri key, Held h, boolean broken) {
         synchronized (HELD) {
             h.users--;
             // The next one gets a new one
-            if (broken && HELD.get(uri) == h) HELD.remove(uri);
-            if (h.users == 0 && HELD.get(uri) != h) shut(h);
-            if (h.users > 0 || HELD.get(uri) != h) return;
+            if (broken && HELD.get(key) == h) HELD.remove(key);
+            if (h.users == 0 && HELD.get(key) != h) shut(h);
+            if (h.users > 0 || HELD.get(key) != h) return;
         }
         new Handler(Looper.getMainLooper()).postDelayed(() -> {
             synchronized (HELD) {
-                if (h.users > 0 || HELD.get(uri) != h) return;
-                HELD.remove(uri);
+                if (h.users > 0 || HELD.get(key) != h) return;
+                HELD.remove(key);
                 shut(h);
             }
         }, REST_MS);
@@ -189,27 +200,31 @@ final class Reading implements DataSource {
 
     private static final class Network extends BaseDataSource {
         private final Context app;
+        /** Null: the player */
+        @Nullable private final String who;
         @Nullable private Held held;
-        @Nullable private Uri uri;
+        @Nullable private Uri uri, key;
         private long at, left;
         private boolean broken;
 
-        Network(Context app) {
+        Network(Context app, @Nullable String who) {
             super(true);
             this.app = app;
+            this.who = who;
         }
 
         @Override
         public long open(@NonNull DataSpec what) throws IOException {
             uri = what.uri;
+            key = who == null ? uri : uri.buildUpon().fragment(who).build();
             broken = false;
             transferInitializing(what);
             try {
                 fits(app);
-                held = take(app.getContentResolver(), uri);
-                why = null;
+                held = take(app.getContentResolver(), uri, key);
+                if (who == null) why = null;
             } catch (FileNotFoundException e) {
-                why = e.getMessage();
+                if (who == null) why = e.getMessage();
                 // The add-on has tried more than once already. As this kind of error the player doesn't start all over again
                 throw e;
             }
@@ -248,12 +263,12 @@ final class Reading implements DataSource {
 
         @Override
         public void close() {
-            if (held != null && uri != null) {
-                leave(uri, held, broken);
+            if (held != null && key != null) {
+                leave(key, held, broken);
                 transferEnded();
             }
             held = null;
-            uri = null;
+            uri = key = null;
         }
     }
 

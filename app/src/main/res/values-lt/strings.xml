@@ -266,7 +266,12 @@
     <string name="turns_about">Išjungta: platūs vaizdo įrašai gulsčiai, aukšti stačiai. Leistuve yra mygtukas jiems pasukti</string>
     <string name="cut_bars">Nukirpti juodas juostas</string>
     <string name="cut_bars_about">Jei vaizdo įraše jos yra nuo pradžios iki galo. Logotipas pradžioje ar titrai pabaigoje gali netekti viršaus ir apačios. Kur juostos atsiranda ir dingsta, niekas nenukerpama</string>
-    <string name="sound_when_locked_about">Išjungta: užrakinus telefoną vaizdo įrašas pristabdomas</string>
+    <string name="wave">Garso banga</string>
+    <string name="wave_about">Slankiklis rodo, koks garsus vaizdo įrašas, todėl matyti tylios vietos. Išjungta: tik linija</string>
+    <string name="leaving">Kitoje programoje arba užrakinus ekraną</string>
+    <string name="leaving_small">Mažas langas, o jei ne – pauzė</string>
+    <string name="leaving_small_sound">Mažas langas, o jei ne – tik garsas</string>
+    <string name="leaving_sound">Tik garsas</string>
     <string name="ask_play">Visada klausti prieš leidžiant</string>
     <string name="ask_play_about">Kai sąraše paliečiate vaizdo įrašą. Pravartu, jei pirštas dažnai pataiko ne ten</string>
     <string name="ask_play_title">Leisti šį vaizdo įrašą?</string>
@@ -380,7 +385,6 @@
     <string name="sound_track">Garso takelis</string>
     <string name="speed">Greitis</string>
     <string name="sound_delay">Garso vėlinimas</string>
-    <string name="sound_when_locked">Garsas tęsiasi užrakinus ekraną</string>
     <string name="small_window">Mažas langas</string>
     <string name="small_window_off">Maži langai Kinopen išjungti telefono nustatymuose</string>
     <string name="details">Techninė informacija</string>

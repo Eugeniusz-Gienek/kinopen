@@ -266,7 +266,12 @@
     <string name="turns_about">Вимкнено: широкі відео горизонтально, високі вертикально. У програвачі є кнопка, щоб їх повернути</string>
     <string name="cut_bars">Обрізати чорні смуги</string>
     <string name="cut_bars_about">Якщо вони є у відео від початку до кінця. Логотип на початку або титри в кінці можуть втратити верх і низ. Де смуги з\'являються й зникають, нічого не обрізається</string>
-    <string name="sound_when_locked_about">Вимкнено: блокування телефону призупиняє відео</string>
+    <string name="wave">Звукова хвиля</string>
+    <string name="wave_about">Повзунок показує, наскільки гучне відео, тож видно тихі місця. Вимкнено: просто лінія</string>
+    <string name="leaving">В іншому застосунку або коли екран заблоковано</string>
+    <string name="leaving_small">Маленьке вікно, а якщо ніяк, пауза</string>
+    <string name="leaving_small_sound">Маленьке вікно, а якщо ніяк, лише звук</string>
+    <string name="leaving_sound">Лише звук</string>
     <string name="ask_play">Завжди питати перед відтворенням</string>
     <string name="ask_play_about">Коли ви торкаєтеся відео у списку. Зручно, якщо палець часто влучає не туди</string>
     <string name="ask_play_title">Відтворити це відео?</string>
@@ -380,7 +385,6 @@
     <string name="sound_track">Звукова доріжка</string>
     <string name="speed">Швидкість</string>
     <string name="sound_delay">Затримка звуку</string>
-    <string name="sound_when_locked">Звук грає далі, коли екран заблоковано</string>
     <string name="small_window">Маленьке вікно</string>
     <string name="small_window_off">Маленькі вікна вимкнено для Kinopen у налаштуваннях телефону</string>
     <string name="details">Технічні подробиці</string>

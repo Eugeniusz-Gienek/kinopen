@@ -260,7 +260,12 @@
     <string name="turns_about">बंद: चौड़े वीडियो आड़े, लंबे वीडियो खड़े चलते हैं। प्लेयर में इन्हें घुमाने का बटन है</string>
     <string name="cut_bars">काली पट्टियाँ काटें</string>
     <string name="cut_bars_about">अगर वे वीडियो में शुरू से अंत तक हों। शुरू के लोगो या अंत के नामों का ऊपर और नीचे का हिस्सा कट सकता है। जहाँ पट्टियाँ आती-जाती हैं, वहाँ कुछ नहीं काटा जाता</string>
-    <string name="sound_when_locked_about">बंद: फ़ोन लॉक करने पर वीडियो रुक जाता है</string>
+    <string name="wave">ध्वनि तरंग</string>
+    <string name="wave_about">स्लाइडर दिखाता है कि वीडियो की आवाज़ कहाँ कितनी तेज़ है, इसलिए शांत हिस्से दिखते हैं। बंद: सिर्फ़ एक रेखा</string>
+    <string name="leaving">दूसरे ऐप में या स्क्रीन लॉक होने पर</string>
+    <string name="leaving_small">छोटी विंडो, वरना विराम</string>
+    <string name="leaving_small_sound">छोटी विंडो, वरना सिर्फ़ आवाज़</string>
+    <string name="leaving_sound">सिर्फ़ आवाज़</string>
     <string name="ask_play">चलाने से पहले हमेशा पूछें</string>
     <string name="ask_play_about">सूची में किसी वीडियो पर टैप करने पर। अच्छा है अगर उँगली अक्सर ग़लत जगह पड़ती हो</string>
     <string name="ask_play_title">यह वीडियो चलाएँ?</string>
@@ -374,7 +379,6 @@
     <string name="sound_track">ऑडियो ट्रैक</string>
     <string name="speed">गति</string>
     <string name="sound_delay">आवाज़ की देरी</string>
-    <string name="sound_when_locked">स्क्रीन लॉक होने पर आवाज़ जारी रखें</string>
     <string name="small_window">छोटी विंडो</string>
     <string name="small_window_off">फ़ोन की सेटिंग में Kinopen के लिए छोटी विंडो बंद हैं</string>
     <string name="details">तकनीकी जानकारी</string>

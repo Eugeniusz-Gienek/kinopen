@@ -260,7 +260,12 @@
     <string name="turns_about">Όχι: τα πλατιά βίντεο οριζόντια, τα ψηλά κατακόρυφα. Στην αναπαραγωγή υπάρχει κουμπί που τα γυρίζει</string>
     <string name="cut_bars">Αποκοπή μαύρων λωρίδων</string>
     <string name="cut_bars_about">Αν το βίντεο τις έχει από την αρχή ως το τέλος. Ένα λογότυπο στην αρχή ή οι τίτλοι τέλους μπορεί να χάσουν το πάνω και το κάτω μέρος. Όπου οι λωρίδες έρχονται και φεύγουν, δεν κόβεται τίποτα</string>
-    <string name="sound_when_locked_about">Όχι: το κλείδωμα του τηλεφώνου κάνει παύση στο βίντεο</string>
+    <string name="wave">Κυματομορφή</string>
+    <string name="wave_about">Η γραμμή θέσης δείχνει πόσο δυνατός είναι ο ήχος του βίντεο, ώστε να φαίνονται τα ήσυχα σημεία. Όχι: μόνο μια γραμμή</string>
+    <string name="leaving">Σε άλλη εφαρμογή ή με κλειδωμένη οθόνη</string>
+    <string name="leaving_small">Μικρό παράθυρο, αλλιώς παύση</string>
+    <string name="leaving_small_sound">Μικρό παράθυρο, αλλιώς μόνο ο ήχος</string>
+    <string name="leaving_sound">Μόνο ο ήχος</string>
     <string name="ask_play">Ερώτηση πάντα πριν την αναπαραγωγή</string>
     <string name="ask_play_about">Όταν πατάς ένα βίντεο σε λίστα. Χρήσιμο αν το δάχτυλο πετυχαίνει συχνά το λάθος</string>
     <string name="ask_play_title">Αναπαραγωγή αυτού του βίντεο;</string>
@@ -374,7 +379,6 @@
     <string name="sound_track">Κομμάτι ήχου</string>
     <string name="speed">Ταχύτητα</string>
     <string name="sound_delay">Καθυστέρηση ήχου</string>
-    <string name="sound_when_locked">Ο ήχος συνεχίζει με κλειδωμένη οθόνη</string>
     <string name="small_window">Μικρό παράθυρο</string>
     <string name="small_window_off">Τα μικρά παράθυρα είναι απενεργοποιημένα για το Kinopen στις ρυθμίσεις του τηλεφώνου</string>
     <string name="details">Τεχνικές λεπτομέρειες</string>

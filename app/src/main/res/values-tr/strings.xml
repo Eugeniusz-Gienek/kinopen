@@ -260,7 +260,12 @@
     <string name="turns_about">Kapalı: geniş videolar yatay, uzun videolar dikey oynar. Oynatıcıda döndürmek için bir düğme var</string>
     <string name="cut_bars">Siyah şeritleri kes</string>
     <string name="cut_bars_about">Videoda baştan sona varsa. Başlangıçtaki bir logonun ya da sondaki yazıların üstü ve altı kesilebilir. Şeritler gelip gidiyorsa hiçbir şey kesilmez</string>
-    <string name="sound_when_locked_about">Kapalı: telefonu kilitlemek videoyu duraklatır</string>
+    <string name="wave">Ses dalgası</string>
+    <string name="wave_about">Kaydırıcı videonun sesinin ne kadar yüksek olduğunu gösterir, böylece sessiz bölümler görünür. Kapalı: yalnızca bir çizgi</string>
+    <string name="leaving">Başka bir uygulamada veya ekran kilitliyken</string>
+    <string name="leaving_small">Küçük pencere, olmazsa duraklat</string>
+    <string name="leaving_small_sound">Küçük pencere, olmazsa yalnızca ses</string>
+    <string name="leaving_sound">Yalnızca ses</string>
     <string name="ask_play">Oynatmadan önce her zaman sor</string>
     <string name="ask_play_about">Listede bir videoya dokunduğunda. Parmağın sık sık yanlış olana gidiyorsa iyi olur</string>
     <string name="ask_play_title">Bu video oynatılsın mı?</string>
@@ -374,7 +379,6 @@
     <string name="sound_track">Ses parçası</string>
     <string name="speed">Hız</string>
     <string name="sound_delay">Ses gecikmesi</string>
-    <string name="sound_when_locked">Ekran kilitliyken sesi sürdür</string>
     <string name="small_window">Küçük pencere</string>
     <string name="small_window_off">Küçük pencereler telefonun ayarlarında Kinopen için kapalı</string>
     <string name="details">Teknik ayrıntılar</string>

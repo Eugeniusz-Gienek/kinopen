@@ -260,7 +260,12 @@
     <string name="turns_about">Ki: a széles videók fekvő, a magasak álló helyzetben mennek. A lejátszóban van gomb a forgatásukhoz</string>
     <string name="cut_bars">Fekete sávok levágása</string>
     <string name="cut_bars_about">Ha a videóban elejétől a végéig ott vannak. Az elején egy logó vagy a stáblista elveszítheti a tetejét és az alját. Ahol a sávok jönnek-mennek, ott semmi sem lesz levágva</string>
-    <string name="sound_when_locked_about">Ki: a telefon zárolása szünetelteti a videót</string>
+    <string name="wave">Hullámforma</string>
+    <string name="wave_about">A csúszka megmutatja, milyen hangos a videó, így látszanak a csendes részek. Ki: csak egy vonal</string>
+    <string name="leaving">Másik alkalmazásban vagy zárolt képernyőnél</string>
+    <string name="leaving_small">Kis ablak, különben szünet</string>
+    <string name="leaving_small_sound">Kis ablak, különben csak a hang</string>
+    <string name="leaving_sound">Csak a hang</string>
     <string name="ask_play">Mindig kérdezzen lejátszás előtt</string>
     <string name="ask_play_about">Ha egy listában egy videóra koppintasz. Jó, ha az ujjad gyakran mellémegy</string>
     <string name="ask_play_title">Lejátsszam ezt a videót?</string>
@@ -374,7 +379,6 @@
     <string name="sound_track">Hangsáv</string>
     <string name="speed">Sebesség</string>
     <string name="sound_delay">Hangkésleltetés</string>
-    <string name="sound_when_locked">Zárolt képernyőnél is szóljon a hang</string>
     <string name="small_window">Kis ablak</string>
     <string name="small_window_off">A kis ablakok ki vannak kapcsolva a Kinopenhez a telefon beállításaiban</string>
     <string name="details">Műszaki részletek</string>

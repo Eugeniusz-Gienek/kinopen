@@ -263,7 +263,12 @@
     <string name="turns_about">Desactivado: los vídeos anchos van en horizontal y los altos en vertical. En el reproductor hay un botón para girarlos</string>
     <string name="cut_bars">Recortar las franjas negras</string>
     <string name="cut_bars_about">Si el vídeo las tiene de principio a fin. Un logotipo al principio o los créditos pueden perder la parte de arriba y la de abajo. Donde las franjas van y vienen, no se recorta nada</string>
-    <string name="sound_when_locked_about">Desactivado: al bloquear el teléfono se pausa el vídeo</string>
+    <string name="wave">Forma de onda</string>
+    <string name="wave_about">La barra muestra lo fuerte que suena el vídeo, y así se ven las partes tranquilas. Desactivado: solo una línea</string>
+    <string name="leaving">En otra aplicación o con la pantalla bloqueada</string>
+    <string name="leaving_small">Ventana pequeña o, si no, pausa</string>
+    <string name="leaving_small_sound">Ventana pequeña o, si no, solo el sonido</string>
+    <string name="leaving_sound">Solo el sonido</string>
     <string name="ask_play">Preguntar siempre antes de reproducir</string>
     <string name="ask_play_about">Al tocar un vídeo en una lista. Va bien si el dedo suele dar en el que no es</string>
     <string name="ask_play_title">¿Reproducir este vídeo?</string>
@@ -377,7 +382,6 @@
     <string name="sound_track">Pista de sonido</string>
     <string name="speed">Velocidad</string>
     <string name="sound_delay">Retardo del sonido</string>
-    <string name="sound_when_locked">Mantener el sonido con la pantalla bloqueada</string>
     <string name="small_window">Ventana pequeña</string>
     <string name="small_window_off">Las ventanas pequeñas están desactivadas para Kinopen en los ajustes del teléfono</string>
     <string name="details">Detalles técnicos</string>

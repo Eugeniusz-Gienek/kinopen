@@ -260,7 +260,12 @@
     <string name="turns_about">Uit: brede video\'s liggend, hoge staand. De speler heeft een knop om ze te draaien</string>
     <string name="cut_bars">Zwarte balken afsnijden</string>
     <string name="cut_bars_about">Als een video ze van begin tot eind heeft. Een logo aan het begin of de aftiteling kan de boven- en onderkant kwijtraken. Waar de balken komen en gaan, wordt niets afgesneden</string>
-    <string name="sound_when_locked_about">Uit: de telefoon vergrendelen pauzeert de video</string>
+    <string name="wave">Golfvorm</string>
+    <string name="wave_about">De schuifbalk laat zien hoe hard het geluid van de video is, zo zie je de stille stukken. Uit: alleen een lijn</string>
+    <string name="leaving">In een andere app of als het scherm vergrendeld is</string>
+    <string name="leaving_small">Klein venster, anders pauze</string>
+    <string name="leaving_small_sound">Klein venster, anders alleen het geluid</string>
+    <string name="leaving_sound">Alleen het geluid</string>
     <string name="ask_play">Altijd vragen voor het afspelen</string>
     <string name="ask_play_about">Als je in een lijst op een video tikt. Handig als je vinger vaak de verkeerde raakt</string>
     <string name="ask_play_title">Deze video afspelen?</string>
@@ -374,7 +379,6 @@
     <string name="sound_track">Geluidsspoor</string>
     <string name="speed">Snelheid</string>
     <string name="sound_delay">Geluidsvertraging</string>
-    <string name="sound_when_locked">Geluid laten doorgaan als het scherm vergrendeld is</string>
     <string name="small_window">Klein venster</string>
     <string name="small_window_off">Kleine vensters staan voor Kinopen uit in de instellingen van de telefoon</string>
     <string name="details">Technische details</string>

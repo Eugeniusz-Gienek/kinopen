@@ -260,7 +260,12 @@
     <string name="turns_about">Av: brede videoer liggende, høye stående. Spilleren har en knapp for å snu dem</string>
     <string name="cut_bars">Skjær bort svarte felt</string>
     <string name="cut_bars_about">Hvis videoen har dem fra start til slutt. En logo i starten eller rulleteksten kan miste toppen og bunnen. Der feltene kommer og går, skjæres ingenting bort</string>
-    <string name="sound_when_locked_about">Av: videoen settes på pause når telefonen låses</string>
+    <string name="wave">Lydbølge</string>
+    <string name="wave_about">Glidebryteren viser hvor høy lyden i videoen er, så du ser de stille partiene. Av: bare en strek</string>
+    <string name="leaving">I en annen app eller når skjermen er låst</string>
+    <string name="leaving_small">Lite vindu, ellers pause</string>
+    <string name="leaving_small_sound">Lite vindu, ellers bare lyden</string>
+    <string name="leaving_sound">Bare lyden</string>
     <string name="ask_play">Spør alltid før avspilling</string>
     <string name="ask_play_about">Når du trykker på en video i en liste. Fint hvis fingeren ofte treffer feil</string>
     <string name="ask_play_title">Spille av denne videoen?</string>
@@ -374,7 +379,6 @@
     <string name="sound_track">Lydspor</string>
     <string name="speed">Hastighet</string>
     <string name="sound_delay">Lydforsinkelse</string>
-    <string name="sound_when_locked">Behold lyden når skjermen er låst</string>
     <string name="small_window">Lite vindu</string>
     <string name="small_window_off">Små vinduer er slått av for Kinopen i telefonens innstillinger</string>
     <string name="details">Tekniske detaljer</string>

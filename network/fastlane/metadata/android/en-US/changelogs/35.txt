@@ -1,0 +1,1 @@
+- Goes with Kinopen 1.5.0, which shows a video's sound as a waveform on the slider

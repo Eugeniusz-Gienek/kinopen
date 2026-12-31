@@ -257,7 +257,12 @@
     <string name="turns_about">Tắt: video rộng phát ngang, video cao phát dọc. Trong trình phát có nút để xoay</string>
     <string name="cut_bars">Cắt dải đen</string>
     <string name="cut_bars_about">Nếu video có dải đen từ đầu đến cuối. Logo ở đầu hoặc phần giới thiệu ở cuối có thể mất phần trên và dưới. Nếu dải đen lúc có lúc không thì không cắt gì</string>
-    <string name="sound_when_locked_about">Tắt: khóa điện thoại sẽ tạm dừng video</string>
+    <string name="wave">Dạng sóng âm thanh</string>
+    <string name="wave_about">Thanh trượt cho biết âm thanh của video to đến mức nào, nhờ đó thấy được các đoạn yên tĩnh. Tắt: chỉ là một đường kẻ</string>
+    <string name="leaving">Ở ứng dụng khác hoặc khi khóa màn hình</string>
+    <string name="leaving_small">Cửa sổ nhỏ, nếu không được thì tạm dừng</string>
+    <string name="leaving_small_sound">Cửa sổ nhỏ, nếu không được thì chỉ có âm thanh</string>
+    <string name="leaving_sound">Chỉ âm thanh</string>
     <string name="ask_play">Luôn hỏi trước khi phát</string>
     <string name="ask_play_about">Khi bạn chạm vào video trong danh sách. Hữu ích nếu hay chạm nhầm</string>
     <string name="ask_play_title">Phát video này?</string>
@@ -371,7 +376,6 @@
     <string name="sound_track">Bản âm thanh</string>
     <string name="speed">Tốc độ</string>
     <string name="sound_delay">Độ trễ âm thanh</string>
-    <string name="sound_when_locked">Giữ âm thanh khi khóa màn hình</string>
     <string name="small_window">Cửa sổ nhỏ</string>
     <string name="small_window_off">Cửa sổ nhỏ đang tắt cho Kinopen trong cài đặt điện thoại</string>
     <string name="details">Chi tiết kỹ thuật</string>

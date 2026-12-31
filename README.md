@@ -31,6 +31,7 @@ No ads, no account, no tracking.
 - **Real 4K** on phones that have the mode, with a button to switch it off and on while the video plays, so you can compare. And a test picture that shows what 4K makes of the finest lines on your screen
 - **Every video as big as the screen lets it be**, whatever its resolution. Two fingers fill the screen completely, and once more zoom in as far as you like
 - **Cuts off black bars** that are a part of the video itself, as many music videos and films have them. A logo over the whole screen at the start doesn't confuse it, and clips in which the bars come and go stay as they are. Two fingers or the button bring the bars back, which it remembers for that video, and there's a switch in the settings
+- **The slider shows the sound**: a waveform instead of a plain line, so you see where a song gets loud and where it's quiet. It's made while you watch and kept for the next time. If you like the line better, there's a switch
 - **Tells you what's going on**: hardware or software decoder, the real screen mode, the picture's size, skipped frames. Plus a list of what your phone can decode
 - **Shows what a video is before you play it**: resolution, frame rate, codec, sound, and if your phone's hardware takes it. 4K and HDR videos have a mark on their preview. The file browser reads a folder only when you open it, there's no library that's always out of date. If you do want one with all your videos, start the search for it and choose the folders
 - **Hardware decoders first**, software only when there's no other way. Kinopen brings some of its own (FFmpeg) for what the phone doesn't take: DTS, AC-3 and TrueHD sound, H.264 in 4:4:4 or 10 bits, old formats
@@ -50,6 +51,7 @@ No ads, no account, no tracking.
 - **Share**: a video from the player or from any list, also one on a server, without saving it first. If you'd rather have it on the phone, that's one tap, too
 - **Saves where you want it**: on the phone, on a memory card or in any other folder, and you see how much space is left there. For frames it asks the first time, and after that one tap is enough, unless there's no space left. Keep the camera button pressed for another place
 - Double tap to jump, hold for double speed, drag down for a small window
+- **Goes on when you leave**: in another app the video plays in a small window. Where there's none, or with the screen locked, it pauses or its sound goes on, as you like
 - Turns with the phone if you want it to, or with a button
 - **Speaks 37 languages**, and not necessarily the phone's: you can choose another one in the settings. Something sounds odd in yours? Corrections are welcome
 - **Settings in a file** for the next phone, with your servers if you have the add-on. Encrypted with a password you choose (AES-256-GCM, PBKDF2)

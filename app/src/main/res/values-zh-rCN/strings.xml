@@ -257,7 +257,12 @@
     <string name="turns_about">关闭：宽视频横屏播放，高视频竖屏播放。播放器里有旋转按钮</string>
     <string name="cut_bars">裁掉黑边</string>
     <string name="cut_bars_about">视频从头到尾都有黑边时裁掉。开头的标志或片尾字幕的上下部分可能会被裁掉。黑边时有时无的视频不会裁剪</string>
-    <string name="sound_when_locked_about">关闭：锁定手机会暂停视频</string>
+    <string name="wave">声音波形</string>
+    <string name="wave_about">进度条会显示视频各处声音的大小，安静的部分一目了然。关闭：只显示一条线</string>
+    <string name="leaving">在其他应用中或锁屏时</string>
+    <string name="leaving_small">小窗口，不行则暂停</string>
+    <string name="leaving_small_sound">小窗口，不行则只播放声音</string>
+    <string name="leaving_sound">只播放声音</string>
     <string name="ask_play">播放前总是询问</string>
     <string name="ask_play_about">在列表中点按视频时。经常点错的话很有用</string>
     <string name="ask_play_title">播放此视频？</string>
@@ -371,7 +376,6 @@
     <string name="sound_track">音轨</string>
     <string name="speed">速度</string>
     <string name="sound_delay">声音延迟</string>
-    <string name="sound_when_locked">锁屏时继续播放声音</string>
     <string name="small_window">小窗口</string>
     <string name="small_window_off">手机设置中已为 Kinopen 关闭小窗口</string>
     <string name="details">技术详情</string>

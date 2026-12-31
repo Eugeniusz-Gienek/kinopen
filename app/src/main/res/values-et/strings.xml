@@ -260,7 +260,12 @@
     <string name="turns_about">Väljas: laiad videod rõhtsalt, kõrged püsti. Pleieris on nupp nende pööramiseks</string>
     <string name="cut_bars">Lõika mustad ribad ära</string>
     <string name="cut_bars_about">Kui need on videos algusest lõpuni. Logo alguses või lõputiitrid võivad kaotada ülemise ja alumise serva. Kus ribad tulevad ja lähevad, ei lõigata midagi</string>
-    <string name="sound_when_locked_about">Väljas: telefoni lukustamine peatab video</string>
+    <string name="wave">Helilaine</string>
+    <string name="wave_about">Liugur näitab, kui vali video on, nii on vaiksed kohad näha. Väljas: ainult joon</string>
+    <string name="leaving">Teises rakenduses või kui ekraan on lukus</string>
+    <string name="leaving_small">Väike aken, muidu paus</string>
+    <string name="leaving_small_sound">Väike aken, muidu ainult heli</string>
+    <string name="leaving_sound">Ainult heli</string>
     <string name="ask_play">Küsi alati enne esitamist</string>
     <string name="ask_play_about">Kui puudutad loendis videot. Hea, kui sõrm tabab tihti vale</string>
     <string name="ask_play_title">Kas esitada see video?</string>
@@ -374,7 +379,6 @@
     <string name="sound_track">Heliriba</string>
     <string name="speed">Kiirus</string>
     <string name="sound_delay">Heli viivitus</string>
-    <string name="sound_when_locked">Heli jätkub, kui ekraan on lukus</string>
     <string name="small_window">Väike aken</string>
     <string name="small_window_off">Väikesed aknad on telefoni seadetes Kinopeni jaoks välja lülitatud</string>
     <string name="details">Tehnilised üksikasjad</string>

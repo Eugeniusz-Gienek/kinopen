@@ -263,7 +263,12 @@
     <string name="turns_about">Oprit: videoclipurile late pe orizontală, cele înalte pe verticală. Playerul are un buton pentru rotire</string>
     <string name="cut_bars">Taie benzile negre</string>
     <string name="cut_bars_about">Dacă videoclipul le are de la început până la sfârșit. Un logo la început sau genericul de final își pot pierde partea de sus și de jos. Unde benzile apar și dispar, nu se taie nimic</string>
-    <string name="sound_when_locked_about">Oprit: blocarea telefonului pune pauză</string>
+    <string name="wave">Forma de undă</string>
+    <string name="wave_about">Glisorul arată cât de tare este sunetul videoclipului, așa se văd părțile liniștite. Oprit: doar o linie</string>
+    <string name="leaving">În altă aplicație sau cu ecranul blocat</string>
+    <string name="leaving_small">Fereastră mică, altfel pauză</string>
+    <string name="leaving_small_sound">Fereastră mică, altfel doar sunetul</string>
+    <string name="leaving_sound">Doar sunetul</string>
     <string name="ask_play">Întreabă mereu înainte de redare</string>
     <string name="ask_play_about">Când atingi un videoclip dintr-o listă. Util dacă degetul nimerește des altul</string>
     <string name="ask_play_title">Redai acest videoclip?</string>
@@ -377,7 +382,6 @@
     <string name="sound_track">Pistă audio</string>
     <string name="speed">Viteză</string>
     <string name="sound_delay">Întârzierea sunetului</string>
-    <string name="sound_when_locked">Păstrează sunetul când ecranul e blocat</string>
     <string name="small_window">Fereastră mică</string>
     <string name="small_window_off">Ferestrele mici sunt dezactivate pentru Kinopen în setările telefonului</string>
     <string name="details">Detalii tehnice</string>
