@@ -6,6 +6,12 @@
 
 A video player for Android that shows 4K videos in real 4K.
 
+[<img src=".github/badges/apk.png" alt="Download the APK" height="48" align="middle">](https://github.com/Eugeniusz-Gienek/kinopen/releases/latest)
+[<img src=".github/badges/obtainium.png" alt="Get it on Obtainium" height="48" align="middle">](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.eugeniusz_gienek.kinopen%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FEugeniusz-Gienek%2Fkinopen%22%2C%22author%22%3A%22Eugeniusz-Gienek%22%2C%22name%22%3A%22Kinopen%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22kinopen-%5B0-9%5D%5C%22%2C%5C%22includePrereleases%5C%22%3Afalse%7D%22%7D)
+[<img src="https://f-droid.org/badge/get-it-on.png" alt="Get it on F-Droid" height="72" align="middle">](https://eugeniusz-gienek.github.io/kinopen/fdroid/repo?fingerprint=BF1F6926E3036088CF75FCBBEE1DBF20053ACA84D9D2C954EF9311905DAA3B04)
+
+The first button opens the newest release, tap `kinopen-….apk` there. It's for Android 7 or newer. `kinopen-network-….apk` is the [add-on](#videos-on-the-network) for videos on your server, only if you need that. With Obtainium or F-Droid you also get the updates. [More about that](#download)
+
 My phone has a 4K screen, but it runs in a lower mode to save power, and the players I've tried never asked for more. So a 4K video got shrunk on its way to the screen and nobody told me. The one that came closest had the sound out of sync on Bluetooth headphones, with a setting for that in every single video. So here's one where both just work: it asks for the full screen when a video has more detail than the normal mode can show and goes back afterwards, and a sound delay belongs to the headphones.
 
 No ads, no account, no tracking.
@@ -71,12 +77,9 @@ Both have to come from the same place, because Android only lets them talk to ea
 
 ## Download
 
-APKs are attached to the [releases](https://github.com/Eugeniusz-Gienek/kinopen/releases): `kinopen` is the player (Android 7 or newer), `kinopen-network` the add-on for videos on your server (Android 8 or newer), which you only need for that. If you want updates without checking that page, [Obtainium](https://github.com/ImranR98/Obtainium) can follow the releases for you:
+The buttons are [at the top](#kinopen). APKs are attached to the [releases](https://github.com/Eugeniusz-Gienek/kinopen/releases): `kinopen` is the player (Android 7 or newer), `kinopen-network` the add-on for videos on your server (Android 8 or newer), which you only need for that. If you want updates without checking that page, [Obtainium](https://github.com/ImranR98/Obtainium) can follow the releases for you.
 
-[<img src=".github/badges/obtainium.png" alt="Get it on Obtainium" height="48">](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.eugeniusz_gienek.kinopen%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FEugeniusz-Gienek%2Fkinopen%22%2C%22author%22%3A%22Eugeniusz-Gienek%22%2C%22name%22%3A%22Kinopen%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22kinopen-%5B0-9%5D%5C%22%2C%5C%22includePrereleases%5C%22%3Afalse%7D%22%7D)
-[<img src="https://f-droid.org/badge/get-it-on.png" alt="Get it on F-Droid" height="72">](https://eugeniusz-gienek.github.io/kinopen/fdroid/repo?fingerprint=BF1F6926E3036088CF75FCBBEE1DBF20053ACA84D9D2C954EF9311905DAA3B04)
-
-The Obtainium button adds the player. For the add-on there's [a second one](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.eugeniusz_gienek.kinopen.network%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FEugeniusz-Gienek%2Fkinopen%22%2C%22author%22%3A%22Eugeniusz-Gienek%22%2C%22name%22%3A%22Kinopen%20Network%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22kinopen-network%5C%22%2C%5C%22includePrereleases%5C%22%3Afalse%7D%22%7D).
+The Obtainium button at the top adds the player. For the add-on there's [a second one](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.eugeniusz_gienek.kinopen.network%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FEugeniusz-Gienek%2Fkinopen%22%2C%22author%22%3A%22Eugeniusz-Gienek%22%2C%22name%22%3A%22Kinopen%20Network%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22kinopen-network%5C%22%2C%5C%22includePrereleases%5C%22%3Afalse%7D%22%7D).
 
 There's also an F-Droid repository with the same APKs (both apps), for F-Droid and the other apps that read F-Droid repos. [Open it on your phone](https://eugeniusz-gienek.github.io/kinopen/fdroid/repo?fingerprint=BF1F6926E3036088CF75FCBBEE1DBF20053ACA84D9D2C954EF9311905DAA3B04), or add it in the app under Settings → Repositories:
 
