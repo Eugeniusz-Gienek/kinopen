@@ -1,0 +1,1 @@
+- Videos from SFTP servers, with the add-on for the network (update that one, too): while a film is paused, you can look around on the server and open another video. That got stuck until now

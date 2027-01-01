@@ -134,13 +134,15 @@ final class Connections {
         One o = one(s.id);
         o.use(1);
         try {
+            Connection first = null;
             try {
-                return new Folder(o.get(s), path);
+                first = o.get(s);
+                return new Folder(first, path);
             } catch (IOException | RuntimeException e) {
-                // It may have been cut while nobody looked
+                // It may have been cut while nobody looked. Somebody else can have made a new one by now, and that one stays
                 Problem p = Problem.of(e);
                 if (!p.passing()) throw p;
-                o.drop();
+                if (first != null) o.drop(first);
                 return new Folder(o.get(s), path);
             }
         } catch (RuntimeException e) {

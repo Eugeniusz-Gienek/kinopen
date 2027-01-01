@@ -1,0 +1,2 @@
+- SFTP: while a film is paused, you can look around on the server and open another video. That got stuck until now
+- SFTP: a playlist with a lot of files that aren't there no longer cuts the connection

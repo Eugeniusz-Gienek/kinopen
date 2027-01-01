@@ -15,7 +15,9 @@
  */
 package io.github.eugeniusz_gienek.kinopen.network;
 
+import android.os.SystemClock;
 import android.util.Base64;
+import android.util.Pair;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -36,22 +38,50 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Files over SSH */
+/**
+ * Files over SSH. What the server sends for one file holds up everything behind it on the same connection until somebody reads
+ * it, and while a film is paused, nobody does. So there's one connection for looking around, and each open file has its own.
+ */
 final class Sftp extends Connection {
     /** The processor has something for the first ones. The last one is slow, but some servers have nothing else */
     private static final String CIPHERS = "aes128-gcm@openssh.com,aes256-gcm@openssh.com,aes128-ctr,aes256-ctr,aes192-ctr,chacha20-poly1305@openssh.com";
     /** Going on reading is quicker than starting again, up to there */
     private static final int SKIP = 256 << 10;
+    /** So many connections wait for the next file, for so long. One that doesn't answer soon is gone */
+    private static final int SPARE = 2, SPARE_MS = 20_000, ANSWER_MS = 2500;
 
+    private final Server server;
     private final Session session;
     private final String base;
     /** For looking around, one at a time. Each open file has its own */
     private final ChannelSftp looking;
+    /** Newest first, with the time since when nobody needs them */
+    private final ArrayDeque<Pair<Session, Long>> spare = new ArrayDeque<>();
+    private boolean closed;
+    /** The server wants no more than this one connection, so the files have to share it */
+    private volatile boolean only;
 
     Sftp(Server s) throws IOException {
+        server = s;
+        session = connect(s);
+        try {
+            looking = channel(session, PATIENCE_MS);
+            // The user's own folder is where the server puts one at first
+            base = Server.clean(s.folder.startsWith("/") ? s.folder : looking.getHome() + "/" + s.folder);
+        } catch (JSchException e) {
+            close();
+            throw Problem.of(e);
+        } catch (SftpException e) {
+            close();
+            throw why(e);
+        }
+    }
+
+    private static Session connect(Server s) throws IOException {
         Identity identity = new Identity(s);
         try {
             JSch j = new JSch();
@@ -62,7 +92,7 @@ final class Sftp extends Connection {
             } catch (JSchException e) {
                 throw new Problem(Problem.What.KEY, e.getMessage(), e);
             }
-            session = j.getSession(s.user.isEmpty() ? "anonymous" : s.user, s.address, s.realPort());
+            Session session = j.getSession(s.user.isEmpty() ? "anonymous" : s.user, s.address, s.realPort());
             session.setConfig("StrictHostKeyChecking", "yes");
             session.setConfig("PreferredAuthentications", "publickey,password,keyboard-interactive");
             session.setConfig("cipher.s2c", CIPHERS);
@@ -70,14 +100,9 @@ final class Sftp extends Connection {
             session.setUserInfo(new Answers(s));
             session.setServerAliveInterval(PATIENCE_MS);
             session.connect(PATIENCE_MS);
-            looking = channel();
-            // The user's own folder is where the server puts one at first
-            base = Server.clean(s.folder.startsWith("/") ? s.folder : looking.getHome() + "/" + s.folder);
+            return session;
         } catch (JSchException e) {
             throw why(e, s, identity);
-        } catch (SftpException e) {
-            close();
-            throw why(e);
         }
     }
 
@@ -108,10 +133,77 @@ final class Sftp extends Connection {
         }
     }
 
-    private ChannelSftp channel() throws JSchException {
-        ChannelSftp c = (ChannelSftp) session.openChannel("sftp");
-        c.connect(PATIENCE_MS);
+    private static ChannelSftp channel(Session on, int patienceMs) throws JSchException {
+        ChannelSftp c = (ChannelSftp) on.openChannel("sftp");
+        try {
+            c.connect(patienceMs);
+        } catch (JSchException | RuntimeException e) {
+            c.disconnect();
+            throw e;
+        }
         return c;
+    }
+
+    /** For one file, until it's given back */
+    private ChannelSftp line() throws IOException {
+        for (Session s; (s = takeSpare()) != null; ) {
+            try {
+                return channel(s, ANSWER_MS);
+            } catch (JSchException gone) {
+                s.disconnect();
+            }
+        }
+        Problem why;
+        if (!only) {
+            Session s = null;
+            try {
+                s = connect(server);
+                return channel(s, PATIENCE_MS);
+            } catch (JSchException | IOException e) {
+                if (s != null) s.disconnect();
+                why = Problem.of(e);
+                // Not again and again: many servers lock the phone out after a few times
+                if (why.what != Problem.What.REACH) only = true;
+            }
+        } else why = new Problem(Problem.What.REACH, "session is down");
+        // It may be one of those that only allow one at a time
+        if (!alive()) throw why;
+        try {
+            return channel(session, only ? PATIENCE_MS : ANSWER_MS);
+        } catch (JSchException e) {
+            throw only ? Problem.of(e) : why;
+        }
+    }
+
+    @Nullable
+    private Session takeSpare() {
+        while (true) {
+            Pair<Session, Long> p;
+            synchronized (spare) {
+                p = spare.poll();
+            }
+            if (p == null) return null;
+            if (p.first.isConnected() && SystemClock.elapsedRealtime() - p.second < SPARE_MS) return p.first;
+            p.first.disconnect();
+        }
+    }
+
+    private void giveBack(ChannelSftp c, boolean broken) {
+        Session s;
+        try {
+            s = c.getSession();
+        } catch (JSchException e) {
+            s = null;
+        }
+        c.disconnect();
+        if (s == null || s == session) return;
+        if (!broken && s.isConnected()) synchronized (spare) {
+            if (!closed && spare.size() < SPARE) {
+                spare.push(Pair.create(s, SystemClock.elapsedRealtime()));
+                return;
+            }
+        }
+        s.disconnect();
     }
 
     @NonNull
@@ -148,8 +240,8 @@ final class Sftp extends Connection {
 
     @Override
     Source open(String path) throws IOException {
+        ChannelSftp c = line();
         try {
-            ChannelSftp c = channel();
             // How much is on its way at a time. The further away the server is, the more it matters
             c.setBulkRequests(64);
             String full = full(path);
@@ -157,6 +249,7 @@ final class Sftp extends Connection {
             return new Source() {
                 @Nullable private InputStream in;
                 private long at;
+                private boolean broken;
 
                 @Override
                 public long size() {
@@ -166,6 +259,8 @@ final class Sftp extends Connection {
                 @Override
                 public int read(long from, byte[] into, int offset, int length) throws IOException {
                     if (from >= size) return -1;
+                    // Until it has worked
+                    broken = true;
                     if (in != null && from > at && from - at <= SKIP) {
                         byte[] nobody = new byte[32 << 10];
                         while (at < from) {
@@ -189,20 +284,27 @@ final class Sftp extends Connection {
                         int n = in.read(into, offset, length);
                         if (n < 0) throw new Problem(Problem.What.OTHER, "The file ends at " + at + " instead of " + size);
                         at += n;
-                        if (n > 0) return n;
+                        if (n > 0) {
+                            broken = false;
+                            return n;
+                        }
                     }
                     throw new Problem(Problem.What.OTHER, "The server sends nothing");
                 }
 
                 @Override
                 public void close() {
-                    c.disconnect();
+                    giveBack(c, broken);
                 }
             };
         } catch (JSchException e) {
+            giveBack(c, true);
             throw Problem.of(e);
         } catch (SftpException e) {
-            throw why(e);
+            // That it isn't there is an answer, too
+            Problem why = why(e);
+            giveBack(c, why.passing());
+            throw why;
         }
     }
 
@@ -220,9 +322,14 @@ final class Sftp extends Connection {
         }
     }
 
+    /** Files that are still open keep their own connection until they're closed */
     @Override
     void close() {
         session.disconnect();
+        synchronized (spare) {
+            closed = true;
+        }
+        for (Session s; (s = takeSpare()) != null; ) s.disconnect();
     }
 
     /** What the server identifies itself with has to be what's known of it */

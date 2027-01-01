@@ -618,6 +618,12 @@ public class ServersTest {
             });
         }
 
+        int connections() {
+            synchronized (open) {
+                return open.size() / 2;
+            }
+        }
+
         /** Nothing gets through anymore on what's open now, and nobody is told */
         void goSilent() {
             synchronized (open) {
@@ -686,6 +692,86 @@ public class ServersTest {
             long ms = (System.nanoTime() - begin) / 1_000_000;
             assertTrue(s.kind + " took " + ms + " ms", ms < 8000);
         }
+    }
+
+    /** A server has a limit for the open files of one connection (OpenSSH: ten), and what isn't there may not count */
+    @Test
+    public void sftpAsksForWhatIsntThere() throws IOException {
+        try (Between b = new Between(2222)) {
+            Server s = through(b);
+            int before = b.connections();
+            Ahead watched = Connections.open(s, "big.mkv");
+            byte[] part = new byte[128 << 10];
+            check(part, 0, watched.read(0, part.length, part));
+            for (int n = 0; n < 15; n++) try {
+                Connections.open(s, "Clips/not there.mp4").close();
+                fail("It opens what isn't there");
+            } catch (IOException gone) {
+                assertEquals(String.valueOf(gone), Problem.What.GONE, Problem.of(gone).what);
+            }
+            check(part, 30_000_000, watched.read(30_000_000, part.length, part));
+            watched.close();
+            // For looking around, for the big one, and one that all the others took in turn
+            assertEquals("connections", 3, b.connections() - before);
+        }
+    }
+
+    /** More at a time than the server allows on one connection: they all work, and each has its own */
+    @Test
+    public void sftpManyAtOnce() throws IOException {
+        try (Between b = new Between(2222)) {
+            Server s = through(b);
+            int before = b.connections();
+            List<Ahead> all = new ArrayList<>();
+            byte[] part = new byte[64 << 10];
+            for (int n = 0; n < 13; n++) {
+                all.add(Connections.open(s, "big.mkv"));
+                check(part, n * 1_000_000, all.get(n).read(n * 1_000_000, part.length, part));
+            }
+            assertEquals("connections", 14, b.connections() - before);
+            for (Ahead a : all) check(part, 40_000_000, a.read(40_000_000, part.length, part));
+            find(Connections.list(s, "").entries, "Clips");
+            assertEquals("connections", 14, b.connections() - before);
+            for (Ahead a : all) a.close();
+        }
+    }
+
+    /** A film that's paused has read as far ahead as it may, and then nobody takes what the server still sends */
+    private static void isFreeWhilePaused(Server s) throws Exception {
+        Ahead film = Connections.open(s, "big.mkv");
+        byte[] part = new byte[128 << 10];
+        long at = 0;
+        for (; at < 12_000_000; at += part.length) check(part, at, film.read(at, part.length, part));
+        Thread.sleep(3000);
+        java.util.concurrent.ExecutorService other = java.util.concurrent.Executors.newSingleThreadExecutor();
+        long begin = System.nanoTime();
+        other.submit(() -> {
+            find(Connections.list(s, "Clips").entries, "wide.mp4");
+            try (Ahead a = Connections.open(s, "Clips/wide.mp4")) {
+                byte[] b = new byte[8];
+                assertEquals(8, a.read(0, 8, b));
+                assertEquals("ftyp", new String(b, 4, 4, StandardCharsets.US_ASCII));
+            }
+            return null;
+        }).get(10, java.util.concurrent.TimeUnit.SECONDS);
+        Log.i("KinopenNetwork", s.kind + ": a folder and another video next to a paused one: " + (System.nanoTime() - begin) / 1_000_000 + " ms");
+        other.shutdown();
+        for (; at < BIG; at += part.length) check(part, at, film.read(at, part.length, part));
+        film.close();
+    }
+
+    @Test
+    public void isFreeWhilePaused() throws Exception {
+        isFreeWhilePaused(known(sftp(2222, "tester", "a secret")));
+        isFreeWhilePaused(smb("tester", "a secret", "Videos"));
+        isFreeWhilePaused(dav("tester", "a secret"));
+        isFreeWhilePaused(nfs("/home/tester/Videos"));
+    }
+
+    private static Server through(Between b) throws IOException {
+        Server s = sftp(b.door.getLocalPort(), "tester", "a secret");
+        s.address = "127.0.0.1";
+        return known(s);
     }
 
     @Test
